@@ -1,5 +1,5 @@
 <Project>
-  <!-- The settings of each project. No condition selects a project by name (docs/playbooks/platform.md). -->
+  <!-- The settings of each project. No condition selects a project by name (AGENTS.md, rule 4). -->
   <PropertyGroup>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <!-- IDE0005 (unused using) runs in the build only with the documentation file. CS1591 asks for XML comments, and the code has no comments (docs/code.md). -->
+    <!-- IDE0005 (unused using) runs in the build only with the documentation file. CS1591 asks for XML comments, and the code has no comments. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <UseArtifactsOutput>true</UseArtifactsOutput>

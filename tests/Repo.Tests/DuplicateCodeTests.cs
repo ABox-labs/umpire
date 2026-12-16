@@ -34,7 +34,7 @@ public static class DuplicateCodeTests
                 }
             }
         }
-        Assert.That(repeats, Is.Empty, "Move the code to its one home (docs/playbooks/reuse.md).");
+        Assert.That(repeats, Is.Empty, "Move the code to its one home (AGENTS.md, rule 3).");
     }
 
     private static bool IsSignificant(string line)

@@ -18,7 +18,7 @@ public static class BuildFileTests
             .Select(RepoFiles.Relative)
             .Where(path => !allowedBuildFiles.Contains(path))
             .ToList();
-        Assert.That(extra, Is.Empty, "A custom build file needs a decision entry in docs/decisions.md (docs/playbooks/platform.md).");
+        Assert.That(extra, Is.Empty, "Use the standard build files only (AGENTS.md, rule 4).");
     }
 
     [Test]
@@ -30,6 +30,6 @@ public static class BuildFileTests
             .Where(path => File.ReadAllText(path).Contains("MSBuildProjectName", StringComparison.Ordinal))
             .Select(RepoFiles.Relative)
             .ToList();
-        Assert.That(files, Is.Empty, "Put a setting in the project file that needs it (docs/playbooks/platform.md).");
+        Assert.That(files, Is.Empty, "Put a setting in the project file that needs it (AGENTS.md, rule 4).");
     }
 }

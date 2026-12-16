@@ -14,7 +14,7 @@ public static class ProjectMapTests
         var mapped = ProjectMap.Read().Select(entry => entry.Name).ToHashSet();
         var missing = ProjectFile.All()
             .Where(project => !mapped.Contains(project.Name))
-            .Select(project => project.Name + ": add it to docs/projects.md with its reason, after its spec (docs/playbooks/plan.md)")
+            .Select(project => project.Name + ": add it to docs/projects.md with its reason, after its spec (AGENTS.md, rule 1)")
             .ToList();
         Assert.That(missing, Is.Empty);
     }
