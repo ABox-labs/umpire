@@ -11,7 +11,7 @@ public static class DuplicateCodeTests
 {
     private const int BlockSize = 6;
 
-    private static readonly string[] TrivialLines = ["{", "}", "};", ");", "return;", "break;"];
+    private static readonly string[] trivialLines = ["{", "}", "};", ");", "return;", "break;"];
 
     [Test]
     public static void No_block_of_code_is_in_two_places()
@@ -40,7 +40,7 @@ public static class DuplicateCodeTests
     private static bool IsSignificant(string line)
     {
         return line.Length > 0
-            && !TrivialLines.Contains(line)
+            && !trivialLines.Contains(line)
             && !line.StartsWith("using ", StringComparison.Ordinal)
             && !line.StartsWith("namespace ", StringComparison.Ordinal)
             && !line.StartsWith('[');

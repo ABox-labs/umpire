@@ -8,7 +8,7 @@ namespace Repo.Tests;
 
 internal static class RepoFiles
 {
-    private static readonly string[] SkippedFolders = ["/artifacts/", "/.git/", "/bin/", "/obj/"];
+    private static readonly string[] skippedFolders = ["/artifacts/", "/.git/", "/bin/", "/obj/"];
 
     public static string Root { get; } = FindRoot();
 
@@ -20,7 +20,7 @@ internal static class RepoFiles
             return [];
         }
         return Directory.EnumerateFiles(start, pattern, SearchOption.AllDirectories)
-            .Where(path => !SkippedFolders.Any(skipped => Relative(path).Contains(skipped, StringComparison.Ordinal)))
+            .Where(path => !skippedFolders.Any(skipped => Relative(path).Contains(skipped, StringComparison.Ordinal)))
             .OrderBy(path => path, StringComparer.Ordinal)
             .ToList();
     }
