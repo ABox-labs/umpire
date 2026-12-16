@@ -1,0 +1,23 @@
+# Builds the solution and runs the guard tests (tests/Repo.Tests) on each pull request and each push to main.
+# The full test set runs on the computer of the owner before a merge (docs/workflow.md).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet build Umpire.slnx
+      - run: dotnet test --project tests/Repo.Tests --no-build
