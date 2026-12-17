@@ -1,5 +1,4 @@
-# The code style of this repository. The build reports each rule below (EnforceCodeStyleInBuild),
-# and each warning is an error (Directory.Build.props). Each "none" severity has its reason.
+# The native format and style rules of this repository. EnforceCodeStyleInBuild makes the build report them.
 root = true
 
 [*]
