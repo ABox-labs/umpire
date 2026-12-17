@@ -20,7 +20,7 @@ Use the standard .NET, MSBuild, NuGet or Roslyn mechanism. If it does not fit, c
 
 ## Architecture
 
-The rules, the folders and the project graph: [Umpire rebuild: rules, folders and project graph](https://claude.ai/artifact/9SqAQKRD4d51KFgc1yCVrV).
+References go down only, and a project exists only for a named reason ([docs/architecture.md](docs/architecture.md)). The project list and graph are in the [plan](https://claude.ai/artifact/9SqAQKRD4d51KFgc1yCVrV).
 
 ## Code
 
