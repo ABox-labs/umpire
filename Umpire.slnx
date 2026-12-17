@@ -1,5 +1,0 @@
-<Solution>
-  <Folder Name="/tests/">
-    <Project Path="tests/Repo.Tests/Repo.Tests.csproj" />
-  </Folder>
-</Solution>

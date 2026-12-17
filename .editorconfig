@@ -122,8 +122,3 @@ dotnet_naming_rule.locals_and_parameters.severity = warning
 # Off: the code is C# only, so a VB keyword is a correct name.
 dotnet_diagnostic.CA1716.severity = none
 
-[tests/**.cs]
-# Off: a test name has underscores, for example Rule_fails_on_denied_use.
-dotnet_diagnostic.CA1707.severity = none
-# Off: NUnit finds only public test classes, and the test project is an executable.
-dotnet_diagnostic.CA1515.severity = none
