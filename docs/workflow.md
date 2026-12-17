@@ -13,7 +13,7 @@ Build one library at a time: the plan step, then the code, then a review of the 
 ## One PR
 
 1. Do one plan step in the PR.
-2. Run the tests of the projects that you changed.
+2. Run the tests, as `docs/testing.md` says.
 3. If the PR changes a behavior or an API, change the plan in the same step.
 4. Another agent, which did not write the code, reviews the diff against `AGENTS.md` and `docs/`.
 5. Fix the findings. Then the PR is ready for the merge.
