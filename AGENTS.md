@@ -1,21 +1,35 @@
 # AGENTS.md
 
-Umpire checks the architecture of .NET apps. This repository is a rebuild. The old code in `MgCohen/vsa-template` is a reference only. The plan is an artifact outside the repository.
+Umpire checks the architecture of .NET apps. This repository is a rebuild, and the old code in `MgCohen/vsa-template` is a reference only. The plan, the specs and the decisions are artifacts outside the repository.
 
-## Rules
+## This file
 
-1. **Plan first.** Before a new project, public type, package or stored format, add it to the plan and get the approval of the owner.
-2. **Read before you write.** Search for code with the same job. If it exists, use it.
-3. **One home for each piece of logic.** On the second copy, extract it. No interface or base class with one implementation.
-4. **Use the platform.** Use the standard .NET, MSBuild and Roslyn mechanism. If it does not fit, change the design, not the platform.
-5. **Add only what the plan asks for.** No project, file or test before the plan needs it.
+Each segment has two lines at most, or a pointer to a document. If a rule needs more than two lines, put it in `docs/` and point to it ([docs/agents.md](docs/agents.md)).
+
+## Plan first
+
+Before you add a project, a public type, a package or a stored format, add it to the plan and get the approval of the owner. Build only what the plan step names ([docs/workflow.md](docs/workflow.md)).
+
+## One home for each piece of logic
+
+Search for code with the same job before you write it. Extract on the second copy, and add no interface or base class with one implementation ([docs/code.md](docs/code.md#reuse)).
+
+## Use the platform
+
+Use the standard .NET, MSBuild, NuGet or Roslyn mechanism. If it does not fit, change the design, not the platform ([docs/code.md](docs/code.md#platform)).
+
+## Architecture
+
+The rules, the folders and the project graph: [Umpire rebuild: rules, folders and project graph](https://claude.ai/artifact/9SqAQKRD4d51KFgc1yCVrV).
 
 ## Code
 
-- `.editorconfig` holds the format and style rules.
-- No comments in C#, no tuples, no `global::`.
+`.editorconfig` holds the format and style rules. The other code rules are in [docs/code.md](docs/code.md).
+
+## Pull requests
+
+Do one plan step in each PR. Another agent reviews the diff before the merge ([docs/workflow.md](docs/workflow.md)).
 
 ## The owner
 
-- Write prose in ASD-STE100 Simplified Technical English.
-- Decide technical questions alone. Ask the owner about design and policy.
+Write prose in ASD-STE100 Simplified Technical English. Decide technical questions alone, and ask the owner about design and policy.
