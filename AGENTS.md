@@ -4,36 +4,13 @@ Umpire checks the architecture of .NET apps. Its first architecture pack is VSA 
 
 ## This file
 
-Each segment has two lines at most, or a pointer to a document. If a rule needs more than two lines, put it in `docs/` and point to it ([docs/agents.md](docs/agents.md)).
+Each line names a task and the document to read for it. The rules are in the documents, not here. To change this file, read [docs/agents.md](docs/agents.md).
 
-## Plan first
+## Where to look
 
-Before you add a project, a public type, a package or a stored format, add it to the plan and get the approval of the owner. Build only what the plan step names ([docs/workflow.md](docs/workflow.md)).
-
-## One home for each piece of logic
-
-Search for code with the same job before you write it. Extract on the second copy, and add no interface or base class with one implementation ([docs/code.md](docs/code.md#reuse)).
-
-## Use the platform
-
-Use the standard .NET, MSBuild, NuGet or Roslyn mechanism. If it does not fit, change the design, not the platform ([docs/code.md](docs/code.md#platform)).
-
-## Architecture
-
-References go down only, and a project exists only for a named reason ([docs/architecture.md](docs/architecture.md)).
-
-## Code
-
-`.editorconfig` holds the format and style rules. The other code rules are in [docs/code.md](docs/code.md).
-
-## Tests
-
-Test the public API, with one behavior in each test ([docs/testing.md](docs/testing.md)).
-
-## Pull requests
-
-Do one plan step in each PR. Another agent reviews the diff before the merge ([docs/workflow.md](docs/workflow.md)).
-
-## The owner
-
-Write prose in ASD-STE100 Simplified Technical English. Decide technical questions alone, and ask the owner about design and policy.
+- Before any task: [docs/workflow.md](docs/workflow.md)
+- To add a project, or to choose where new code goes: [docs/architecture.md](docs/architecture.md)
+- To write or change C# code: [docs/code.md](docs/code.md)
+- To write or run tests: [docs/testing.md](docs/testing.md)
+- To open or review a PR: [docs/workflow.md](docs/workflow.md)
+- To change this file or a document in `docs/`: [docs/agents.md](docs/agents.md)

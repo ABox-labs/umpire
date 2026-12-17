@@ -22,3 +22,8 @@ Build one library at a time: the plan step, then the code, then a review of the 
 
 - Split work into parallel lanes only when the plan shows the files of each lane.
 - Two lanes never change the same file.
+
+## The owner
+
+- Write prose in ASD-STE100 Simplified Technical English.
+- Decide technical questions alone. Ask the owner about design and policy.

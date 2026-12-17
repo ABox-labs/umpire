@@ -4,10 +4,10 @@
 
 ## AGENTS.md
 
-- It has one context paragraph, the segment "This file", and then the segments.
-- A segment is a heading and two lines at most.
-- A segment holds a rule, or a summary of a rule and a pointer to its document.
-- If a rule needs more than two lines, put it in a document and keep only the pointer in `AGENTS.md`.
+- It has one context paragraph, the segment "This file", and the list "Where to look".
+- Each line of the list names a task and the document to read for it: "To do X: document".
+- `AGENTS.md` holds no rules. Put each rule in the document for its task.
+- If a new task needs a new document, add the document and one line to the list.
 
 ## Documents
 
