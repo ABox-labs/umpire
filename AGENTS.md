@@ -4,13 +4,25 @@ Umpire checks the architecture of .NET apps. Its first architecture pack is VSA 
 
 ## This file
 
-Each line names a task and the document to read for it. The rules are in the documents, not here. To change this file, read [docs/agents.md](docs/agents.md).
+Each section is one subject. It says what you can look for and which document has it. To add a section or a line, read [docs/agents.md](docs/agents.md).
 
-## Where to look
+## Architecture
 
-- Before any task: [docs/workflow.md](docs/workflow.md)
-- To add a project, or to choose where new code goes: [docs/architecture.md](docs/architecture.md)
-- To write or change C# code: [docs/code.md](docs/code.md)
-- To write or run tests: [docs/testing.md](docs/testing.md)
-- To open or review a PR: [docs/workflow.md](docs/workflow.md)
-- To change this file or a document in `docs/`: [docs/agents.md](docs/agents.md)
+If you look for the sides, the reference rules, when to make a project, or where new code goes, read [docs/architecture.md](docs/architecture.md).
+
+## Code
+
+If you look for the format and style rules, read [.editorconfig](.editorconfig).
+If you look for the C# rules, how to reuse code, or how to use the platform, read [docs/code.md](docs/code.md).
+
+## Tests
+
+If you look for the test rules, the test kinds, or when to run the tests, read [docs/testing.md](docs/testing.md).
+
+## Workflow
+
+If you look for how to plan a change, how to make or review a PR, how to split parallel work, or what to ask the owner, read [docs/workflow.md](docs/workflow.md).
+
+## Docs
+
+If you look for how to change this file, or how to add or change a document, read [docs/agents.md](docs/agents.md).

@@ -4,10 +4,11 @@
 
 ## AGENTS.md
 
-- It has one context paragraph, the segment "This file", and the list "Where to look".
-- Each line of the list names a task and the document to read for it: "To do X: document".
-- `AGENTS.md` holds no rules. Put each rule in the document for its task.
-- If a new task needs a new document, add the document and one line to the list.
+- It has one context paragraph, the section "This file", and one section for each subject.
+- A section has a heading that names the subject, and one line for each document.
+- A line says what a reader can look for, and which document has it: "If you look for X or Y, read Z."
+- Put the rules in the document, not in `AGENTS.md`.
+- If a new document comes, add its line to the section of its subject, or add a section.
 
 ## Documents
 
