@@ -1,6 +1,6 @@
 # Architecture
 
-The plan artifact holds the project list and the project graph. This file holds the rules that each project follows. The names are working names until the naming pass.
+This file holds the rules that each project follows.
 
 ## Sides
 

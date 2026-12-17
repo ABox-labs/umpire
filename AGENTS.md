@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Umpire checks the architecture of .NET apps. This repository is a rebuild, and the old code in `MgCohen/vsa-template` is a reference only. The plan, the specs and the decisions are artifacts outside the repository.
+Umpire checks the architecture of .NET apps. Its first architecture pack is VSA (Vertical Slice Architecture).
 
 ## This file
 
@@ -20,7 +20,7 @@ Use the standard .NET, MSBuild, NuGet or Roslyn mechanism. If it does not fit, c
 
 ## Architecture
 
-References go down only, and a project exists only for a named reason ([docs/architecture.md](docs/architecture.md)). The project list and graph are in the [plan](https://claude.ai/artifact/9SqAQKRD4d51KFgc1yCVrV).
+References go down only, and a project exists only for a named reason ([docs/architecture.md](docs/architecture.md)).
 
 ## Code
 
