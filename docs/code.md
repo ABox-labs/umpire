@@ -25,8 +25,3 @@
 2. If it does not fit, examine the design first. The design often needs the change, not the platform.
 3. If the design needs a custom mechanism, add a decision to the plan. Name the standard option that failed.
 4. If a fix fails two times, stop. Write down what the platform does, then change the approach.
-
-## Tests
-
-- Test the public API, with one behavior in each test.
-- Name a test `Behavior_condition`, for example `Rule_fails_on_denied_use`.

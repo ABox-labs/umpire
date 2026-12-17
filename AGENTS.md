@@ -26,6 +26,10 @@ References go down only, and a project exists only for a named reason ([docs/arc
 
 `.editorconfig` holds the format and style rules. The other code rules are in [docs/code.md](docs/code.md).
 
+## Tests
+
+Test the public API, with one behavior in each test ([docs/testing.md](docs/testing.md)).
+
 ## Pull requests
 
 Do one plan step in each PR. Another agent reviews the diff before the merge ([docs/workflow.md](docs/workflow.md)).
