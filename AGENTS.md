@@ -12,7 +12,7 @@ If you look for why a root file exists, or how to add, change or remove one, rea
 
 ## Architecture
 
-If you look for the sides, the reference rules, when to make a project, or where new code goes, read [docs/architecture.md](docs/architecture.md).
+If you look for the reference rules, when to make a project, or where new code goes, read [docs/architecture.md](docs/architecture.md).
 
 ## Code
 
