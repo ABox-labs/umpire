@@ -6,7 +6,16 @@ This file holds the rules that each project follows.
 
 - References go down only. A project never references a project above it.
 - No runtime project references Roslyn or a rules project.
-- The tool takes the console host as a package at the last release, not as a project reference.
+- Each project references other projects of this repository as project references. The tool is the one exception: see the next section.
+
+## The tool and the console host
+
+- The `umpire` tool runs on the console host, `Umpire.Hosting.Console`.
+- The tool references the console host as a package at the last released version, not as a project reference. The package also brings `Umpire`.
+- Reason: the tool checks the projects of this repository, and the host is one of them. A project reference makes the tool build and run the same code that it checks.
+- The tool loads the DLLs of the checked app in their own load context, so two versions of `Umpire` do not clash.
+- This exception applies only to the tool and only to the host packages.
+- After each release, update the version of the host package in the tool.
 
 ## When a project exists
 
