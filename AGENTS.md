@@ -27,6 +27,10 @@ If you look for the test rules, the test kinds, or when to run the tests, read [
 
 If you look for how to plan a change, how to make or review a PR, how to split parallel work, or what to ask the owner, read [docs/workflow.md](docs/workflow.md).
 
+## Vocabulary
+
+If you look for the term of a concept, or the name to give a type, project or folder, read [docs/vocabulary.md](docs/vocabulary.md).
+
 ## Docs
 
 If you look for how to change this file, or how to add or change a document, read [docs/agents.md](docs/agents.md).
