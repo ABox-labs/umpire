@@ -7,7 +7,8 @@
 - It has one context paragraph, the section "This file", and one section for each subject.
 - A section has a heading that names the subject, and a short paragraph of two lines at most.
 - The paragraph says what a reader can look for, and which document has it: "If you look for X or Y, read Z."
-- Put the rules in the document, not in `AGENTS.md`.
+- `AGENTS.md` gives only context: what a kind of work is, and which document covers it.
+- The rules, the details and the steps of that work go in its dedicated document.
 - If a new document comes, add it to the paragraph of its subject, or add a section. If the paragraph becomes longer than two lines, split the subject.
 
 ## Documents
