@@ -6,6 +6,10 @@ Umpire checks the architecture of .NET apps. Its first architecture pack is VSA 
 
 Each section is one subject. It says what you can look for and which document has it. To add a section or a line, read [docs/agents.md](docs/agents.md).
 
+## Root folder
+
+If you look for why a root file exists, or how to add, change or remove one, read [docs/root.md](docs/root.md).
+
 ## Architecture
 
 If you look for the sides, the reference rules, when to make a project, or where new code goes, read [docs/architecture.md](docs/architecture.md).
