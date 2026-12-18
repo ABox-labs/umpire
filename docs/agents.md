@@ -20,7 +20,7 @@ This document says how to write and change `AGENTS.md` and the documents in `doc
 - Each rule has one home. Do not write the same rule in two documents.
 - Write a rule as an instruction, and give the reason only if a reader needs it.
 - Add a document only when a rule needs it. Do not add empty documents or folders.
-- Keep only documents that stay true over time: architecture, code, tests, workflow, recipes, vocabulary and the spec of each library.
+- Keep only documents that stay true over time: architecture, code, tests, recipes, vocabulary and the spec of each library.
 - Plans, decisions and migration notes stay out of the repository.
 
 ## Changes

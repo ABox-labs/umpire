@@ -23,10 +23,6 @@ If you look for the C# rules, how to reuse code, or how to use the platform, rea
 
 If you look for the test rules, the test kinds, or when to run the tests, read [docs/testing.md](docs/testing.md).
 
-## Workflow
-
-If you look for how to plan a change, how to make or review a PR, how to split parallel work, or what to ask the owner, read [docs/workflow.md](docs/workflow.md).
-
 ## Vocabulary
 
 If you look for the term of a concept, or the name to give a type, project or folder, read [docs/vocabulary.md](docs/vocabulary.md).
