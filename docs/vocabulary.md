@@ -7,7 +7,6 @@ This document gives the one term for each concept of Umpire. Read it before you 
 - Use one term for each concept, in code and in documents.
 - If a concept has no term here, add the term before you use it.
 - If you change a term, change it in the code and the documents in the same PR.
-- A term in "Do not use" stays out of code and documents.
 
 ## Terms
 
@@ -28,11 +27,3 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Project | One `.csproj`, which makes one DLL and one package |
 | Library | Code with one job that more than one project uses |
 | Test app | A small app in `tests/` that a check test runs on, with its expected findings |
-
-## Do not use
-
-| Term | Use instead |
-|---|---|
-| Side | The name of the folder, for example `src/runtime/` |
-| Bundle | Project: one project is one package |
-| Fact model | Roslyn symbols |
