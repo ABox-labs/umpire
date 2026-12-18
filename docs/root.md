@@ -1,5 +1,7 @@
 # Root folder
 
+This document says why each root file exists and how to maintain it. Read it before you add, change or remove a root file.
+
 Each file in the root folder has an entry in this document. A file with no entry does not belong in the root.
 
 ## Rules

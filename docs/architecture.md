@@ -1,6 +1,6 @@
 # Architecture
 
-This file holds the rules that each project follows.
+This document says how projects reference each other, when to make a project, and where new code goes. Read it before you add a project or code that is not in an existing project.
 
 ## References
 

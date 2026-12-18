@@ -1,5 +1,7 @@
 # How to change AGENTS.md and docs
 
+This document says how to write and change `AGENTS.md` and the documents in `docs/`. Read it before you add or change a document.
+
 `AGENTS.md` is an index. Agents read it on each task, so it stays short.
 
 ## AGENTS.md
@@ -14,6 +16,7 @@
 ## Documents
 
 - Put each document in `docs/`, with one subject in each document.
+- Start each document with one paragraph that gives its purpose and when to read it.
 - Each rule has one home. Do not write the same rule in two documents.
 - Write a rule as an instruction, and give the reason only if a reader needs it.
 - Add a document only when a rule needs it. Do not add empty documents or folders.

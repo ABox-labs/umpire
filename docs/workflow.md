@@ -1,5 +1,7 @@
 # Workflow
 
+This document says how a change goes from the plan to a merged PR. Read it before each task.
+
 Build one library at a time: the plan step, then the code, then a review of the whole library.
 
 ## Plan first

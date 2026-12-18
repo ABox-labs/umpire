@@ -1,6 +1,6 @@
 # Code rules
 
-`.editorconfig` holds the format and style rules. This file holds only the rules that no analyzer enforces.
+This document gives the C# rules that no analyzer enforces: language rules, reuse and platform use. Read it before you write or change C# code. `.editorconfig` holds the format and style rules.
 
 ## C#
 
