@@ -12,7 +12,7 @@ If you look for why a root file exists, or how to add, change or remove one, rea
 
 ## Architecture
 
-If you look for the reference rules, when to make a project, or where new code goes, read [docs/architecture.md](docs/architecture.md).
+If you look for the folders, the reference rules, when to make a project, or where new code goes, read [docs/architecture.md](docs/architecture.md).
 
 ## Code
 
@@ -21,7 +21,7 @@ If you look for the C# rules, how to reuse code, or how to use the platform, rea
 
 ## Tests
 
-If you look for the test rules, the test kinds, or when to run the tests, read [docs/testing.md](docs/testing.md).
+If you look for where tests go, the test rules, or when to run the tests, read [docs/testing.md](docs/testing.md).
 
 ## Vocabulary
 

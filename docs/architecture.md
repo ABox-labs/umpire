@@ -29,21 +29,43 @@ Make a project only for one of these reasons:
 | Installed separately | A consumer adds it on its own |
 | Executable | It is a program |
 
-## Where new code goes
-
-Use the first step that applies:
-
-1. If one project uses the code, put it in a folder of that project.
-2. If the code is part of the runtime core, put it in `Umpire`.
-3. If a consumer installs it separately, or it brings a dependency that the core must not have, make a project in its top folder of `src/`.
-4. If it belongs to one pack, put it in the folder of that pack.
-5. If projects in two top folders of `src/` use it, make it its own project on `netstandard2.0`, with no packages.
-
 ## Folders
 
 ```
-src/runtime/       the runtime projects
-src/rules/         the rule projects and the tool
-src/packs/<pack>/  all projects of one pack
-tests/             the test projects and the test apps
+src/
+  runtime/            the runtime projects: the core and the hosts
+  rules/              the rule projects: the rule model, the engine, generators
+  tool/               the umpire tool
+  packs/<pack>/       all projects of one pack
+tests/
+  <Folder>.Tests/     one test project for each top folder of src/
+  fixtures/<pack>/    the test apps of one pack
+scripts/              file-based C# scripts
+docs/                 the guides
 ```
+
+## Where new code goes
+
+A project is one DLL and one package. Use the first row that fits the new code:
+
+| New code | Place | Reason |
+|---|---|---|
+| Code that one project uses | A folder in that project | No new project |
+| A tool command or template | A folder in `Umpire.Tool` | No new project |
+| Runtime core code | `src/runtime/Umpire/` | First of its folder |
+| A host | `src/runtime/Umpire.Hosting.<Host>/` | Installed separately |
+| Rule model and engine | `src/rules/Umpire.Rules/` | Keeps a dependency out |
+| A source generator | `src/rules/<Name>/` | Different load place |
+| The tool | `src/tool/Umpire.Tool/` | Executable |
+| Runtime bases of a pack | `src/packs/<pack>/Umpire.<Pack>/` | First of its folder |
+| Rules of a pack | `src/packs/<pack>/Umpire.<Pack>.Rules/` | Keeps a dependency out |
+| Pack code for one host | `src/packs/<pack>/Umpire.<Pack>.<Host>/` | Installed separately |
+| Test bases of a pack | `src/packs/<pack>/Umpire.<Pack>.Testing/` | Installed separately |
+
+- If projects in two top folders of `src/` use the same code, ask the owner. The first case sets the rule.
+- When you add a project, add its row to `docs/map.md`: folder, reason, references and package. The first project makes the file.
+
+## Build output
+
+- Build output, packages and test results go to `artifacts/`. Generated code goes to `obj/`.
+- Git ignores both. Never commit a generated file.
