@@ -1,21 +1,32 @@
 # AGENTS.md
 
-Umpire checks the architecture of .NET apps. This repository is a rebuild. The old code in `MgCohen/vsa-template` is a reference only. The plan is an artifact outside the repository.
+Umpire is the engine that defines and checks the architecture of .NET apps. This repository holds the engine and the rules. Architecture implementations, for example VSA (Vertical Slice Architecture), are in the architectures repository (name and link come when it exists).
 
-## Rules
+## This file
 
-1. **Plan first.** Before a new project, public type, package or stored format, add it to the plan and get the approval of the owner.
-2. **Read before you write.** Search for code with the same job. If it exists, use it.
-3. **One home for each piece of logic.** On the second copy, extract it. No interface or base class with one implementation.
-4. **Use the platform.** Use the standard .NET, MSBuild and Roslyn mechanism. If it does not fit, change the design, not the platform.
-5. **Add only what the plan asks for.** No project, file or test before the plan needs it.
+Each section is one subject. It says what you can look for and which document has it. To add a section or a line, read [docs/agents.md](docs/agents.md).
+
+## Root folder
+
+If you look for why a root file exists, or how to add, change or remove one, read [docs/root.md](docs/root.md).
+
+## Architecture
+
+If you look for the folders, the reference rules, when to make a project, or where new code goes, read [docs/architecture.md](docs/architecture.md).
 
 ## Code
 
-- `.editorconfig` holds the format and style rules.
-- No comments in C#, no tuples, no `global::`.
+If you look for the format and style rules, read [.editorconfig](.editorconfig).
+If you look for the C# rules, how to reuse code, or how to use the platform, read [docs/code.md](docs/code.md).
 
-## The owner
+## Tests
 
-- Write prose in ASD-STE100 Simplified Technical English.
-- Decide technical questions alone. Ask the owner about design and policy.
+If you look for where tests go, the test rules, or when to run the tests, read [docs/testing.md](docs/testing.md).
+
+## Vocabulary
+
+If you look for the term of a concept, or the name to give a type, project or folder, read [docs/vocabulary.md](docs/vocabulary.md).
+
+## Docs
+
+If you look for how to change this file, or how to add or change a document, read [docs/agents.md](docs/agents.md).
