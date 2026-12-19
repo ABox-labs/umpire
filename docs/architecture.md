@@ -2,22 +2,12 @@
 
 This document says how projects reference each other, when to make a project, and where new code goes. Read it before you add a project or code that is not in an existing project.
 
-This repository holds the engine: the rule model, the check, the generators and the tool. Architecture implementations, for example VSA, are in the architectures repository (name and link come when it exists).
+This repository holds the engine: the rule model, the check, the generators and the tool. Architecture implementations, for example VSA, and the code that apps run, are in the architectures repository (name and link come when it exists).
 
 ## References
 
 - References go down only. A project never references a project above it.
-- No runtime project references Roslyn or a rules project.
-- Each project references other projects of this repository as project references. The tool is the one exception: see the next section.
-
-## The tool and the console host
-
-- The `umpire` tool runs on the console host, `Umpire.Hosting.Console`.
-- The tool references the console host as a package at the last released version, not as a project reference. The package also brings `Umpire`.
-- Reason: the tool checks the projects of this repository, and the host is one of them. A project reference makes the tool build and run the same code that it checks.
-- The tool loads the DLLs of the checked app in their own load context, so two versions of `Umpire` do not clash.
-- This exception applies only to the tool and only to the host packages.
-- After each release, update the version of the host package in the tool.
+- Each project references other projects of this repository as project references.
 
 ## When a project exists
 
@@ -35,7 +25,6 @@ Make a project only for one of these reasons:
 
 ```
 src/
-  runtime/            the runtime projects: the core and the hosts
   rules/              the rule projects: the rule model, the engine, generators
   tool/               the umpire tool
 tests/
@@ -53,9 +42,7 @@ A project is one DLL and one package. Use the first row that fits the new code:
 |---|---|---|
 | Code that one project uses | A folder in that project | No new project |
 | A tool command or template | A folder in `Umpire.Tool` | No new project |
-| Runtime core code | `src/runtime/Umpire/` | First of its folder |
-| A host | `src/runtime/Umpire.Hosting.<Host>/` | Installed separately |
-| Rule model and engine | `src/rules/Umpire.Rules/` | Keeps a dependency out |
+| Rule model and engine | `src/rules/Umpire.Rules/` | First of its folder |
 | A source generator | `src/rules/<Name>/` | Different load place |
 | The tool | `src/tool/Umpire.Tool/` | Executable |
 

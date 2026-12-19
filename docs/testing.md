@@ -4,7 +4,7 @@ This document says how to write a test and how to run the tests. Read it before 
 
 ## Where tests go
 
-- Each top folder of `src/` has one test project: `tests/<Folder>.Tests/`, for example `Runtime.Tests`, `Rules.Tests` and `Tool.Tests`.
+- Each top folder of `src/` has one test project: `tests/<Folder>.Tests/`, for example `Rules.Tests` and `Tool.Tests`.
 - In a test project, put the tests of each project under test in a folder with the name of that project.
 - A test helper stays in its test project. If a second test project needs it, ask the owner.
 - Test apps go in `tests/fixtures/<name>/`. Each test app has a test architecture, written for the test, and a text file of its expected findings.

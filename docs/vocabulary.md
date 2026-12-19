@@ -12,7 +12,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 
 | Term | Meaning |
 |---|---|
-| App | A .NET application that Umpire runs or checks |
+| App | A .NET application that Umpire checks |
 | Architecture | The rules for the structure of an app, written in C# |
 | Pack | The projects of one architecture implementation, for example VSA, in the architectures repository |
 | Rule book | The list of rules of one architecture |
@@ -22,8 +22,6 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Finding | One broken rule: the rule, the type, the file and the line |
 | Check | One run of all rules of an architecture on an app |
 | Tool | The `umpire` command-line tool: the one entry for each command |
-| Host | The platform that an app runs on, for example console or web |
-| Runtime | The code that an app runs: the core and the hosts |
 | Project | One `.csproj`, which makes one DLL and one package |
 | Library | Code with one job that more than one project uses |
 | Test app | A small app in `tests/fixtures/`, with a test architecture and expected findings |
