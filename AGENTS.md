@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Umpire checks the architecture of .NET apps. Its first architecture pack is VSA (Vertical Slice Architecture).
+Umpire is the engine that defines and checks the architecture of .NET apps. This repository holds the engine and the rules. Architecture implementations, for example VSA (Vertical Slice Architecture), are in the architectures repository (name and link come when it exists).
 
 ## This file
 

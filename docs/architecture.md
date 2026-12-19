@@ -2,6 +2,8 @@
 
 This document says how projects reference each other, when to make a project, and where new code goes. Read it before you add a project or code that is not in an existing project.
 
+This repository holds the engine: the rule model, the check, the generators and the tool. Architecture implementations, for example VSA, are in the architectures repository (name and link come when it exists).
+
 ## References
 
 - References go down only. A project never references a project above it.
@@ -23,7 +25,7 @@ Make a project only for one of these reasons:
 
 | Reason | Meaning |
 |---|---|
-| First of its folder | The first project of a top folder of `src/`, or of a pack |
+| First of its folder | The first project of a top folder of `src/` |
 | Keeps a dependency out | Its dependency must not reach another DLL |
 | Different load place | It loads into another process or target |
 | Installed separately | A consumer adds it on its own |
@@ -36,10 +38,9 @@ src/
   runtime/            the runtime projects: the core and the hosts
   rules/              the rule projects: the rule model, the engine, generators
   tool/               the umpire tool
-  packs/<pack>/       all projects of one pack
 tests/
   <Folder>.Tests/     one test project for each top folder of src/
-  fixtures/<pack>/    the test apps of one pack
+  fixtures/<name>/    the test apps, each with its test architecture
 scripts/              file-based C# scripts
 docs/                 the guides
 ```
@@ -57,10 +58,6 @@ A project is one DLL and one package. Use the first row that fits the new code:
 | Rule model and engine | `src/rules/Umpire.Rules/` | Keeps a dependency out |
 | A source generator | `src/rules/<Name>/` | Different load place |
 | The tool | `src/tool/Umpire.Tool/` | Executable |
-| Runtime bases of a pack | `src/packs/<pack>/Umpire.<Pack>/` | First of its folder |
-| Rules of a pack | `src/packs/<pack>/Umpire.<Pack>.Rules/` | Keeps a dependency out |
-| Pack code for one host | `src/packs/<pack>/Umpire.<Pack>.<Host>/` | Installed separately |
-| Test bases of a pack | `src/packs/<pack>/Umpire.<Pack>.Testing/` | Installed separately |
 
 - If projects in two top folders of `src/` use the same code, ask the owner. The first case sets the rule.
 - When you add a project, add its row to `docs/map.md`: folder, reason, references and package. The first project makes the file.

@@ -14,7 +14,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 |---|---|
 | App | A .NET application that Umpire runs or checks |
 | Architecture | The rules for the structure of an app, written in C# |
-| Pack | The projects of one architecture, for example VSA |
+| Pack | The projects of one architecture implementation, for example VSA, in the architectures repository |
 | Rule book | The list of rules of one architecture |
 | Rule | Subject selectors and one descriptor |
 | Selector | A test on one element, for example a type |
@@ -23,7 +23,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Check | One run of all rules of an architecture on an app |
 | Tool | The `umpire` command-line tool: the one entry for each command |
 | Host | The platform that an app runs on, for example console or web |
-| Runtime | The code that an app runs: the core, the hosts and the pack bases |
+| Runtime | The code that an app runs: the core and the hosts |
 | Project | One `.csproj`, which makes one DLL and one package |
 | Library | Code with one job that more than one project uses |
-| Test app | A small app in `tests/` that a check test runs on, with its expected findings |
+| Test app | A small app in `tests/fixtures/`, with a test architecture and expected findings |
