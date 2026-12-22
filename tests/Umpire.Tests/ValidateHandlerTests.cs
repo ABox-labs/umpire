@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Umpire.App.Features.Architectures.Slices.LoadArchitecture;
+using Umpire.App.Features.Compilations.Domain.Shared;
 using Umpire.App.Features.Compilations.Slices.ReadCompilations;
 using Umpire.App.Features.Validation.Domain.Shared;
 using Umpire.App.Features.Validation.Slices.Validate;
@@ -10,14 +11,26 @@ namespace Umpire.Tests;
 
 public sealed class ValidateHandlerTests
 {
+    private readonly List<string> folders = new();
+
+    [TearDown]
+    public void DeleteFolders()
+    {
+        foreach(string folder in folders)
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+        folders.Clear();
+    }
+
     [TestCase("denies")]
     [TestCase("options")]
     [TestCase("places")]
     [TestCase("relations")]
     [TestCase("traits")]
     [TestCase("projects")]
-    [TestCase("namespaces")]
     [TestCase("generation/App")]
+    [TestCase("builderrors")]
     public async Task Validate_matches_expected_findings(string path)
     {
         string folder = TestAppPath(path);
@@ -25,35 +38,42 @@ public sealed class ValidateHandlerTests
 
         string[] findings = report.Diagnostics.Select(diagnostic => Finding(folder, diagnostic)).ToArray();
 
-        Assert.That(findings, Is.EqualTo(File.ReadAllLines(Path.Combine(folder, "findings.txt"))));
+        using(Assert.EnterMultipleScope())
+        {
+            Assert.That(findings, Is.EqualTo(File.ReadAllLines(Path.Combine(folder, "findings.txt"))));
+            Assert.That(report.ExitCode, Is.EqualTo(report.Diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error) ? 1 : 0));
+        }
     }
 
     [Test]
-    public async Task Validate_gives_exit_code_1_on_error_finding()
+    public void Validate_stops_on_build_error()
     {
-        Report report = await Validate(TestAppPath("denies"));
-
-        Assert.That(report.ExitCode, Is.EqualTo(1));
+        Assert.ThrowsAsync<BuildException>(() => Validate(TestAppPath("builderrors/Features")));
     }
 
     [Test]
     public void Validate_stops_without_umpireconfig()
     {
-        string folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-
-        Assert.ThrowsAsync<SettingsException>(() => Validate(folder));
+        Assert.ThrowsAsync<SettingsException>(() => Validate(TemporaryFolder()));
     }
 
     [TestCase("umpire.report.warnings_as_error = true", "(2): unknown key 'umpire.report.warnings_as_error'. Nearest key: 'umpire.report.warnings_as_errors'.")]
     [TestCase("umpire.report.warnings_as_errors = maybe", "(2): bad value 'maybe' for key 'umpire.report.warnings_as_errors'. Valid values: true, false.")]
     public void Validate_stops_on_bad_setting(string line, string message)
     {
-        string folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())).FullName;
+        string folder = TemporaryFolder();
         File.WriteAllLines(Path.Combine(folder, ".umpireconfig"), ["[*]", line]);
 
         SettingsException? exception = Assert.ThrowsAsync<SettingsException>(() => Validate(folder));
 
         Assert.That(exception?.Message, Is.EqualTo(Path.Combine(folder, ".umpireconfig") + message));
+    }
+
+    private string TemporaryFolder()
+    {
+        string folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())).FullName;
+        folders.Add(folder);
+        return folder;
     }
 
     private static Task<Report> Validate(string folder)

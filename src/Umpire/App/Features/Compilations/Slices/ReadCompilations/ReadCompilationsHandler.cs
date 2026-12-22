@@ -18,10 +18,9 @@ public sealed class ReadCompilationsHandler: RequestHandler<ReadCompilationsRequ
         List<ProjectCompilation> projectCompilations = new();
         foreach(string project in projectList.Read(request.Folder))
         {
-            CSharpCommandLineArguments arguments = await compilerArguments.ReadAsync(project, cancellationToken);
+            CSharpCommandLineArguments arguments = await compilerArguments.ReadAsync(project, request.BuildOptions, cancellationToken);
             CSharpCompilation compilation = compilationReader.Read(arguments);
-            CSharpCompilation generatedCompilation = sourceGeneration.Run(compilation, arguments);
-            projectCompilations.Add(new ProjectCompilation(generatedCompilation, generatedCompilation.SyntaxTrees.Except(compilation.SyntaxTrees).ToArray()));
+            projectCompilations.Add(sourceGeneration.Run(compilation, arguments));
         }
         return projectCompilations;
     }

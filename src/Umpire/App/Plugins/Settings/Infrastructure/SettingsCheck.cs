@@ -47,8 +47,9 @@ internal sealed class SettingsCheck
 
     private IEnumerable<KeyValuePair<string, SettingKey>> Keys(UmpireOptions umpireOptions)
     {
-        string section = umpireOptions.Section.Length == 0 ? prefix : prefix + Snake(umpireOptions.Section) + ".";
-        string path = umpireOptions.Section.Length == 0 ? string.Empty : umpireOptions.Section + ":";
+        bool root = umpireOptions.Section.Length == 0;
+        string section = root ? prefix : prefix + Snake(umpireOptions.Section) + ".";
+        string path = root ? string.Empty : umpireOptions.Section + ":";
         return umpireOptions.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(property => property.CanWrite)
             .Select(property => new KeyValuePair<string, SettingKey>(section + Snake(property.Name), new SettingKey(path + property.Name, Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType)));

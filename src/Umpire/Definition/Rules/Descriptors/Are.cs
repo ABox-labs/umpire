@@ -1,5 +1,5 @@
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Compilations.Domain;
+using Umpire.App.Features.Compilations.Domain.Shared;
 using Umpire.Definition.Placements;
 using Umpire.Definition.Traits;
 
@@ -17,7 +17,7 @@ public sealed record Are(Selector Subject, Trait<TypeContext> Trait): Descriptor
 
     internal override IEnumerable<Diagnostic> Check(ConceptMap conceptMap, TypeUses typeUses)
     {
-        foreach(INamedTypeSymbol namedTypeSymbol in Subject.Types(conceptMap).Where(namedTypeSymbol => !Trait.Fits(new TypeContext(namedTypeSymbol))))
+        foreach(INamedTypeSymbol namedTypeSymbol in conceptMap.Types().Where(namedTypeSymbol => Subject.Matches(namedTypeSymbol, conceptMap) && !Trait.Fits(new TypeContext(namedTypeSymbol))))
         {
             yield return Diagnostic.Create(diagnosticDescriptor, namedTypeSymbol.Locations[0], conceptMap.ConceptOf(namedTypeSymbol)!.Name, namedTypeSymbol.Name, Trait.Text);
         }

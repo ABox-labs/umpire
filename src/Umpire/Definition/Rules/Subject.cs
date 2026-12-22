@@ -29,9 +29,7 @@ public sealed class Subject
 
     public Target Denies<TConcept>() where TConcept : Concept
     {
-        Target target = new(new Selector(typeof(TConcept)));
-        ruleBook.Add(new Denies(selector, target));
-        return target;
+        return Relation<TConcept>(target => new Denies(selector, target));
     }
 
     public void Are(Trait<TypeContext> trait)
@@ -41,8 +39,13 @@ public sealed class Subject
 
     public Target Uses<TConcept>() where TConcept : Concept
     {
+        return Relation<TConcept>(target => new Uses(selector, target));
+    }
+
+    private Target Relation<TConcept>(Func<Target, RelationDescriptor> relationDescriptor) where TConcept : Concept
+    {
         Target target = new(new Selector(typeof(TConcept)));
-        ruleBook.Add(new Uses(selector, target));
+        ruleBook.Add(relationDescriptor(target));
         return target;
     }
 }
