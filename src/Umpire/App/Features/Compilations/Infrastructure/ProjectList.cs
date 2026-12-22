@@ -1,18 +1,14 @@
 namespace Umpire.App.Features.Compilations.Infrastructure;
 
-internal sealed class ProjectList(DotnetCli dotnetCli)
+internal sealed class ProjectList
 {
-    public async Task<IReadOnlyList<string>> ReadAsync(string path, CancellationToken cancellationToken)
+    private readonly string[] outputFolders = ["bin", "obj"];
+
+    public IReadOnlyList<string> Read(string folder)
     {
-        if(path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))
-        {
-            return [path];
-        }
-        string output = await dotnetCli.RunAsync(["sln", path, "list"], cancellationToken);
-        string folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
-        return output.Split('\n', StringSplitOptions.TrimEntries)
-            .Where(line => line.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))
-            .Select(line => Path.Combine(folder, line))
+        return Directory.EnumerateFiles(folder, "*.csproj", SearchOption.AllDirectories)
+            .Where(project => !Path.GetRelativePath(folder, project).Split(Path.DirectorySeparatorChar).Any(outputFolders.Contains))
+            .Order(StringComparer.Ordinal)
             .ToArray();
     }
 }

@@ -1,1 +1,1 @@
-Features/Cart.cs(3,21): UMP002 Feature type 'Cart' has a name that does not end with 'Feature'
+Features/Cart.cs(3,21): UMP002 Feature type 'Cart' has a name that does not end with 'Feature'. Fix: rename 'Cart' to end with 'Feature'.

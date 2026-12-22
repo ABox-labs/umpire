@@ -4,4 +4,4 @@ using Umpire.Definition.Architectures;
 
 namespace Umpire.App.Features.Architectures.Slices.LoadArchitecture;
 
-public sealed record LoadArchitectureRequest(IReadOnlyList<CSharpCompilation> Compilations): Request<Architecture>;
+public sealed record LoadArchitectureRequest(IReadOnlyList<CSharpCompilation> Compilations, string Architecture): Request<Architecture>;

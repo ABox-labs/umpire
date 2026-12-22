@@ -1,5 +1,5 @@
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Compilations.Domain;
+using Umpire.App.Features.Compilations.Domain.Shared;
 using Umpire.Definition.Placements;
 using Umpire.Definition.Traits;
 
@@ -10,7 +10,7 @@ public sealed record Are(Selector Subject, Trait<TypeContext> Trait): Descriptor
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP005",
         "Wrong trait",
-        "{0} type '{1}' does not fit {2}",
+        "{0} type '{1}' does not fit {2}. Fix: change '{1}' to fit {2}.",
         "Rules",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
