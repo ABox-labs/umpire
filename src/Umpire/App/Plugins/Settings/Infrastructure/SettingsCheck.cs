@@ -12,7 +12,7 @@ internal sealed class SettingsCheck(IReadOnlyDictionary<string, SettingKey> sett
             throw Exception(setting, $"unknown key '{setting.Key}'. Nearest key: '{new NearestKey(settingKeys.Keys).To(setting.Key)}'.");
         }
         TypeConverter typeConverter = TypeDescriptor.GetConverter(settingKey.Type);
-        if(!typeConverter.IsValid(setting.Value))
+        if(!IsValid(setting.Value, typeConverter))
         {
             throw Exception(setting, $"bad value '{setting.Value}' for key '{setting.Key}'. Valid values: {Values(settingKey.Type, typeConverter)}.");
         }
@@ -23,10 +23,20 @@ internal sealed class SettingsCheck(IReadOnlyDictionary<string, SettingKey> sett
         return new SettingsException($"{setting.File}({setting.Line}): {message}");
     }
 
-    private string Values(Type type, TypeConverter typeConverter)
+    private bool IsValid(string value, TypeConverter typeConverter)
     {
         return typeConverter.GetStandardValuesSupported()
-            ? string.Join(", ", typeConverter.GetStandardValues()!.Cast<object>().Select(value => value.ToString()!.ToLowerInvariant()))
-            : type.Name;
+            ? StandardValues(typeConverter).Contains(value, StringComparer.OrdinalIgnoreCase)
+            : typeConverter.IsValid(value);
+    }
+
+    private string Values(Type type, TypeConverter typeConverter)
+    {
+        return typeConverter.GetStandardValuesSupported() ? string.Join(", ", StandardValues(typeConverter)) : type.Name;
+    }
+
+    private IEnumerable<string> StandardValues(TypeConverter typeConverter)
+    {
+        return typeConverter.GetStandardValues()!.Cast<object>().Select(value => value.ToString()!.ToLowerInvariant());
     }
 }

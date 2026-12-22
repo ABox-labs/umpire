@@ -5,10 +5,8 @@ using Umpire.Definition.Placements;
 
 namespace Umpire.App.Features.Validation.Domain.Shared;
 
-internal sealed class ArchitectureCheck(Architecture architecture, string folder)
+internal sealed class ArchitectureCheck(Architecture architecture, ArchitectureOptions architectureOptions, string folder)
 {
-    private readonly ArchitectureOptions architectureOptions = architecture.Options();
-
     public IReadOnlyList<Diagnostic> Check(Solution solution, IReadOnlyList<Compilation> compilations)
     {
         ConceptMap conceptMap = new PlaceWalk(architectureOptions.PlacementStrategy, folder).Map(architecture.Placement(), solution, compilations);
