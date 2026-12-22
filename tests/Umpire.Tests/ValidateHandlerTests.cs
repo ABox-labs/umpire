@@ -11,6 +11,7 @@ public sealed class ValidateHandlerTests
 {
     [TestCase("denies")]
     [TestCase("options")]
+    [TestCase("places")]
     public async Task Validate_matches_expected_findings(string testApp)
     {
         string folder = TestAppFolder(testApp);

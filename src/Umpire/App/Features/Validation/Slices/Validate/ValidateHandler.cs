@@ -22,11 +22,12 @@ public sealed class ValidateHandler(ReadCompilationHandler readCompilationHandle
         ReportOptions reportOptions = umpireConfig.Get<ReportOptions>();
         ProjectCompilation projectCompilation = await readCompilationHandler.HandleAsync(new ReadCompilationRequest(command.Project), cancellationToken);
         Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(projectCompilation.Compilation), cancellationToken);
-        ConceptMap conceptMap = pathStrategy.Map(architecture.Placement(), projectCompilation);
+        Placement placement = architecture.Placement();
+        ConceptMap conceptMap = pathStrategy.Map(placement, projectCompilation);
         TypeUses typeUses = new(projectCompilation.Compilation);
-        Diagnostic[] diagnostics = architecture.RuleBook().Descriptors
+        Diagnostic[] diagnostics = architecture.RuleBook(placement).Descriptors
             .SelectMany(descriptor => descriptor.Check(conceptMap, typeUses))
-            .OrderBy(diagnostic => diagnostic.Location.SourceTree?.FilePath, StringComparer.Ordinal)
+            .OrderBy(diagnostic => diagnostic.Location.GetLineSpan().Path, StringComparer.Ordinal)
             .ThenBy(diagnostic => diagnostic.Location.SourceSpan.Start)
             .ToArray();
         return new Report(diagnostics, reportOptions);

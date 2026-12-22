@@ -1,0 +1,11 @@
+using Umpire.Definition.Concepts;
+
+namespace Places.Definition;
+
+public sealed class Handler: Concept
+{
+    protected override void Configure(ConceptOptions conceptOptions)
+    {
+        conceptOptions.Folder = "Handlers";
+    }
+}

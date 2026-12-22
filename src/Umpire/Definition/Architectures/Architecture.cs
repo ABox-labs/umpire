@@ -12,15 +12,12 @@ public abstract class Architecture
         return placement;
     }
 
-    public RuleBook RuleBook()
+    public RuleBook RuleBook(Placement placement)
     {
         RuleBook ruleBook = new();
-        foreach(Placement child in Placement().Children)
+        foreach(Descriptor descriptor in placement.Descriptors().Distinct())
         {
-            foreach(Descriptor descriptor in child.Concept!.Options().Descriptors(child.Concept.GetType()))
-            {
-                ruleBook.Add(descriptor);
-            }
+            ruleBook.Add(descriptor);
         }
         DefineRules(ruleBook);
         return ruleBook;

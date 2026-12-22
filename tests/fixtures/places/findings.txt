@@ -1,0 +1,3 @@
+Features(1,1): UMP003 Feature place does not fit Exclusive & Required
+Features/Billing/Handlers(1,1): UMP003 Handler place does not fit Required & One
+Features/Checkout/Requests(1,1): UMP003 Request place does not fit AtMost(1)
