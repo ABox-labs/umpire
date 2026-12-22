@@ -2,11 +2,11 @@ using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.CodeAnalysis.CSharp;
 
-namespace Umpire.App.Plugins.Compilations.Infrastructure;
+namespace Umpire.App.Features.Compilations.Infrastructure;
 
-internal static class CompilerArguments
+internal sealed class CompilerArguments
 {
-    public static async Task<CSharpCommandLineArguments> ReadAsync(string project, CancellationToken cancellationToken)
+    public async Task<CSharpCommandLineArguments> ReadAsync(string project, CancellationToken cancellationToken)
     {
         ProcessStartInfo processStartInfo = new("dotnet");
         processStartInfo.ArgumentList.Add("build");

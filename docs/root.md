@@ -56,12 +56,6 @@ Each file in the root folder has an entry in this document. A file with no entry
 - **Tradeoff:** A setting here applies to each project, also the test apps. A project that needs another value sets it in its own `.csproj`.
 - **Maintain:** Add only a setting that each project needs. Warnings are errors, and the build enforces the style rules of `.editorconfig`.
 
-### `Directory.Packages.props`
-
-- **Why:** NuGet reads it for central package management. Each package version is in this one file.
-- **Tradeoff:** A project cannot use another version of a package without `VersionOverride`.
-- **Maintain:** Add a package version in the PR that adds its first reference. Remove the version when no project references the package.
-
 ### `Umpire.slnx`
 
 - **Why:** `dotnet build` and `dotnet test` in the root use it. It lists the projects of `src/` and `tests/`.

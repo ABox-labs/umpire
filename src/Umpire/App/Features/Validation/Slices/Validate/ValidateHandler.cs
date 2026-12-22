@@ -1,24 +1,28 @@
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
+using Umpire.App.Features.Architectures.Slices.LoadArchitecture;
+using Umpire.App.Features.Compilations.Domain;
+using Umpire.App.Features.Compilations.Domain.Shared;
+using Umpire.App.Features.Compilations.Slices.ReadCompilation;
 using Umpire.App.Features.Validation.Domain.Shared;
-using Umpire.App.Features.Validation.Infrastructure;
-using Umpire.App.Plugins.Compilations.Infrastructure;
 using Umpire.App.Plugins.Messages;
 using Umpire.Definition.Architectures;
 using Umpire.Definition.Placements;
 
 namespace Umpire.App.Features.Validation.Slices.Validate;
 
-public sealed class ValidateHandler: CommandHandler<ValidateCommand, Report>
+public sealed class ValidateHandler(ReadCompilationHandler readCompilationHandler, LoadArchitectureHandler loadArchitectureHandler)
+    : CommandHandler<ValidateCommand, Report>
 {
+    private readonly PathStrategy pathStrategy = new();
+
     public override async Task<Report> HandleAsync(ValidateCommand command, CancellationToken cancellationToken)
     {
-        CSharpCommandLineArguments arguments = await CompilerArguments.ReadAsync(command.Project, cancellationToken);
-        CSharpCompilation compilation = CompilationReader.Read(arguments);
-        Architecture architecture = ArchitectureLoader.Load(compilation);
-        ConceptMap conceptMap = PathStrategy.Map(architecture.Placement(), compilation, arguments.BaseDirectory!);
+        ProjectCompilation projectCompilation = await readCompilationHandler.HandleAsync(new ReadCompilationRequest(command.Project), cancellationToken);
+        Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(projectCompilation.Compilation), cancellationToken);
+        ConceptMap conceptMap = pathStrategy.Map(architecture.Placement(), projectCompilation);
+        TypeUses typeUses = new(projectCompilation.Compilation);
         Diagnostic[] diagnostics = architecture.RuleBook().Descriptors
-            .SelectMany(descriptor => descriptor.Check(conceptMap, compilation))
+            .SelectMany(descriptor => descriptor.Check(conceptMap, typeUses))
             .OrderBy(diagnostic => diagnostic.Location.SourceTree?.FilePath, StringComparer.Ordinal)
             .ThenBy(diagnostic => diagnostic.Location.SourceSpan.Start)
             .ToArray();

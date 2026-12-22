@@ -1,6 +1,5 @@
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Umpire.App.Plugins.Compilations.Domain;
+using Umpire.App.Features.Compilations.Domain;
 using Umpire.Definition.Placements;
 
 namespace Umpire.Definition.Rules.Descriptors;
@@ -15,13 +14,16 @@ public sealed record Denies(Type Subject, Type Target): Descriptor(Subject)
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    internal override IEnumerable<Diagnostic> Check(ConceptMap conceptMap, CSharpCompilation compilation)
+    internal override IEnumerable<Diagnostic> Check(ConceptMap conceptMap, TypeUses typeUses)
     {
         foreach(INamedTypeSymbol namedTypeSymbol in conceptMap.TypesOf(Subject))
         {
-            foreach(Use use in UseWalk.Of(namedTypeSymbol, compilation).Where(use => conceptMap.ConceptOf(use.NamedTypeSymbol) == Target))
+            foreach(IGrouping<INamedTypeSymbol, Location> uses in typeUses.Of(namedTypeSymbol).Where(uses => conceptMap.ConceptOf(uses.Key) == Target))
             {
-                yield return Diagnostic.Create(diagnosticDescriptor, use.Location, Subject.Name, namedTypeSymbol.Name, Target.Name, use.NamedTypeSymbol.Name);
+                foreach(Location location in uses)
+                {
+                    yield return Diagnostic.Create(diagnosticDescriptor, location, Subject.Name, namedTypeSymbol.Name, Target.Name, uses.Key.Name);
+                }
             }
         }
     }

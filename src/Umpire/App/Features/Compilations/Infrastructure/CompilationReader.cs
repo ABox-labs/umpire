@@ -2,11 +2,11 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 
-namespace Umpire.App.Plugins.Compilations.Infrastructure;
+namespace Umpire.App.Features.Compilations.Infrastructure;
 
-internal static class CompilationReader
+internal sealed class CompilationReader
 {
-    public static CSharpCompilation Read(CSharpCommandLineArguments arguments)
+    public CSharpCompilation Read(CSharpCommandLineArguments arguments)
     {
         IEnumerable<SyntaxTree> syntaxTrees = arguments.SourceFiles.Select(file => Parse(file.Path, arguments.ParseOptions));
         IEnumerable<MetadataReference> references = arguments.MetadataReferences.Select(reference => MetadataReference.CreateFromFile(reference.Reference));

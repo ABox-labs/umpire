@@ -1,5 +1,7 @@
 using System.Reflection;
 using Microsoft.CodeAnalysis;
+using Umpire.App.Features.Architectures.Slices.LoadArchitecture;
+using Umpire.App.Features.Compilations.Slices.ReadCompilation;
 using Umpire.App.Features.Validation.Domain.Shared;
 using Umpire.App.Features.Validation.Slices.Validate;
 
@@ -29,7 +31,7 @@ public sealed class ValidateHandlerTests
 
     private static Task<Report> Validate()
     {
-        return new ValidateHandler().HandleAsync(new ValidateCommand(Path.Combine(deniesFolder, "Denies.csproj")), CancellationToken.None);
+        return new ValidateHandler(new ReadCompilationHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(Path.Combine(deniesFolder, "Denies.csproj")), CancellationToken.None);
     }
 
     private static string Finding(Diagnostic diagnostic)
