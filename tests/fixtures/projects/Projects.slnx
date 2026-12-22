@@ -1,5 +1,0 @@
-<Solution>
-  <Project Path="Definition/Definition.csproj" />
-  <Project Path="Features/Checkout/Checkout.csproj" />
-  <Project Path="Storage/Storage.csproj" />
-</Solution>

@@ -21,6 +21,6 @@ public sealed record AtMost(int Maximum): PlacementTrait
 
     public override Diagnostic Misfit(PlaceContext context)
     {
-        return Diagnostic.Create(diagnosticDescriptor, context.Location, context.Concept, context.Address, context.Count, Maximum);
+        return Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Address, context.Count, Maximum);
     }
 }
