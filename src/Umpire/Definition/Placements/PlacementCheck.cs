@@ -32,7 +32,7 @@ internal sealed class PlacementCheck(ConceptMap conceptMap)
         IEnumerable<Trait<PlaceContext>> misfits = placeContext.Placement.Trait?.Misfits(placeContext) ?? [];
         return misfits.Select(misfit => misfit is PlacementTrait placementTrait
             ? placementTrait.Misfit(placeContext)
-            : Diagnostic.Create(traitDescriptor, placeContext.Location, placeContext.Concept, placeContext.Address, misfit.Text));
+            : Diagnostic.Create(traitDescriptor, placeContext.Location, placeContext.ConceptName, placeContext.Address, misfit.Text));
     }
 
     private IEnumerable<Diagnostic> Names(PlaceContext placeContext)
@@ -42,6 +42,6 @@ internal sealed class PlacementCheck(ConceptMap conceptMap)
             ? []
             : placeContext.Types
                 .Where(namedTypeSymbol => !namedTypeSymbol.Name.EndsWith(suffix, StringComparison.Ordinal))
-                .Select(namedTypeSymbol => Diagnostic.Create(nameDescriptor, namedTypeSymbol.Locations[0], placeContext.Concept, namedTypeSymbol.Name, suffix));
+                .Select(namedTypeSymbol => Diagnostic.Create(nameDescriptor, namedTypeSymbol.Locations[0], placeContext.ConceptName, namedTypeSymbol.Name, suffix));
     }
 }

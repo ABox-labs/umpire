@@ -1,7 +1,6 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Umpire.App.Features.Architectures.Slices.LoadArchitecture;
-using Umpire.App.Features.Compilations.Domain;
 using Umpire.App.Features.Compilations.Domain.Shared;
 using Umpire.App.Features.Compilations.Slices.ReadCompilations;
 using Umpire.App.Features.Validation.Domain.Shared;
@@ -26,7 +25,7 @@ public sealed class ValidateHandler(ReadCompilationsHandler readCompilationsHand
         CSharpCompilation[] compilations = projectCompilations.Select(projectCompilation => projectCompilation.Compilation).ToArray();
         Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(compilations, architectureName), cancellationToken);
         ArchitectureOptions architectureOptions = architecture.Options();
-        ConceptMap conceptMap = new PlaceWalk(architectureOptions.PlacementStrategy).Map(architecture.Placement(), projectCompilations, folder);
+        ConceptMap conceptMap = new PlaceWalk(architectureOptions.PlacementStrategy, folder).Map(architecture.Placement(), projectCompilations);
         TypeUses typeUses = new(compilations);
         Diagnostic[] diagnostics = new PlacementCheck(conceptMap).Check()
             .Concat(architecture.RuleBook().Check(conceptMap, typeUses, architectureOptions.Relation))

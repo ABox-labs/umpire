@@ -15,7 +15,7 @@ if(args.Length is < 1 or > 2 || args[0] != "validate")
 Report report;
 try
 {
-    report = await new ValidateHandler(new ReadCompilationsHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(args.Length == 2 ? args[1] : Directory.GetCurrentDirectory()), CancellationToken.None);
+    report = await new ValidateHandler(new ReadCompilationsHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(args.Length == 2 ? args[1] : "."), CancellationToken.None);
 }
 catch(SettingsException exception)
 {

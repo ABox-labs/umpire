@@ -1,5 +1,5 @@
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Compilations.Domain;
+using Umpire.App.Features.Compilations.Domain.Shared;
 using Umpire.Definition.Placements;
 
 namespace Umpire.Definition.Rules;
