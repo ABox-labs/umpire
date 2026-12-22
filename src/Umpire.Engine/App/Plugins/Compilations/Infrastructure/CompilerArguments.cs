@@ -19,7 +19,7 @@ internal static class CompilerArguments
         using Process process = Process.Start(processStartInfo) ?? throw new InvalidOperationException("dotnet did not start.");
         string output = await process.StandardOutput.ReadToEndAsync(cancellationToken);
         await process.WaitForExitAsync(cancellationToken);
-        if (process.ExitCode != 0)
+        if(process.ExitCode != 0)
         {
             throw new InvalidOperationException(output);
         }

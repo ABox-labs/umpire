@@ -2,4 +2,4 @@ using Umpire.Definition.Concepts;
 
 namespace Denies.Definition;
 
-public sealed class Storage : Concept;
+public sealed class Storage: Concept;

@@ -16,9 +16,9 @@ internal static class DeniesCheck
 
     public static IEnumerable<Diagnostic> Run(Denies denies, ConceptMap conceptMap, CSharpCompilation compilation)
     {
-        foreach (INamedTypeSymbol namedTypeSymbol in conceptMap.TypesOf(denies.Subject))
+        foreach(INamedTypeSymbol namedTypeSymbol in conceptMap.TypesOf(denies.Subject))
         {
-            foreach (Use use in UseWalk.Of(namedTypeSymbol, compilation).Where(use => conceptMap.ConceptOf(use.NamedTypeSymbol) == denies.Target))
+            foreach(Use use in UseWalk.Of(namedTypeSymbol, compilation).Where(use => conceptMap.ConceptOf(use.NamedTypeSymbol) == denies.Target))
             {
                 yield return Diagnostic.Create(diagnosticDescriptor, use.Location, denies.Subject.Name, namedTypeSymbol.Name, denies.Target.Name, use.NamedTypeSymbol.Name);
             }

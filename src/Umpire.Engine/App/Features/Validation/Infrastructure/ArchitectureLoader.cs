@@ -12,7 +12,7 @@ internal static class ArchitectureLoader
     {
         using MemoryStream memoryStream = new MemoryStream();
         EmitResult emitResult = compilation.Emit(memoryStream);
-        if (!emitResult.Success)
+        if(!emitResult.Success)
         {
             throw new InvalidOperationException(string.Join(Environment.NewLine, emitResult.Diagnostics));
         }

@@ -4,7 +4,7 @@ using Umpire.Definition.Rules;
 
 namespace Denies.Definition;
 
-public sealed class DeniesArchitecture : Architecture
+public sealed class DeniesArchitecture: Architecture
 {
     protected override void DefinePlacement(Placement placement)
     {

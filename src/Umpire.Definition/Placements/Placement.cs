@@ -15,7 +15,10 @@ public sealed class Placement
         Type = type;
     }
 
-    public Type? Type { get; }
+    public Type? Type
+    {
+        get;
+    }
 
     public IReadOnlyList<Placement> Children => children;
 
