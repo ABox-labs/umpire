@@ -4,7 +4,7 @@ using Umpire.Definition.Placements;
 
 namespace Umpire.Definition.Rules.Descriptors;
 
-public sealed record Denies(Selector Subject, Target Target): Descriptor
+public sealed record Denies(Selector Subject, Target Target): RelationDescriptor(Subject, Target)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP001",
