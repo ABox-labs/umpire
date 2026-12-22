@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Umpire.Definition.Placements.Traits;
 
-public sealed record One: PlacementTrait
+public sealed record One(): PlacementTrait(diagnosticDescriptor)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP007",
@@ -17,8 +17,8 @@ public sealed record One: PlacementTrait
         return context.Count == 1;
     }
 
-    public override Diagnostic Misfit(PlaceContext context)
+    public override IReadOnlyList<object> Details(PlaceContext context)
     {
-        return Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Address, context.Count);
+        return [context.Count];
     }
 }

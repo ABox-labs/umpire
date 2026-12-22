@@ -1,4 +1,8 @@
+using Microsoft.CodeAnalysis;
 using Umpire.Definition.Concepts;
+using Umpire.Definition.Conditions;
+using Umpire.Definition.Rules;
+using Umpire.Definition.Rules.Traits;
 using Umpire.Definition.Traits;
 
 namespace Umpire.Definition.Placements;
@@ -12,12 +16,12 @@ public sealed class Placement
     {
     }
 
-    private Placement(Placement parent, Concept concept, bool group, Trait<PlaceContext>? trait)
+    private Placement(Placement parent, Concept concept, bool group, Condition<PlaceContext>? condition)
     {
         this.parent = parent;
         Concept = concept;
         Group = group;
-        Trait = trait;
+        Condition = condition;
     }
 
     public Concept? Concept
@@ -30,31 +34,47 @@ public sealed class Placement
         get;
     }
 
-    public Trait<PlaceContext>? Trait
+    public Condition<PlaceContext>? Condition
     {
         get;
     }
 
     public IReadOnlyList<Placement> Children => children;
 
-    public Placement Add<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
+    public Placement Add<TConcept>(Condition<PlaceContext>? condition = null) where TConcept : Concept, new()
     {
-        return Child(new TConcept(), false, trait);
+        return Child(new TConcept(), false, condition);
     }
 
-    public Placement AddGroup<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
+    public Placement AddGroup<TConcept>(Condition<PlaceContext>? condition = null) where TConcept : Concept, new()
     {
-        return Child(new TConcept(), true, trait);
+        return Child(new TConcept(), true, condition);
     }
 
-    public Placement And<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
+    public Placement And<TConcept>(Condition<PlaceContext>? condition = null) where TConcept : Concept, new()
     {
-        return parent!.Add<TConcept>(trait);
+        return parent!.Add<TConcept>(condition);
     }
 
-    private Placement Child(Concept concept, bool group, Trait<PlaceContext>? trait)
+    internal IEnumerable<Diagnostic> Check(PlaceContext placeContext)
     {
-        Placement child = new(this, concept, group, trait);
+        return Traits(placeContext).Concat(Names(placeContext));
+    }
+
+    private IEnumerable<Diagnostic> Traits(PlaceContext placeContext)
+    {
+        return Condition is null ? [] : new Requirement<PlaceContext>(Condition).Check(placeContext);
+    }
+
+    private IEnumerable<Diagnostic> Names(PlaceContext placeContext)
+    {
+        string? suffix = Concept!.Options().NameEndsWith;
+        return suffix is null ? [] : placeContext.TypeContexts.SelectMany(new Requirement<TypeContext>(new NameEndsWith(suffix)).Check);
+    }
+
+    private Placement Child(Concept concept, bool group, Condition<PlaceContext>? condition)
+    {
+        Placement child = new(this, concept, group, condition);
         children.Add(child);
         return child;
     }

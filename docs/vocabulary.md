@@ -19,6 +19,9 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Rule | Subject selectors and one descriptor |
 | Selector | A test on one element, for example a type |
 | Descriptor | The check of a rule, with its target selectors |
+| Condition | A test with a text. `&`, `\|` and `!` combine conditions |
+| Trait | A condition with its own finding code and message, for a type or a place |
+| Requirement | The check of one condition on one type or one place |
 | Finding | One broken rule: the rule, the type, the file and the line |
 | Check | One run of all rules of an architecture on an app |
 | Tool | The `umpire` command-line tool: the one entry for each command |

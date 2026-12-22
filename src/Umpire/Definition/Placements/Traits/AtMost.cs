@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Umpire.Definition.Placements.Traits;
 
-public sealed record AtMost(int Maximum): PlacementTrait
+public sealed record AtMost(int Maximum): PlacementTrait(diagnosticDescriptor)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP008",
@@ -19,8 +19,8 @@ public sealed record AtMost(int Maximum): PlacementTrait
         return context.Count <= Maximum;
     }
 
-    public override Diagnostic Misfit(PlaceContext context)
+    public override IReadOnlyList<object> Details(PlaceContext context)
     {
-        return Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Address, context.Count, Maximum);
+        return [context.Count, Maximum];
     }
 }

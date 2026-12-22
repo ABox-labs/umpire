@@ -26,9 +26,9 @@ public sealed class ValidateHandler(ReadSolutionHandler readSolutionHandler, Loa
         Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(compilations, architectureName), cancellationToken);
         ArchitectureOptions architectureOptions = architecture.Options();
         ConceptMap conceptMap = new PlaceWalk(architectureOptions.PlacementStrategy, folder).Map(architecture.Placement(), solution, compilations);
-        TypeUses typeUses = new(compilations);
-        Diagnostic[] diagnostics = new PlacementCheck(conceptMap).Check()
-            .Concat(architecture.RuleBook().Check(conceptMap, typeUses, architectureOptions.Relation))
+        TypeUses typeUses = new(compilations, conceptMap);
+        Diagnostic[] diagnostics = conceptMap.PlaceContexts.SelectMany(placeContext => placeContext.Placement.Check(placeContext))
+            .Concat(architecture.RuleBook().Check(conceptMap.TypeContexts, typeUses, architectureOptions.Relation))
             .OrderBy(diagnostic => diagnostic.Location.GetLineSpan().Path, StringComparer.Ordinal)
             .ThenBy(diagnostic => diagnostic.Location.SourceSpan.Start)
             .ToArray();

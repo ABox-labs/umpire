@@ -1,10 +1,9 @@
 using Microsoft.CodeAnalysis;
 using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.Definition.Placements;
 
 namespace Umpire.Definition.Rules;
 
-internal sealed class RelationCheck(ConceptMap conceptMap, TypeUses typeUses)
+internal sealed class RelationCheck(IReadOnlyList<Rule> rules)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP004",
@@ -14,24 +13,21 @@ internal sealed class RelationCheck(ConceptMap conceptMap, TypeUses typeUses)
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    public IEnumerable<Diagnostic> Check(IReadOnlyList<RelationDescriptor> relationDescriptors)
+    public IEnumerable<Diagnostic> Check(IReadOnlyList<TypeContext> typeContexts, TypeUses typeUses)
     {
-        foreach(INamedTypeSymbol namedTypeSymbol in conceptMap.Types())
-        {
-            Type concept = conceptMap.ConceptOf(namedTypeSymbol)!;
-            foreach(IGrouping<INamedTypeSymbol, Location> used in typeUses.Of(namedTypeSymbol).Where(used => Uncovered(namedTypeSymbol, concept, used.Key, relationDescriptors)))
-            {
-                foreach(Location location in used)
-                {
-                    yield return Diagnostic.Create(diagnosticDescriptor, location, concept.Name, namedTypeSymbol.Name, conceptMap.ConceptOf(used.Key)!.Name, used.Key.Name);
-                }
-            }
-        }
+        return typeContexts
+            .SelectMany(typeUses.Of)
+            .Where(IsUncovered)
+            .Select(Finding);
     }
 
-    private bool Uncovered(INamedTypeSymbol namedTypeSymbol, Type concept, INamedTypeSymbol used, IReadOnlyList<RelationDescriptor> relationDescriptors)
+    private bool IsUncovered(TypeUse typeUse)
     {
-        Type? usedConcept = conceptMap.ConceptOf(used);
-        return usedConcept is not null && usedConcept != concept && !relationDescriptors.Any(relationDescriptor => relationDescriptor.Covers(namedTypeSymbol, used, conceptMap));
+        return typeUse.Used.Place.Concept != typeUse.Subject.Place.Concept && !rules.Any(rule => rule.Covers(typeUse));
+    }
+
+    private Diagnostic Finding(TypeUse typeUse)
+    {
+        return Diagnostic.Create(diagnosticDescriptor, typeUse.Location, typeUse.Subject.ConceptName, typeUse.Subject.Name, typeUse.Used.ConceptName, typeUse.Used.Name);
     }
 }

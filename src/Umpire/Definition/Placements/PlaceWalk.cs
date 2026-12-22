@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using Umpire.Definition.Rules;
 
 namespace Umpire.Definition.Placements;
 
@@ -18,9 +19,8 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
                 addresses[namedTypeSymbol] = placementStrategy.Address(namedTypeSymbol, syntaxTree, folder);
             }
         }
-        INamedTypeSymbol[] namedTypeSymbols = addresses.Keys.ToArray();
-        Walk(new Place(placement, string.Empty, null), namedTypeSymbols);
-        return new ConceptMap(namedTypeSymbols, places, placeContexts);
+        Walk(new Place(placement, string.Empty, null), addresses.Keys.ToArray());
+        return new ConceptMap(places, placeContexts);
     }
 
     private void Walk(Place parent, INamedTypeSymbol[] namedTypeSymbols)
@@ -46,8 +46,8 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
             }
             INamedTypeSymbol[] own = inAddress.Where(namedTypeSymbol => places[namedTypeSymbol].Placement == child).ToArray();
             INamedTypeSymbol[] strangers = own.Where(namedTypeSymbol => !instanceAddresses.Contains(addresses[namedTypeSymbol])).ToArray();
-            INamedTypeSymbol[] types = own.Except(strangers, SymbolEqualityComparer.Default).Cast<INamedTypeSymbol>().ToArray();
-            placeContexts.Add(new PlaceContext(child, address, placementStrategy.Locate(address, folder), child.Group ? instanceAddresses.Length : types.Length, types, strangers));
+            TypeContext[] typeContexts = own.Except(strangers, SymbolEqualityComparer.Default).Cast<INamedTypeSymbol>().Select(namedTypeSymbol => new TypeContext(namedTypeSymbol, places[namedTypeSymbol])).ToArray();
+            placeContexts.Add(new PlaceContext(child, address, placementStrategy.Locate(address, folder), child.Group ? instanceAddresses.Length : typeContexts.Length, typeContexts, strangers));
         }
     }
 

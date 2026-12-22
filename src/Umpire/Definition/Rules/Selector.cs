@@ -1,4 +1,3 @@
-using Microsoft.CodeAnalysis;
 using Umpire.Definition.Placements;
 
 namespace Umpire.Definition.Rules;
@@ -7,37 +6,47 @@ public sealed class Selector
 {
     private readonly List<Type> concepts;
     private Type? under;
+    private Type? other;
 
     internal Selector(Type concept)
     {
         concepts = [concept];
     }
 
-    internal string Text => string.Join(" or ", concepts.Select(concept => concept.Name)) + (under is null ? "" : $" under {under.Name}");
+    internal string Text => string.Join(" or ", concepts.Select(concept => concept.Name)) + (under is null ? "" : $" under {under.Name}") + (other is null ? "" : $" in other {other.Name}");
 
     internal void Add(Type concept)
     {
         concepts.Add(concept);
     }
 
-    internal void Narrow(Type concept)
+    internal void Under(Type concept)
     {
         under = concept;
     }
 
-    internal bool Contains(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap)
+    internal void InOther(Type concept)
     {
-        return Fits(namedTypeSymbol, conceptMap, place => concepts.Any(concept => place.Of(concept) is not null));
+        other = concept;
     }
 
-    internal bool Matches(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap)
+    internal bool Contains(Place place)
     {
-        return Fits(namedTypeSymbol, conceptMap, place => concepts.Contains(place.Placement.Concept!.GetType()));
+        return concepts.Any(concept => place.Of(concept) is not null) && IsUnder(place);
     }
 
-    private bool Fits(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap, Func<Place, bool> concept)
+    internal bool Matches(Place place, Place subject)
     {
-        Place? place = conceptMap.PlaceOf(namedTypeSymbol);
-        return place is not null && concept(place) && (under is null || place.Of(under) is not null);
+        return concepts.Contains(place.Concept!) && IsUnder(place) && IsInOther(place, subject);
+    }
+
+    private bool IsUnder(Place place)
+    {
+        return under is null || place.Of(under) is not null;
+    }
+
+    private bool IsInOther(Place place, Place subject)
+    {
+        return other is null || (place.Of(other) is Place otherPlace && subject.Of(other) is Place subjectPlace && otherPlace.Address != subjectPlace.Address);
     }
 }
