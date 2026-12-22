@@ -1,2 +1,3 @@
 Feature/Checkout.cs(7,22): UMP001 Feature type 'Checkout' uses Storage type 'OrderStore', and Feature denies Storage
+Feature/Checkout.cs(7,50): UMP001 Feature type 'Checkout' uses Storage type 'OrderStore', and Feature denies Storage
 Feature/Checkout.cs(11,39): UMP001 Feature type 'Checkout' uses Storage type 'OrderStore', and Feature denies Storage
