@@ -14,8 +14,6 @@ namespace Umpire.App.Features.Validation.Slices.Validate;
 public sealed class ValidateHandler(ReadCompilationsHandler readCompilationsHandler, LoadArchitectureHandler loadArchitectureHandler)
     : CommandHandler<ValidateCommand, Report>
 {
-    private readonly PathStrategy pathStrategy = new();
-
     public override async Task<Report> HandleAsync(ValidateCommand command, CancellationToken cancellationToken)
     {
         string folder = Path.GetDirectoryName(Path.GetFullPath(command.Path))!;
@@ -24,7 +22,7 @@ public sealed class ValidateHandler(ReadCompilationsHandler readCompilationsHand
         IReadOnlyList<CSharpCompilation> compilations = await readCompilationsHandler.HandleAsync(new ReadCompilationsRequest(command.Path), cancellationToken);
         Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(compilations), cancellationToken);
         Placement placement = architecture.Placement();
-        ConceptMap conceptMap = pathStrategy.Map(placement, compilations, folder);
+        ConceptMap conceptMap = new PlaceWalk(architecture.Options().PlacementStrategy).Map(placement, compilations, folder);
         TypeUses typeUses = new(compilations);
         Diagnostic[] diagnostics = architecture.RuleBook(placement).Descriptors
             .SelectMany(descriptor => descriptor.Check(conceptMap, typeUses))

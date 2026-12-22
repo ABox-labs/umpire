@@ -15,6 +15,7 @@ public sealed class ValidateHandlerTests
     [TestCase("relations/Relations.csproj")]
     [TestCase("traits/Traits.csproj")]
     [TestCase("projects/Projects.slnx")]
+    [TestCase("namespaces/Namespaces.csproj")]
     public async Task Validate_matches_expected_findings(string path)
     {
         string fullPath = TestAppPath(path);
@@ -50,7 +51,7 @@ public sealed class ValidateHandlerTests
     private static string Finding(string folder, Diagnostic diagnostic)
     {
         FileLinePositionSpan span = diagnostic.Location.GetLineSpan();
-        string path = Path.GetRelativePath(folder, span.Path).Replace('\\', '/');
+        string path = Path.IsPathRooted(span.Path) ? Path.GetRelativePath(folder, span.Path).Replace('\\', '/') : span.Path;
         return $"{path}({span.StartLinePosition.Line + 1},{span.StartLinePosition.Character + 1}): {diagnostic.Id} {diagnostic.GetMessage()}";
     }
 
