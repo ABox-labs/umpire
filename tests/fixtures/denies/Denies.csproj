@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="../../../src/Umpire.Definition/Umpire.Definition.csproj" />
+    <ProjectReference Include="../../../src/Umpire/Umpire.csproj" />
   </ItemGroup>
 </Project>

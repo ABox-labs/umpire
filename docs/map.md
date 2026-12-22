@@ -4,7 +4,6 @@ This document lists the projects of this repository. Read it to find a project, 
 
 | Folder | Reason | References | Package |
 |---|---|---|---|
-| `src/Umpire.Definition/` | Installed separately | None | `Umpire.Definition` |
-| `src/Umpire.Engine/` | Keeps a dependency out: Roslyn | `Umpire.Definition` | `Umpire.Engine` |
-| `src/Umpire.Tool/` | Executable | `Umpire.Engine` | `Umpire.Tool`, the `umpire` tool |
-| `tests/Umpire.Engine.Tests/` | Tests of `Umpire.Engine` | `Umpire.Engine` | None |
+| `src/Umpire/` | Installed separately | None | `Umpire` |
+| `src/Umpire.Tool/` | Executable | `Umpire` | `Umpire.Tool`, the `umpire` tool |
+| `tests/Umpire.Tests/` | Tests of `Umpire` | `Umpire` | None |

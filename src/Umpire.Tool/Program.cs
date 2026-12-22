@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis;
-using Umpire.Engine.App.Features.Validation.Domain.Shared;
-using Umpire.Engine.App.Features.Validation.Slices.Validate;
+using Umpire.App.Features.Validation.Domain.Shared;
+using Umpire.App.Features.Validation.Slices.Validate;
 
 if(args.Length != 2 || args[0] != "validate")
 {
@@ -8,7 +8,7 @@ if(args.Length != 2 || args[0] != "validate")
     return 2;
 }
 
-Report report = await ValidateHandler.HandleAsync(new ValidateCommand(args[1]), CancellationToken.None);
+Report report = await new ValidateHandler().HandleAsync(new ValidateCommand(args[1]), CancellationToken.None);
 foreach(Diagnostic diagnostic in report.Diagnostics)
 {
     Console.WriteLine(diagnostic);

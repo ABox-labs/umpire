@@ -5,6 +5,6 @@
     <ToolCommandName>umpire</ToolCommandName>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../Umpire.Engine/Umpire.Engine.csproj" />
+    <ProjectReference Include="../Umpire/Umpire.csproj" />
   </ItemGroup>
 </Project>
