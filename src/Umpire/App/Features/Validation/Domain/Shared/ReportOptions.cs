@@ -8,4 +8,9 @@ public sealed class ReportOptions: UmpireOptions
     {
         get; set;
     }
+
+    public string? Sarif
+    {
+        get; set;
+    }
 }
