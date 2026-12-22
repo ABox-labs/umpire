@@ -1,22 +1,41 @@
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Umpire.Definition.Placements;
+using Umpire.Definition.Rules;
 
 namespace Umpire.App.Features.Compilations.Domain.Shared;
 
-internal sealed class TypeUses(IReadOnlyList<CSharpCompilation> compilations)
+internal sealed class TypeUses(IReadOnlyList<Compilation> compilations, ConceptMap conceptMap)
 {
-    public ILookup<INamedTypeSymbol, Location> Of(INamedTypeSymbol namedTypeSymbol)
+    private readonly Dictionary<INamedTypeSymbol, IReadOnlyList<TypeUse>> typeUses = new(SymbolEqualityComparer.Default);
+
+    public IReadOnlyList<TypeUse> Of(TypeContext subject)
     {
-        return namedTypeSymbol.DeclaringSyntaxReferences
-            .SelectMany(syntaxReference => syntaxReference.GetSyntax().DescendantNodes().OfType<SimpleNameSyntax>())
-            .Where(node => Used(node) is not null)
-            .ToLookup<SimpleNameSyntax, INamedTypeSymbol, Location>(node => Used(node)!, node => node.GetLocation(), SymbolEqualityComparer.Default);
+        if(!typeUses.TryGetValue(subject.NamedTypeSymbol, out IReadOnlyList<TypeUse>? uses))
+        {
+            uses = subject.NamedTypeSymbol.DeclaringSyntaxReferences.SelectMany(syntaxReference => Walk(subject, syntaxReference)).ToArray();
+            typeUses.Add(subject.NamedTypeSymbol, uses);
+        }
+        return uses;
     }
 
-    private INamedTypeSymbol? Used(SyntaxNode node)
+    private IEnumerable<TypeUse> Walk(TypeContext subject, SyntaxReference syntaxReference)
     {
-        CSharpCompilation compilation = compilations.First(compilation => compilation.ContainsSyntaxTree(node.SyntaxTree));
-        return (compilation.GetSemanticModel(node.SyntaxTree).GetSymbolInfo(node).Symbol as INamedTypeSymbol)?.OriginalDefinition;
+        SemanticModel semanticModel = compilations.First(compilation => compilation.ContainsSyntaxTree(syntaxReference.SyntaxTree)).GetSemanticModel(syntaxReference.SyntaxTree);
+        foreach(SimpleNameSyntax simpleNameSyntax in syntaxReference.GetSyntax().DescendantNodes().OfType<SimpleNameSyntax>())
+        {
+            if(semanticModel.GetSymbolInfo(simpleNameSyntax).Symbol is INamedTypeSymbol namedTypeSymbol && conceptMap.Of(Source(namedTypeSymbol.OriginalDefinition)) is TypeContext used)
+            {
+                yield return new TypeUse(subject, used, simpleNameSyntax.GetLocation());
+            }
+        }
+    }
+
+    private INamedTypeSymbol Source(INamedTypeSymbol namedTypeSymbol)
+    {
+        Compilation? compilation = compilations.FirstOrDefault(compilation => compilation.AssemblyName == namedTypeSymbol.ContainingAssembly?.Name);
+        return compilation is null || SymbolEqualityComparer.Default.Equals(compilation.Assembly, namedTypeSymbol.ContainingAssembly)
+            ? namedTypeSymbol
+            : DocumentationCommentId.GetFirstSymbolForDeclarationId(namedTypeSymbol.GetDocumentationCommentId()!, compilation) as INamedTypeSymbol ?? namedTypeSymbol;
     }
 }

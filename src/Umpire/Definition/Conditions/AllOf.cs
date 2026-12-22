@@ -1,0 +1,11 @@
+namespace Umpire.Definition.Conditions;
+
+public sealed record AllOf<T>(Condition<T> Left, Condition<T> Right): Condition<T>
+{
+    public override string Text => $"({Left.Text} & {Right.Text})";
+
+    public override bool Fits(T context)
+    {
+        return Left.Fits(context) && Right.Fits(context);
+    }
+}

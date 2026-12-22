@@ -5,9 +5,8 @@ namespace Umpire.Definition.Architectures;
 
 public abstract class Architecture
 {
-    public ArchitectureOptions Options()
+    public ArchitectureOptions Options(ArchitectureOptions architectureOptions)
     {
-        ArchitectureOptions architectureOptions = new();
         Configure(architectureOptions);
         return architectureOptions;
     }

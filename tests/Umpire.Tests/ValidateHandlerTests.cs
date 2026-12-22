@@ -2,7 +2,7 @@ using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Umpire.App.Features.Architectures.Slices.LoadArchitecture;
 using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.App.Features.Compilations.Slices.ReadCompilations;
+using Umpire.App.Features.Compilations.Slices.ReadSolution;
 using Umpire.App.Features.Validation.Domain.Shared;
 using Umpire.App.Features.Validation.Slices.Validate;
 using Umpire.App.Plugins.Settings.Domain.Shared;
@@ -29,6 +29,9 @@ public sealed class ValidateHandlerTests
     [TestCase("relations")]
     [TestCase("traits")]
     [TestCase("projects")]
+    [TestCase("settings")]
+    [TestCase("frameworks")]
+    [TestCase("concepts")]
     [TestCase("generation/App")]
     [TestCase("builderrors")]
     public async Task Validate_matches_expected_findings(string path)
@@ -59,6 +62,7 @@ public sealed class ValidateHandlerTests
 
     [TestCase("umpire.report.warnings_as_error = true", "(2): unknown key 'umpire.report.warnings_as_error'. Nearest key: 'umpire.report.warnings_as_errors'.")]
     [TestCase("umpire.report.warnings_as_errors = maybe", "(2): bad value 'maybe' for key 'umpire.report.warnings_as_errors'. Valid values: true, false.")]
+    [TestCase("umpire.architecture.relation = none", "(2): bad value 'none' for key 'umpire.architecture.relation'. Valid values: allowed, denied.")]
     public void Validate_stops_on_bad_setting(string line, string message)
     {
         string folder = TemporaryFolder();
@@ -78,7 +82,7 @@ public sealed class ValidateHandlerTests
 
     private static Task<Report> Validate(string folder)
     {
-        return new ValidateHandler(new ReadCompilationsHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(folder), CancellationToken.None);
+        return new ValidateHandler(new ReadSolutionHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(folder), CancellationToken.None);
     }
 
     private static string Finding(string folder, Diagnostic diagnostic)

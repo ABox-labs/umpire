@@ -1,12 +1,21 @@
-using Microsoft.CodeAnalysis;
-using Umpire.Definition.Placements;
+using Umpire.App.Features.Compilations.Domain.Shared;
 
 namespace Umpire.Definition.Rules;
 
-public abstract record RelationDescriptor(Selector Subject, Target Target): Descriptor
+public abstract class RelationDescriptor(Selector target): Descriptor
 {
-    internal bool Covers(INamedTypeSymbol namedTypeSymbol, INamedTypeSymbol used, ConceptMap conceptMap)
+    public Selector Target { get; } = target;
+
+    internal bool Covers(Rule rule, TypeUse typeUse)
     {
-        return Subject.Contains(namedTypeSymbol, conceptMap) && Target.Matches(namedTypeSymbol, used, conceptMap);
+        return rule.Subject.Contains(typeUse.Subject.Place) && Target.Matches(typeUse.Used.Place, typeUse.Subject.Place);
+    }
+
+    private protected IEnumerable<TypeUse> Covered(Rule rule, IReadOnlyList<TypeContext> typeContexts, TypeUses typeUses)
+    {
+        return typeContexts
+            .Where(typeContext => rule.Subject.Contains(typeContext.Place))
+            .SelectMany(typeUses.Of)
+            .Where(typeUse => Covers(rule, typeUse));
     }
 }

@@ -1,25 +1,18 @@
 using Microsoft.CodeAnalysis;
 using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.Definition.Placements;
+using Umpire.Definition.Conditions;
 using Umpire.Definition.Traits;
 
 namespace Umpire.Definition.Rules.Descriptors;
 
-public sealed record Are(Selector Subject, Trait<TypeContext> Trait): Descriptor
+public sealed class Are(Condition<TypeContext> condition): Descriptor
 {
-    private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
-        "UMP005",
-        "Wrong trait",
-        "{0} type '{1}' does not fit {2}. Fix: change '{1}' to fit {2}.",
-        "Rules",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+    private readonly Requirement<TypeContext> requirement = new(condition);
 
-    internal override IEnumerable<Diagnostic> Check(ConceptMap conceptMap, TypeUses typeUses)
+    internal override IEnumerable<Diagnostic> Check(Rule rule, IReadOnlyList<TypeContext> typeContexts, TypeUses typeUses)
     {
-        foreach(INamedTypeSymbol namedTypeSymbol in conceptMap.Types().Where(namedTypeSymbol => Subject.Matches(namedTypeSymbol, conceptMap) && !Trait.Fits(new TypeContext(namedTypeSymbol))))
-        {
-            yield return Diagnostic.Create(diagnosticDescriptor, namedTypeSymbol.Locations[0], conceptMap.ConceptOf(namedTypeSymbol)!.Name, namedTypeSymbol.Name, Trait.Text);
-        }
+        return typeContexts
+            .Where(typeContext => rule.Subject.Matches(typeContext.Place, typeContext.Place))
+            .SelectMany(requirement.Check);
     }
 }

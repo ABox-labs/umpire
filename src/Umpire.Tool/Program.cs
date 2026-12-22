@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis;
 using Umpire.App.Features.Architectures.Slices.LoadArchitecture;
 using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.App.Features.Compilations.Slices.ReadCompilations;
+using Umpire.App.Features.Compilations.Slices.ReadSolution;
 using Umpire.App.Features.Validation.Domain.Shared;
 using Umpire.App.Features.Validation.Slices.Validate;
 using Umpire.App.Plugins.Settings.Domain.Shared;
@@ -15,7 +15,7 @@ if(args.Length is < 1 or > 2 || args[0] != "validate")
 Report report;
 try
 {
-    report = await new ValidateHandler(new ReadCompilationsHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(args.Length == 2 ? args[1] : "."), CancellationToken.None);
+    report = await new ValidateHandler(new ReadSolutionHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(args.Length == 2 ? args[1] : "."), CancellationToken.None);
 }
 catch(SettingsException exception)
 {

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.Extensions.Configuration;
 using Umpire.App.Plugins.Settings.Domain.Shared;
@@ -26,15 +27,27 @@ public sealed class UmpireConfig(string folder)
 
     private IConfiguration Read()
     {
-        SettingsCheck settingsCheck = new(Prefix);
-        settingsCheck.Check(Paths().Reverse().SelectMany(Settings));
-        AnalyzerConfig[] files = Paths().Select(path => AnalyzerConfig.Parse(File.ReadAllText(path), path)).ToArray();
-        IEnumerable<KeyValuePair<string, string?>> values = AnalyzerConfigSet.Create(files)
-            .GetOptionsForSourcePath(Path.Combine(folder, FileName))
-            .AnalyzerOptions
-            .Where(pair => pair.Key.StartsWith(Prefix, StringComparison.Ordinal))
-            .Select(pair => new KeyValuePair<string, string?>(settingsCheck.Path(pair.Key), pair.Value));
+        IReadOnlyDictionary<string, SettingKey> settingKeys = new SettingKeys(Prefix).Read();
+        Check(settingKeys);
+        IEnumerable<KeyValuePair<string, string?>> values = Values()
+            .Where(value => value.Key.StartsWith(Prefix, StringComparison.Ordinal))
+            .Select(value => new KeyValuePair<string, string?>(settingKeys[value.Key].Path, value.Value));
         return new ConfigurationBuilder().AddInMemoryCollection(values).Build();
+    }
+
+    private void Check(IReadOnlyDictionary<string, SettingKey> settingKeys)
+    {
+        SettingsCheck settingsCheck = new(settingKeys);
+        foreach(Setting setting in Paths().Reverse().SelectMany(Settings))
+        {
+            settingsCheck.Check(setting);
+        }
+    }
+
+    private ImmutableDictionary<string, string> Values()
+    {
+        AnalyzerConfig[] files = Paths().Select(path => AnalyzerConfig.Parse(File.ReadAllText(path), path)).ToArray();
+        return AnalyzerConfigSet.Create(files).GetOptionsForSourcePath(Path.Combine(folder, FileName)).AnalyzerOptions;
     }
 
     private IEnumerable<Setting> Settings(string path)
