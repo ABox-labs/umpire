@@ -29,9 +29,22 @@ public sealed class ValidateHandlerTests
         Assert.That(report.ExitCode, Is.EqualTo(1));
     }
 
+    [Test]
+    public void Validate_stops_without_umpireconfig()
+    {
+        string project = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName(), "App.csproj");
+
+        Assert.ThrowsAsync<FileNotFoundException>(() => Validate(project));
+    }
+
     private static Task<Report> Validate()
     {
-        return new ValidateHandler(new ReadCompilationHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(Path.Combine(deniesFolder, "Denies.csproj")), CancellationToken.None);
+        return Validate(Path.Combine(deniesFolder, "Denies.csproj"));
+    }
+
+    private static Task<Report> Validate(string project)
+    {
+        return new ValidateHandler(new ReadCompilationHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(project), CancellationToken.None);
     }
 
     private static string Finding(Diagnostic diagnostic)

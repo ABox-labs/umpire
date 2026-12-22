@@ -10,7 +10,16 @@ if(args.Length != 2 || args[0] != "validate")
     return 2;
 }
 
-Report report = await new ValidateHandler(new ReadCompilationHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(args[1]), CancellationToken.None);
+Report report;
+try
+{
+    report = await new ValidateHandler(new ReadCompilationHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(args[1]), CancellationToken.None);
+}
+catch(FileNotFoundException exception)
+{
+    Console.Error.WriteLine(exception.Message);
+    return 2;
+}
 foreach(Diagnostic diagnostic in report.Diagnostics)
 {
     Console.WriteLine(diagnostic);

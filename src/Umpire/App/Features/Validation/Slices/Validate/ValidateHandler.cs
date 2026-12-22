@@ -5,6 +5,7 @@ using Umpire.App.Features.Compilations.Domain.Shared;
 using Umpire.App.Features.Compilations.Slices.ReadCompilation;
 using Umpire.App.Features.Validation.Domain.Shared;
 using Umpire.App.Plugins.Messages;
+using Umpire.App.Plugins.Settings.Infrastructure;
 using Umpire.Definition.Architectures;
 using Umpire.Definition.Placements;
 
@@ -17,6 +18,8 @@ public sealed class ValidateHandler(ReadCompilationHandler readCompilationHandle
 
     public override async Task<Report> HandleAsync(ValidateCommand command, CancellationToken cancellationToken)
     {
+        UmpireConfig umpireConfig = new(Path.GetDirectoryName(Path.GetFullPath(command.Project))!);
+        ReportOptions reportOptions = umpireConfig.Get<ReportOptions>();
         ProjectCompilation projectCompilation = await readCompilationHandler.HandleAsync(new ReadCompilationRequest(command.Project), cancellationToken);
         Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(projectCompilation.Compilation), cancellationToken);
         ConceptMap conceptMap = pathStrategy.Map(architecture.Placement(), projectCompilation);
@@ -26,6 +29,6 @@ public sealed class ValidateHandler(ReadCompilationHandler readCompilationHandle
             .OrderBy(diagnostic => diagnostic.Location.SourceTree?.FilePath, StringComparer.Ordinal)
             .ThenBy(diagnostic => diagnostic.Location.SourceSpan.Start)
             .ToArray();
-        return new Report(diagnostics);
+        return new Report(diagnostics, reportOptions);
     }
 }
