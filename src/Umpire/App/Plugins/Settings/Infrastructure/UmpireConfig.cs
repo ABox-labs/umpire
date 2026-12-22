@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.Extensions.Configuration;
 using Umpire.App.Plugins.Settings.Domain.Shared;
@@ -43,7 +44,7 @@ public sealed class UmpireConfig(string folder)
         }
     }
 
-    private IReadOnlyDictionary<string, string> Values()
+    private ImmutableDictionary<string, string> Values()
     {
         AnalyzerConfig[] files = Paths().Select(path => AnalyzerConfig.Parse(File.ReadAllText(path), path)).ToArray();
         return AnalyzerConfigSet.Create(files).GetOptionsForSourcePath(Path.Combine(folder, FileName)).AnalyzerOptions;
