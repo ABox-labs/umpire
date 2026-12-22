@@ -1,21 +1,43 @@
-using Umpire.Definition.Concepts;
-using Umpire.Definition.Rules.Descriptors;
+using Microsoft.CodeAnalysis;
+using Umpire.Definition.Placements;
 
 namespace Umpire.Definition.Rules;
 
 public sealed class Selector
 {
-    private readonly Type subject;
-    private readonly RuleBook ruleBook;
+    private readonly List<Type> concepts;
+    private Type? under;
 
-    internal Selector(Type subject, RuleBook ruleBook)
+    internal Selector(Type concept)
     {
-        this.subject = subject;
-        this.ruleBook = ruleBook;
+        concepts = [concept];
     }
 
-    public void Denies<TConcept>() where TConcept : Concept
+    internal string Text => string.Join(" or ", concepts.Select(concept => concept.Name)) + (under is null ? "" : $" under {under.Name}");
+
+    internal void Add(Type concept)
     {
-        ruleBook.Add(new Denies(subject, typeof(TConcept)));
+        concepts.Add(concept);
+    }
+
+    internal void Narrow(Type concept)
+    {
+        under = concept;
+    }
+
+    internal bool Contains(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap)
+    {
+        return Fits(namedTypeSymbol, conceptMap, place => concepts.Any(concept => place.Of(concept) is not null));
+    }
+
+    internal bool Matches(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap)
+    {
+        return Fits(namedTypeSymbol, conceptMap, place => concepts.Contains(place.Placement.Concept!.GetType()));
+    }
+
+    private bool Fits(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap, Func<Place, bool> concept)
+    {
+        Place? place = conceptMap.PlaceOf(namedTypeSymbol);
+        return place is not null && concept(place) && (under is null || place.Of(under) is not null);
     }
 }
