@@ -4,24 +4,24 @@ using Umpire.App.Features.Architectures.Slices.LoadArchitecture;
 using Umpire.App.Features.Compilations.Slices.ReadCompilations;
 using Umpire.App.Features.Validation.Domain.Shared;
 using Umpire.App.Features.Validation.Slices.Validate;
+using Umpire.App.Plugins.Settings.Domain.Shared;
 
 namespace Umpire.Tests;
 
 public sealed class ValidateHandlerTests
 {
-    [TestCase("denies/Denies.csproj")]
-    [TestCase("options/Options.csproj")]
-    [TestCase("places/Places.csproj")]
-    [TestCase("relations/Relations.csproj")]
-    [TestCase("traits/Traits.csproj")]
-    [TestCase("projects/Projects.slnx")]
-    [TestCase("namespaces/Namespaces.csproj")]
-    [TestCase("generation/App/App.csproj")]
+    [TestCase("denies")]
+    [TestCase("options")]
+    [TestCase("places")]
+    [TestCase("relations")]
+    [TestCase("traits")]
+    [TestCase("projects")]
+    [TestCase("namespaces")]
+    [TestCase("generation/App")]
     public async Task Validate_matches_expected_findings(string path)
     {
-        string fullPath = TestAppPath(path);
-        string folder = Path.GetDirectoryName(fullPath)!;
-        Report report = await Validate(fullPath);
+        string folder = TestAppPath(path);
+        Report report = await Validate(folder);
 
         string[] findings = report.Diagnostics.Select(diagnostic => Finding(folder, diagnostic)).ToArray();
 
@@ -31,7 +31,7 @@ public sealed class ValidateHandlerTests
     [Test]
     public async Task Validate_gives_exit_code_1_on_error_finding()
     {
-        Report report = await Validate(TestAppPath("denies/Denies.csproj"));
+        Report report = await Validate(TestAppPath("denies"));
 
         Assert.That(report.ExitCode, Is.EqualTo(1));
     }
@@ -39,14 +39,26 @@ public sealed class ValidateHandlerTests
     [Test]
     public void Validate_stops_without_umpireconfig()
     {
-        string project = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName(), "App.csproj");
+        string folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
 
-        Assert.ThrowsAsync<FileNotFoundException>(() => Validate(project));
+        Assert.ThrowsAsync<SettingsException>(() => Validate(folder));
     }
 
-    private static Task<Report> Validate(string project)
+    [TestCase("umpire.report.warnings_as_error = true", "(2): unknown key 'umpire.report.warnings_as_error'. Nearest key: 'umpire.report.warnings_as_errors'.")]
+    [TestCase("umpire.report.warnings_as_errors = maybe", "(2): bad value 'maybe' for key 'umpire.report.warnings_as_errors'. Valid values: true, false.")]
+    public void Validate_stops_on_bad_setting(string line, string message)
     {
-        return new ValidateHandler(new ReadCompilationsHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(project), CancellationToken.None);
+        string folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())).FullName;
+        File.WriteAllLines(Path.Combine(folder, ".umpireconfig"), ["[*]", line]);
+
+        SettingsException? exception = Assert.ThrowsAsync<SettingsException>(() => Validate(folder));
+
+        Assert.That(exception?.Message, Is.EqualTo(Path.Combine(folder, ".umpireconfig") + message));
+    }
+
+    private static Task<Report> Validate(string folder)
+    {
+        return new ValidateHandler(new ReadCompilationsHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(folder), CancellationToken.None);
     }
 
     private static string Finding(string folder, Diagnostic diagnostic)

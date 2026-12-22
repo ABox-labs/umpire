@@ -3,4 +3,4 @@ using Umpire.App.Plugins.Messages;
 
 namespace Umpire.App.Features.Compilations.Slices.ReadCompilations;
 
-public sealed record ReadCompilationsRequest(string Path): Request<IReadOnlyList<ProjectCompilation>>;
+public sealed record ReadCompilationsRequest(string Folder): Request<IReadOnlyList<ProjectCompilation>>;
