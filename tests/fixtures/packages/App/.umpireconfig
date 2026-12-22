@@ -1,0 +1,3 @@
+[*]
+umpire.architecture = PackageArchitecture
+umpire.report.warnings_as_errors = false

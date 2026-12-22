@@ -20,8 +20,23 @@ internal sealed class ArchitectureLoader(IReadOnlyList<Compilation> compilations
 
     private Assembly? Resolve(AssemblyLoadContext assemblyLoadContext, AssemblyName assemblyName)
     {
+        Assembly umpire = typeof(Architecture).Assembly;
+        if(assemblyName.Name == umpire.GetName().Name)
+        {
+            return umpire;
+        }
         Compilation? compilation = compilations.FirstOrDefault(compilation => compilation.AssemblyName == assemblyName.Name);
-        return compilation is null ? null : Load(assemblyLoadContext, compilation);
+        return compilation is null ? LoadPackage(assemblyLoadContext, assemblyName) : Load(assemblyLoadContext, compilation);
+    }
+
+    private Assembly? LoadPackage(AssemblyLoadContext assemblyLoadContext, AssemblyName assemblyName)
+    {
+        string? path = compilations
+            .SelectMany(compilation => compilation.References)
+            .OfType<PortableExecutableReference>()
+            .Select(portableExecutableReference => portableExecutableReference.FilePath)
+            .FirstOrDefault(filePath => Path.GetFileNameWithoutExtension(filePath) == assemblyName.Name);
+        return path is null ? null : assemblyLoadContext.LoadFromAssemblyPath(path);
     }
 
     private Assembly Load(AssemblyLoadContext assemblyLoadContext, Compilation compilation)

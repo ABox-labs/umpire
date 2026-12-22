@@ -34,6 +34,7 @@ public sealed class ValidateHandlerTests
     [TestCase("frameworks")]
     [TestCase("concepts")]
     [TestCase("generation/App")]
+    [TestCase("packages/App")]
     [TestCase("builderrors")]
     public async Task Validate_matches_expected_findings(string path)
     {
