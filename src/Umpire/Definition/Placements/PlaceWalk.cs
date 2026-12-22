@@ -1,37 +1,37 @@
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Compilations.Domain;
 using Umpire.App.Features.Compilations.Domain.Shared;
 
 namespace Umpire.Definition.Placements;
 
-internal sealed class PlaceWalk(IPlacementStrategy placementStrategy)
+internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string folder)
 {
-    public ConceptMap Map(Placement placement, IReadOnlyList<ProjectCompilation> projectCompilations, string folder)
+    private readonly Dictionary<INamedTypeSymbol, string> addresses = new(SymbolEqualityComparer.Default);
+    private readonly Dictionary<TypeKey, Place> places = new();
+    private readonly List<PlaceContext> placeContexts = new();
+
+    public ConceptMap Map(Placement placement, IReadOnlyList<ProjectCompilation> projectCompilations)
     {
         HashSet<SyntaxTree> generatedSyntaxTrees = projectCompilations.SelectMany(projectCompilation => projectCompilation.GeneratedSyntaxTrees).ToHashSet();
-        Dictionary<INamedTypeSymbol, string> addresses = new(SymbolEqualityComparer.Default);
-        foreach(INamedTypeSymbol namedTypeSymbol in projectCompilations.SelectMany(projectCompilation => projectCompilation.Compilation.GetSymbolsWithName(_ => true, SymbolFilter.Type)).OfType<INamedTypeSymbol>())
+        foreach(INamedTypeSymbol namedTypeSymbol in projectCompilations.SelectMany(projectCompilation => projectCompilation.Compilation.GetSymbolsWithName(_ => true, SymbolFilter.Type)).OfType<INamedTypeSymbol>().Where(namedTypeSymbol => namedTypeSymbol.ContainingType is null))
         {
             SyntaxTree? syntaxTree = namedTypeSymbol.Locations.Select(location => location.SourceTree).FirstOrDefault(tree => tree is not null && !generatedSyntaxTrees.Contains(tree));
             if(syntaxTree is not null)
             {
-                addresses[namedTypeSymbol] = placementStrategy.Address(namedTypeSymbol, syntaxTree);
+                addresses[namedTypeSymbol] = placementStrategy.Address(namedTypeSymbol, syntaxTree, folder);
             }
         }
         INamedTypeSymbol[] namedTypeSymbols = addresses.Keys.ToArray();
-        Dictionary<TypeKey, Place> places = new();
-        Dictionary<Placement, List<PlaceContext>> placeContexts = new();
-        Walk(new Place(placement, placementStrategy.Root(folder), null), namedTypeSymbols, addresses, places, placeContexts);
+        Walk(new Place(placement, string.Empty, null), namedTypeSymbols);
         return new ConceptMap(namedTypeSymbols, places, placeContexts);
     }
 
-    private void Walk(Place parent, INamedTypeSymbol[] namedTypeSymbols, Dictionary<INamedTypeSymbol, string> addresses, Dictionary<TypeKey, Place> places, Dictionary<Placement, List<PlaceContext>> placeContexts)
+    private void Walk(Place parent, INamedTypeSymbol[] namedTypeSymbols)
     {
         foreach(Placement child in parent.Placement.Children)
         {
-            string address = Combine(parent.Folder, placementStrategy.Segment(child.Concept!.Options()));
-            INamedTypeSymbol[] inAddress = In(address, namedTypeSymbols, addresses);
-            string[] instanceAddresses = child.Group ? Instances(address, inAddress, addresses) : [address];
+            string address = Combine(parent.Address, placementStrategy.Segment(child.Concept!.Options()));
+            INamedTypeSymbol[] inAddress = In(address, namedTypeSymbols);
+            string[] instanceAddresses = child.Group ? Instances(address, inAddress) : [address];
             foreach(INamedTypeSymbol namedTypeSymbol in inAddress)
             {
                 places[new TypeKey(namedTypeSymbol)] = new Place(child, address, parent);
@@ -39,23 +39,21 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy)
             foreach(string instanceAddress in instanceAddresses)
             {
                 Place place = new(child, instanceAddress, parent);
-                foreach(INamedTypeSymbol namedTypeSymbol in In(instanceAddress, inAddress, addresses))
+                INamedTypeSymbol[] inInstance = In(instanceAddress, inAddress);
+                foreach(INamedTypeSymbol namedTypeSymbol in inInstance)
                 {
                     places[new TypeKey(namedTypeSymbol)] = place;
                 }
-                Walk(place, inAddress, addresses, places, placeContexts);
+                Walk(place, inInstance);
             }
             INamedTypeSymbol[] own = inAddress.Where(namedTypeSymbol => places[new TypeKey(namedTypeSymbol)].Placement == child).ToArray();
             INamedTypeSymbol[] strangers = own.Where(namedTypeSymbol => !instanceAddresses.Contains(addresses[namedTypeSymbol])).ToArray();
-            PlaceContext placeContext = new(address, child.Group ? instanceAddresses.Length : own.Length, strangers);
-            if(!placeContexts.TryAdd(child, [placeContext]))
-            {
-                placeContexts[child].Add(placeContext);
-            }
+            INamedTypeSymbol[] types = own.Except(strangers, SymbolEqualityComparer.Default).Cast<INamedTypeSymbol>().ToArray();
+            placeContexts.Add(new PlaceContext(child, address, placementStrategy.Locate(address, folder), child.Group ? instanceAddresses.Length : types.Length, types, strangers));
         }
     }
 
-    private string[] Instances(string address, INamedTypeSymbol[] inAddress, Dictionary<INamedTypeSymbol, string> addresses)
+    private string[] Instances(string address, INamedTypeSymbol[] inAddress)
     {
         return inAddress
             .Select(namedTypeSymbol => addresses[namedTypeSymbol])
@@ -67,7 +65,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy)
             .ToArray();
     }
 
-    private INamedTypeSymbol[] In(string address, INamedTypeSymbol[] namedTypeSymbols, Dictionary<INamedTypeSymbol, string> addresses)
+    private INamedTypeSymbol[] In(string address, INamedTypeSymbol[] namedTypeSymbols)
     {
         return namedTypeSymbols
             .Where(namedTypeSymbol => addresses[namedTypeSymbol] == address || addresses[namedTypeSymbol].StartsWith(address + placementStrategy.Separator, StringComparison.Ordinal))

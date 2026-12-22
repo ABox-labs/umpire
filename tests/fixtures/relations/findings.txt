@@ -1,5 +1,9 @@
-Features/Billing/Storage/BillingStore.cs(5,35): UMP001 Storage type 'BillingStore' uses Contract type 'OrderContract', and Storage under Feature denies Contract
-Features/Checkout/Slices/Pay/PaySlice.cs(7,31): UMP001 Slice type 'PaySlice' uses Slice type 'InvoiceSlice', and Slice denies Slice in other Feature
-Features/Checkout/Slices/Pay/PaySlice.cs(7,58): UMP004 Slice type 'PaySlice' uses Contract type 'OrderContract', and Slice uses only Storage under Feature
-Features/Checkout/Slices/Pay/PaySlice.cs(7,87): UMP004 Slice type 'PaySlice' uses Storage type 'OrderStore', and Slice uses only Storage under Feature
-Storage/OrderStore.cs(6,62): UMP001 Storage type 'OrderStore' uses Slice type 'RefundSlice', and Storage denies Feature or Slice
+Features/Billing/Slices/Refund/RefundSlice.cs(5,34): UMP001 Slice type 'RefundSlice' uses Contract type 'OrderContract', and Feature denies Contract. Fix: remove the use of 'OrderContract' from 'RefundSlice'.
+Features/Billing/Slices/Refund/RefundSlice.cs(5,48): UMP001 Slice type 'RefundSlice' uses Contract type 'Line', and Feature denies Contract. Fix: remove the use of 'Line' from 'RefundSlice'.
+Features/Billing/Storage/BillingStore.cs(5,35): UMP001 Storage type 'BillingStore' uses Contract type 'OrderContract', and Storage under Feature denies Contract. Fix: remove the use of 'OrderContract' from 'BillingStore'.
+Features/Billing/Storage/BillingStore.cs(5,35): UMP001 Storage type 'BillingStore' uses Contract type 'OrderContract', and Feature denies Contract. Fix: remove the use of 'OrderContract' from 'BillingStore'.
+Features/Checkout/Slices/Pay/PaySlice.cs(7,31): UMP001 Slice type 'PaySlice' uses Slice type 'InvoiceSlice', and Slice denies Slice in other Feature. Fix: remove the use of 'InvoiceSlice' from 'PaySlice'.
+Features/Checkout/Slices/Pay/PaySlice.cs(7,58): UMP001 Slice type 'PaySlice' uses Contract type 'OrderContract', and Feature denies Contract. Fix: remove the use of 'OrderContract' from 'PaySlice'.
+Features/Checkout/Slices/Pay/PaySlice.cs(7,87): UMP004 Slice type 'PaySlice' uses Storage type 'OrderStore', and no rule covers it, and the relation default is Denied. Fix: add a Uses rule for Slice, or remove the use.
+Storage/OrderStore.cs(6,33): UMP004 Storage type 'OrderStore' uses Contract type 'OrderContract', and no rule covers it, and the relation default is Denied. Fix: add a Uses rule for Storage, or remove the use.
+Storage/OrderStore.cs(6,62): UMP001 Storage type 'OrderStore' uses Slice type 'RefundSlice', and Storage denies Feature or Slice. Fix: remove the use of 'RefundSlice' from 'OrderStore'.

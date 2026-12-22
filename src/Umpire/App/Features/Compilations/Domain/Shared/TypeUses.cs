@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Umpire.App.Features.Compilations.Domain;
+namespace Umpire.App.Features.Compilations.Domain.Shared;
 
 internal sealed class TypeUses(IReadOnlyList<CSharpCompilation> compilations)
 {

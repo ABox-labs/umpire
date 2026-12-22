@@ -13,7 +13,7 @@ internal sealed class CompilationReader
         return CSharpCompilation.Create(arguments.CompilationName, syntaxTrees, references, arguments.CompilationOptions);
     }
 
-    private static SyntaxTree Parse(string path, CSharpParseOptions parseOptions)
+    private SyntaxTree Parse(string path, CSharpParseOptions parseOptions)
     {
         using FileStream fileStream = File.OpenRead(path);
         return CSharpSyntaxTree.ParseText(SourceText.From(fileStream), parseOptions, path);
