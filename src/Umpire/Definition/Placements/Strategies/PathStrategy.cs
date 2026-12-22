@@ -6,21 +6,26 @@ namespace Umpire.Definition.Placements.Strategies;
 
 public sealed class PathStrategy: IPlacementStrategy
 {
-    public char Separator => Path.DirectorySeparatorChar;
+    public char Separator => '/';
 
     public string Address(INamedTypeSymbol namedTypeSymbol, SyntaxTree syntaxTree, string folder)
     {
         string address = Path.GetRelativePath(folder, Path.GetDirectoryName(syntaxTree.FilePath)!);
-        return address == "." ? string.Empty : address;
+        return address == "." ? string.Empty : Normalize(address);
     }
 
     public string Segment(ConceptOptions conceptOptions)
     {
-        return conceptOptions.Folder;
+        return Normalize(conceptOptions.Folder);
     }
 
     public Location Locate(string address, string folder)
     {
-        return Location.Create(Path.Combine(folder, address), new TextSpan(), new LinePositionSpan());
+        return Location.Create(Path.GetFullPath(address, folder), new TextSpan(), new LinePositionSpan());
+    }
+
+    private string Normalize(string path)
+    {
+        return path.Replace(Path.DirectorySeparatorChar, Separator);
     }
 }
