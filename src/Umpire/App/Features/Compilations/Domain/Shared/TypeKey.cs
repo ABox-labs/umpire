@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis;
 
-namespace Umpire.App.Features.Compilations.Domain;
+namespace Umpire.App.Features.Compilations.Domain.Shared;
 
 internal sealed record TypeKey(string Assembly, string Name)
 {

@@ -1,5 +1,5 @@
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Compilations.Domain;
+using Umpire.App.Features.Compilations.Domain.Shared;
 using Umpire.Definition.Architectures;
 using Umpire.Definition.Concepts;
 using Umpire.Definition.Placements;
@@ -13,8 +13,6 @@ public sealed class RuleBook
     internal RuleBook()
     {
     }
-
-    public IReadOnlyList<Descriptor> Descriptors => descriptors;
 
     public Subject For<TConcept>() where TConcept : Concept
     {

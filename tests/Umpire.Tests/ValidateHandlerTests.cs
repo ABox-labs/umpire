@@ -11,6 +11,18 @@ namespace Umpire.Tests;
 
 public sealed class ValidateHandlerTests
 {
+    private readonly List<string> folders = new();
+
+    [TearDown]
+    public void DeleteFolders()
+    {
+        foreach(string folder in folders)
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+        folders.Clear();
+    }
+
     [TestCase("denies")]
     [TestCase("options")]
     [TestCase("places")]
@@ -26,15 +38,11 @@ public sealed class ValidateHandlerTests
 
         string[] findings = report.Diagnostics.Select(diagnostic => Finding(folder, diagnostic)).ToArray();
 
-        Assert.That(findings, Is.EqualTo(File.ReadAllLines(Path.Combine(folder, "findings.txt"))));
-    }
-
-    [Test]
-    public async Task Validate_gives_exit_code_1_on_error_finding()
-    {
-        Report report = await Validate(TestAppPath("denies"));
-
-        Assert.That(report.ExitCode, Is.EqualTo(1));
+        using(Assert.EnterMultipleScope())
+        {
+            Assert.That(findings, Is.EqualTo(File.ReadAllLines(Path.Combine(folder, "findings.txt"))));
+            Assert.That(report.ExitCode, Is.EqualTo(report.Diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error) ? 1 : 0));
+        }
     }
 
     [Test]
@@ -46,21 +54,26 @@ public sealed class ValidateHandlerTests
     [Test]
     public void Validate_stops_without_umpireconfig()
     {
-        string folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-
-        Assert.ThrowsAsync<SettingsException>(() => Validate(folder));
+        Assert.ThrowsAsync<SettingsException>(() => Validate(TemporaryFolder()));
     }
 
     [TestCase("umpire.report.warnings_as_error = true", "(2): unknown key 'umpire.report.warnings_as_error'. Nearest key: 'umpire.report.warnings_as_errors'.")]
     [TestCase("umpire.report.warnings_as_errors = maybe", "(2): bad value 'maybe' for key 'umpire.report.warnings_as_errors'. Valid values: true, false.")]
     public void Validate_stops_on_bad_setting(string line, string message)
     {
-        string folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())).FullName;
+        string folder = TemporaryFolder();
         File.WriteAllLines(Path.Combine(folder, ".umpireconfig"), ["[*]", line]);
 
         SettingsException? exception = Assert.ThrowsAsync<SettingsException>(() => Validate(folder));
 
         Assert.That(exception?.Message, Is.EqualTo(Path.Combine(folder, ".umpireconfig") + message));
+    }
+
+    private string TemporaryFolder()
+    {
+        string folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())).FullName;
+        folders.Add(folder);
+        return folder;
     }
 
     private static Task<Report> Validate(string folder)

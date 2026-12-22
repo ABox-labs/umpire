@@ -6,54 +6,38 @@ namespace Umpire.Definition.Rules;
 public sealed class Selector
 {
     private readonly List<Type> concepts;
+    private Type? under;
 
     internal Selector(Type concept)
     {
         concepts = [concept];
     }
 
-    public IReadOnlyList<Type> Concepts => concepts;
-
-    public Type? Under
-    {
-        get; private set;
-    }
-
-    public string Text => string.Join(" or ", concepts.Select(concept => concept.Name)) + (Under is null ? "" : $" under {Under.Name}");
+    internal string Text => string.Join(" or ", concepts.Select(concept => concept.Name)) + (under is null ? "" : $" under {under.Name}");
 
     internal void Add(Type concept)
     {
         concepts.Add(concept);
     }
 
-    internal void Narrow(Type under)
+    internal void Narrow(Type concept)
     {
-        Under = under;
-    }
-
-    internal IEnumerable<INamedTypeSymbol> Types(ConceptMap conceptMap)
-    {
-        return conceptMap.Types().Where(namedTypeSymbol => Matches(namedTypeSymbol, conceptMap));
-    }
-
-    internal IEnumerable<INamedTypeSymbol> Contained(ConceptMap conceptMap)
-    {
-        return conceptMap.Types().Where(namedTypeSymbol => Contains(namedTypeSymbol, conceptMap));
+        under = concept;
     }
 
     internal bool Contains(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap)
     {
-        Place? place = conceptMap.PlaceOf(namedTypeSymbol);
-        return place is not null
-            && concepts.Any(concept => place.Of(concept) is not null)
-            && (Under is null || place.Of(Under) is not null);
+        return Fits(namedTypeSymbol, conceptMap, place => concepts.Any(concept => place.Of(concept) is not null));
     }
 
     internal bool Matches(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap)
     {
+        return Fits(namedTypeSymbol, conceptMap, place => concepts.Contains(place.Placement.Concept!.GetType()));
+    }
+
+    private bool Fits(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap, Func<Place, bool> concept)
+    {
         Place? place = conceptMap.PlaceOf(namedTypeSymbol);
-        return place is not null
-            && concepts.Contains(place.Placement.Concept!.GetType())
-            && (Under is null || place.Of(Under) is not null);
+        return place is not null && concept(place) && (under is null || place.Of(under) is not null);
     }
 }
