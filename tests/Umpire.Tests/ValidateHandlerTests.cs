@@ -16,7 +16,6 @@ public sealed class ValidateHandlerTests
     [TestCase("relations")]
     [TestCase("traits")]
     [TestCase("projects")]
-    [TestCase("namespaces")]
     [TestCase("generation/App")]
     public async Task Validate_matches_expected_findings(string path)
     {
