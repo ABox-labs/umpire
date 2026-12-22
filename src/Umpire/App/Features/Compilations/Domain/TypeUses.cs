@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Umpire.App.Features.Compilations.Domain;
 
-internal sealed class TypeUses(CSharpCompilation compilation)
+internal sealed class TypeUses(IReadOnlyList<CSharpCompilation> compilations)
 {
     public ILookup<INamedTypeSymbol, Location> Of(INamedTypeSymbol namedTypeSymbol)
     {
@@ -16,6 +16,7 @@ internal sealed class TypeUses(CSharpCompilation compilation)
 
     private INamedTypeSymbol? Used(SyntaxNode node)
     {
+        CSharpCompilation compilation = compilations.First(compilation => compilation.ContainsSyntaxTree(node.SyntaxTree));
         return (compilation.GetSemanticModel(node.SyntaxTree).GetSymbolInfo(node).Symbol as INamedTypeSymbol)?.OriginalDefinition;
     }
 }

@@ -1,8 +1,8 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Umpire.App.Features.Architectures.Slices.LoadArchitecture;
 using Umpire.App.Features.Compilations.Domain;
-using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.App.Features.Compilations.Slices.ReadCompilation;
+using Umpire.App.Features.Compilations.Slices.ReadCompilations;
 using Umpire.App.Features.Validation.Domain.Shared;
 using Umpire.App.Plugins.Messages;
 using Umpire.App.Plugins.Settings.Infrastructure;
@@ -11,20 +11,21 @@ using Umpire.Definition.Placements;
 
 namespace Umpire.App.Features.Validation.Slices.Validate;
 
-public sealed class ValidateHandler(ReadCompilationHandler readCompilationHandler, LoadArchitectureHandler loadArchitectureHandler)
+public sealed class ValidateHandler(ReadCompilationsHandler readCompilationsHandler, LoadArchitectureHandler loadArchitectureHandler)
     : CommandHandler<ValidateCommand, Report>
 {
     private readonly PathStrategy pathStrategy = new();
 
     public override async Task<Report> HandleAsync(ValidateCommand command, CancellationToken cancellationToken)
     {
-        UmpireConfig umpireConfig = new(Path.GetDirectoryName(Path.GetFullPath(command.Project))!);
+        string folder = Path.GetDirectoryName(Path.GetFullPath(command.Path))!;
+        UmpireConfig umpireConfig = new(folder);
         ReportOptions reportOptions = umpireConfig.Get<ReportOptions>();
-        ProjectCompilation projectCompilation = await readCompilationHandler.HandleAsync(new ReadCompilationRequest(command.Project), cancellationToken);
-        Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(projectCompilation.Compilation), cancellationToken);
+        IReadOnlyList<CSharpCompilation> compilations = await readCompilationsHandler.HandleAsync(new ReadCompilationsRequest(command.Path), cancellationToken);
+        Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(compilations), cancellationToken);
         Placement placement = architecture.Placement();
-        ConceptMap conceptMap = pathStrategy.Map(placement, projectCompilation);
-        TypeUses typeUses = new(projectCompilation.Compilation);
+        ConceptMap conceptMap = pathStrategy.Map(placement, compilations, folder);
+        TypeUses typeUses = new(compilations);
         Diagnostic[] diagnostics = architecture.RuleBook(placement).Descriptors
             .SelectMany(descriptor => descriptor.Check(conceptMap, typeUses))
             .OrderBy(diagnostic => diagnostic.Location.GetLineSpan().Path, StringComparer.Ordinal)

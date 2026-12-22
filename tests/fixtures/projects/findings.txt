@@ -1,0 +1,1 @@
+Features/Checkout/CheckoutFlow.cs(5,35): UMP001 Feature type 'CheckoutFlow' uses Storage type 'OrderStore', and Feature denies Storage

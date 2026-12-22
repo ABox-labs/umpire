@@ -1,23 +1,25 @@
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Compilations.Domain.Shared;
+using Microsoft.CodeAnalysis.CSharp;
+using Umpire.App.Features.Compilations.Domain;
 
 namespace Umpire.Definition.Placements;
 
 internal sealed class PathStrategy
 {
-    public ConceptMap Map(Placement placement, ProjectCompilation projectCompilation)
+    public ConceptMap Map(Placement placement, IReadOnlyList<CSharpCompilation> compilations, string folder)
     {
-        INamedTypeSymbol[] namedTypeSymbols = projectCompilation.Compilation.GetSymbolsWithName(_ => true, SymbolFilter.Type)
+        INamedTypeSymbol[] namedTypeSymbols = compilations
+            .SelectMany(compilation => compilation.GetSymbolsWithName(_ => true, SymbolFilter.Type))
             .OfType<INamedTypeSymbol>()
             .Where(namedTypeSymbol => namedTypeSymbol.Locations[0].IsInSource)
             .ToArray();
-        Dictionary<INamedTypeSymbol, Place> places = new(SymbolEqualityComparer.Default);
+        Dictionary<TypeKey, Place> places = new();
         Dictionary<Placement, List<PlaceContext>> placeContexts = new();
-        Walk(new Place(placement, projectCompilation.Folder, null), namedTypeSymbols, places, placeContexts);
-        return new ConceptMap(places, placeContexts);
+        Walk(new Place(placement, folder, null), namedTypeSymbols, places, placeContexts);
+        return new ConceptMap(namedTypeSymbols, places, placeContexts);
     }
 
-    private void Walk(Place parent, INamedTypeSymbol[] namedTypeSymbols, Dictionary<INamedTypeSymbol, Place> places, Dictionary<Placement, List<PlaceContext>> placeContexts)
+    private void Walk(Place parent, INamedTypeSymbol[] namedTypeSymbols, Dictionary<TypeKey, Place> places, Dictionary<Placement, List<PlaceContext>> placeContexts)
     {
         foreach(Placement child in parent.Placement.Children)
         {
@@ -26,18 +28,18 @@ internal sealed class PathStrategy
             string[] instanceFolders = child.Group ? Subfolders(folder, inFolder) : [folder];
             foreach(INamedTypeSymbol namedTypeSymbol in inFolder)
             {
-                places[namedTypeSymbol] = new Place(child, folder, parent);
+                places[new TypeKey(namedTypeSymbol)] = new Place(child, folder, parent);
             }
             foreach(string instanceFolder in instanceFolders)
             {
                 Place place = new(child, instanceFolder, parent);
                 foreach(INamedTypeSymbol namedTypeSymbol in In(instanceFolder, inFolder))
                 {
-                    places[namedTypeSymbol] = place;
+                    places[new TypeKey(namedTypeSymbol)] = place;
                 }
                 Walk(place, inFolder, places, placeContexts);
             }
-            INamedTypeSymbol[] own = inFolder.Where(namedTypeSymbol => places[namedTypeSymbol].Placement == child).ToArray();
+            INamedTypeSymbol[] own = inFolder.Where(namedTypeSymbol => places[new TypeKey(namedTypeSymbol)].Placement == child).ToArray();
             INamedTypeSymbol[] strangers = own.Where(namedTypeSymbol => !instanceFolders.Contains(Path.GetDirectoryName(File(namedTypeSymbol)))).ToArray();
             PlaceContext placeContext = new(folder, child.Group ? instanceFolders.Length : own.Length, strangers);
             if(!placeContexts.TryAdd(child, [placeContext]))
