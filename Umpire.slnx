@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Umpire.Definition/Umpire.Definition.csproj" />
+    <Project Path="src/Umpire.Engine/Umpire.Engine.csproj" />
+    <Project Path="src/Umpire.Tool/Umpire.Tool.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Umpire.Engine.Tests/Umpire.Engine.Tests.csproj" />
+  </Folder>
+</Solution>

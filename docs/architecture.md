@@ -34,6 +34,20 @@ scripts/              file-based C# scripts
 docs/                 the guides
 ```
 
+## Modules of `Umpire.Engine`
+
+`Umpire.Engine` uses VSA modules. A feature module holds one feature. A plugin module holds the plumbing that the features use.
+
+```
+App/
+  Features/<Feature>/   one module for each feature
+    Domain/             the logic of the feature
+    Domain/Shared/      the data that other modules read, for example a result
+    Infrastructure/     the access to processes, files and assemblies
+    Slices/<Slice>/     one command record and its handler
+  Plugins/<Plugin>/     plumbing, with the same folders as a feature
+```
+
 ## Where new code goes
 
 A project is one DLL and one package. Use the first row that fits the new code:
