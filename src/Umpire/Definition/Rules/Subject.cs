@@ -1,5 +1,6 @@
 using Umpire.Definition.Concepts;
 using Umpire.Definition.Rules.Descriptors;
+using Umpire.Definition.Traits;
 
 namespace Umpire.Definition.Rules;
 
@@ -31,6 +32,11 @@ public sealed class Subject
         Target target = new(new Selector(typeof(TConcept)));
         ruleBook.Add(new Denies(selector, target));
         return target;
+    }
+
+    public void Are(Trait<TypeContext> trait)
+    {
+        ruleBook.Add(new Are(selector, trait));
     }
 
     public Target Uses<TConcept>() where TConcept : Concept

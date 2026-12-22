@@ -13,6 +13,7 @@ public sealed class ValidateHandlerTests
     [TestCase("options")]
     [TestCase("places")]
     [TestCase("relations")]
+    [TestCase("traits")]
     public async Task Validate_matches_expected_findings(string testApp)
     {
         string folder = TestAppFolder(testApp);
