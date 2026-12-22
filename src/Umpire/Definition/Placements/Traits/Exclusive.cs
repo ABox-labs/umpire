@@ -19,6 +19,6 @@ public sealed record Exclusive: PlacementTrait
 
     public override Diagnostic Misfit(PlaceContext context)
     {
-        return Diagnostic.Create(diagnosticDescriptor, context.Location, context.Concept, context.Address, string.Join(", ", context.Strangers.Select(stranger => stranger.Name)));
+        return Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Address, string.Join(", ", context.Strangers.Select(stranger => stranger.Name)));
     }
 }

@@ -1,11 +1,11 @@
 using Umpire.Definition.Concepts;
 
-namespace Namespaces.Definition;
+namespace Definition;
 
-public sealed class Handler: Concept
+public sealed class Feature: Concept
 {
     protected override void Configure(ConceptOptions conceptOptions)
     {
-        conceptOptions.Namespace = "Handlers";
+        conceptOptions.Folder = "Features";
     }
 }
