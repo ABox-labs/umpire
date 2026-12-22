@@ -4,7 +4,7 @@ using Umpire.Definition.Placements;
 
 namespace Umpire.Definition.Rules.Descriptors;
 
-public sealed record EndsWith(Type Subject, string Suffix): Descriptor(Subject)
+public sealed record EndsWith(Type Subject, string Suffix): Descriptor
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP002",

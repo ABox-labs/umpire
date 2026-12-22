@@ -11,28 +11,33 @@ internal sealed class PathStrategy
             .OfType<INamedTypeSymbol>()
             .Where(namedTypeSymbol => namedTypeSymbol.Locations[0].IsInSource)
             .ToArray();
-        Dictionary<INamedTypeSymbol, Placement> owners = new(SymbolEqualityComparer.Default);
+        Dictionary<INamedTypeSymbol, Place> places = new(SymbolEqualityComparer.Default);
         Dictionary<Placement, List<PlaceContext>> placeContexts = new();
-        Walk(placement, projectCompilation.Folder, namedTypeSymbols, owners, placeContexts);
-        return new ConceptMap(owners, placeContexts);
+        Walk(new Place(placement, projectCompilation.Folder, null), namedTypeSymbols, places, placeContexts);
+        return new ConceptMap(places, placeContexts);
     }
 
-    private void Walk(Placement parent, string parentFolder, INamedTypeSymbol[] namedTypeSymbols, Dictionary<INamedTypeSymbol, Placement> owners, Dictionary<Placement, List<PlaceContext>> placeContexts)
+    private void Walk(Place parent, INamedTypeSymbol[] namedTypeSymbols, Dictionary<INamedTypeSymbol, Place> places, Dictionary<Placement, List<PlaceContext>> placeContexts)
     {
-        foreach(Placement child in parent.Children)
+        foreach(Placement child in parent.Placement.Children)
         {
-            string folder = Path.Combine(parentFolder, child.Concept!.Options().Folder);
-            INamedTypeSymbol[] inFolder = namedTypeSymbols.Where(namedTypeSymbol => File(namedTypeSymbol).StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.Ordinal)).ToArray();
+            string folder = Path.Combine(parent.Folder, child.Concept!.Options().Folder);
+            INamedTypeSymbol[] inFolder = In(folder, namedTypeSymbols);
             string[] instanceFolders = child.Group ? Subfolders(folder, inFolder) : [folder];
             foreach(INamedTypeSymbol namedTypeSymbol in inFolder)
             {
-                owners[namedTypeSymbol] = child;
+                places[namedTypeSymbol] = new Place(child, folder, parent);
             }
             foreach(string instanceFolder in instanceFolders)
             {
-                Walk(child, instanceFolder, inFolder, owners, placeContexts);
+                Place place = new(child, instanceFolder, parent);
+                foreach(INamedTypeSymbol namedTypeSymbol in In(instanceFolder, inFolder))
+                {
+                    places[namedTypeSymbol] = place;
+                }
+                Walk(place, inFolder, places, placeContexts);
             }
-            INamedTypeSymbol[] own = inFolder.Where(namedTypeSymbol => owners[namedTypeSymbol] == child).ToArray();
+            INamedTypeSymbol[] own = inFolder.Where(namedTypeSymbol => places[namedTypeSymbol].Placement == child).ToArray();
             INamedTypeSymbol[] strangers = own.Where(namedTypeSymbol => !instanceFolders.Contains(Path.GetDirectoryName(File(namedTypeSymbol)))).ToArray();
             PlaceContext placeContext = new(folder, child.Group ? instanceFolders.Length : own.Length, strangers);
             if(!placeContexts.TryAdd(child, [placeContext]))
@@ -51,6 +56,11 @@ internal sealed class PathStrategy
             .Distinct()
             .Order(StringComparer.Ordinal)
             .ToArray();
+    }
+
+    private INamedTypeSymbol[] In(string folder, INamedTypeSymbol[] namedTypeSymbols)
+    {
+        return namedTypeSymbols.Where(namedTypeSymbol => File(namedTypeSymbol).StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.Ordinal)).ToArray();
     }
 
     private string File(INamedTypeSymbol namedTypeSymbol)

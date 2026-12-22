@@ -5,7 +5,7 @@ using Umpire.Definition.Placements;
 
 namespace Umpire.Definition.Rules.Descriptors;
 
-public sealed record Fits(Type Subject, Placement Placement): Descriptor(Subject)
+public sealed record Fits(Type Subject, Placement Placement): Descriptor
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP003",

@@ -4,25 +4,25 @@ using Umpire.Definition.Placements;
 
 namespace Umpire.Definition.Rules.Descriptors;
 
-public sealed record Denies(Type Subject, Type Target): Descriptor(Subject)
+public sealed record Denies(Selector Subject, Target Target): Descriptor
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP001",
         "Denied use",
-        "{0} type '{1}' uses {2} type '{3}', and {0} denies {2}",
+        "{0} type '{1}' uses {2} type '{3}', and {4} denies {5}",
         "Rules",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
     internal override IEnumerable<Diagnostic> Check(ConceptMap conceptMap, TypeUses typeUses)
     {
-        foreach(INamedTypeSymbol namedTypeSymbol in conceptMap.TypesOf(Subject))
+        foreach(INamedTypeSymbol namedTypeSymbol in conceptMap.Types().Where(namedTypeSymbol => Subject.Matches(namedTypeSymbol, conceptMap)))
         {
-            foreach(IGrouping<INamedTypeSymbol, Location> uses in typeUses.Of(namedTypeSymbol).Where(uses => conceptMap.ConceptOf(uses.Key) == Target))
+            foreach(IGrouping<INamedTypeSymbol, Location> uses in typeUses.Of(namedTypeSymbol).Where(uses => Target.Matches(namedTypeSymbol, uses.Key, conceptMap)))
             {
                 foreach(Location location in uses)
                 {
-                    yield return Diagnostic.Create(diagnosticDescriptor, location, Subject.Name, namedTypeSymbol.Name, Target.Name, uses.Key.Name);
+                    yield return Diagnostic.Create(diagnosticDescriptor, location, conceptMap.ConceptOf(namedTypeSymbol)!.Name, namedTypeSymbol.Name, conceptMap.ConceptOf(uses.Key)!.Name, uses.Key.Name, Subject.Text, Target.Text);
                 }
             }
         }

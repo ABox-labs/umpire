@@ -12,9 +12,9 @@ public sealed class RuleBook
 
     public IReadOnlyList<Descriptor> Descriptors => descriptors;
 
-    public Selector For<TConcept>() where TConcept : Concept
+    public Subject For<TConcept>() where TConcept : Concept
     {
-        return new Selector(typeof(TConcept), this);
+        return new Subject(new Selector(typeof(TConcept)), this);
     }
 
     internal void Add(Descriptor descriptor)

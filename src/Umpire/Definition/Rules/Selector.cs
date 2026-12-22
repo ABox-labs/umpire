@@ -1,21 +1,41 @@
-using Umpire.Definition.Concepts;
-using Umpire.Definition.Rules.Descriptors;
+using Microsoft.CodeAnalysis;
+using Umpire.Definition.Placements;
 
 namespace Umpire.Definition.Rules;
 
 public sealed class Selector
 {
-    private readonly Type subject;
-    private readonly RuleBook ruleBook;
+    private readonly List<Type> concepts;
 
-    internal Selector(Type subject, RuleBook ruleBook)
+    internal Selector(Type concept)
     {
-        this.subject = subject;
-        this.ruleBook = ruleBook;
+        concepts = [concept];
     }
 
-    public void Denies<TConcept>() where TConcept : Concept
+    public IReadOnlyList<Type> Concepts => concepts;
+
+    public Type? Under
     {
-        ruleBook.Add(new Denies(subject, typeof(TConcept)));
+        get; private set;
+    }
+
+    public string Text => string.Join(" or ", concepts.Select(concept => concept.Name)) + (Under is null ? "" : $" under {Under.Name}");
+
+    internal void Add(Type concept)
+    {
+        concepts.Add(concept);
+    }
+
+    internal void Narrow(Type under)
+    {
+        Under = under;
+    }
+
+    internal bool Matches(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap)
+    {
+        Place? place = conceptMap.PlaceOf(namedTypeSymbol);
+        return place is not null
+            && concepts.Contains(place.Placement.Concept!.GetType())
+            && (Under is null || place.Of(Under) is not null);
     }
 }
