@@ -1,3 +1,4 @@
 [*]
 umpire.architecture = RelationsArchitecture
 umpire.report.warnings_as_errors = false
+umpire.architecture.relation = allowed

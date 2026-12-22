@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Reflection;
 using Umpire.App.Plugins.Settings.Domain.Shared;
 
@@ -17,7 +18,7 @@ internal sealed class SettingKeys(string prefix)
     private IEnumerable<SettingKey> Keys(UmpireOptions umpireOptions)
     {
         return umpireOptions.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(property => property.CanWrite)
+            .Where(property => property.CanWrite && TypeDescriptor.GetConverter(property.PropertyType).CanConvertFrom(typeof(string)))
             .Select(property => Key(umpireOptions.Section, property));
     }
 

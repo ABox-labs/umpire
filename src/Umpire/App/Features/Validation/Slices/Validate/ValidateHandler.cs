@@ -21,13 +21,14 @@ public sealed class ValidateHandler(ReadSolutionHandler readSolutionHandler, Loa
         Solution solution = await readSolutionHandler.HandleAsync(new ReadSolutionRequest(folder, umpireConfig.Get<BuildOptions>()), cancellationToken);
         Compilation[] compilations = await CompileAsync(solution, cancellationToken);
         Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(compilations, architectureName), cancellationToken);
-        IReadOnlyList<Diagnostic> diagnostics = new ArchitectureCheck(architecture, folder).Check(solution, compilations);
+        ArchitectureOptions architectureOptions = architecture.Options(umpireConfig.Get<ArchitectureOptions>());
+        IReadOnlyList<Diagnostic> diagnostics = new ArchitectureCheck(architecture, architectureOptions, folder).Check(solution, compilations);
         return new Report(diagnostics, umpireConfig.Get<ReportOptions>());
     }
 
     private string ArchitectureName(UmpireConfig umpireConfig)
     {
-        return umpireConfig.Get<RunOptions>().Architecture ?? throw new SettingsException("umpire.architecture is not set. Set it to the name of the architecture type.");
+        return umpireConfig.Get<CoreOptions>().Architecture ?? throw new SettingsException("umpire.architecture is not set. Set it to the name of the architecture type.");
     }
 
     private async Task<Compilation[]> CompileAsync(Solution solution, CancellationToken cancellationToken)

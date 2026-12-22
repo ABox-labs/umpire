@@ -29,6 +29,7 @@ public sealed class ValidateHandlerTests
     [TestCase("relations")]
     [TestCase("traits")]
     [TestCase("projects")]
+    [TestCase("settings")]
     [TestCase("frameworks")]
     [TestCase("concepts")]
     [TestCase("generation/App")]
@@ -61,6 +62,7 @@ public sealed class ValidateHandlerTests
 
     [TestCase("umpire.report.warnings_as_error = true", "(2): unknown key 'umpire.report.warnings_as_error'. Nearest key: 'umpire.report.warnings_as_errors'.")]
     [TestCase("umpire.report.warnings_as_errors = maybe", "(2): bad value 'maybe' for key 'umpire.report.warnings_as_errors'. Valid values: true, false.")]
+    [TestCase("umpire.architecture.relation = none", "(2): bad value 'none' for key 'umpire.architecture.relation'. Valid values: allowed, denied.")]
     public void Validate_stops_on_bad_setting(string line, string message)
     {
         string folder = TemporaryFolder();
