@@ -1,30 +1,60 @@
 using Umpire.Definition.Concepts;
+using Umpire.Definition.Traits;
 
 namespace Umpire.Definition.Placements;
 
 public sealed class Placement
 {
     private readonly List<Placement> children = new();
+    private readonly Placement? parent;
 
     internal Placement()
     {
     }
 
-    private Placement(Type type)
+    private Placement(Placement parent, Concept concept, bool group, Trait<PlaceContext>? trait)
     {
-        Type = type;
+        this.parent = parent;
+        Concept = concept;
+        Group = group;
+        Trait = trait;
     }
 
-    public Type? Type
+    public Concept? Concept
+    {
+        get;
+    }
+
+    public bool Group
+    {
+        get;
+    }
+
+    public Trait<PlaceContext>? Trait
     {
         get;
     }
 
     public IReadOnlyList<Placement> Children => children;
 
-    public Placement Add<TConcept>() where TConcept : Concept
+    public Placement Add<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
     {
-        Placement child = new(typeof(TConcept));
+        return Child(new TConcept(), false, trait);
+    }
+
+    public Placement AddGroup<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
+    {
+        return Child(new TConcept(), true, trait);
+    }
+
+    public Placement And<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
+    {
+        return parent!.Add<TConcept>(trait);
+    }
+
+    private Placement Child(Concept concept, bool group, Trait<PlaceContext>? trait)
+    {
+        Placement child = new(this, concept, group, trait);
         children.Add(child);
         return child;
     }
