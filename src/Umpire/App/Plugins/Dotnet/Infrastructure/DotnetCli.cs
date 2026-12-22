@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Umpire.App.Features.Compilations.Infrastructure;
+namespace Umpire.App.Plugins.Dotnet.Infrastructure;
 
 internal sealed class DotnetCli
 {

@@ -1,9 +1,8 @@
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Compilations.Domain.Shared;
 
 namespace Umpire.Definition.Placements;
 
-internal sealed class ConceptMap(IReadOnlyList<INamedTypeSymbol> namedTypeSymbols, Dictionary<TypeKey, Place> places, IReadOnlyList<PlaceContext> placeContexts)
+internal sealed class ConceptMap(IReadOnlyList<INamedTypeSymbol> namedTypeSymbols, Dictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts)
 {
     public Place? PlaceOf(INamedTypeSymbol namedTypeSymbol)
     {
@@ -12,7 +11,7 @@ internal sealed class ConceptMap(IReadOnlyList<INamedTypeSymbol> namedTypeSymbol
         {
             outer = outer.ContainingType;
         }
-        return places.GetValueOrDefault(new TypeKey(outer));
+        return places.GetValueOrDefault(outer.OriginalDefinition);
     }
 
     public Type? ConceptOf(INamedTypeSymbol namedTypeSymbol)

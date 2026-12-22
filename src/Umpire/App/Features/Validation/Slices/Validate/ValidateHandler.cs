@@ -1,8 +1,7 @@
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Umpire.App.Features.Architectures.Slices.LoadArchitecture;
 using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.App.Features.Compilations.Slices.ReadCompilations;
+using Umpire.App.Features.Compilations.Slices.ReadSolution;
 using Umpire.App.Features.Validation.Domain.Shared;
 using Umpire.App.Plugins.Messages;
 using Umpire.App.Plugins.Settings.Domain.Shared;
@@ -12,7 +11,7 @@ using Umpire.Definition.Placements;
 
 namespace Umpire.App.Features.Validation.Slices.Validate;
 
-public sealed class ValidateHandler(ReadCompilationsHandler readCompilationsHandler, LoadArchitectureHandler loadArchitectureHandler)
+public sealed class ValidateHandler(ReadSolutionHandler readSolutionHandler, LoadArchitectureHandler loadArchitectureHandler)
     : CommandHandler<ValidateCommand, Report>
 {
     public override async Task<Report> HandleAsync(ValidateCommand command, CancellationToken cancellationToken)
@@ -21,11 +20,12 @@ public sealed class ValidateHandler(ReadCompilationsHandler readCompilationsHand
         string folder = umpireConfig.Root();
         ReportOptions reportOptions = umpireConfig.Get<ReportOptions>();
         string architectureName = umpireConfig.Get<RunOptions>().Architecture ?? throw new SettingsException("umpire.architecture is not set. Set it to the name of the architecture type.");
-        IReadOnlyList<ProjectCompilation> projectCompilations = await readCompilationsHandler.HandleAsync(new ReadCompilationsRequest(folder, umpireConfig.Get<BuildOptions>()), cancellationToken);
-        CSharpCompilation[] compilations = projectCompilations.Select(projectCompilation => projectCompilation.Compilation).ToArray();
+        Solution solution = await readSolutionHandler.HandleAsync(new ReadSolutionRequest(folder, umpireConfig.Get<BuildOptions>()), cancellationToken);
+        Compilation?[] projectCompilations = await Task.WhenAll(solution.Projects.Select(project => project.GetCompilationAsync(cancellationToken)));
+        Compilation[] compilations = projectCompilations.OfType<Compilation>().ToArray();
         Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(compilations, architectureName), cancellationToken);
         ArchitectureOptions architectureOptions = architecture.Options();
-        ConceptMap conceptMap = new PlaceWalk(architectureOptions.PlacementStrategy, folder).Map(architecture.Placement(), projectCompilations);
+        ConceptMap conceptMap = new PlaceWalk(architectureOptions.PlacementStrategy, folder).Map(architecture.Placement(), solution, compilations);
         TypeUses typeUses = new(compilations);
         Diagnostic[] diagnostics = new PlacementCheck(conceptMap).Check()
             .Concat(architecture.RuleBook().Check(conceptMap, typeUses, architectureOptions.Relation))
