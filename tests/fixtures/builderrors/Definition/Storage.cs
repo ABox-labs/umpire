@@ -1,11 +1,11 @@
 using Umpire.Definition.Concepts;
 
-namespace Namespaces.Definition;
+namespace Definition;
 
 public sealed class Storage: Concept
 {
     protected override void Configure(ConceptOptions conceptOptions)
     {
-        conceptOptions.Namespace = "Storage";
+        conceptOptions.Folder = "Storage";
     }
 }

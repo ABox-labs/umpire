@@ -1,2 +1,0 @@
-(1,1): UMP006 Handler place 'Features.Billing.Handlers' has no Handler, and Handler is Required. Fix: add a Handler to 'Features.Billing.Handlers'.
-Code/PayHandler.cs(5,33): UMP001 Handler type 'PayHandler' uses Storage type 'OrderStore', and Handler under Feature denies Storage

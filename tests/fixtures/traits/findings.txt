@@ -1,2 +1,2 @@
-Handlers/BaseHandler.cs(3,23): UMP005 Handler type 'BaseHandler' does not fit !Abstract
-Requests/RefundRequest.cs(3,14): UMP005 Request type 'RefundRequest' does not fit Record & Sealed
+Handlers/BaseHandler.cs(3,23): UMP005 Handler type 'BaseHandler' does not fit !Abstract. Fix: change 'BaseHandler' to fit !Abstract.
+Requests/RefundRequest.cs(3,14): UMP005 Request type 'RefundRequest' does not fit Record & Sealed. Fix: change 'RefundRequest' to fit Record & Sealed.

@@ -19,6 +19,6 @@ public sealed record One: PlacementTrait
 
     public override Diagnostic Misfit(PlaceContext context)
     {
-        return Diagnostic.Create(diagnosticDescriptor, context.Location, context.Concept, context.Address, context.Count);
+        return Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Address, context.Count);
     }
 }
