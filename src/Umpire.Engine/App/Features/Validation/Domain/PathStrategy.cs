@@ -9,7 +9,7 @@ internal static class PathStrategy
 {
     public static ConceptMap Map(Placement placement, CSharpCompilation compilation, string folder)
     {
-        Dictionary<INamedTypeSymbol, Type> concepts = new Dictionary<INamedTypeSymbol, Type>(SymbolEqualityComparer.Default);
+        Dictionary<INamedTypeSymbol, Type> concepts = new(SymbolEqualityComparer.Default);
         foreach(Placement child in placement.Children)
         {
             Type concept = child.Type!;

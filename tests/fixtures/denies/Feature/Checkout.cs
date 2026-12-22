@@ -4,7 +4,7 @@ namespace Denies.Feature;
 
 public sealed class Checkout
 {
-    private readonly OrderStore orderStore = new OrderStore();
+    private readonly OrderStore orderStore = new();
 
     public int Count()
     {

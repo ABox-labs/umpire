@@ -2,15 +2,8 @@ using Microsoft.CodeAnalysis;
 
 namespace Umpire.Engine.App.Features.Validation.Domain;
 
-internal sealed class ConceptMap
+internal sealed class ConceptMap(Dictionary<INamedTypeSymbol, Type> concepts)
 {
-    private readonly Dictionary<INamedTypeSymbol, Type> concepts;
-
-    public ConceptMap(Dictionary<INamedTypeSymbol, Type> concepts)
-    {
-        this.concepts = concepts;
-    }
-
     public Type? ConceptOf(INamedTypeSymbol namedTypeSymbol)
     {
         return concepts.GetValueOrDefault(namedTypeSymbol);

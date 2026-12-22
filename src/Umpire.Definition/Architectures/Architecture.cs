@@ -7,14 +7,14 @@ public abstract class Architecture
 {
     public Placement Placement()
     {
-        Placement placement = new Placement();
+        Placement placement = new();
         DefinePlacement(placement);
         return placement;
     }
 
     public RuleBook RuleBook()
     {
-        RuleBook ruleBook = new RuleBook();
+        RuleBook ruleBook = new();
         DefineRules(ruleBook);
         return ruleBook;
     }

@@ -8,7 +8,7 @@ if(args.Length != 2 || args[0] != "validate")
     return 2;
 }
 
-Report report = await new ValidateHandler().HandleAsync(new ValidateCommand(args[1]), CancellationToken.None);
+Report report = await ValidateHandler.HandleAsync(new ValidateCommand(args[1]), CancellationToken.None);
 foreach(Diagnostic diagnostic in report.Diagnostics)
 {
     Console.WriteLine(diagnostic);

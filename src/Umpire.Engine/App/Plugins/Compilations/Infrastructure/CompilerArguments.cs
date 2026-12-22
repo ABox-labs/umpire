@@ -8,7 +8,7 @@ internal static class CompilerArguments
 {
     public static async Task<CSharpCommandLineArguments> ReadAsync(string project, CancellationToken cancellationToken)
     {
-        ProcessStartInfo processStartInfo = new ProcessStartInfo("dotnet");
+        ProcessStartInfo processStartInfo = new("dotnet");
         processStartInfo.ArgumentList.Add("build");
         processStartInfo.ArgumentList.Add(project);
         processStartInfo.ArgumentList.Add("-t:Build");

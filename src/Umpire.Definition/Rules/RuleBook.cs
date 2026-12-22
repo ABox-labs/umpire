@@ -4,7 +4,7 @@ namespace Umpire.Definition.Rules;
 
 public sealed class RuleBook
 {
-    private readonly List<Denies> denies = new List<Denies>();
+    private readonly List<Denies> denies = new();
 
     internal RuleBook()
     {

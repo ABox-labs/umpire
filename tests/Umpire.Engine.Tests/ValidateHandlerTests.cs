@@ -29,7 +29,7 @@ public sealed class ValidateHandlerTests
 
     private static Task<Report> Validate()
     {
-        return new ValidateHandler().HandleAsync(new ValidateCommand(Path.Combine(deniesFolder, "Denies.csproj")), CancellationToken.None);
+        return ValidateHandler.HandleAsync(new ValidateCommand(Path.Combine(deniesFolder, "Denies.csproj")), CancellationToken.None);
     }
 
     private static string Finding(Diagnostic diagnostic)

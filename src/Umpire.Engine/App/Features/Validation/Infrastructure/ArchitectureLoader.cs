@@ -10,7 +10,7 @@ internal static class ArchitectureLoader
 {
     public static Architecture Load(CSharpCompilation compilation)
     {
-        using MemoryStream memoryStream = new MemoryStream();
+        using MemoryStream memoryStream = new();
         EmitResult emitResult = compilation.Emit(memoryStream);
         if(!emitResult.Success)
         {

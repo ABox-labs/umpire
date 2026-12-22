@@ -8,9 +8,9 @@ using Umpire.Engine.App.Plugins.Compilations.Infrastructure;
 
 namespace Umpire.Engine.App.Features.Validation.Slices.Validate;
 
-public sealed class ValidateHandler
+public static class ValidateHandler
 {
-    public async Task<Report> HandleAsync(ValidateCommand command, CancellationToken cancellationToken)
+    public static async Task<Report> HandleAsync(ValidateCommand command, CancellationToken cancellationToken)
     {
         CSharpCommandLineArguments arguments = await CompilerArguments.ReadAsync(command.Project, cancellationToken);
         CSharpCompilation compilation = CompilationReader.Read(arguments);

@@ -6,7 +6,7 @@ namespace Umpire.Engine.App.Features.Validation.Domain;
 
 internal static class DeniesCheck
 {
-    private static readonly DiagnosticDescriptor diagnosticDescriptor = new DiagnosticDescriptor(
+    private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP001",
         "Denied use",
         "{0} type '{1}' uses {2} type '{3}', and {0} denies {2}",

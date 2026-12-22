@@ -4,7 +4,7 @@ namespace Umpire.Definition.Placements;
 
 public sealed class Placement
 {
-    private readonly List<Placement> children = new List<Placement>();
+    private readonly List<Placement> children = new();
 
     internal Placement()
     {
@@ -24,7 +24,7 @@ public sealed class Placement
 
     public Placement Add<TConcept>() where TConcept : Concept
     {
-        Placement child = new Placement(typeof(TConcept));
+        Placement child = new(typeof(TConcept));
         children.Add(child);
         return child;
     }
