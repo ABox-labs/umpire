@@ -9,22 +9,22 @@ namespace Umpire.Tests;
 
 public sealed class ValidateHandlerTests
 {
-    private static readonly string deniesFolder = Path.GetFullPath(Path.Combine(FixturesFolder(), "denies"));
-
-    [Test]
-    public async Task Validate_matches_expected_findings()
+    [TestCase("denies")]
+    [TestCase("options")]
+    public async Task Validate_matches_expected_findings(string testApp)
     {
-        Report report = await Validate();
+        string folder = TestAppFolder(testApp);
+        Report report = await Validate(Directory.GetFiles(folder, "*.csproj").Single());
 
-        string[] findings = report.Diagnostics.Select(Finding).ToArray();
+        string[] findings = report.Diagnostics.Select(diagnostic => Finding(folder, diagnostic)).ToArray();
 
-        Assert.That(findings, Is.EqualTo(File.ReadAllLines(Path.Combine(deniesFolder, "findings.txt"))));
+        Assert.That(findings, Is.EqualTo(File.ReadAllLines(Path.Combine(folder, "findings.txt"))));
     }
 
     [Test]
     public async Task Validate_gives_exit_code_1_on_error_finding()
     {
-        Report report = await Validate();
+        Report report = await Validate(Path.Combine(TestAppFolder("denies"), "Denies.csproj"));
 
         Assert.That(report.ExitCode, Is.EqualTo(1));
     }
@@ -37,25 +37,21 @@ public sealed class ValidateHandlerTests
         Assert.ThrowsAsync<FileNotFoundException>(() => Validate(project));
     }
 
-    private static Task<Report> Validate()
-    {
-        return Validate(Path.Combine(deniesFolder, "Denies.csproj"));
-    }
-
     private static Task<Report> Validate(string project)
     {
         return new ValidateHandler(new ReadCompilationHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(project), CancellationToken.None);
     }
 
-    private static string Finding(Diagnostic diagnostic)
+    private static string Finding(string folder, Diagnostic diagnostic)
     {
         FileLinePositionSpan span = diagnostic.Location.GetLineSpan();
-        string path = Path.GetRelativePath(deniesFolder, span.Path).Replace('\\', '/');
+        string path = Path.GetRelativePath(folder, span.Path).Replace('\\', '/');
         return $"{path}({span.StartLinePosition.Line + 1},{span.StartLinePosition.Character + 1}): {diagnostic.Id} {diagnostic.GetMessage()}";
     }
 
-    private static string FixturesFolder()
+    private static string TestAppFolder(string testApp)
     {
-        return typeof(ValidateHandlerTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(attribute => attribute.Key == "Fixtures").Value!;
+        string fixtures = typeof(ValidateHandlerTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(attribute => attribute.Key == "Fixtures").Value!;
+        return Path.GetFullPath(Path.Combine(fixtures, testApp));
     }
 }

@@ -10,21 +10,21 @@ public sealed class Placement
     {
     }
 
-    private Placement(Type type)
+    private Placement(Concept concept)
     {
-        Type = type;
+        Concept = concept;
     }
 
-    public Type? Type
+    public Concept? Concept
     {
         get;
     }
 
     public IReadOnlyList<Placement> Children => children;
 
-    public Placement Add<TConcept>() where TConcept : Concept
+    public Placement Add<TConcept>() where TConcept : Concept, new()
     {
-        Placement child = new(typeof(TConcept));
+        Placement child = new(new TConcept());
         children.Add(child);
         return child;
     }
