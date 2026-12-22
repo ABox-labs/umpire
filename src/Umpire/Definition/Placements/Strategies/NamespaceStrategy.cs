@@ -12,7 +12,7 @@ public sealed class NamespaceStrategy: IPlacementStrategy
         return string.Empty;
     }
 
-    string IPlacementStrategy.Address(INamedTypeSymbol namedTypeSymbol)
+    string IPlacementStrategy.Address(INamedTypeSymbol namedTypeSymbol, SyntaxTree syntaxTree)
     {
         string name = namedTypeSymbol.ContainingNamespace.ToDisplayString();
         string root = namedTypeSymbol.ContainingAssembly.Name;

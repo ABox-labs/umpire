@@ -2,6 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Umpire.App.Features.Architectures.Slices.LoadArchitecture;
 using Umpire.App.Features.Compilations.Domain;
+using Umpire.App.Features.Compilations.Domain.Shared;
 using Umpire.App.Features.Compilations.Slices.ReadCompilations;
 using Umpire.App.Features.Validation.Domain.Shared;
 using Umpire.App.Plugins.Messages;
@@ -19,10 +20,11 @@ public sealed class ValidateHandler(ReadCompilationsHandler readCompilationsHand
         string folder = Path.GetDirectoryName(Path.GetFullPath(command.Path))!;
         UmpireConfig umpireConfig = new(folder);
         ReportOptions reportOptions = umpireConfig.Get<ReportOptions>();
-        IReadOnlyList<CSharpCompilation> compilations = await readCompilationsHandler.HandleAsync(new ReadCompilationsRequest(command.Path), cancellationToken);
+        IReadOnlyList<ProjectCompilation> projectCompilations = await readCompilationsHandler.HandleAsync(new ReadCompilationsRequest(command.Path), cancellationToken);
+        CSharpCompilation[] compilations = projectCompilations.Select(projectCompilation => projectCompilation.Compilation).ToArray();
         Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(compilations), cancellationToken);
         Placement placement = architecture.Placement();
-        ConceptMap conceptMap = new PlaceWalk(architecture.Options().PlacementStrategy).Map(placement, compilations, folder);
+        ConceptMap conceptMap = new PlaceWalk(architecture.Options().PlacementStrategy).Map(placement, projectCompilations, folder);
         TypeUses typeUses = new(compilations);
         Diagnostic[] diagnostics = architecture.RuleBook(placement).Descriptors
             .SelectMany(descriptor => descriptor.Check(conceptMap, typeUses))

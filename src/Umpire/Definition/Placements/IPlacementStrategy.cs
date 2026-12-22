@@ -12,7 +12,7 @@ public interface IPlacementStrategy
 
     internal string Root(string folder);
 
-    internal string Address(INamedTypeSymbol namedTypeSymbol);
+    internal string Address(INamedTypeSymbol namedTypeSymbol, SyntaxTree syntaxTree);
 
     internal string Segment(ConceptOptions conceptOptions);
 }

@@ -1,0 +1,2 @@
+Generator/Generator.CheckoutGenerator/Checkout.g.cs(5,24): UMP001 Feature type 'Checkout' uses Storage type 'OrderStore', and Feature denies Storage
+Generator/Generator.CheckoutGenerator/Checkout.g.cs(5,73): UMP001 Feature type 'Checkout' uses Storage type 'OrderStore', and Feature denies Storage

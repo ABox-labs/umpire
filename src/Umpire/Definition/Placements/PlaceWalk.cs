@@ -1,19 +1,24 @@
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Umpire.App.Features.Compilations.Domain;
+using Umpire.App.Features.Compilations.Domain.Shared;
 
 namespace Umpire.Definition.Placements;
 
 internal sealed class PlaceWalk(IPlacementStrategy placementStrategy)
 {
-    public ConceptMap Map(Placement placement, IReadOnlyList<CSharpCompilation> compilations, string folder)
+    public ConceptMap Map(Placement placement, IReadOnlyList<ProjectCompilation> projectCompilations, string folder)
     {
-        INamedTypeSymbol[] namedTypeSymbols = compilations
-            .SelectMany(compilation => compilation.GetSymbolsWithName(_ => true, SymbolFilter.Type))
-            .OfType<INamedTypeSymbol>()
-            .Where(namedTypeSymbol => namedTypeSymbol.Locations[0].IsInSource)
-            .ToArray();
-        Dictionary<INamedTypeSymbol, string> addresses = namedTypeSymbols.ToDictionary<INamedTypeSymbol, INamedTypeSymbol, string>(namedTypeSymbol => namedTypeSymbol, placementStrategy.Address, SymbolEqualityComparer.Default);
+        HashSet<SyntaxTree> generatedSyntaxTrees = projectCompilations.SelectMany(projectCompilation => projectCompilation.GeneratedSyntaxTrees).ToHashSet();
+        Dictionary<INamedTypeSymbol, string> addresses = new(SymbolEqualityComparer.Default);
+        foreach(INamedTypeSymbol namedTypeSymbol in projectCompilations.SelectMany(projectCompilation => projectCompilation.Compilation.GetSymbolsWithName(_ => true, SymbolFilter.Type)).OfType<INamedTypeSymbol>())
+        {
+            SyntaxTree? syntaxTree = namedTypeSymbol.Locations.Select(location => location.SourceTree).FirstOrDefault(tree => tree is not null && !generatedSyntaxTrees.Contains(tree));
+            if(syntaxTree is not null)
+            {
+                addresses[namedTypeSymbol] = placementStrategy.Address(namedTypeSymbol, syntaxTree);
+            }
+        }
+        INamedTypeSymbol[] namedTypeSymbols = addresses.Keys.ToArray();
         Dictionary<TypeKey, Place> places = new();
         Dictionary<Placement, List<PlaceContext>> placeContexts = new();
         Walk(new Place(placement, placementStrategy.Root(folder), null), namedTypeSymbols, addresses, places, placeContexts);

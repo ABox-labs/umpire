@@ -16,6 +16,7 @@ public sealed class ValidateHandlerTests
     [TestCase("traits/Traits.csproj")]
     [TestCase("projects/Projects.slnx")]
     [TestCase("namespaces/Namespaces.csproj")]
+    [TestCase("generation/App/App.csproj")]
     public async Task Validate_matches_expected_findings(string path)
     {
         string fullPath = TestAppPath(path);

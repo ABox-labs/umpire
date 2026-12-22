@@ -12,9 +12,9 @@ public sealed class PathStrategy: IPlacementStrategy
         return folder;
     }
 
-    string IPlacementStrategy.Address(INamedTypeSymbol namedTypeSymbol)
+    string IPlacementStrategy.Address(INamedTypeSymbol namedTypeSymbol, SyntaxTree syntaxTree)
     {
-        return Path.GetDirectoryName(namedTypeSymbol.Locations[0].SourceTree!.FilePath)!;
+        return Path.GetDirectoryName(syntaxTree.FilePath)!;
     }
 
     string IPlacementStrategy.Segment(ConceptOptions conceptOptions)
