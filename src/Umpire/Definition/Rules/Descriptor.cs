@@ -6,5 +6,8 @@ namespace Umpire.Definition.Rules;
 
 public abstract record Descriptor
 {
-    internal abstract IEnumerable<Diagnostic> Check(ConceptMap conceptMap, TypeUses typeUses);
+    internal virtual IEnumerable<Diagnostic> Check(ConceptMap conceptMap, TypeUses typeUses)
+    {
+        return [];
+    }
 }

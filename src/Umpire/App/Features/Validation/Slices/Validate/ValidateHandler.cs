@@ -9,6 +9,8 @@ using Umpire.App.Plugins.Messages;
 using Umpire.App.Plugins.Settings.Infrastructure;
 using Umpire.Definition.Architectures;
 using Umpire.Definition.Placements;
+using Umpire.Definition.Rules;
+using Umpire.Definition.Rules.Descriptors;
 
 namespace Umpire.App.Features.Validation.Slices.Validate;
 
@@ -23,11 +25,14 @@ public sealed class ValidateHandler(ReadCompilationsHandler readCompilationsHand
         IReadOnlyList<ProjectCompilation> projectCompilations = await readCompilationsHandler.HandleAsync(new ReadCompilationsRequest(command.Path), cancellationToken);
         CSharpCompilation[] compilations = projectCompilations.Select(projectCompilation => projectCompilation.Compilation).ToArray();
         Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(compilations), cancellationToken);
-        Placement placement = architecture.Placement();
-        ConceptMap conceptMap = new PlaceWalk(architecture.Options().PlacementStrategy).Map(placement, projectCompilations, folder);
+        ArchitectureOptions architectureOptions = architecture.Options();
+        RuleBook ruleBook = architecture.RuleBook();
+        ConceptMap conceptMap = new PlaceWalk(architectureOptions.PlacementStrategy).Map(architecture.Placement(), projectCompilations, folder);
         TypeUses typeUses = new(compilations);
+        IEnumerable<Diagnostic> relations = architectureOptions.Relation == Relation.Denied ? new RelationCheck(conceptMap, typeUses).Check(ruleBook.Descriptors.OfType<Uses>().ToArray()) : [];
         Diagnostic[] diagnostics = new PlacementCheck(conceptMap).Check()
-            .Concat(architecture.RuleBook().Descriptors.SelectMany(descriptor => descriptor.Check(conceptMap, typeUses)))
+            .Concat(ruleBook.Descriptors.SelectMany(descriptor => descriptor.Check(conceptMap, typeUses)))
+            .Concat(relations)
             .OrderBy(diagnostic => diagnostic.Location.GetLineSpan().Path, StringComparer.Ordinal)
             .ThenBy(diagnostic => diagnostic.Location.SourceSpan.Start)
             .ToArray();

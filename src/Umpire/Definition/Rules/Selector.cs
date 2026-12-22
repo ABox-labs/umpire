@@ -31,6 +31,16 @@ public sealed class Selector
         Under = under;
     }
 
+    internal IEnumerable<INamedTypeSymbol> Types(ConceptMap conceptMap)
+    {
+        return conceptMap.Types().Where(namedTypeSymbol => Matches(namedTypeSymbol, conceptMap));
+    }
+
+    internal IEnumerable<INamedTypeSymbol> Contained(ConceptMap conceptMap)
+    {
+        return conceptMap.Types().Where(namedTypeSymbol => Contains(namedTypeSymbol, conceptMap));
+    }
+
     internal bool Contains(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap)
     {
         Place? place = conceptMap.PlaceOf(namedTypeSymbol);
