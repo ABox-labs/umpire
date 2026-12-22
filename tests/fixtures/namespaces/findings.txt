@@ -1,2 +1,0 @@
-Code/PayHandler.cs(5,33): UMP001 Handler type 'PayHandler' uses Storage type 'OrderStore', and Handler under Feature denies Storage
-Features.Billing.Handlers(1,1): UMP003 Handler place does not fit Required

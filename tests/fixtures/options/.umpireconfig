@@ -1,2 +1,3 @@
 [*]
+umpire.architecture = OptionsArchitecture
 umpire.report.warnings_as_errors = false

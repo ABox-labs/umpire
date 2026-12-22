@@ -5,14 +5,14 @@ namespace Umpire.Definition.Placements;
 
 public interface IPlacementStrategy
 {
-    internal char Separator
+    char Separator
     {
         get;
     }
 
-    internal string Root(string folder);
+    string Address(INamedTypeSymbol namedTypeSymbol, SyntaxTree syntaxTree, string folder);
 
-    internal string Address(INamedTypeSymbol namedTypeSymbol);
+    string Segment(ConceptOptions conceptOptions);
 
-    internal string Segment(ConceptOptions conceptOptions);
+    Location Locate(string address, string folder);
 }
