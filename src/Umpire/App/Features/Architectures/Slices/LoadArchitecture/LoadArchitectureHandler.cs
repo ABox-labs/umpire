@@ -33,8 +33,15 @@ public sealed class LoadArchitectureHandler: RequestHandler<LoadArchitectureRequ
         }
         memoryStream.Position = 0;
         Assembly assembly = new AssemblyLoadContext(compilation.AssemblyName).LoadFromStream(memoryStream);
-        Type type = assembly.GetType(namedTypeSymbols[0].ToDisplayString(), throwOnError: true)!;
+        Type type = assembly.GetType(MetadataName(namedTypeSymbols[0])) ?? throw new SettingsException($"umpire.architecture: {request.Architecture} cannot load.");
         return Task.FromResult((Architecture)Activator.CreateInstance(type)!);
+    }
+
+    private string MetadataName(INamedTypeSymbol namedTypeSymbol)
+    {
+        return namedTypeSymbol.ContainingType is not null
+            ? MetadataName(namedTypeSymbol.ContainingType) + "+" + namedTypeSymbol.MetadataName
+            : namedTypeSymbol.ContainingNamespace.IsGlobalNamespace ? namedTypeSymbol.MetadataName : namedTypeSymbol.ContainingNamespace.ToDisplayString() + "." + namedTypeSymbol.MetadataName;
     }
 
     private bool IsArchitecture(INamedTypeSymbol namedTypeSymbol)

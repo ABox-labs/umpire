@@ -4,27 +4,40 @@ using Umpire.App.Plugins.Settings.Domain.Shared;
 
 namespace Umpire.App.Plugins.Settings.Infrastructure;
 
-internal sealed class SettingsCheck(string prefix)
+internal sealed class SettingsCheck
 {
+    private readonly string prefix;
+    private readonly Dictionary<string, SettingKey> keys;
+
+    public SettingsCheck(string prefix)
+    {
+        this.prefix = prefix;
+        keys = Keys();
+    }
+
+    public string Path(string key)
+    {
+        return keys[key].Path;
+    }
+
     public void Check(IEnumerable<Setting> settings)
     {
-        Dictionary<string, Type> keys = Keys();
         foreach(Setting setting in settings)
         {
-            if(!keys.TryGetValue(setting.Key, out Type? type))
+            if(!keys.TryGetValue(setting.Key, out SettingKey? settingKey))
             {
                 string nearest = keys.Keys.MinBy(key => Distance(key, setting.Key))!;
                 throw new SettingsException($"{setting.File}({setting.Line}): unknown key '{setting.Key}'. Nearest key: '{nearest}'.");
             }
-            TypeConverter typeConverter = TypeDescriptor.GetConverter(type);
+            TypeConverter typeConverter = TypeDescriptor.GetConverter(settingKey.Type);
             if(!typeConverter.IsValid(setting.Value))
             {
-                throw new SettingsException($"{setting.File}({setting.Line}): bad value '{setting.Value}' for key '{setting.Key}'. Valid values: {Values(type, typeConverter)}.");
+                throw new SettingsException($"{setting.File}({setting.Line}): bad value '{setting.Value}' for key '{setting.Key}'. Valid values: {Values(settingKey.Type, typeConverter)}.");
             }
         }
     }
 
-    private Dictionary<string, Type> Keys()
+    private Dictionary<string, SettingKey> Keys()
     {
         return typeof(UmpireOptions).Assembly.GetTypes()
             .Where(type => type.IsSubclassOf(typeof(UmpireOptions)) && !type.IsAbstract)
@@ -32,18 +45,19 @@ internal sealed class SettingsCheck(string prefix)
             .ToDictionary(pair => pair.Key, pair => pair.Value);
     }
 
-    private IEnumerable<KeyValuePair<string, Type>> Keys(UmpireOptions umpireOptions)
+    private IEnumerable<KeyValuePair<string, SettingKey>> Keys(UmpireOptions umpireOptions)
     {
         string section = umpireOptions.Section.Length == 0 ? prefix : prefix + Snake(umpireOptions.Section) + ".";
+        string path = umpireOptions.Section.Length == 0 ? string.Empty : umpireOptions.Section + ":";
         return umpireOptions.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(property => property.CanWrite)
-            .Select(property => new KeyValuePair<string, Type>(section + Snake(property.Name), Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType));
+            .Select(property => new KeyValuePair<string, SettingKey>(section + Snake(property.Name), new SettingKey(path + property.Name, Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType)));
     }
 
     private string Values(Type type, TypeConverter typeConverter)
     {
         return typeConverter.GetStandardValuesSupported()
-            ? string.Join(", ", typeConverter.GetStandardValues()!.Cast<object>().Select(value => Snake(value.ToString()!)))
+            ? string.Join(", ", typeConverter.GetStandardValues()!.Cast<object>().Select(value => value.ToString()!.ToLowerInvariant()))
             : type.Name;
     }
 

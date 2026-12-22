@@ -10,6 +10,7 @@ public sealed class UmpireConfig(string folder)
     private const string Prefix = "umpire.";
     private readonly Dictionary<Type, UmpireOptions> options = new();
     private IConfiguration? configuration;
+    private string[]? paths;
 
     public string Root()
     {
@@ -31,14 +32,14 @@ public sealed class UmpireConfig(string folder)
 
     private IConfiguration Read()
     {
-        string[] paths = Paths();
-        new SettingsCheck(Prefix).Check(paths.Reverse().SelectMany(Settings));
-        AnalyzerConfig[] files = paths.Select(path => AnalyzerConfig.Parse(File.ReadAllText(path), path)).ToArray();
+        SettingsCheck settingsCheck = new(Prefix);
+        settingsCheck.Check(Paths().Reverse().SelectMany(Settings));
+        AnalyzerConfig[] files = Paths().Select(path => AnalyzerConfig.Parse(File.ReadAllText(path), path)).ToArray();
         IEnumerable<KeyValuePair<string, string?>> values = AnalyzerConfigSet.Create(files)
             .GetOptionsForSourcePath(Path.Combine(folder, FileName))
             .AnalyzerOptions
             .Where(pair => pair.Key.StartsWith(Prefix, StringComparison.Ordinal))
-            .Select(pair => new KeyValuePair<string, string?>(pair.Key[Prefix.Length..].Replace("_", string.Empty).Replace('.', ':'), pair.Value));
+            .Select(pair => new KeyValuePair<string, string?>(settingsCheck.Path(pair.Key), pair.Value));
         return new ConfigurationBuilder().AddInMemoryCollection(values).Build();
     }
 
@@ -48,16 +49,17 @@ public sealed class UmpireConfig(string folder)
         for(int index = 0; index < lines.Length; index++)
         {
             string[] parts = lines[index].Split('=', 2, StringSplitOptions.TrimEntries);
-            if(parts.Length == 2 && parts[0].StartsWith(Prefix, StringComparison.Ordinal))
+            string key = parts[0].ToLowerInvariant();
+            if(parts.Length == 2 && key.StartsWith(Prefix, StringComparison.Ordinal))
             {
-                yield return new Setting(parts[0], parts[1], path, index + 1);
+                yield return new Setting(key, parts[1], path, index + 1);
             }
         }
     }
 
     private string[] Paths()
     {
-        string[] paths = Files().ToArray();
+        paths ??= Files().ToArray();
         if(paths.Length == 0)
         {
             throw new SettingsException($"No {FileName} found from {folder} up to the repository root.");
