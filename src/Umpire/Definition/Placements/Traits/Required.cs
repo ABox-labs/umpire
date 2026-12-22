@@ -17,7 +17,7 @@ public sealed record Required: PlacementTrait
         return context.Count > 0;
     }
 
-    internal override Diagnostic Misfit(PlaceContext context)
+    public override Diagnostic Misfit(PlaceContext context)
     {
         return Diagnostic.Create(diagnosticDescriptor, context.Location, context.Concept, context.Address);
     }

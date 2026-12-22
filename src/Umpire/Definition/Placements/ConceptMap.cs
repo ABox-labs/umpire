@@ -7,7 +7,12 @@ internal sealed class ConceptMap(IReadOnlyList<INamedTypeSymbol> namedTypeSymbol
 {
     public Place? PlaceOf(INamedTypeSymbol namedTypeSymbol)
     {
-        return places.GetValueOrDefault(new TypeKey(namedTypeSymbol));
+        INamedTypeSymbol outer = namedTypeSymbol;
+        while(outer.ContainingType is not null)
+        {
+            outer = outer.ContainingType;
+        }
+        return places.GetValueOrDefault(new TypeKey(outer));
     }
 
     public Type? ConceptOf(INamedTypeSymbol namedTypeSymbol)
@@ -25,8 +30,8 @@ internal sealed class ConceptMap(IReadOnlyList<INamedTypeSymbol> namedTypeSymbol
         return Types().Where(namedTypeSymbol => ConceptOf(namedTypeSymbol) == concept);
     }
 
-    public IReadOnlyList<PlaceContext> PlacesOf(Placement placement)
+    public IEnumerable<PlaceContext> PlaceContexts()
     {
-        return placeContexts[placement];
+        return placeContexts.Values.SelectMany(contexts => contexts);
     }
 }

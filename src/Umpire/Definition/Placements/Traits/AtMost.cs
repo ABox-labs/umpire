@@ -19,7 +19,7 @@ public sealed record AtMost(int Maximum): PlacementTrait
         return context.Count <= Maximum;
     }
 
-    internal override Diagnostic Misfit(PlaceContext context)
+    public override Diagnostic Misfit(PlaceContext context)
     {
         return Diagnostic.Create(diagnosticDescriptor, context.Location, context.Concept, context.Address, context.Count, Maximum);
     }

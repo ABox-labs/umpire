@@ -31,11 +31,19 @@ public sealed class Selector
         Under = under;
     }
 
-    internal bool Matches(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap)
+    internal bool Contains(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap)
     {
         Place? place = conceptMap.PlaceOf(namedTypeSymbol);
         return place is not null
             && concepts.Any(concept => place.Of(concept) is not null)
+            && (Under is null || place.Of(Under) is not null);
+    }
+
+    internal bool Matches(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap)
+    {
+        Place? place = conceptMap.PlaceOf(namedTypeSymbol);
+        return place is not null
+            && concepts.Contains(place.Placement.Concept!.GetType())
             && (Under is null || place.Of(Under) is not null);
     }
 }

@@ -20,6 +20,7 @@ public sealed class RelationsArchitecture: Architecture
         ruleBook.For<Slice>().Denies<Slice>().InOther<Feature>();
         ruleBook.For<Slice>().Uses<Storage>().Under<Feature>();
         ruleBook.For<Storage>().Under<Feature>().Denies<Contract>();
-        ruleBook.For<Storage>().Denies<Feature>();
+        ruleBook.For<Storage>().Denies<Feature>().And<Slice>();
+        ruleBook.For<Feature>().Denies<Contract>();
     }
 }

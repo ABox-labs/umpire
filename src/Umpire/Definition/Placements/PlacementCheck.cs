@@ -22,35 +22,22 @@ internal sealed class PlacementCheck(ConceptMap conceptMap)
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    public IEnumerable<Diagnostic> Check(Placement placement)
+    public IEnumerable<Diagnostic> Check()
     {
-        foreach(Placement child in placement.Children)
-        {
-            foreach(PlaceContext placeContext in conceptMap.PlacesOf(child))
-            {
-                foreach(Diagnostic diagnostic in Traits(child, placeContext).Concat(Names(child, placeContext)))
-                {
-                    yield return diagnostic;
-                }
-            }
-            foreach(Diagnostic diagnostic in Check(child))
-            {
-                yield return diagnostic;
-            }
-        }
+        return conceptMap.PlaceContexts().SelectMany(placeContext => Traits(placeContext).Concat(Names(placeContext)));
     }
 
-    private IEnumerable<Diagnostic> Traits(Placement placement, PlaceContext placeContext)
+    private IEnumerable<Diagnostic> Traits(PlaceContext placeContext)
     {
-        IEnumerable<Trait<PlaceContext>> misfits = placement.Trait?.Misfits(placeContext) ?? [];
+        IEnumerable<Trait<PlaceContext>> misfits = placeContext.Placement.Trait?.Misfits(placeContext) ?? [];
         return misfits.Select(misfit => misfit is PlacementTrait placementTrait
             ? placementTrait.Misfit(placeContext)
             : Diagnostic.Create(traitDescriptor, placeContext.Location, placeContext.Concept, placeContext.Address, misfit.Text));
     }
 
-    private IEnumerable<Diagnostic> Names(Placement placement, PlaceContext placeContext)
+    private IEnumerable<Diagnostic> Names(PlaceContext placeContext)
     {
-        string? suffix = placement.Concept!.Options().NameEndsWith;
+        string? suffix = placeContext.Placement.Concept!.Options().NameEndsWith;
         return suffix is null
             ? []
             : placeContext.Types

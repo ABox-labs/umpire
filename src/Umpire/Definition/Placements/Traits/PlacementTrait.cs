@@ -5,5 +5,5 @@ namespace Umpire.Definition.Placements.Traits;
 
 public abstract record PlacementTrait: Trait<PlaceContext>
 {
-    internal abstract Diagnostic Misfit(PlaceContext context);
+    public abstract Diagnostic Misfit(PlaceContext context);
 }

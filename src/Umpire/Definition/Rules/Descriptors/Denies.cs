@@ -16,7 +16,7 @@ public sealed record Denies(Selector Subject, Target Target): Descriptor
 
     internal override IEnumerable<Diagnostic> Check(ConceptMap conceptMap, TypeUses typeUses)
     {
-        foreach(INamedTypeSymbol namedTypeSymbol in conceptMap.Types().Where(namedTypeSymbol => Subject.Matches(namedTypeSymbol, conceptMap)))
+        foreach(INamedTypeSymbol namedTypeSymbol in conceptMap.Types().Where(namedTypeSymbol => Subject.Contains(namedTypeSymbol, conceptMap)))
         {
             foreach(IGrouping<INamedTypeSymbol, Location> uses in typeUses.Of(namedTypeSymbol).Where(uses => Target.Matches(namedTypeSymbol, uses.Key, conceptMap)))
             {
