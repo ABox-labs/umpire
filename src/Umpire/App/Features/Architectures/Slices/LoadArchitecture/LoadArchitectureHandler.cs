@@ -1,8 +1,7 @@
-using System.Reflection;
 using Microsoft.CodeAnalysis;
+using Umpire.App.Features.Architectures.Domain.Shared;
 using Umpire.App.Features.Architectures.Infrastructure;
 using Umpire.App.Plugins.Messages;
-using Umpire.App.Plugins.Settings.Domain.Shared;
 using Umpire.Definition.Architectures;
 
 namespace Umpire.App.Features.Architectures.Slices.LoadArchitecture;
@@ -11,39 +10,8 @@ public sealed class LoadArchitectureHandler: RequestHandler<LoadArchitectureRequ
 {
     public override Task<Architecture> HandleAsync(LoadArchitectureRequest request, CancellationToken cancellationToken)
     {
-        string[] parts = request.Architecture.Split(',', 2, StringSplitOptions.TrimEntries);
-        Compilation[] compilations = request.Compilations.Where(compilation => parts.Length == 1 || compilation.AssemblyName == parts[1]).ToArray();
-        INamedTypeSymbol[] namedTypeSymbols = compilations
-            .SelectMany(compilation => compilation.GetSymbolsWithName(_ => true, SymbolFilter.Type))
-            .OfType<INamedTypeSymbol>()
-            .Where(namedTypeSymbol => (namedTypeSymbol.Name == parts[0] || namedTypeSymbol.ToDisplayString() == parts[0]) && !namedTypeSymbol.IsAbstract && IsArchitecture(namedTypeSymbol))
-            .ToArray();
-        if(namedTypeSymbols.Length != 1)
-        {
-            throw new SettingsException($"umpire.architecture: {request.Architecture} cannot load. It must name one architecture type of the projects.");
-        }
-        Compilation compilation = compilations.First(compilation => SymbolEqualityComparer.Default.Equals(compilation.Assembly, namedTypeSymbols[0].ContainingAssembly));
-        Assembly assembly = new ArchitectureLoader(request.Compilations).Load(compilation);
-        Type type = assembly.GetType(MetadataName(namedTypeSymbols[0])) ?? throw new SettingsException($"umpire.architecture: {request.Architecture} cannot load.");
-        return Task.FromResult((Architecture)Activator.CreateInstance(type)!);
-    }
-
-    private string MetadataName(INamedTypeSymbol namedTypeSymbol)
-    {
-        return namedTypeSymbol.ContainingType is not null
-            ? MetadataName(namedTypeSymbol.ContainingType) + "+" + namedTypeSymbol.MetadataName
-            : namedTypeSymbol.ContainingNamespace.IsGlobalNamespace ? namedTypeSymbol.MetadataName : namedTypeSymbol.ContainingNamespace.ToDisplayString() + "." + namedTypeSymbol.MetadataName;
-    }
-
-    private bool IsArchitecture(INamedTypeSymbol namedTypeSymbol)
-    {
-        for(INamedTypeSymbol? baseType = namedTypeSymbol.BaseType; baseType is not null; baseType = baseType.BaseType)
-        {
-            if(baseType.ToDisplayString() == typeof(Architecture).FullName)
-            {
-                return true;
-            }
-        }
-        return false;
+        INamedTypeSymbol namedTypeSymbol = new ArchitectureFinder(request.Compilations).Find(request.Architecture);
+        Architecture architecture = new ArchitectureLoader(request.Compilations).Load(namedTypeSymbol);
+        return Task.FromResult(architecture);
     }
 }
