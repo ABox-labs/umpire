@@ -5,6 +5,13 @@ namespace Umpire.Definition.Architectures;
 
 public abstract class Architecture
 {
+    public ArchitectureOptions Options()
+    {
+        ArchitectureOptions architectureOptions = new();
+        Configure(architectureOptions);
+        return architectureOptions;
+    }
+
     public Placement Placement()
     {
         Placement placement = new();
@@ -12,15 +19,15 @@ public abstract class Architecture
         return placement;
     }
 
-    public RuleBook RuleBook(Placement placement)
+    public RuleBook RuleBook()
     {
         RuleBook ruleBook = new();
-        foreach(Descriptor descriptor in placement.Descriptors().Distinct())
-        {
-            ruleBook.Add(descriptor);
-        }
         DefineRules(ruleBook);
         return ruleBook;
+    }
+
+    protected virtual void Configure(ArchitectureOptions architectureOptions)
+    {
     }
 
     protected virtual void DefinePlacement(Placement placement)

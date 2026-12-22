@@ -1,6 +1,6 @@
 namespace Umpire.Definition.Placements;
 
-public sealed record Place(Placement Placement, string Folder, Place? Parent)
+public sealed record Place(Placement Placement, string Address, Place? Parent)
 {
     public Place? Of(Type concept)
     {

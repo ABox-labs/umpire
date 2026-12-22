@@ -1,59 +1,96 @@
 using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Umpire.App.Features.Architectures.Slices.LoadArchitecture;
-using Umpire.App.Features.Compilations.Slices.ReadCompilation;
+using Umpire.App.Features.Compilations.Domain.Shared;
+using Umpire.App.Features.Compilations.Slices.ReadCompilations;
 using Umpire.App.Features.Validation.Domain.Shared;
 using Umpire.App.Features.Validation.Slices.Validate;
+using Umpire.App.Plugins.Settings.Domain.Shared;
 
 namespace Umpire.Tests;
 
 public sealed class ValidateHandlerTests
 {
+    private readonly List<string> folders = new();
+
+    [TearDown]
+    public void DeleteFolders()
+    {
+        foreach(string folder in folders)
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+        folders.Clear();
+    }
+
     [TestCase("denies")]
     [TestCase("options")]
     [TestCase("places")]
     [TestCase("relations")]
-    public async Task Validate_matches_expected_findings(string testApp)
+    [TestCase("traits")]
+    [TestCase("projects")]
+    [TestCase("generation/App")]
+    [TestCase("builderrors")]
+    public async Task Validate_matches_expected_findings(string path)
     {
-        string folder = TestAppFolder(testApp);
-        Report report = await Validate(Directory.GetFiles(folder, "*.csproj").Single());
+        string folder = TestAppPath(path);
+        Report report = await Validate(folder);
 
         string[] findings = report.Diagnostics.Select(diagnostic => Finding(folder, diagnostic)).ToArray();
 
-        Assert.That(findings, Is.EqualTo(File.ReadAllLines(Path.Combine(folder, "findings.txt"))));
+        using(Assert.EnterMultipleScope())
+        {
+            Assert.That(findings, Is.EqualTo(File.ReadAllLines(Path.Combine(folder, "findings.txt"))));
+            Assert.That(report.ExitCode, Is.EqualTo(report.Diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error) ? 1 : 0));
+        }
     }
 
     [Test]
-    public async Task Validate_gives_exit_code_1_on_error_finding()
+    public void Validate_stops_on_build_error()
     {
-        Report report = await Validate(Path.Combine(TestAppFolder("denies"), "Denies.csproj"));
-
-        Assert.That(report.ExitCode, Is.EqualTo(1));
+        Assert.ThrowsAsync<BuildException>(() => Validate(TestAppPath("builderrors/Features")));
     }
 
     [Test]
     public void Validate_stops_without_umpireconfig()
     {
-        string project = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName(), "App.csproj");
-
-        Assert.ThrowsAsync<FileNotFoundException>(() => Validate(project));
+        Assert.ThrowsAsync<SettingsException>(() => Validate(TemporaryFolder()));
     }
 
-    private static Task<Report> Validate(string project)
+    [TestCase("umpire.report.warnings_as_error = true", "(2): unknown key 'umpire.report.warnings_as_error'. Nearest key: 'umpire.report.warnings_as_errors'.")]
+    [TestCase("umpire.report.warnings_as_errors = maybe", "(2): bad value 'maybe' for key 'umpire.report.warnings_as_errors'. Valid values: true, false.")]
+    public void Validate_stops_on_bad_setting(string line, string message)
     {
-        return new ValidateHandler(new ReadCompilationHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(project), CancellationToken.None);
+        string folder = TemporaryFolder();
+        File.WriteAllLines(Path.Combine(folder, ".umpireconfig"), ["[*]", line]);
+
+        SettingsException? exception = Assert.ThrowsAsync<SettingsException>(() => Validate(folder));
+
+        Assert.That(exception?.Message, Is.EqualTo(Path.Combine(folder, ".umpireconfig") + message));
+    }
+
+    private string TemporaryFolder()
+    {
+        string folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())).FullName;
+        folders.Add(folder);
+        return folder;
+    }
+
+    private static Task<Report> Validate(string folder)
+    {
+        return new ValidateHandler(new ReadCompilationsHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(folder), CancellationToken.None);
     }
 
     private static string Finding(string folder, Diagnostic diagnostic)
     {
         FileLinePositionSpan span = diagnostic.Location.GetLineSpan();
-        string path = Path.GetRelativePath(folder, span.Path).Replace('\\', '/');
+        string path = Path.IsPathRooted(span.Path) ? Path.GetRelativePath(folder, span.Path).Replace('\\', '/') : span.Path;
         return $"{path}({span.StartLinePosition.Line + 1},{span.StartLinePosition.Character + 1}): {diagnostic.Id} {diagnostic.GetMessage()}";
     }
 
-    private static string TestAppFolder(string testApp)
+    private static string TestAppPath(string path)
     {
         string fixtures = typeof(ValidateHandlerTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(attribute => attribute.Key == "Fixtures").Value!;
-        return Path.GetFullPath(Path.Combine(fixtures, testApp));
+        return Path.GetFullPath(Path.Combine(fixtures, path));
     }
 }
