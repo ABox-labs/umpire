@@ -1,0 +1,3 @@
+[*]
+umpire.architecture = Denies.Definition.DeniesArchitecture, Denies
+umpire.report.warnings_as_errors = false

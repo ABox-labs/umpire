@@ -1,31 +1,39 @@
 using Microsoft.CodeAnalysis;
 using Umpire.App.Features.Architectures.Slices.LoadArchitecture;
-using Umpire.App.Features.Compilations.Domain;
 using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.App.Features.Compilations.Slices.ReadCompilation;
+using Umpire.App.Features.Compilations.Slices.ReadSolution;
 using Umpire.App.Features.Validation.Domain.Shared;
 using Umpire.App.Plugins.Messages;
+using Umpire.App.Plugins.Settings.Domain.Shared;
+using Umpire.App.Plugins.Settings.Infrastructure;
 using Umpire.Definition.Architectures;
-using Umpire.Definition.Placements;
 
 namespace Umpire.App.Features.Validation.Slices.Validate;
 
-public sealed class ValidateHandler(ReadCompilationHandler readCompilationHandler, LoadArchitectureHandler loadArchitectureHandler)
+public sealed class ValidateHandler(ReadSolutionHandler readSolutionHandler, LoadArchitectureHandler loadArchitectureHandler)
     : CommandHandler<ValidateCommand, Report>
 {
-    private readonly PathStrategy pathStrategy = new();
-
     public override async Task<Report> HandleAsync(ValidateCommand command, CancellationToken cancellationToken)
     {
-        ProjectCompilation projectCompilation = await readCompilationHandler.HandleAsync(new ReadCompilationRequest(command.Project), cancellationToken);
-        Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(projectCompilation.Compilation), cancellationToken);
-        ConceptMap conceptMap = pathStrategy.Map(architecture.Placement(), projectCompilation);
-        TypeUses typeUses = new(projectCompilation.Compilation);
-        Diagnostic[] diagnostics = architecture.RuleBook().Descriptors
-            .SelectMany(descriptor => descriptor.Check(conceptMap, typeUses))
-            .OrderBy(diagnostic => diagnostic.Location.SourceTree?.FilePath, StringComparer.Ordinal)
-            .ThenBy(diagnostic => diagnostic.Location.SourceSpan.Start)
-            .ToArray();
-        return new Report(diagnostics);
+        UmpireConfig umpireConfig = new(Path.GetFullPath(command.Folder));
+        string folder = umpireConfig.Root();
+        string architectureName = ArchitectureName(umpireConfig);
+        Solution solution = await readSolutionHandler.HandleAsync(new ReadSolutionRequest(folder, umpireConfig.Get<BuildOptions>()), cancellationToken);
+        Compilation[] compilations = await CompileAsync(solution, cancellationToken);
+        Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(compilations, architectureName), cancellationToken);
+        ArchitectureOptions architectureOptions = architecture.Options(umpireConfig.Get<ArchitectureOptions>());
+        IReadOnlyList<Diagnostic> diagnostics = new ArchitectureCheck(architecture, architectureOptions, folder).Check(solution, compilations);
+        return new Report(diagnostics, umpireConfig.Get<ReportOptions>());
+    }
+
+    private string ArchitectureName(UmpireConfig umpireConfig)
+    {
+        return umpireConfig.Get<CoreOptions>().Architecture ?? throw new SettingsException("umpire.architecture is not set. Set it to the name of the architecture type.");
+    }
+
+    private async Task<Compilation[]> CompileAsync(Solution solution, CancellationToken cancellationToken)
+    {
+        Compilation?[] compilations = await Task.WhenAll(solution.Projects.Select(project => project.GetCompilationAsync(cancellationToken)));
+        return compilations.OfType<Compilation>().ToArray();
     }
 }

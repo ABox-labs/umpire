@@ -1,10 +1,9 @@
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Compilations.Domain;
-using Umpire.Definition.Placements;
+using Umpire.App.Features.Compilations.Domain.Shared;
 
 namespace Umpire.Definition.Rules;
 
-public abstract record Descriptor(Type Subject)
+public abstract class Descriptor
 {
-    internal abstract IEnumerable<Diagnostic> Check(ConceptMap conceptMap, TypeUses typeUses);
+    internal abstract IEnumerable<Diagnostic> Check(Rule rule, IReadOnlyList<TypeContext> typeContexts, TypeUses typeUses);
 }

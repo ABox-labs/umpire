@@ -1,6 +1,6 @@
-using System.Reflection;
-using System.Runtime.Loader;
-using Microsoft.CodeAnalysis.Emit;
+using Microsoft.CodeAnalysis;
+using Umpire.App.Features.Architectures.Domain.Shared;
+using Umpire.App.Features.Architectures.Infrastructure;
 using Umpire.App.Plugins.Messages;
 using Umpire.Definition.Architectures;
 
@@ -10,15 +10,8 @@ public sealed class LoadArchitectureHandler: RequestHandler<LoadArchitectureRequ
 {
     public override Task<Architecture> HandleAsync(LoadArchitectureRequest request, CancellationToken cancellationToken)
     {
-        using MemoryStream memoryStream = new();
-        EmitResult emitResult = request.Compilation.Emit(memoryStream, cancellationToken: cancellationToken);
-        if(!emitResult.Success)
-        {
-            throw new InvalidOperationException(string.Join(Environment.NewLine, emitResult.Diagnostics));
-        }
-        memoryStream.Position = 0;
-        Assembly assembly = new AssemblyLoadContext(request.Compilation.AssemblyName).LoadFromStream(memoryStream);
-        Type type = assembly.GetTypes().Single(type => type.IsSubclassOf(typeof(Architecture)) && !type.IsAbstract);
-        return Task.FromResult((Architecture)Activator.CreateInstance(type)!);
+        INamedTypeSymbol namedTypeSymbol = new ArchitectureFinder(request.Compilations).Find(request.Architecture);
+        Architecture architecture = new ArchitectureLoader(request.Compilations).Load(namedTypeSymbol);
+        return Task.FromResult(architecture);
     }
 }

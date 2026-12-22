@@ -1,0 +1,3 @@
+Handlers/BaseHandler.cs(3,23): UMP003 Handler 'BaseHandler' does not fit !Abstract. Fix: change 'BaseHandler' to fit !Abstract.
+Requests/RefundRequest.cs(3,14): UMP011 Request type 'RefundRequest' is not a record, and Request is Record. Fix: change 'RefundRequest' to a record.
+Requests/RefundRequest.cs(3,14): UMP010 Request type 'RefundRequest' is not sealed, and Request is Sealed. Fix: add 'sealed' to 'RefundRequest'.

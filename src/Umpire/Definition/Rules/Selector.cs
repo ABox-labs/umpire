@@ -1,21 +1,39 @@
-using Umpire.Definition.Concepts;
-using Umpire.Definition.Rules.Descriptors;
+using Umpire.Definition.Conditions;
+using Umpire.Definition.Placements;
+using Umpire.Definition.Rules.Selectors;
 
 namespace Umpire.Definition.Rules;
 
 public sealed class Selector
 {
-    private readonly Type subject;
-    private readonly RuleBook ruleBook;
+    private Condition<SelectorContext> concepts;
+    private Condition<SelectorContext>? limits;
 
-    internal Selector(Type subject, RuleBook ruleBook)
+    internal Selector(Type concept)
     {
-        this.subject = subject;
-        this.ruleBook = ruleBook;
+        concepts = new Is(concept);
     }
 
-    public void Denies<TConcept>() where TConcept : Concept
+    internal string Text => limits is null ? concepts.Text : $"{concepts.Text} {limits.Text}";
+
+    internal void Widen(Type concept)
     {
-        ruleBook.Add(new Denies(subject, typeof(TConcept)));
+        concepts |= new Is(concept);
+    }
+
+    internal void Narrow(Condition<SelectorContext> limit)
+    {
+        limits = limits is null ? limit : limits & limit;
+    }
+
+    internal bool Contains(Place place)
+    {
+        return place.Path().Any(parent => Matches(parent, parent));
+    }
+
+    internal bool Matches(Place place, Place subject)
+    {
+        SelectorContext selectorContext = new(place, subject);
+        return concepts.Fits(selectorContext) && (limits is null || limits.Fits(selectorContext));
     }
 }

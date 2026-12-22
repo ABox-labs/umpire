@@ -1,32 +1,35 @@
-using System.Diagnostics;
 using System.Text.Json;
-using Microsoft.CodeAnalysis.CSharp;
+using Umpire.App.Features.Compilations.Domain.Shared;
+using Umpire.App.Plugins.Dotnet.Infrastructure;
 
 namespace Umpire.App.Features.Compilations.Infrastructure;
 
-internal sealed class CompilerArguments
+internal sealed class CompilerArguments(DotnetCli dotnetCli)
 {
-    public async Task<CSharpCommandLineArguments> ReadAsync(string project, CancellationToken cancellationToken)
+    private readonly string buildFile = Path.Combine(AppContext.BaseDirectory, "CompilerArguments.proj");
+
+    public async Task<IReadOnlyList<ProjectArguments>> ReadAsync(string folder, BuildOptions buildOptions, CancellationToken cancellationToken)
     {
-        ProcessStartInfo processStartInfo = new("dotnet");
-        processStartInfo.ArgumentList.Add("build");
-        processStartInfo.ArgumentList.Add(project);
-        processStartInfo.ArgumentList.Add("-t:Build");
-        processStartInfo.ArgumentList.Add("-p:ProvideCommandLineArgs=true");
-        processStartInfo.ArgumentList.Add("-p:NonExistentFile=umpire-validate");
-        processStartInfo.ArgumentList.Add("-getItem:CscCommandLineArgs");
-        processStartInfo.RedirectStandardOutput = true;
-        using Process process = Process.Start(processStartInfo) ?? throw new InvalidOperationException("dotnet did not start.");
-        string output = await process.StandardOutput.ReadToEndAsync(cancellationToken);
-        await process.WaitForExitAsync(cancellationToken);
-        if(process.ExitCode != 0)
+        DotnetResult dotnetResult = await dotnetCli.RunAsync(["msbuild", buildFile, "-nologo", "-m", "-t:ReadCompilerArguments", $"-p:UmpireFolder={folder}", $"-p:UmpireIgnoreErrors={buildOptions.IgnoreErrors}", "-getItem:CompilerArgument"], cancellationToken);
+        int start = dotnetResult.Output.StartsWith('{') ? 0 : dotnetResult.Output.IndexOf("\n{", StringComparison.Ordinal);
+        if((dotnetResult.ExitCode != 0 && !buildOptions.IgnoreErrors) || start < 0)
         {
-            throw new InvalidOperationException(output);
+            throw new BuildException($"The build of {folder} failed. Set umpire.build.ignore_errors = true to validate projects with compile errors.{Environment.NewLine}{dotnetResult.Output}");
         }
+        return Parse(dotnetResult.Output[start..]);
+    }
+
+    private ProjectArguments[] Parse(string output)
+    {
         using JsonDocument jsonDocument = JsonDocument.Parse(output);
-        string[] arguments = jsonDocument.RootElement.GetProperty("Items").GetProperty("CscCommandLineArgs").EnumerateArray()
-            .Select(item => item.GetProperty("Identity").GetString() ?? string.Empty)
+        return jsonDocument.RootElement.GetProperty("Items").GetProperty("CompilerArgument").EnumerateArray()
+            .GroupBy(item => Text(item, "Project"), item => Text(item, "Identity"))
+            .Select(arguments => new ProjectArguments(arguments.Key, arguments.ToArray()))
             .ToArray();
-        return CSharpCommandLineParser.Default.Parse(arguments, Path.GetDirectoryName(Path.GetFullPath(project)), sdkDirectory: null);
+    }
+
+    private string Text(JsonElement item, string property)
+    {
+        return item.GetProperty(property).GetString()!;
     }
 }

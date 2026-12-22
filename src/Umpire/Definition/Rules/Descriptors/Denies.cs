@@ -1,30 +1,25 @@
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Compilations.Domain;
-using Umpire.Definition.Placements;
+using Umpire.App.Features.Compilations.Domain.Shared;
 
 namespace Umpire.Definition.Rules.Descriptors;
 
-public sealed record Denies(Type Subject, Type Target): Descriptor(Subject)
+public sealed class Denies(Selector target): RelationDescriptor(target)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP001",
         "Denied use",
-        "{0} type '{1}' uses {2} type '{3}', and {0} denies {2}",
+        "{0} type '{1}' uses {2} type '{3}', and {4} denies {5}. Fix: remove the use of '{3}' from '{1}'.",
         "Rules",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    internal override IEnumerable<Diagnostic> Check(ConceptMap conceptMap, TypeUses typeUses)
+    internal override IEnumerable<Diagnostic> Check(Rule rule, IReadOnlyList<TypeContext> typeContexts, TypeUses typeUses)
     {
-        foreach(INamedTypeSymbol namedTypeSymbol in conceptMap.TypesOf(Subject))
-        {
-            foreach(IGrouping<INamedTypeSymbol, Location> uses in typeUses.Of(namedTypeSymbol).Where(uses => conceptMap.ConceptOf(uses.Key) == Target))
-            {
-                foreach(Location location in uses)
-                {
-                    yield return Diagnostic.Create(diagnosticDescriptor, location, Subject.Name, namedTypeSymbol.Name, Target.Name, uses.Key.Name);
-                }
-            }
-        }
+        return Covered(rule, typeContexts, typeUses).Select(typeUse => Finding(rule, typeUse));
+    }
+
+    private Diagnostic Finding(Rule rule, TypeUse typeUse)
+    {
+        return Diagnostic.Create(diagnosticDescriptor, typeUse.Location, typeUse.Subject.ConceptName, typeUse.Subject.Name, typeUse.Used.ConceptName, typeUse.Used.Name, rule.Subject.Text, Target.Text);
     }
 }

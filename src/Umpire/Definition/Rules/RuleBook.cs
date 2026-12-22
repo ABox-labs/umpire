@@ -1,24 +1,30 @@
+using Microsoft.CodeAnalysis;
+using Umpire.App.Features.Compilations.Domain.Shared;
+using Umpire.Definition.Architectures;
 using Umpire.Definition.Concepts;
 
 namespace Umpire.Definition.Rules;
 
 public sealed class RuleBook
 {
-    private readonly List<Descriptor> descriptors = new();
+    private readonly List<Rule> rules = new();
 
     internal RuleBook()
     {
     }
 
-    public IReadOnlyList<Descriptor> Descriptors => descriptors;
-
-    public Selector For<TConcept>() where TConcept : Concept
+    public Rule For<TConcept>() where TConcept : Concept
     {
-        return new Selector(typeof(TConcept), this);
+        Rule rule = new(new Selector(typeof(TConcept)));
+        rules.Add(rule);
+        return rule;
     }
 
-    internal void Add(Descriptor descriptor)
+    internal IEnumerable<Diagnostic> Check(IReadOnlyList<TypeContext> typeContexts, TypeUses typeUses, Relation relation)
     {
-        descriptors.Add(descriptor);
+        IEnumerable<Diagnostic> diagnostics = rules.SelectMany(rule => rule.Check(typeContexts, typeUses));
+        return relation == Relation.Denied
+            ? diagnostics.Concat(new RelationCheck(rules).Check(typeContexts, typeUses))
+            : diagnostics;
     }
 }
