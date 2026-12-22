@@ -1,52 +1,39 @@
+using Umpire.Definition.Conditions;
 using Umpire.Definition.Placements;
+using Umpire.Definition.Rules.Selectors;
 
 namespace Umpire.Definition.Rules;
 
 public sealed class Selector
 {
-    private readonly List<Type> concepts;
-    private Type? under;
-    private Type? other;
+    private Condition<SelectorContext> concepts;
+    private Condition<SelectorContext>? limits;
 
     internal Selector(Type concept)
     {
-        concepts = [concept];
+        concepts = new Is(concept);
     }
 
-    internal string Text => string.Join(" or ", concepts.Select(concept => concept.Name)) + (under is null ? "" : $" under {under.Name}") + (other is null ? "" : $" in other {other.Name}");
+    internal string Text => limits is null ? concepts.Text : $"{concepts.Text} {limits.Text}";
 
-    internal void Add(Type concept)
+    internal void Widen(Type concept)
     {
-        concepts.Add(concept);
+        concepts |= new Is(concept);
     }
 
-    internal void Under(Type concept)
+    internal void Narrow(Condition<SelectorContext> limit)
     {
-        under = concept;
-    }
-
-    internal void InOther(Type concept)
-    {
-        other = concept;
+        limits = limits is null ? limit : limits & limit;
     }
 
     internal bool Contains(Place place)
     {
-        return concepts.Any(concept => place.Of(concept) is not null) && IsUnder(place);
+        return place.Path().Any(parent => Matches(parent, parent));
     }
 
     internal bool Matches(Place place, Place subject)
     {
-        return concepts.Contains(place.Concept!) && IsUnder(place) && IsInOther(place, subject);
-    }
-
-    private bool IsUnder(Place place)
-    {
-        return under is null || place.Of(under) is not null;
-    }
-
-    private bool IsInOther(Place place, Place subject)
-    {
-        return other is null || (place.Of(other) is Place otherPlace && subject.Of(other) is Place subjectPlace && otherPlace.Address != subjectPlace.Address);
+        SelectorContext selectorContext = new(place, subject);
+        return concepts.Fits(selectorContext) && (limits is null || limits.Fits(selectorContext));
     }
 }

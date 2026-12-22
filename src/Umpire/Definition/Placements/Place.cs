@@ -8,11 +8,14 @@ public sealed record Place(Placement Placement, string Address, Place? Parent)
 
     public Place? Of(Type concept)
     {
-        Place? place = this;
-        while(place is not null && place.Concept != concept)
+        return Path().FirstOrDefault(place => place.Concept == concept);
+    }
+
+    internal IEnumerable<Place> Path()
+    {
+        for(Place? place = this; place is not null; place = place.Parent)
         {
-            place = place.Parent;
+            yield return place;
         }
-        return place;
     }
 }

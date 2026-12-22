@@ -6,13 +6,13 @@ public static class AndStep
 {
     public static Rule And<TConcept>(this Rule rule) where TConcept : Concept
     {
-        rule.Subject.Add(typeof(TConcept));
+        rule.Subject.Widen(typeof(TConcept));
         return rule;
     }
 
     public static RelationDescriptor And<TConcept>(this RelationDescriptor relationDescriptor) where TConcept : Concept
     {
-        relationDescriptor.Target.Add(typeof(TConcept));
+        relationDescriptor.Target.Widen(typeof(TConcept));
         return relationDescriptor;
     }
 }

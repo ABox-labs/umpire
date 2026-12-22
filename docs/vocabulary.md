@@ -17,7 +17,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Pack | The projects of one architecture implementation, for example VSA, in the architectures repository |
 | Rule book | The list of rules of one architecture |
 | Rule | Subject selectors and one descriptor |
-| Selector | A test on one element, for example a type |
+| Selector | The conditions that select the subject or the target of a rule |
 | Descriptor | The check of a rule, with its target selectors |
 | Condition | A test with a text. `&`, `\|` and `!` combine conditions |
 | Trait | A condition with its own finding code and message, for a type or a place |
