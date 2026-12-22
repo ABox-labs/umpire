@@ -1,6 +1,6 @@
 # Code rules
 
-This document gives the C# rules that no analyzer enforces: language rules, reuse and platform use. Read it before you write or change C# code. `.editorconfig` holds the format and style rules.
+This document gives the C# rules that no analyzer enforces: language rules, handlers and methods, reuse and platform use. Read it before you write or change C# code. `.editorconfig` holds the format and style rules.
 
 ## C#
 
@@ -11,6 +11,12 @@ This document gives the C# rules that no analyzer enforces: language rules, reus
 - A type is `internal` until another project needs it.
 - One public type in each file. The file has the name of the type.
 - The namespace follows the folder.
+
+## Handlers and methods
+
+- A handler reads as a list of steps. Each step is one call.
+- The domain decides. The infrastructure reads files, runs processes and loads assemblies.
+- A method does one step, or calls private methods that name its steps.
 
 ## Reuse
 
