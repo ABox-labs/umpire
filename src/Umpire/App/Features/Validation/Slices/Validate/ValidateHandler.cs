@@ -26,8 +26,8 @@ public sealed class ValidateHandler(ReadCompilationsHandler readCompilationsHand
         Placement placement = architecture.Placement();
         ConceptMap conceptMap = new PlaceWalk(architecture.Options().PlacementStrategy).Map(placement, projectCompilations, folder);
         TypeUses typeUses = new(compilations);
-        Diagnostic[] diagnostics = architecture.RuleBook(placement).Descriptors
-            .SelectMany(descriptor => descriptor.Check(conceptMap, typeUses))
+        Diagnostic[] diagnostics = new PlacementCheck(conceptMap).Check(placement)
+            .Concat(architecture.RuleBook().Descriptors.SelectMany(descriptor => descriptor.Check(conceptMap, typeUses)))
             .OrderBy(diagnostic => diagnostic.Location.GetLineSpan().Path, StringComparer.Ordinal)
             .ThenBy(diagnostic => diagnostic.Location.SourceSpan.Start)
             .ToArray();

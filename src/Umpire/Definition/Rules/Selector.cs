@@ -35,7 +35,7 @@ public sealed class Selector
     {
         Place? place = conceptMap.PlaceOf(namedTypeSymbol);
         return place is not null
-            && concepts.Contains(place.Placement.Concept!.GetType())
+            && concepts.Any(concept => place.Of(concept) is not null)
             && (Under is null || place.Of(Under) is not null);
     }
 }

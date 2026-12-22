@@ -50,6 +50,6 @@ public sealed class Target
     {
         Place? subjectPlace = conceptMap.PlaceOf(subject)!.Of(Other!);
         Place? usedPlace = conceptMap.PlaceOf(used)!.Of(Other!);
-        return subjectPlace is not null && usedPlace is not null && subjectPlace.Folder != usedPlace.Folder;
+        return subjectPlace is not null && usedPlace is not null && subjectPlace.Address != usedPlace.Address;
     }
 }
