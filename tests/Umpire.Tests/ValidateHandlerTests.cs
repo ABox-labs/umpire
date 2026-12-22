@@ -25,6 +25,7 @@ public sealed class ValidateHandlerTests
 
     [TestCase("denies")]
     [TestCase("options")]
+    [TestCase("paths")]
     [TestCase("places")]
     [TestCase("relations")]
     [TestCase("traits")]
