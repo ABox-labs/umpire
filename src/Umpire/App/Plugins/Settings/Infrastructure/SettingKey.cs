@@ -1,3 +1,3 @@
 namespace Umpire.App.Plugins.Settings.Infrastructure;
 
-internal sealed record SettingKey(string Path, Type Type);
+internal sealed record SettingKey(string Key, string Path, Type Type);

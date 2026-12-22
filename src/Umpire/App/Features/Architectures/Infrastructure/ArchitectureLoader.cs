@@ -3,16 +3,19 @@ using System.Runtime.Loader;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Emit;
 using Umpire.App.Features.Compilations.Domain.Shared;
+using Umpire.Definition.Architectures;
 
 namespace Umpire.App.Features.Architectures.Infrastructure;
 
 internal sealed class ArchitectureLoader(IReadOnlyList<Compilation> compilations)
 {
-    public Assembly Load(Compilation compilation)
+    public Architecture Load(INamedTypeSymbol namedTypeSymbol)
     {
-        AssemblyLoadContext assemblyLoadContext = new(compilation.AssemblyName);
+        AssemblyLoadContext assemblyLoadContext = new(namedTypeSymbol.ContainingAssembly.Name);
         assemblyLoadContext.Resolving += Resolve;
-        return Load(assemblyLoadContext, compilation);
+        Assembly assembly = assemblyLoadContext.LoadFromAssemblyName(new AssemblyName(namedTypeSymbol.ContainingAssembly.Name));
+        Type type = assembly.GetType(MetadataName(namedTypeSymbol), throwOnError: true)!;
+        return (Architecture)Activator.CreateInstance(type)!;
     }
 
     private Assembly? Resolve(AssemblyLoadContext assemblyLoadContext, AssemblyName assemblyName)
@@ -31,5 +34,15 @@ internal sealed class ArchitectureLoader(IReadOnlyList<Compilation> compilations
         }
         memoryStream.Position = 0;
         return assemblyLoadContext.LoadFromStream(memoryStream);
+    }
+
+    private string MetadataName(INamedTypeSymbol namedTypeSymbol)
+    {
+        if(namedTypeSymbol.ContainingType is not null)
+        {
+            return MetadataName(namedTypeSymbol.ContainingType) + "+" + namedTypeSymbol.MetadataName;
+        }
+        INamespaceSymbol namespaceSymbol = namedTypeSymbol.ContainingNamespace;
+        return namespaceSymbol.IsGlobalNamespace ? namedTypeSymbol.MetadataName : namespaceSymbol.ToDisplayString() + "." + namedTypeSymbol.MetadataName;
     }
 }

@@ -1,0 +1,3 @@
+[*]
+umpire.architecture = SettingsArchitecture
+umpire.architecture.relation = denied

@@ -1,10 +1,9 @@
 using Microsoft.CodeAnalysis;
 using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.Definition.Placements;
 
 namespace Umpire.Definition.Rules.Descriptors;
 
-public sealed record Denies(Selector Subject, Target Target): RelationDescriptor(Subject, Target)
+public sealed class Denies(Selector target): RelationDescriptor(target)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP001",
@@ -14,17 +13,13 @@ public sealed record Denies(Selector Subject, Target Target): RelationDescriptor
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    internal override IEnumerable<Diagnostic> Check(ConceptMap conceptMap, TypeUses typeUses)
+    internal override IEnumerable<Diagnostic> Check(Rule rule, IReadOnlyList<TypeContext> typeContexts, TypeUses typeUses)
     {
-        foreach(INamedTypeSymbol namedTypeSymbol in conceptMap.Types().Where(namedTypeSymbol => Subject.Contains(namedTypeSymbol, conceptMap)))
-        {
-            foreach(IGrouping<INamedTypeSymbol, Location> uses in typeUses.Of(namedTypeSymbol).Where(uses => Target.Matches(namedTypeSymbol, uses.Key, conceptMap)))
-            {
-                foreach(Location location in uses)
-                {
-                    yield return Diagnostic.Create(diagnosticDescriptor, location, conceptMap.ConceptOf(namedTypeSymbol)!.Name, namedTypeSymbol.Name, conceptMap.ConceptOf(uses.Key)!.Name, uses.Key.Name, Subject.Text, Target.Text);
-                }
-            }
-        }
+        return Covered(rule, typeContexts, typeUses).Select(typeUse => Finding(rule, typeUse));
+    }
+
+    private Diagnostic Finding(Rule rule, TypeUse typeUse)
+    {
+        return Diagnostic.Create(diagnosticDescriptor, typeUse.Location, typeUse.Subject.ConceptName, typeUse.Subject.Name, typeUse.Used.ConceptName, typeUse.Used.Name, rule.Subject.Text, Target.Text);
     }
 }

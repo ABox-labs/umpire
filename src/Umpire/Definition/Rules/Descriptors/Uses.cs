@@ -1,3 +1,12 @@
+using Microsoft.CodeAnalysis;
+using Umpire.App.Features.Compilations.Domain.Shared;
+
 namespace Umpire.Definition.Rules.Descriptors;
 
-public sealed record Uses(Selector Subject, Target Target): RelationDescriptor(Subject, Target);
+public sealed class Uses(Selector target): RelationDescriptor(target)
+{
+    internal override IEnumerable<Diagnostic> Check(Rule rule, IReadOnlyList<TypeContext> typeContexts, TypeUses typeUses)
+    {
+        return [];
+    }
+}

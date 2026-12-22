@@ -1,6 +1,6 @@
-namespace Umpire.Definition.Traits;
+namespace Umpire.Definition.Conditions;
 
-public sealed record AnyOf<T>(Trait<T> Left, Trait<T> Right): Trait<T>
+public sealed record AnyOf<T>(Condition<T> Left, Condition<T> Right): Condition<T>
 {
     public override string Text => $"({Left.Text} | {Right.Text})";
 

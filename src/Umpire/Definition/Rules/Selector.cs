@@ -1,43 +1,39 @@
-using Microsoft.CodeAnalysis;
+using Umpire.Definition.Conditions;
 using Umpire.Definition.Placements;
+using Umpire.Definition.Rules.Selectors;
 
 namespace Umpire.Definition.Rules;
 
 public sealed class Selector
 {
-    private readonly List<Type> concepts;
-    private Type? under;
+    private Condition<SelectorContext> concepts;
+    private Condition<SelectorContext>? limits;
 
     internal Selector(Type concept)
     {
-        concepts = [concept];
+        concepts = new Is(concept);
     }
 
-    internal string Text => string.Join(" or ", concepts.Select(concept => concept.Name)) + (under is null ? "" : $" under {under.Name}");
+    internal string Text => limits is null ? concepts.Text : $"{concepts.Text} {limits.Text}";
 
-    internal void Add(Type concept)
+    internal void Widen(Type concept)
     {
-        concepts.Add(concept);
+        concepts |= new Is(concept);
     }
 
-    internal void Narrow(Type concept)
+    internal void Narrow(Condition<SelectorContext> limit)
     {
-        under = concept;
+        limits = limits is null ? limit : limits & limit;
     }
 
-    internal bool Contains(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap)
+    internal bool Contains(Place place)
     {
-        return Fits(namedTypeSymbol, conceptMap, place => concepts.Any(concept => place.Of(concept) is not null));
+        return place.Path().Any(parent => Matches(parent, parent));
     }
 
-    internal bool Matches(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap)
+    internal bool Matches(Place place, Place subject)
     {
-        return Fits(namedTypeSymbol, conceptMap, place => concepts.Contains(place.Placement.Concept!.GetType()));
-    }
-
-    private bool Fits(INamedTypeSymbol namedTypeSymbol, ConceptMap conceptMap, Func<Place, bool> concept)
-    {
-        Place? place = conceptMap.PlaceOf(namedTypeSymbol);
-        return place is not null && concept(place) && (under is null || place.Of(under) is not null);
+        SelectorContext selectorContext = new(place, subject);
+        return concepts.Fits(selectorContext) && (limits is null || limits.Fits(selectorContext));
     }
 }

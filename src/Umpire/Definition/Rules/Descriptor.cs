@@ -1,13 +1,9 @@
 using Microsoft.CodeAnalysis;
 using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.Definition.Placements;
 
 namespace Umpire.Definition.Rules;
 
-public abstract record Descriptor
+public abstract class Descriptor
 {
-    internal virtual IEnumerable<Diagnostic> Check(ConceptMap conceptMap, TypeUses typeUses)
-    {
-        return [];
-    }
+    internal abstract IEnumerable<Diagnostic> Check(Rule rule, IReadOnlyList<TypeContext> typeContexts, TypeUses typeUses);
 }
