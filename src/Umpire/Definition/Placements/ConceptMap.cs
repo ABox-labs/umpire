@@ -1,12 +1,18 @@
 using Microsoft.CodeAnalysis;
+using Umpire.App.Features.Compilations.Domain.Shared;
 
 namespace Umpire.Definition.Placements;
 
-internal sealed class ConceptMap(Dictionary<INamedTypeSymbol, Place> places, Dictionary<Placement, List<PlaceContext>> placeContexts)
+internal sealed class ConceptMap(IReadOnlyList<INamedTypeSymbol> namedTypeSymbols, Dictionary<TypeKey, Place> places, IReadOnlyList<PlaceContext> placeContexts)
 {
     public Place? PlaceOf(INamedTypeSymbol namedTypeSymbol)
     {
-        return places.GetValueOrDefault(namedTypeSymbol);
+        INamedTypeSymbol outer = namedTypeSymbol;
+        while(outer.ContainingType is not null)
+        {
+            outer = outer.ContainingType;
+        }
+        return places.GetValueOrDefault(new TypeKey(outer));
     }
 
     public Type? ConceptOf(INamedTypeSymbol namedTypeSymbol)
@@ -16,16 +22,11 @@ internal sealed class ConceptMap(Dictionary<INamedTypeSymbol, Place> places, Dic
 
     public IEnumerable<INamedTypeSymbol> Types()
     {
-        return places.Keys;
+        return namedTypeSymbols.Where(namedTypeSymbol => PlaceOf(namedTypeSymbol) is not null);
     }
 
-    public IEnumerable<INamedTypeSymbol> TypesOf(Type concept)
+    public IReadOnlyList<PlaceContext> PlaceContexts()
     {
-        return Types().Where(namedTypeSymbol => ConceptOf(namedTypeSymbol) == concept);
-    }
-
-    public IReadOnlyList<PlaceContext> PlacesOf(Placement placement)
-    {
-        return placeContexts[placement];
+        return placeContexts;
     }
 }
