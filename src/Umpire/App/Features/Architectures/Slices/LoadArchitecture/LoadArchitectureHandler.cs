@@ -3,6 +3,7 @@ using System.Runtime.Loader;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
+using Umpire.App.Features.Compilations.Domain.Shared;
 using Umpire.App.Plugins.Messages;
 using Umpire.App.Plugins.Settings.Domain.Shared;
 using Umpire.Definition.Architectures;
@@ -29,7 +30,7 @@ public sealed class LoadArchitectureHandler: RequestHandler<LoadArchitectureRequ
         EmitResult emitResult = compilation.Emit(memoryStream, cancellationToken: cancellationToken);
         if(!emitResult.Success)
         {
-            throw new InvalidOperationException(string.Join(Environment.NewLine, emitResult.Diagnostics));
+            throw new BuildException($"The architecture project {compilation.AssemblyName} has compile errors.{Environment.NewLine}{string.Join(Environment.NewLine, emitResult.Diagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error))}");
         }
         memoryStream.Position = 0;
         Assembly assembly = new AssemblyLoadContext(compilation.AssemblyName).LoadFromStream(memoryStream);

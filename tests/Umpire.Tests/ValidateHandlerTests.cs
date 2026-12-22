@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Umpire.App.Features.Architectures.Slices.LoadArchitecture;
+using Umpire.App.Features.Compilations.Domain.Shared;
 using Umpire.App.Features.Compilations.Slices.ReadCompilations;
 using Umpire.App.Features.Validation.Domain.Shared;
 using Umpire.App.Features.Validation.Slices.Validate;
@@ -17,6 +18,7 @@ public sealed class ValidateHandlerTests
     [TestCase("traits")]
     [TestCase("projects")]
     [TestCase("generation/App")]
+    [TestCase("builderrors")]
     public async Task Validate_matches_expected_findings(string path)
     {
         string folder = TestAppPath(path);
@@ -33,6 +35,12 @@ public sealed class ValidateHandlerTests
         Report report = await Validate(TestAppPath("denies"));
 
         Assert.That(report.ExitCode, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void Validate_stops_on_build_error()
+    {
+        Assert.ThrowsAsync<BuildException>(() => Validate(TestAppPath("builderrors/Features")));
     }
 
     [Test]

@@ -22,7 +22,7 @@ public sealed class ValidateHandler(ReadCompilationsHandler readCompilationsHand
         string folder = umpireConfig.Root();
         ReportOptions reportOptions = umpireConfig.Get<ReportOptions>();
         string architectureName = umpireConfig.Get<RunOptions>().Architecture ?? throw new SettingsException("umpire.architecture is not set. Set it to the name of the architecture type.");
-        IReadOnlyList<ProjectCompilation> projectCompilations = await readCompilationsHandler.HandleAsync(new ReadCompilationsRequest(folder), cancellationToken);
+        IReadOnlyList<ProjectCompilation> projectCompilations = await readCompilationsHandler.HandleAsync(new ReadCompilationsRequest(folder, umpireConfig.Get<BuildOptions>()), cancellationToken);
         CSharpCompilation[] compilations = projectCompilations.Select(projectCompilation => projectCompilation.Compilation).ToArray();
         Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(compilations, architectureName), cancellationToken);
         ArchitectureOptions architectureOptions = architecture.Options();
