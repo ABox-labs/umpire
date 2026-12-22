@@ -43,3 +43,21 @@ Each file in the root folder has an entry in this document. A file with no entry
 - **Why:** Git reads it from the root. It keeps LF line endings in the repository on each machine, and marks binary files.
 - **Tradeoff:** None for one contributor on Windows and Linux. Without it, Windows can commit CRLF and each line shows as changed.
 - **Maintain:** Add a line for a new binary file type or a Windows-only script type.
+
+### `global.json`
+
+- **Why:** The `dotnet` command reads it from the root. It selects the SDK band and the test runner `Microsoft.Testing.Platform` for `dotnet test`.
+- **Tradeoff:** A machine without an SDK of the band cannot build. `rollForward` `latestFeature` accepts each newer feature band of the same major version.
+- **Maintain:** Change the SDK version only for a new major version of .NET, in its own PR.
+
+### `Directory.Build.props`
+
+- **Why:** MSBuild imports it into each project below the root. It holds the target framework, nullable, the output folder `artifacts/` and the build checks.
+- **Tradeoff:** A setting here applies to each project, also the test apps. A project that needs another value sets it in its own `.csproj`.
+- **Maintain:** Add only a setting that each project needs. Warnings are errors, and the build enforces the style rules of `.editorconfig`.
+
+### `Umpire.slnx`
+
+- **Why:** `dotnet build` and `dotnet test` in the root use it. It lists the projects of `src/` and `tests/`.
+- **Tradeoff:** The test apps of `tests/fixtures/` are not in it, because the tests build them.
+- **Maintain:** Add each new project of `src/` and `tests/` in the PR that adds the project.

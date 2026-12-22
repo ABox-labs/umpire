@@ -4,7 +4,7 @@ This document says how to write a test and how to run the tests. Read it before 
 
 ## Where tests go
 
-- Each project of `src/` has one test project: `tests/<Project>.Tests/`, for example `Umpire.Engine.Tests`.
+- Each project of `src/` has one test project: `tests/<Project>.Tests/`, for example `Umpire.Tests`.
 - A test helper stays in its test project. If a second test project needs it, ask the owner.
 - Test apps go in `tests/fixtures/<name>/`. Each test app has a test architecture, written for the test, and a text file of its expected findings.
 
