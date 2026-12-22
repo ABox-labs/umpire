@@ -1,5 +1,5 @@
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Compilations.Domain;
+using Umpire.App.Features.Compilations.Domain.Shared;
 using Umpire.Definition.Placements;
 
 namespace Umpire.Definition.Rules.Descriptors;
@@ -16,7 +16,7 @@ public sealed record Denies(Selector Subject, Target Target): RelationDescriptor
 
     internal override IEnumerable<Diagnostic> Check(ConceptMap conceptMap, TypeUses typeUses)
     {
-        foreach(INamedTypeSymbol namedTypeSymbol in Subject.Contained(conceptMap))
+        foreach(INamedTypeSymbol namedTypeSymbol in conceptMap.Types().Where(namedTypeSymbol => Subject.Contains(namedTypeSymbol, conceptMap)))
         {
             foreach(IGrouping<INamedTypeSymbol, Location> uses in typeUses.Of(namedTypeSymbol).Where(uses => Target.Matches(namedTypeSymbol, uses.Key, conceptMap)))
             {

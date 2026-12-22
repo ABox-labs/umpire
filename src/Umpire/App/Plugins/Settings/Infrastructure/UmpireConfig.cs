@@ -8,7 +8,6 @@ public sealed class UmpireConfig(string folder)
 {
     private const string FileName = ".umpireconfig";
     private const string Prefix = "umpire.";
-    private readonly Dictionary<Type, UmpireOptions> options = new();
     private IConfiguration? configuration;
     private string[]? paths;
 
@@ -19,15 +18,10 @@ public sealed class UmpireConfig(string folder)
 
     public T Get<T>() where T : UmpireOptions, new()
     {
-        if(!options.TryGetValue(typeof(T), out UmpireOptions? value))
-        {
-            configuration ??= Read();
-            T typed = new();
-            (typed.Section.Length == 0 ? configuration : configuration.GetSection(typed.Section)).Bind(typed);
-            value = typed;
-            options[typeof(T)] = value;
-        }
-        return (T)value;
+        configuration ??= Read();
+        T options = new();
+        (options.Section.Length == 0 ? configuration : configuration.GetSection(options.Section)).Bind(options);
+        return options;
     }
 
     private IConfiguration Read()

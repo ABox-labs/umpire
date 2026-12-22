@@ -1,4 +1,6 @@
-namespace Umpire.App.Plugins.Settings.Domain.Shared;
+using Umpire.App.Plugins.Settings.Domain.Shared;
+
+namespace Umpire.App.Features.Validation.Domain.Shared;
 
 public sealed class RunOptions: UmpireOptions
 {
