@@ -1,10 +1,15 @@
+using System.Text.Json.Serialization;
+using ABox.Messages.Contracts;
 using Microsoft.CodeAnalysis;
 
 namespace Umpire.App.Features.Validation.Domain.Shared;
 
-public sealed class Report(CheckResult checkResult, ReportOptions reportOptions)
+public sealed class Report(CheckResult checkResult, ReportOptions reportOptions): IResponse, IExitCode
 {
+    [JsonIgnore]
     public IReadOnlyList<Diagnostic> Diagnostics => checkResult.Diagnostics.Select(diagnostic => IsWarningAsError(diagnostic) ? Error(diagnostic) : diagnostic).ToArray();
+
+    public IReadOnlyList<string> Findings => Diagnostics.Select(diagnostic => diagnostic.ToString()).ToArray();
 
     public int ExitCode => Diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error) ? 1 : 0;
 

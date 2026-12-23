@@ -39,10 +39,12 @@ dotnet tool install Umpire.Tool --version "$version" --tool-path tools
 
 # The app breaks its architecture, so the tool must report each finding of the test app.
 expected=$(grep -c UMP001 "$root/tests/fixtures/denies/findings.txt")
-output=$(tools/umpire validate) || true
+code=0
+output=$(tools/umpire validate) || code=$?
 echo "$output"
 actual=$(grep -c UMP001 <<< "$output") || true
 [ "$actual" = "$expected" ] || { echo "Expected $expected findings, but the tool reported $actual." >&2; exit 1; }
+[ "$code" = 1 ] || { echo "Expected exit code 1 for the findings, but the tool gave $code." >&2; exit 1; }
 
 # The build file of Umpire stays inside the library, so the output of the app does not contain it.
 leaked=$(find bin -name CompilerArguments.proj)
