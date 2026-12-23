@@ -10,15 +10,9 @@ public sealed class Rule
         Subject = subject;
     }
 
-    public Selector Subject
-    {
-        get;
-    }
+    public Selector Subject { get; }
 
-    public Descriptor? Descriptor
-    {
-        get; private set;
-    }
+    public Descriptor? Descriptor { get; private set; }
 
     internal TDescriptor Then<TDescriptor>(TDescriptor descriptor) where TDescriptor : Descriptor
     {

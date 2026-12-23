@@ -4,8 +4,5 @@ namespace ABox.Umpire.App.Features.Compilations.Domain.Shared;
 
 public sealed class BuildOptions: UmpireOptions
 {
-    public bool IgnoreErrors
-    {
-        get; set;
-    }
+    public bool IgnoreErrors { get; set; }
 }

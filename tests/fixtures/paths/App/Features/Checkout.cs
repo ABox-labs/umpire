@@ -4,8 +4,5 @@ namespace Paths.App.Features;
 
 public sealed class Checkout
 {
-    public OrderStore? OrderStore
-    {
-        get;
-    }
+    public OrderStore? OrderStore { get; }
 }

@@ -24,20 +24,11 @@ public sealed class Placement
         Condition = condition;
     }
 
-    public Concept? Concept
-    {
-        get;
-    }
+    public Concept? Concept { get; }
 
-    public bool Group
-    {
-        get;
-    }
+    public bool Group { get; }
 
-    public Condition<PlaceContext>? Condition
-    {
-        get;
-    }
+    public Condition<PlaceContext>? Condition { get; }
 
     public IReadOnlyList<Placement> Children => children;
 
