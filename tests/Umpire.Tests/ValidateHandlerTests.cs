@@ -1,11 +1,11 @@
 using System.Reflection;
+using ABox.Messages.Contracts;
+using ABox.Messages.Handlers;
+using ABox.TypeScan;
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Architectures.Slices.LoadArchitecture;
-using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.App.Features.Compilations.Slices.ReadSolution;
+using Microsoft.Extensions.DependencyInjection;
 using Umpire.App.Features.Validation.Domain.Shared;
 using Umpire.App.Features.Validation.Slices.Validate;
-using Umpire.App.Plugins.Settings.Domain.Shared;
 
 namespace Umpire.Tests;
 
@@ -39,7 +39,7 @@ public sealed class ValidateHandlerTests
     public async Task Validate_matches_expected_findings(string path)
     {
         string folder = TestAppPath(path);
-        Report report = await Validate(folder);
+        Report report = (await Validate(folder)).Value;
 
         string[] findings = report.Diagnostics.Select(diagnostic => Finding(folder, diagnostic)).ToArray();
 
@@ -53,34 +53,38 @@ public sealed class ValidateHandlerTests
     [Test]
     public async Task Summary_counts_types_and_findings()
     {
-        Report report = await Validate(TestAppPath("denies"));
+        Report report = (await Validate(TestAppPath("denies"))).Value;
 
         Assert.That(report.Summary, Is.EqualTo("Types checked: 2. Types with no concept: 3. Findings: 3."));
     }
 
     [Test]
-    public void Validate_stops_on_build_error()
+    public async Task Validate_stops_on_build_error()
     {
-        Assert.ThrowsAsync<BuildException>(() => Validate(TestAppPath("builderrors/Features")));
+        Result<Report> result = await Validate(TestAppPath("builderrors/Features"));
+
+        Assert.That(result.Error?.Code, Is.EqualTo("build.failed"));
     }
 
     [Test]
-    public void Validate_stops_without_umpireconfig()
+    public async Task Validate_stops_without_umpireconfig()
     {
-        Assert.ThrowsAsync<SettingsException>(() => Validate(TemporaryFolder()));
+        Result<Report> result = await Validate(TemporaryFolder());
+
+        Assert.That(result.Error?.Code, Is.EqualTo("value.not_valid"));
     }
 
     [TestCase("umpire.report.warnings_as_error = true", "(2): unknown key 'umpire.report.warnings_as_error'. Nearest key: 'umpire.report.warnings_as_errors'.")]
     [TestCase("umpire.report.warnings_as_errors = maybe", "(2): bad value 'maybe' for key 'umpire.report.warnings_as_errors'. Valid values: true, false.")]
     [TestCase("umpire.architecture.relation = none", "(2): bad value 'none' for key 'umpire.architecture.relation'. Valid values: allowed, denied.")]
-    public void Validate_stops_on_bad_setting(string line, string message)
+    public async Task Validate_stops_on_bad_setting(string line, string message)
     {
         string folder = TemporaryFolder();
         File.WriteAllLines(Path.Combine(folder, ".umpireconfig"), ["[*]", line]);
 
-        SettingsException? exception = Assert.ThrowsAsync<SettingsException>(() => Validate(folder));
+        Result<Report> result = await Validate(folder);
 
-        Assert.That(exception?.Message, Is.EqualTo(Path.Combine(folder, ".umpireconfig") + message));
+        Assert.That(result.Error, Is.EqualTo(new Error("value.not_valid", Path.Combine(folder, ".umpireconfig") + message)));
     }
 
     private string TemporaryFolder()
@@ -90,9 +94,14 @@ public sealed class ValidateHandlerTests
         return folder;
     }
 
-    private static Task<Report> Validate(string folder)
+    private static async Task<Result<Report>> Validate(string folder)
     {
-        return new ValidateHandler(new ReadSolutionHandler(), new LoadArchitectureHandler()).HandleAsync(new ValidateCommand(folder), CancellationToken.None);
+        ServiceCollection serviceCollection = new();
+        serviceCollection.AddTypeScan(new TypeScope([typeof(ValidateCommand).Assembly], ["Umpire"], []));
+        serviceCollection.AddBus();
+        await using ServiceProvider serviceProvider = serviceCollection.BuildServiceProvider();
+        await using AsyncServiceScope asyncServiceScope = serviceProvider.CreateAsyncScope();
+        return await asyncServiceScope.ServiceProvider.GetRequiredService<IBus>().Publish(new ValidateCommand(folder));
     }
 
     private static string Finding(string folder, Diagnostic diagnostic)
