@@ -8,6 +8,6 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.0" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="App/Features/Compilations/Infrastructure/CompilerArguments.proj" Link="CompilerArguments.proj" CopyToOutputDirectory="PreserveNewest" PackageCopyToOutput="true" />
+    <EmbeddedResource Include="App/Features/Compilations/Infrastructure/CompilerArguments.proj" LogicalName="CompilerArguments.proj" />
   </ItemGroup>
 </Project>

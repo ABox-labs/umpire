@@ -22,8 +22,8 @@ public sealed class ValidateHandler(ReadSolutionHandler readSolutionHandler, Loa
         Compilation[] compilations = await CompileAsync(solution, cancellationToken);
         Architecture architecture = await loadArchitectureHandler.HandleAsync(new LoadArchitectureRequest(compilations, architectureName), cancellationToken);
         ArchitectureOptions architectureOptions = architecture.Options(umpireConfig.Get<ArchitectureOptions>());
-        IReadOnlyList<Diagnostic> diagnostics = new ArchitectureCheck(architecture, architectureOptions, folder).Check(solution, compilations);
-        return new Report(diagnostics, umpireConfig.Get<ReportOptions>());
+        CheckResult checkResult = new ArchitectureCheck(architecture, architectureOptions, folder).Check(solution, compilations);
+        return new Report(checkResult, umpireConfig.Get<ReportOptions>());
     }
 
     private string ArchitectureName(UmpireConfig umpireConfig)

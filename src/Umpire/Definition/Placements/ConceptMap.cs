@@ -3,11 +3,13 @@ using Umpire.Definition.Rules;
 
 namespace Umpire.Definition.Placements;
 
-internal sealed class ConceptMap(Dictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts)
+internal sealed class ConceptMap(Dictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, int typesWithNoConcept)
 {
     public IReadOnlyList<TypeContext> TypeContexts { get; } = places.Select(place => new TypeContext(place.Key, place.Value)).ToArray();
 
     public IReadOnlyList<PlaceContext> PlaceContexts { get; } = placeContexts;
+
+    public int TypesWithNoConcept { get; } = typesWithNoConcept;
 
     public TypeContext? Of(INamedTypeSymbol namedTypeSymbol)
     {

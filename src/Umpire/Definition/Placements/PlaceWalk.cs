@@ -16,7 +16,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
             ReadAddress(namedTypeSymbol, solution);
         }
         Walk(new Place(placement, string.Empty, null), addresses.Keys.ToArray());
-        return new ConceptMap(places, placeContexts);
+        return new ConceptMap(places, placeContexts, addresses.Count - places.Count);
     }
 
     private IEnumerable<INamedTypeSymbol> OuterTypes(Compilation compilation)
