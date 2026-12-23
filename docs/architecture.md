@@ -2,7 +2,7 @@
 
 This document says how projects reference each other, when to make a project, and where new code goes. Read it before you add a project or code that is not in an existing project.
 
-This repository holds one project: the library. Its build also writes the app of the `umpire` command, from `src/Umpire/apphost.json`. Architecture implementations, for example VSA, and the code that apps run, are in the architectures repository (name and link come when it exists).
+This repository holds one project: the library. Its build also writes the app of the `umpire` command, from `src/Umpire/apphost.json`. An architecture implementation, and the code that apps run, has its own repository: VSA is in [ABox-labs/vsa](https://github.com/ABox-labs/vsa).
 
 ## References
 

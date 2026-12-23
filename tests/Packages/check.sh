@@ -19,7 +19,7 @@ done
 # These properties make the tool package of that app.
 dotnet pack "$root/artifacts/obj/ABox.Umpire/host/ABox.Umpire.Host.csproj" -c Release -o "$feed" -p:Version="$version" \
   -p:IsPackable=true -p:PackAsTool=true -p:ToolCommandName=umpire \
-  -p:Authors=ABox-labs -p:RepositoryUrl=https://github.com/ABox-labs/umpire \
+  -p:Authors=ABox-labs -p:PackageLicenseExpression=MIT -p:RepositoryUrl=https://github.com/ABox-labs/umpire \
   -p:Description="The umpire command: checks the architecture of a .NET app."
 
 # The app runs outside the repository, so no build file of the repository applies to it.

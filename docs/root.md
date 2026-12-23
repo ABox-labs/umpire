@@ -26,6 +26,12 @@ Each file in the root folder has an entry in this document. A file with no entry
 - **Tradeoff:** Agents read all of it on each task, so each line costs time. It holds no rules, only pointers.
 - **Maintain:** Follow `docs/agents.md`.
 
+### `LICENSE`
+
+- **Why:** GitHub and the users of the packages read the license from it.
+- **Tradeoff:** None.
+- **Maintain:** Keep it the same as `PackageLicenseExpression` in `src/Directory.Build.props` and `tests/Packages/check.sh`.
+
 ### `.editorconfig`
 
 - **Why:** The IDE and the build read the format and style rules only from this file. `root = true` stops a search above the repository.

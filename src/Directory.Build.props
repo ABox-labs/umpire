@@ -4,6 +4,7 @@
   <PropertyGroup>
     <Version>0.1.0</Version>
     <Authors>ABox-labs</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/ABox-labs/umpire</RepositoryUrl>
     <!-- The symbols are in the DLL, so a debugger needs no symbol server. -->
