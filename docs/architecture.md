@@ -35,6 +35,10 @@ scripts/              file-based C# scripts
 docs/                 the guides
 ```
 
+## Domain and infrastructure
+
+The domain decides. The infrastructure reads files, runs processes and loads assemblies.
+
 ## Where new code goes
 
 A project is one DLL and one package. Use the first row that fits the new code:
