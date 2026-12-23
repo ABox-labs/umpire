@@ -28,6 +28,8 @@ public sealed class ValidateHandlerTests
     [TestCase("paths")]
     [TestCase("places")]
     [TestCase("relations")]
+    [TestCase("roots/Default")]
+    [TestCase("roots/Setting")]
     [TestCase("traits")]
     [TestCase("projects")]
     [TestCase("settings")]

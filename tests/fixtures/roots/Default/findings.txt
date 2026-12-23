@@ -1,0 +1,2 @@
+App/Feature/Checkout.cs(5,31): UMP001 Feature type 'Checkout' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'Checkout'.
+App/Storage(1,1): UMP008 Storage place 'Storage' has 1 Storage, and Storage is AtMost(0). Fix: keep at most 0 Storage in 'Storage'.

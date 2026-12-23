@@ -14,6 +14,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 |---|---|
 | App | A .NET application that Umpire checks |
 | Architecture | The rules for the structure of an app, written in C# |
+| Root | The folder that holds the places of an app. `ArchitectureOptions.Root` gives the default, and `umpire.architecture.root` replaces it |
 | Pack | The projects of one architecture implementation, for example VSA, in its own repository |
 | Rule book | The list of rules of one architecture |
 | Rule | Subject selectors and one descriptor |
