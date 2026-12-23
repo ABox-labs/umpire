@@ -1,8 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/Umpire/Umpire.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/Umpire.Tests/Umpire.Tests.csproj" />
-  </Folder>
-</Solution>

@@ -1,9 +1,9 @@
+using ABox.Umpire.App.Features.Compilations.Domain.Shared;
+using ABox.Umpire.Definition.Architectures;
+using ABox.Umpire.Definition.Concepts;
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.Definition.Architectures;
-using Umpire.Definition.Concepts;
 
-namespace Umpire.Definition.Rules;
+namespace ABox.Umpire.Definition.Rules;
 
 public sealed class RuleBook
 {

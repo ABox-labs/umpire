@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis;
 
-namespace Umpire.Definition.Rules.Traits;
+namespace ABox.Umpire.Definition.Rules.Traits;
 
 public sealed record Record(): RuleTrait(diagnosticDescriptor)
 {

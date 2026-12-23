@@ -1,8 +1,8 @@
 using System.ComponentModel;
 using System.Reflection;
-using Umpire.App.Plugins.Settings.Domain.Shared;
+using ABox.Umpire.App.Plugins.Settings.Domain.Shared;
 
-namespace Umpire.App.Plugins.Settings.Infrastructure;
+namespace ABox.Umpire.App.Plugins.Settings.Infrastructure;
 
 internal sealed class SettingKeys(string prefix)
 {

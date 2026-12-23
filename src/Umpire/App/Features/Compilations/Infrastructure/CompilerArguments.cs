@@ -1,8 +1,8 @@
 using System.Text.Json;
-using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.App.Plugins.Dotnet.Infrastructure;
+using ABox.Umpire.App.Features.Compilations.Domain.Shared;
+using ABox.Umpire.App.Plugins.Dotnet.Infrastructure;
 
-namespace Umpire.App.Features.Compilations.Infrastructure;
+namespace ABox.Umpire.App.Features.Compilations.Infrastructure;
 
 internal sealed class CompilerArguments(DotnetCli dotnetCli)
 {

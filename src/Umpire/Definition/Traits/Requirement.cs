@@ -1,7 +1,7 @@
+using ABox.Umpire.Definition.Conditions;
 using Microsoft.CodeAnalysis;
-using Umpire.Definition.Conditions;
 
-namespace Umpire.Definition.Traits;
+namespace ABox.Umpire.Definition.Traits;
 
 internal sealed class Requirement<T>(Condition<T> condition) where T : ITraitContext
 {

@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis;
 
-namespace Umpire.App.Features.Compilations.Infrastructure;
+namespace ABox.Umpire.App.Features.Compilations.Infrastructure;
 
 internal sealed class SolutionReader
 {

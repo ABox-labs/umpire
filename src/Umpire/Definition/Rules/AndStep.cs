@@ -1,6 +1,6 @@
-using Umpire.Definition.Concepts;
+using ABox.Umpire.Definition.Concepts;
 
-namespace Umpire.Definition.Rules;
+namespace ABox.Umpire.Definition.Rules;
 
 public static class AndStep
 {

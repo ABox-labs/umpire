@@ -1,4 +1,4 @@
-namespace Umpire.Definition.Rules.Traits;
+namespace ABox.Umpire.Definition.Rules.Traits;
 
 public static class RuleTraits
 {

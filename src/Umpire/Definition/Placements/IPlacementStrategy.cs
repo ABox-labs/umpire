@@ -1,7 +1,7 @@
+using ABox.Umpire.Definition.Concepts;
 using Microsoft.CodeAnalysis;
-using Umpire.Definition.Concepts;
 
-namespace Umpire.Definition.Placements;
+namespace ABox.Umpire.Definition.Placements;
 
 public interface IPlacementStrategy
 {

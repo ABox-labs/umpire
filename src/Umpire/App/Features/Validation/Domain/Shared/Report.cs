@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 using ABox.Messages.Contracts;
 using Microsoft.CodeAnalysis;
 
-namespace Umpire.App.Features.Validation.Domain.Shared;
+namespace ABox.Umpire.App.Features.Validation.Domain.Shared;
 
 public sealed class Report(CheckResult checkResult, ReportOptions reportOptions): IResponse, IExitCode
 {

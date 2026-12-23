@@ -1,7 +1,7 @@
+using ABox.Umpire.Definition.Conditions;
 using Microsoft.CodeAnalysis;
-using Umpire.Definition.Conditions;
 
-namespace Umpire.Definition.Traits;
+namespace ABox.Umpire.Definition.Traits;
 
 public abstract record Trait<T>(DiagnosticDescriptor DiagnosticDescriptor): Condition<T> where T : ITraitContext
 {

@@ -1,4 +1,4 @@
-namespace Umpire.Definition.Architectures;
+namespace ABox.Umpire.Definition.Architectures;
 
 public enum Relation
 {

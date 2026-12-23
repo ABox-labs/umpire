@@ -7,7 +7,7 @@ This repository holds one project: the library. Its build also writes the app of
 ## References
 
 - References go down only.
-- `Umpire` never references AppHost. The generated app references both.
+- `ABox.Umpire` never references AppHost. The generated app references both.
 - A project never references a project above it.
 - Each project references other projects of this repository as project references.
 
@@ -50,7 +50,7 @@ A project is one DLL and one package. Use the first row that fits the new code:
 
 1. If one project uses the code, put it in a folder in that project.
 2. If two projects use it, and it fits the job of the lower project, put it in a folder in the lower project. The upper project gets it through its reference.
-3. If it is outside the job of the lower project, or a consumer needs it without `Umpire`, make a library project: `src/<Name>/`.
+3. If it is outside the job of the lower project, or a consumer needs it without `ABox.Umpire`, make a library project: `src/<Name>/`.
 
 When you add a project, add its row to `docs/map.md`: folder, reason, references and package. The first project makes the file.
 

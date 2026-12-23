@@ -1,6 +1,6 @@
-using Umpire.Definition.Conditions;
+using ABox.Umpire.Definition.Conditions;
 
-namespace Umpire.Definition.Rules.Selectors;
+namespace ABox.Umpire.Definition.Rules.Selectors;
 
 public sealed record Is(Type Concept): Condition<SelectorContext>
 {

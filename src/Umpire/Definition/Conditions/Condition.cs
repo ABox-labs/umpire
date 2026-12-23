@@ -1,4 +1,4 @@
-namespace Umpire.Definition.Conditions;
+namespace ABox.Umpire.Definition.Conditions;
 
 public abstract record Condition<T>
 {

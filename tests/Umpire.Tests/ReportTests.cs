@@ -1,7 +1,7 @@
+using ABox.Umpire.App.Features.Validation.Domain.Shared;
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Validation.Domain.Shared;
 
-namespace Umpire.Tests;
+namespace ABox.Umpire.Tests;
 
 public sealed class ReportTests
 {

@@ -56,7 +56,7 @@ Each file in the root folder has an entry in this document. A file with no entry
 - **Tradeoff:** A setting here applies to each project, also the test apps. A project that needs another value sets it in its own `.csproj`.
 - **Maintain:** Add only a setting that each project needs. Warnings are errors, and the build enforces the style rules of `.editorconfig`.
 
-### `Umpire.slnx`
+### `ABox.Umpire.slnx`
 
 - **Why:** `dotnet build` and `dotnet test` in the root use it. It lists the projects of `src/` and `tests/`.
 - **Tradeoff:** The test apps of `tests/fixtures/` are not in it, because the tests build them.

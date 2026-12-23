@@ -1,9 +1,9 @@
+using ABox.Umpire.App.Features.Compilations.Domain.Shared;
+using ABox.Umpire.Definition.Conditions;
+using ABox.Umpire.Definition.Traits;
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.Definition.Conditions;
-using Umpire.Definition.Traits;
 
-namespace Umpire.Definition.Rules.Descriptors;
+namespace ABox.Umpire.Definition.Rules.Descriptors;
 
 public sealed class Are(Condition<TypeContext> condition): Descriptor
 {

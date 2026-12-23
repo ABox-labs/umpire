@@ -1,8 +1,8 @@
+using ABox.Umpire.App.Plugins.Settings.Domain.Shared;
+using ABox.Umpire.Definition.Architectures;
 using Microsoft.CodeAnalysis;
-using Umpire.App.Plugins.Settings.Domain.Shared;
-using Umpire.Definition.Architectures;
 
-namespace Umpire.App.Features.Architectures.Domain.Shared;
+namespace ABox.Umpire.App.Features.Architectures.Domain.Shared;
 
 internal sealed class ArchitectureFinder(IReadOnlyList<Compilation> compilations)
 {

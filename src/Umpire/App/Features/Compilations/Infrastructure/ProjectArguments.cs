@@ -1,4 +1,4 @@
-namespace Umpire.App.Features.Compilations.Infrastructure;
+namespace ABox.Umpire.App.Features.Compilations.Infrastructure;
 
 internal sealed record ProjectArguments(string Project, IReadOnlyList<string> Arguments)
 {

@@ -1,4 +1,4 @@
-namespace Umpire.Definition.Conditions;
+namespace ABox.Umpire.Definition.Conditions;
 
 public sealed record AnyOf<T>(Condition<T> Left, Condition<T> Right): Condition<T>
 {

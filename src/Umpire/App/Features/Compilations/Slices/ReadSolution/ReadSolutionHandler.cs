@@ -1,10 +1,10 @@
 using ABox.Messages.Contracts;
 using ABox.Messages.Handlers;
+using ABox.Umpire.App.Features.Compilations.Infrastructure;
+using ABox.Umpire.App.Plugins.Dotnet.Infrastructure;
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Compilations.Infrastructure;
-using Umpire.App.Plugins.Dotnet.Infrastructure;
 
-namespace Umpire.App.Features.Compilations.Slices.ReadSolution;
+namespace ABox.Umpire.App.Features.Compilations.Slices.ReadSolution;
 
 public sealed class ReadSolutionHandler: Handler<ReadSolutionRequest, Solution>
 {

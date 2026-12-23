@@ -1,15 +1,15 @@
 using ABox.Messages.Contracts;
 using ABox.Messages.Handlers;
+using ABox.Umpire.App.Features.Architectures.Slices.LoadArchitecture;
+using ABox.Umpire.App.Features.Compilations.Domain.Shared;
+using ABox.Umpire.App.Features.Compilations.Slices.ReadSolution;
+using ABox.Umpire.App.Features.Validation.Domain.Shared;
+using ABox.Umpire.App.Plugins.Settings.Domain.Shared;
+using ABox.Umpire.App.Plugins.Settings.Infrastructure;
+using ABox.Umpire.Definition.Architectures;
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Architectures.Slices.LoadArchitecture;
-using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.App.Features.Compilations.Slices.ReadSolution;
-using Umpire.App.Features.Validation.Domain.Shared;
-using Umpire.App.Plugins.Settings.Domain.Shared;
-using Umpire.App.Plugins.Settings.Infrastructure;
-using Umpire.Definition.Architectures;
 
-namespace Umpire.App.Features.Validation.Slices.Validate;
+namespace ABox.Umpire.App.Features.Validation.Slices.Validate;
 
 public sealed class ValidateHandler(IBus bus): Handler<ValidateCommand, Report>
 {

@@ -1,11 +1,11 @@
 using ABox.Messages.Contracts;
 using ABox.Messages.Handlers;
+using ABox.Umpire.App.Features.Architectures.Domain.Shared;
+using ABox.Umpire.App.Features.Architectures.Infrastructure;
+using ABox.Umpire.Definition.Architectures;
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Architectures.Domain.Shared;
-using Umpire.App.Features.Architectures.Infrastructure;
-using Umpire.Definition.Architectures;
 
-namespace Umpire.App.Features.Architectures.Slices.LoadArchitecture;
+namespace ABox.Umpire.App.Features.Architectures.Slices.LoadArchitecture;
 
 public sealed class LoadArchitectureHandler: Handler<LoadArchitectureRequest, Architecture>
 {

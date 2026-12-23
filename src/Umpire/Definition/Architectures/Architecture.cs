@@ -1,7 +1,7 @@
-using Umpire.Definition.Placements;
-using Umpire.Definition.Rules;
+using ABox.Umpire.Definition.Placements;
+using ABox.Umpire.Definition.Rules;
 
-namespace Umpire.Definition.Architectures;
+namespace ABox.Umpire.Definition.Architectures;
 
 public abstract class Architecture
 {
