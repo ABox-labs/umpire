@@ -2,11 +2,13 @@ using Microsoft.CodeAnalysis;
 
 namespace Umpire.App.Features.Validation.Domain.Shared;
 
-public sealed class Report(IReadOnlyList<Diagnostic> diagnostics, ReportOptions reportOptions)
+public sealed class Report(CheckResult checkResult, ReportOptions reportOptions)
 {
-    public IReadOnlyList<Diagnostic> Diagnostics => diagnostics.Select(diagnostic => IsWarningAsError(diagnostic) ? Error(diagnostic) : diagnostic).ToArray();
+    public IReadOnlyList<Diagnostic> Diagnostics => checkResult.Diagnostics.Select(diagnostic => IsWarningAsError(diagnostic) ? Error(diagnostic) : diagnostic).ToArray();
 
     public int ExitCode => Diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error) ? 1 : 0;
+
+    public string Summary => $"Types checked: {checkResult.TypesChecked}. Types with no concept: {checkResult.TypesWithNoConcept}. Findings: {checkResult.Diagnostics.Count}.";
 
     private bool IsWarningAsError(Diagnostic diagnostic)
     {

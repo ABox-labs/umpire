@@ -51,6 +51,14 @@ public sealed class ValidateHandlerTests
     }
 
     [Test]
+    public async Task Summary_counts_types_and_findings()
+    {
+        Report report = await Validate(TestAppPath("denies"));
+
+        Assert.That(report.Summary, Is.EqualTo("Types checked: 2. Types with no concept: 3. Findings: 3."));
+    }
+
+    [Test]
     public void Validate_stops_on_build_error()
     {
         Assert.ThrowsAsync<BuildException>(() => Validate(TestAppPath("builderrors/Features")));

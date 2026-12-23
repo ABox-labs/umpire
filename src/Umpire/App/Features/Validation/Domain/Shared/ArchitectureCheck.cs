@@ -7,10 +7,10 @@ namespace Umpire.App.Features.Validation.Domain.Shared;
 
 internal sealed class ArchitectureCheck(Architecture architecture, ArchitectureOptions architectureOptions, string folder)
 {
-    public IReadOnlyList<Diagnostic> Check(Solution solution, IReadOnlyList<Compilation> compilations)
+    public CheckResult Check(Solution solution, IReadOnlyList<Compilation> compilations)
     {
         ConceptMap conceptMap = new PlaceWalk(architectureOptions.PlacementStrategy, folder).Map(architecture.Placement(), solution, compilations);
-        return Sort(Places(conceptMap).Concat(Rules(conceptMap, compilations)));
+        return new CheckResult(Sort(Places(conceptMap).Concat(Rules(conceptMap, compilations))), conceptMap.TypeContexts.Count, conceptMap.TypesWithNoConcept);
     }
 
     private IEnumerable<Diagnostic> Places(ConceptMap conceptMap)

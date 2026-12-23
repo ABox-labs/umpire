@@ -43,4 +43,8 @@ output=$(tools/umpire validate) || true
 echo "$output"
 actual=$(grep -c UMP001 <<< "$output") || true
 [ "$actual" = "$expected" ] || { echo "Expected $expected findings, but the tool reported $actual." >&2; exit 1; }
+
+# The build file of Umpire stays inside the library, so the output of the app does not contain it.
+leaked=$(find bin -name CompilerArguments.proj)
+[ -z "$leaked" ] || { echo "The package put a build file in the output of the app: $leaked" >&2; exit 1; }
 echo "The packages work."

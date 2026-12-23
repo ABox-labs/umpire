@@ -10,7 +10,7 @@
   <Target Name="ReadCompilerArguments">
     <MSBuild Projects="@(UmpireProject)" Targets="Restore" Properties="MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" RemoveProperties="UmpireFolder;UmpireIgnoreErrors" ContinueOnError="$(UmpireIgnoreErrors)" />
     <MSBuild Projects="@(UmpireProject)" Targets="Build" BuildInParallel="true" RemoveProperties="UmpireFolder;UmpireIgnoreErrors" ContinueOnError="$(UmpireIgnoreErrors)" />
-    <MSBuild Projects="@(UmpireProject)" Targets="GetCompilerArguments" BuildInParallel="true" RemoveProperties="UmpireFolder;UmpireIgnoreErrors" Properties="SkipCompilerExecution=true;ProvideCommandLineArgs=true;BuildProjectReferences=false;NonExistentFile=umpire-validate;CustomAfterMicrosoftCommonTargets=$(MSBuildThisFileFullPath);CustomAfterMicrosoftCommonCrossTargetingTargets=$(MSBuildThisFileFullPath)">
+    <MSBuild Projects="@(UmpireProject)" Targets="GetCompilerArguments" BuildInParallel="true" RemoveProperties="UmpireFolder;UmpireIgnoreErrors" Properties="SkipCompilerExecution=true;ProvideCommandLineArgs=true;BuildProjectReferences=false;ProduceReferenceAssembly=false;NonExistentFile=umpire-validate;CustomAfterMicrosoftCommonTargets=$(MSBuildThisFileFullPath);CustomAfterMicrosoftCommonCrossTargetingTargets=$(MSBuildThisFileFullPath)">
       <Output TaskParameter="TargetOutputs" ItemName="CompilerArgument" />
     </MSBuild>
   </Target>

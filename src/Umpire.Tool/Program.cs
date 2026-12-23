@@ -31,4 +31,5 @@ foreach(Diagnostic diagnostic in report.Diagnostics)
 {
     Console.WriteLine(diagnostic);
 }
+Console.WriteLine(report.Summary);
 return report.ExitCode;
