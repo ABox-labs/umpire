@@ -2,11 +2,12 @@
 
 This document says how projects reference each other, when to make a project, and where new code goes. Read it before you add a project or code that is not in an existing project.
 
-This repository holds two projects: the library and the tool. Architecture implementations, for example VSA, and the code that apps run, are in the architectures repository (name and link come when it exists).
+This repository holds one project: the library. Its build also writes the app of the `umpire` command, from `src/Umpire/apphost.json`. Architecture implementations, for example VSA, and the code that apps run, are in the architectures repository (name and link come when it exists).
 
 ## References
 
-- References go down only: `Umpire.Tool` → `Umpire`.
+- References go down only.
+- `Umpire` never references AppHost. The generated app references both.
 - A project never references a project above it.
 - Each project references other projects of this repository as project references.
 
@@ -41,9 +42,9 @@ A project is one DLL and one package. Use the first row that fits the new code:
 | New code | Place | Reason |
 |---|---|---|
 | Code that one project uses | A folder in that project | No new project |
-| A tool command or template | A folder in `Umpire.Tool` | No new project |
+| A tool command | An `ICommand` with its handler, in a slice of `src/Umpire/App/Features/` | AppHost finds it |
 | The API to write an architecture, and the validation of an app with it | `src/Umpire/` | Installed separately |
-| The `umpire` command | `src/Umpire.Tool/` | Executable |
+| A host of the tool | `src/Umpire/apphost.json` | The build adds its package |
 
 ## Code that two projects use
 

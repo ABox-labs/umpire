@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Sdk Name="ABox.AppHost.Wrapper" Version="0.1.0-preview.6" />
   <PropertyGroup>
     <Description>Defines the architecture of a .NET app in C# and checks the app with it.</Description>
     <NoWarn>$(NoWarn);RS2008</NoWarn>
