@@ -1,4 +1,4 @@
-namespace Umpire.Definition.Placements;
+namespace ABox.Umpire.Definition.Placements;
 
 public sealed record Place(Placement Placement, string Address, Place? Parent)
 {

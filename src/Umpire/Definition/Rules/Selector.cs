@@ -1,8 +1,8 @@
-using Umpire.Definition.Conditions;
-using Umpire.Definition.Placements;
-using Umpire.Definition.Rules.Selectors;
+using ABox.Umpire.Definition.Conditions;
+using ABox.Umpire.Definition.Placements;
+using ABox.Umpire.Definition.Rules.Selectors;
 
-namespace Umpire.Definition.Rules;
+namespace ABox.Umpire.Definition.Rules;
 
 public sealed class Selector
 {

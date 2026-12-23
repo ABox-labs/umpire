@@ -1,4 +1,4 @@
-namespace Umpire.Definition.Conditions;
+namespace ABox.Umpire.Definition.Conditions;
 
 public sealed record Not<T>(Condition<T> Condition): Condition<T>
 {

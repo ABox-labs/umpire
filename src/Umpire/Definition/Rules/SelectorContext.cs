@@ -1,5 +1,5 @@
-using Umpire.Definition.Placements;
+using ABox.Umpire.Definition.Placements;
 
-namespace Umpire.Definition.Rules;
+namespace ABox.Umpire.Definition.Rules;
 
 public sealed record SelectorContext(Place Place, Place Subject);

@@ -1,8 +1,8 @@
-using Umpire.App.Plugins.Settings.Domain.Shared;
-using Umpire.Definition.Placements;
-using Umpire.Definition.Placements.Strategies;
+using ABox.Umpire.App.Plugins.Settings.Domain.Shared;
+using ABox.Umpire.Definition.Placements;
+using ABox.Umpire.Definition.Placements.Strategies;
 
-namespace Umpire.Definition.Architectures;
+namespace ABox.Umpire.Definition.Architectures;
 
 public sealed class ArchitectureOptions: UmpireOptions
 {

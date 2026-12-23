@@ -4,5 +4,5 @@ This document lists the projects of this repository. Read it to find a project, 
 
 | Folder | Reason | References | Package |
 |---|---|---|---|
-| `src/Umpire/` | Installed separately | None | `Umpire`, and `Umpire.Host` for the `umpire` tool |
-| `tests/Umpire.Tests/` | Tests of `Umpire` | `Umpire` | None |
+| `src/Umpire/` | Installed separately | None | `ABox.Umpire`, and `ABox.Umpire.Host` for the `umpire` tool |
+| `tests/Umpire.Tests/` | Tests of `ABox.Umpire` | `ABox.Umpire` | None |

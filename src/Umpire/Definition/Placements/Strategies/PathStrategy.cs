@@ -1,8 +1,8 @@
+using ABox.Umpire.Definition.Concepts;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
-using Umpire.Definition.Concepts;
 
-namespace Umpire.Definition.Placements.Strategies;
+namespace ABox.Umpire.Definition.Placements.Strategies;
 
 public sealed class PathStrategy: IPlacementStrategy
 {

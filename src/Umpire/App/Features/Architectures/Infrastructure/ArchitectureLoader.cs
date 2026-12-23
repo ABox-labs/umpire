@@ -1,11 +1,11 @@
 using System.Reflection;
 using System.Runtime.Loader;
+using ABox.Umpire.App.Features.Compilations.Domain.Shared;
+using ABox.Umpire.Definition.Architectures;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Emit;
-using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.Definition.Architectures;
 
-namespace Umpire.App.Features.Architectures.Infrastructure;
+namespace ABox.Umpire.App.Features.Architectures.Infrastructure;
 
 internal sealed class ArchitectureLoader(IReadOnlyList<Compilation> compilations)
 {

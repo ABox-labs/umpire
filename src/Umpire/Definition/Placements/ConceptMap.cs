@@ -1,7 +1,7 @@
+using ABox.Umpire.Definition.Rules;
 using Microsoft.CodeAnalysis;
-using Umpire.Definition.Rules;
 
-namespace Umpire.Definition.Placements;
+namespace ABox.Umpire.Definition.Placements;
 
 internal sealed class ConceptMap(Dictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, int typesWithNoConcept)
 {

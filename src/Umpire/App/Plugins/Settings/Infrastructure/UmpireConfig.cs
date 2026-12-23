@@ -1,9 +1,9 @@
 using System.Collections.Immutable;
+using ABox.Umpire.App.Plugins.Settings.Domain.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.Extensions.Configuration;
-using Umpire.App.Plugins.Settings.Domain.Shared;
 
-namespace Umpire.App.Plugins.Settings.Infrastructure;
+namespace ABox.Umpire.App.Plugins.Settings.Infrastructure;
 
 public sealed class UmpireConfig(string folder)
 {

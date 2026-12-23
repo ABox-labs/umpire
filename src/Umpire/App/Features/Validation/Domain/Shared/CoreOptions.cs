@@ -1,6 +1,6 @@
-using Umpire.App.Plugins.Settings.Domain.Shared;
+using ABox.Umpire.App.Plugins.Settings.Domain.Shared;
 
-namespace Umpire.App.Features.Validation.Domain.Shared;
+namespace ABox.Umpire.App.Features.Validation.Domain.Shared;
 
 public sealed class CoreOptions: UmpireOptions
 {

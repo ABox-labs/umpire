@@ -1,7 +1,7 @@
 using ABox.Messages.Contracts;
+using ABox.Umpire.Definition.Architectures;
 using Microsoft.CodeAnalysis;
-using Umpire.Definition.Architectures;
 
-namespace Umpire.App.Features.Architectures.Slices.LoadArchitecture;
+namespace ABox.Umpire.App.Features.Architectures.Slices.LoadArchitecture;
 
 public sealed record LoadArchitectureRequest(IReadOnlyList<Compilation> Compilations, string Architecture): IMessage<Architecture>;

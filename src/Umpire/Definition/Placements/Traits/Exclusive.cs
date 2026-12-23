@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis;
 
-namespace Umpire.Definition.Placements.Traits;
+namespace ABox.Umpire.Definition.Placements.Traits;
 
 public sealed record Exclusive(): PlacementTrait(diagnosticDescriptor)
 {

@@ -2,12 +2,12 @@ using System.Reflection;
 using ABox.Messages.Contracts;
 using ABox.Messages.Handlers;
 using ABox.TypeScan;
+using ABox.Umpire.App.Features.Validation.Domain.Shared;
+using ABox.Umpire.App.Features.Validation.Slices.Validate;
 using Microsoft.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
-using Umpire.App.Features.Validation.Domain.Shared;
-using Umpire.App.Features.Validation.Slices.Validate;
 
-namespace Umpire.Tests;
+namespace ABox.Umpire.Tests;
 
 public sealed class ValidateHandlerTests
 {
@@ -97,7 +97,7 @@ public sealed class ValidateHandlerTests
     private static async Task<Result<Report>> Validate(string folder)
     {
         ServiceCollection serviceCollection = new();
-        serviceCollection.AddTypeScan(new TypeScope([typeof(ValidateCommand).Assembly], ["Umpire"], []));
+        serviceCollection.AddTypeScan(new TypeScope([typeof(ValidateCommand).Assembly], ["ABox.Umpire"], []));
         serviceCollection.AddBus();
         await using ServiceProvider serviceProvider = serviceCollection.BuildServiceProvider();
         await using AsyncServiceScope asyncServiceScope = serviceProvider.CreateAsyncScope();

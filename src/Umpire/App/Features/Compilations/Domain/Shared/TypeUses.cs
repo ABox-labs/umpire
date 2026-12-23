@@ -1,9 +1,9 @@
+using ABox.Umpire.Definition.Placements;
+using ABox.Umpire.Definition.Rules;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Umpire.Definition.Placements;
-using Umpire.Definition.Rules;
 
-namespace Umpire.App.Features.Compilations.Domain.Shared;
+namespace ABox.Umpire.App.Features.Compilations.Domain.Shared;
 
 internal sealed class TypeUses(IReadOnlyList<Compilation> compilations, ConceptMap conceptMap)
 {

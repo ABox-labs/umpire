@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis;
 
-namespace Umpire.Definition.Traits;
+namespace ABox.Umpire.Definition.Traits;
 
 public interface ITraitContext
 {

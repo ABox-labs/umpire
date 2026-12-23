@@ -1,8 +1,8 @@
+using ABox.Umpire.Definition.Placements;
+using ABox.Umpire.Definition.Traits;
 using Microsoft.CodeAnalysis;
-using Umpire.Definition.Placements;
-using Umpire.Definition.Traits;
 
-namespace Umpire.Definition.Rules;
+namespace ABox.Umpire.Definition.Rules;
 
 public sealed record TypeContext(INamedTypeSymbol NamedTypeSymbol, Place Place): ITraitContext
 {

@@ -1,9 +1,9 @@
+using ABox.Umpire.App.Features.Compilations.Domain.Shared;
+using ABox.Umpire.Definition.Architectures;
+using ABox.Umpire.Definition.Placements;
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Compilations.Domain.Shared;
-using Umpire.Definition.Architectures;
-using Umpire.Definition.Placements;
 
-namespace Umpire.App.Features.Validation.Domain.Shared;
+namespace ABox.Umpire.App.Features.Validation.Domain.Shared;
 
 internal sealed class ArchitectureCheck(Architecture architecture, ArchitectureOptions architectureOptions, string folder)
 {

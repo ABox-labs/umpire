@@ -1,4 +1,4 @@
-namespace Umpire.App.Plugins.Settings.Domain.Shared;
+namespace ABox.Umpire.App.Plugins.Settings.Domain.Shared;
 
 public abstract class UmpireOptions
 {

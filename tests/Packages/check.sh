@@ -17,7 +17,7 @@ done
 
 # The pack of Umpire also writes and builds the app of the umpire command (ABox.AppHost.Wrapper).
 # These properties make the tool package of that app.
-dotnet pack "$root/artifacts/obj/Umpire/host/Umpire.Host.csproj" -c Release -o "$feed" -p:Version="$version" \
+dotnet pack "$root/artifacts/obj/ABox.Umpire/host/ABox.Umpire.Host.csproj" -c Release -o "$feed" -p:Version="$version" \
   -p:IsPackable=true -p:PackAsTool=true -p:ToolCommandName=umpire \
   -p:Authors=ABox-labs -p:RepositoryUrl=https://github.com/ABox-labs/umpire \
   -p:Description="The umpire command: checks the architecture of a .NET app."
@@ -35,14 +35,14 @@ cat > nuget.config <<XML
     <add key="nuget" value="https://api.nuget.org/v3/index.json" />
   </packageSources>
   <packageSourceMapping>
-    <packageSource key="umpire"><package pattern="Umpire*" /></packageSource>
+    <packageSource key="umpire"><package pattern="ABox.Umpire*" /></packageSource>
     <packageSource key="nuget"><package pattern="*" /></packageSource>
   </packageSourceMapping>
 </configuration>
 XML
 export NUGET_PACKAGES="$app/packages"
 export UmpireVersion="$version"
-dotnet tool install Umpire.Host --version "$version" --tool-path tools
+dotnet tool install ABox.Umpire.Host --version "$version" --tool-path tools
 
 # The app breaks its architecture, so the tool must report each finding of the test app.
 expected=$(grep -c UMP001 "$root/tests/fixtures/denies/findings.txt")

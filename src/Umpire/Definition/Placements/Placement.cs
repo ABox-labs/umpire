@@ -1,11 +1,11 @@
+using ABox.Umpire.Definition.Concepts;
+using ABox.Umpire.Definition.Conditions;
+using ABox.Umpire.Definition.Rules;
+using ABox.Umpire.Definition.Rules.Traits;
+using ABox.Umpire.Definition.Traits;
 using Microsoft.CodeAnalysis;
-using Umpire.Definition.Concepts;
-using Umpire.Definition.Conditions;
-using Umpire.Definition.Rules;
-using Umpire.Definition.Rules.Traits;
-using Umpire.Definition.Traits;
 
-namespace Umpire.Definition.Placements;
+namespace ABox.Umpire.Definition.Placements;
 
 public sealed class Placement
 {

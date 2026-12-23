@@ -1,6 +1,6 @@
-using Umpire.App.Features.Compilations.Domain.Shared;
+using ABox.Umpire.App.Features.Compilations.Domain.Shared;
 
-namespace Umpire.Definition.Rules;
+namespace ABox.Umpire.Definition.Rules;
 
 public abstract class RelationDescriptor(Selector target): Descriptor
 {

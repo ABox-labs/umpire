@@ -1,7 +1,7 @@
+using ABox.Umpire.App.Features.Compilations.Domain.Shared;
 using Microsoft.CodeAnalysis;
-using Umpire.App.Features.Compilations.Domain.Shared;
 
-namespace Umpire.Definition.Rules;
+namespace ABox.Umpire.Definition.Rules;
 
 internal sealed class RelationCheck(IReadOnlyList<Rule> rules)
 {

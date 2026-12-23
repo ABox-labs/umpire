@@ -1,4 +1,4 @@
-namespace Umpire.Definition.Concepts;
+namespace ABox.Umpire.Definition.Concepts;
 
 public abstract class Concept
 {

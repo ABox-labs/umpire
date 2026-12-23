@@ -1,4 +1,4 @@
-namespace Umpire.Definition.Placements.Traits;
+namespace ABox.Umpire.Definition.Placements.Traits;
 
 public static class PlacementTraits
 {

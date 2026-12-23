@@ -1,7 +1,7 @@
-using Umpire.Definition.Conditions;
-using Umpire.Definition.Placements;
+using ABox.Umpire.Definition.Conditions;
+using ABox.Umpire.Definition.Placements;
 
-namespace Umpire.Definition.Rules.Selectors;
+namespace ABox.Umpire.Definition.Rules.Selectors;
 
 public sealed record InOther(Type Concept): Condition<SelectorContext>
 {

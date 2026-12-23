@@ -1,7 +1,7 @@
-using Umpire.Definition.Architectures;
-using Umpire.Definition.Placements;
-using Umpire.Definition.Rules;
-using static Umpire.Definition.Rules.Traits.RuleTraits;
+using ABox.Umpire.Definition.Architectures;
+using ABox.Umpire.Definition.Placements;
+using ABox.Umpire.Definition.Rules;
+using static ABox.Umpire.Definition.Rules.Traits.RuleTraits;
 
 namespace Traits.Definition;
 
