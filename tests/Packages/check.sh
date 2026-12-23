@@ -11,9 +11,7 @@ app=$(mktemp -d)
 trap 'rm -rf "$app"' EXIT
 
 rm -rf "$feed"
-for project in "$root"/src/*/*.csproj; do
-  dotnet pack "$project" -c Release -o "$feed" -p:Version="$version"
-done
+dotnet pack "$root/src/ABox.Umpire.csproj" -c Release -o "$feed" -p:Version="$version"
 
 # The pack of Umpire also writes and builds the app of the umpire command (ABox.AppHost.Wrapper).
 # These properties make the tool package of that app.
