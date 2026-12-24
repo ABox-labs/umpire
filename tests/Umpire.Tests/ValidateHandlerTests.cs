@@ -2,8 +2,8 @@ using System.Reflection;
 using ABox.Messages.Contracts;
 using ABox.Messages.Handlers;
 using ABox.TypeScan;
-using ABox.Umpire.App.Features.Validation.Domain.Shared;
-using ABox.Umpire.App.Features.Validation.Slices.Validate;
+using ABox.Umpire.Validation;
+using ABox.Umpire.Validation.Validate;
 using Microsoft.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -35,7 +35,7 @@ public sealed class ValidateHandlerTests
     [TestCase("separate")]
     [TestCase("roots/Default")]
     [TestCase("roots/Setting")]
-    [TestCase("traits")]
+    [TestCase("types")]
     [TestCase("projects")]
     [TestCase("settings")]
     [TestCase("frameworks")]

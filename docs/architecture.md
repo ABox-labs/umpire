@@ -26,13 +26,37 @@ Make a project only for one of these reasons:
 ## Folders
 
 ```
-src/                  the library, with its project file
+src/
+  Architectures/      what an architecture is, and how to write one
+    Rules/            what each rule shares: rule, rule book, descriptor, conditions
+    Placements/       the rules for places, and the map from type to place
+    Relations/        the rules for types and their uses
+    LoadArchitecture/ finds and loads the architecture of an app
+  Compilations/       reads the solution
+  Validation/         runs the rules and makes the report
+  Plugins/            settings and the dotnet command
 tests/
   Umpire.Tests/       the tests of the library
   fixtures/<name>/    the test apps, each with its test architecture
 scripts/              file-based C# scripts
 docs/                 the guides
 ```
+
+## Rules
+
+A rule is a subject and a condition. Placements and relations use the same steps:
+
+| Step | Placements | Relations |
+|---|---|---|
+| Statement | `Add<Handler>(One)` | `For<Handler>().Are(Sealed)`, `For<Feature>().Denies<Storage>()` |
+| Rule | `PlaceRule` | `TypeRule` |
+| Context | `PlaceContext`: one place | `TypeContext`: one type |
+| Descriptor | `One` | `Sealed`, `Denies` |
+| Default | `Placed` | `Covered` |
+
+- `RuleBook` holds all rules and runs them. `Requirement` turns a condition into findings.
+- A context holds only general data. A descriptor reads what it needs, for example `Denies` reads the uses of the type.
+- `Rules/` never references `Placements/` or `Relations/`. `Relations/` can reference `Placements/`.
 
 ## Domain and infrastructure
 
@@ -45,7 +69,10 @@ A project is one DLL and one package. Use the first row that fits the new code:
 | New code | Place | Reason |
 |---|---|---|
 | Code that one project uses | A folder in that project | No new project |
-| A tool command | An `ICommand` with its handler, in a slice of `src/App/Features/` | AppHost finds it |
+| A rule for places | A descriptor in `src/Architectures/Placements/Descriptors/` | One class for each rule |
+| A rule for types or uses | A descriptor in `src/Architectures/Relations/Descriptors/` | One class for each rule |
+| A word of a rule statement | A step in `src/Architectures/Relations/Steps/` | It adds the descriptor to the rule |
+| A tool command | An `ICommand` with its handler, in a folder of its domain, for example `src/Validation/Validate/` | AppHost finds it |
 | The API to write an architecture, and the validation of an app with it | `src/` | Installed separately |
 | A host of the tool | `src/apphost.json` | The build adds its package |
 
