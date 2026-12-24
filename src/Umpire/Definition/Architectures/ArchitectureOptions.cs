@@ -8,9 +8,9 @@ public sealed class ArchitectureOptions: UmpireOptions
 {
     public IPlacementStrategy PlacementStrategy { get; set; } = new PathStrategy();
 
-    public Relation Relation { get; set; } = Relation.Allowed;
+    public Verdict DefaultUse { get; set; } = Verdict.Allowed;
 
-    public bool PassOnExposed { get; set; } = true;
+    public Verdict DefaultPassedOnUse { get; set; } = Verdict.Allowed;
 
     public Verdict DefaultUnplacedType { get; set; } = Verdict.Allowed;
 }

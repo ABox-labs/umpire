@@ -8,7 +8,7 @@ public sealed class RelationsArchitecture: Architecture
 {
     protected override void Configure(ArchitectureOptions architectureOptions)
     {
-        architectureOptions.Relation = Relation.Denied;
+        architectureOptions.DefaultUse = Verdict.Denied;
     }
 
     protected override void DefinePlacement(Placement placement)

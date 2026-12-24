@@ -19,11 +19,13 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Rule | Subject selectors and one descriptor |
 | Selector | The conditions that select the subject or the target of a rule |
 | Descriptor | The check of a rule, with its target selectors |
-| Relation | A use of one concept by another concept. The relation default says if a use with no rule is allowed |
+| Relation | A use of one concept by another concept |
+| Verdict | The answer to a case: allowed or denied |
+| Default | The verdict for a case that no rule decides. `umpire.architecture.default_use` is the default for a use |
 | Exposed use | A use in a signature that code outside the assembly can see: a base type, an interface, a constraint, or the type of a member or parameter. `Exposes` allows it, `Uses` does not |
 | Inherited use | A use in the base list, or in the signature of a member that a base type or an interface requires. `Inherits` allows only this use |
-| Pass on | If X can use Y, and Y exposes Z, X can use Z. `umpire.architecture.pass_on_exposed` sets it. The default is true |
-| Unplaced type | A type outside all places, or in a subfolder of a place that is not a place. `umpire.architecture.default_unplaced_type` says if it is allowed |
+| Pass on | If X can use Y, and Y exposes Z, X can use Z. `umpire.architecture.default_passed_on_use` is the default for this use |
+| Unplaced type | A type outside all places, or in a subfolder of a place that is not a place. `umpire.architecture.default_unplaced_type` is the default for it |
 | Open | A place that accepts unplaced types. An `Exclusive` place denies them |
 | Condition | A test with a text. `&`, `\|` and `!` combine conditions |
 | Trait | A condition with its own finding code and message, for a type or a place |
