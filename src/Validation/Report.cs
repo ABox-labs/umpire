@@ -1,10 +1,10 @@
 using System.Text.Json.Serialization;
-using ABox.Messages.Contracts;
+using ABox.Messages.Messages;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Validation;
 
-public sealed class Report(ValidationResult validationResult, ReportOptions reportOptions): IResponse, IExitCode
+public sealed class Report(ValidationResult validationResult, ReportOptions reportOptions): IExitCode
 {
     [JsonIgnore]
     public IReadOnlyList<Diagnostic> Diagnostics => validationResult.Diagnostics.Select(diagnostic => IsWarningAsError(diagnostic) ? Error(diagnostic) : diagnostic).ToArray();

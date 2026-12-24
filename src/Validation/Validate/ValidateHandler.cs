@@ -1,4 +1,6 @@
-using ABox.Messages.Contracts;
+using ABox.Messages.Bus;
+using ABox.Messages.Envelopes;
+using ABox.Messages.Envelopes.Results;
 using ABox.Messages.Handlers;
 using ABox.Umpire.Architectures;
 using ABox.Umpire.Architectures.LoadArchitecture;
@@ -32,9 +34,9 @@ public sealed class ValidateHandler(IBus bus): Handler<ValidateCommand, Report>
         UmpireConfig umpireConfig = new(Path.GetFullPath(command.Folder));
         string folder = umpireConfig.Root();
         string architectureName = ArchitectureName(umpireConfig);
-        Result<Solution> solution = await bus.Publish(new ReadSolutionRequest(folder, umpireConfig.Get<BuildOptions>()), cancellationToken);
+        Result<Solution> solution = await bus.Send(new ReadSolutionRequest(folder, umpireConfig.Get<BuildOptions>()), cancellationToken);
         Compilation[] compilations = await CompileAsync(solution.Value, cancellationToken);
-        Result<Architecture> architecture = await bus.Publish(new LoadArchitectureRequest(compilations, architectureName), cancellationToken);
+        Result<Architecture> architecture = await bus.Send(new LoadArchitectureRequest(compilations, architectureName), cancellationToken);
         ArchitectureOptions architectureOptions = architecture.Value.Options(umpireConfig.Get<ArchitectureOptions>());
         ValidationResult validationResult = new ArchitectureValidator(architecture.Value, architectureOptions, folder).Validate(solution.Value, compilations);
         return new Report(validationResult, umpireConfig.Get<ReportOptions>());

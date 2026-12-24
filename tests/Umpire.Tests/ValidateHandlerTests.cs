@@ -1,6 +1,7 @@
 using System.Reflection;
-using ABox.Messages.Contracts;
-using ABox.Messages.Handlers;
+using ABox.Messages;
+using ABox.Messages.Bus;
+using ABox.Messages.Envelopes.Results;
 using ABox.TypeScan;
 using ABox.Umpire.Validation;
 using ABox.Umpire.Validation.Validate;
@@ -108,7 +109,7 @@ public sealed class ValidateHandlerTests
         serviceCollection.AddBus();
         await using ServiceProvider serviceProvider = serviceCollection.BuildServiceProvider();
         await using AsyncServiceScope asyncServiceScope = serviceProvider.CreateAsyncScope();
-        return await asyncServiceScope.ServiceProvider.GetRequiredService<IBus>().Publish(new ValidateCommand(folder));
+        return await asyncServiceScope.ServiceProvider.GetRequiredService<IBus>().Send(new ValidateCommand(folder));
     }
 
     private static string Finding(string folder, Diagnostic diagnostic)

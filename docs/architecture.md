@@ -72,7 +72,7 @@ A project is one DLL and one package. Use the first row that fits the new code:
 | A rule for places | A descriptor in `src/Architectures/Placements/Descriptors/` | One class for each rule |
 | A rule for types or uses | A descriptor in `src/Architectures/Relations/Descriptors/` | One class for each rule |
 | A word of a rule statement | A step in `src/Architectures/Relations/Steps/` | It adds the descriptor to the rule |
-| A tool command | An `ICommand` with its handler, in a folder of its domain, for example `src/Validation/Validate/` | AppHost finds it |
+| A tool command | A `Command<T>` with its handler, in a folder of its domain, for example `src/Validation/Validate/`. Its `Key` is the name of the command | AppHost finds it |
 | The API to write an architecture, and the validation of an app with it | `src/` | Installed separately |
 | A host of the tool | `src/apphost.json` | The build adds its package |
 
