@@ -8,4 +8,9 @@ public sealed record AllOf<T>(Condition<T> Left, Condition<T> Right): Condition<
     {
         return Left.Fits(context) && Right.Fits(context);
     }
+
+    internal override IEnumerable<Condition<T>> Parts()
+    {
+        return Left.Parts().Concat(Right.Parts());
+    }
 }

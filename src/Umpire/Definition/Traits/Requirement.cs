@@ -15,16 +15,7 @@ internal sealed class Requirement<T>(Condition<T> condition) where T : ITraitCon
 
     public IEnumerable<Diagnostic> Check(T context)
     {
-        return Misfits(condition, context).Select(misfit => Finding(misfit, context));
-    }
-
-    private IEnumerable<Condition<T>> Misfits(Condition<T> part, T context)
-    {
-        if(part is AllOf<T> allOf)
-        {
-            return Misfits(allOf.Left, context).Concat(Misfits(allOf.Right, context));
-        }
-        return part.Fits(context) ? [] : [part];
+        return condition.Parts().Where(part => !part.Fits(context)).Select(misfit => Finding(misfit, context));
     }
 
     private Diagnostic Finding(Condition<T> misfit, T context)

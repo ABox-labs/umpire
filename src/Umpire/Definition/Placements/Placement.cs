@@ -1,5 +1,6 @@
 using ABox.Umpire.Definition.Concepts;
 using ABox.Umpire.Definition.Conditions;
+using ABox.Umpire.Definition.Placements.Traits;
 using ABox.Umpire.Definition.Rules;
 using ABox.Umpire.Definition.Rules.Traits;
 using ABox.Umpire.Definition.Traits;
@@ -40,6 +41,8 @@ public sealed class Placement
     }
 
     public IReadOnlyList<Placement> Children => children;
+
+    internal bool HasRuleForUnplacedTypes => Condition is not null && Condition.Parts().Any(part => part is Exclusive or Open);
 
     public Placement Add<TConcept>(Condition<PlaceContext>? condition = null) where TConcept : Concept, new()
     {

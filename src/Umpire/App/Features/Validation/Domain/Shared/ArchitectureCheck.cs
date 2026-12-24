@@ -10,12 +10,12 @@ internal sealed class ArchitectureCheck(Architecture architecture, ArchitectureO
     public CheckResult Check(Solution solution, IReadOnlyList<Compilation> compilations)
     {
         ConceptMap conceptMap = new PlaceWalk(architectureOptions.PlacementStrategy, folder).Map(architecture.Placement(), solution, compilations);
-        return new CheckResult(Sort(Places(conceptMap).Concat(Rules(conceptMap, compilations))), conceptMap.TypeContexts.Count, conceptMap.TypesWithNoConcept);
+        return new CheckResult(Sort(Places(conceptMap).Concat(Rules(conceptMap, compilations))), conceptMap.TypeContexts.Count, conceptMap.TypesWithNoConcept.Count);
     }
 
     private IEnumerable<Diagnostic> Places(ConceptMap conceptMap)
     {
-        return conceptMap.PlaceContexts.SelectMany(placeContext => placeContext.Placement.Check(placeContext));
+        return conceptMap.PlaceContexts.SelectMany(placeContext => placeContext.Placement.Check(placeContext)).Concat(new UnplacedTypes(conceptMap, architectureOptions).Check());
     }
 
     private IEnumerable<Diagnostic> Rules(ConceptMap conceptMap, IReadOnlyList<Compilation> compilations)

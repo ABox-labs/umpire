@@ -23,6 +23,8 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Exposed use | A use in a signature that code outside the assembly can see: a base type, an interface, a constraint, or the type of a member or parameter. `Exposes` allows it, `Uses` does not |
 | Inherited use | A use in the base list, or in the signature of a member that a base type or an interface requires. `Inherits` allows only this use |
 | Pass on | If X can use Y, and Y exposes Z, X can use Z. `umpire.architecture.pass_on_exposed` sets it. The default is true |
+| Unplaced type | A type outside all places, or in a subfolder of a place that is not a place. `umpire.architecture.default_unplaced_type` says if it is allowed |
+| Open | A place that accepts unplaced types. An `Exclusive` place denies them |
 | Condition | A test with a text. `&`, `\|` and `!` combine conditions |
 | Trait | A condition with its own finding code and message, for a type or a place |
 | Requirement | The check of one condition on one type or one place |

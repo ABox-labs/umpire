@@ -11,4 +11,6 @@ public sealed class ArchitectureOptions: UmpireOptions
     public Relation Relation { get; set; } = Relation.Allowed;
 
     public bool PassOnExposed { get; set; } = true;
+
+    public Verdict DefaultUnplacedType { get; set; } = Verdict.Allowed;
 }
