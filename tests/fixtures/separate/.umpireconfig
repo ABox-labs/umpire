@@ -1,0 +1,3 @@
+[*]
+umpire.architecture = Separate.Definition.SeparateArchitecture, Separate
+umpire.architecture.pass_on_exposed = false

@@ -9,4 +9,6 @@ public sealed class ArchitectureOptions: UmpireOptions
     public IPlacementStrategy PlacementStrategy { get; set; } = new PathStrategy();
 
     public Relation Relation { get; set; } = Relation.Allowed;
+
+    public bool PassOnExposed { get; set; } = true;
 }

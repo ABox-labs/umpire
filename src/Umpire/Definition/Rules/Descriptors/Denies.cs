@@ -18,6 +18,11 @@ public sealed class Denies(Selector target): RelationDescriptor(target)
         return Covered(rule, typeContexts, typeUses).Select(typeUse => Finding(rule, typeUse));
     }
 
+    internal override bool Permits(TypeUse typeUse)
+    {
+        return false;
+    }
+
     private Diagnostic Finding(Rule rule, TypeUse typeUse)
     {
         return Diagnostic.Create(diagnosticDescriptor, typeUse.Location, typeUse.Subject.ConceptName, typeUse.Subject.Name, typeUse.Used.ConceptName, typeUse.Used.Name, rule.Subject.Text, Target.Text);

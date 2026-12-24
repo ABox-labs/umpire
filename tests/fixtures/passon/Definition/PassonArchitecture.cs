@@ -1,0 +1,31 @@
+using ABox.Umpire.Definition.Architectures;
+using ABox.Umpire.Definition.Placements;
+using ABox.Umpire.Definition.Rules;
+
+namespace Passon.Definition;
+
+public sealed class PassonArchitecture: Architecture
+{
+    protected override void Configure(ArchitectureOptions architectureOptions)
+    {
+        architectureOptions.Relation = Relation.Denied;
+    }
+
+    protected override void DefinePlacement(Placement placement)
+    {
+        placement.Add<Core>();
+        placement.Add<Domain>();
+        placement.Add<Contract>();
+        placement.Add<View>();
+        placement.Add<Report>();
+    }
+
+    protected override void DefineRules(RuleBook ruleBook)
+    {
+        ruleBook.For<Domain>().Exposes<Core>();
+        ruleBook.For<Contract>().Exposes<Domain>();
+        ruleBook.For<View>().Uses<Contract>();
+        ruleBook.For<Report>().Uses<Contract>();
+        ruleBook.For<Report>().Denies<Domain>();
+    }
+}

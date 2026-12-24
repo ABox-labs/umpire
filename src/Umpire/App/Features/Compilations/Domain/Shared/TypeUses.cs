@@ -13,7 +13,7 @@ internal sealed class TypeUses(IReadOnlyList<Compilation> compilations, ConceptM
     {
         if(!typeUses.TryGetValue(subject.NamedTypeSymbol, out IReadOnlyList<TypeUse>? uses))
         {
-            uses = subject.NamedTypeSymbol.DeclaringSyntaxReferences.SelectMany(syntaxReference => OnePerLine(Walk(subject, syntaxReference))).ToArray();
+            uses = subject.NamedTypeSymbol.DeclaringSyntaxReferences.SelectMany(syntaxReference => Walk(subject, syntaxReference)).ToArray();
             typeUses.Add(subject.NamedTypeSymbol, uses);
         }
         return uses;
@@ -22,13 +22,14 @@ internal sealed class TypeUses(IReadOnlyList<Compilation> compilations, ConceptM
     private IEnumerable<TypeUse> Walk(TypeContext subject, SyntaxReference syntaxReference)
     {
         SemanticModel semanticModel = compilations.First(compilation => compilation.ContainsSyntaxTree(syntaxReference.SyntaxTree)).GetSemanticModel(syntaxReference.SyntaxTree);
+        Signatures signatures = new(semanticModel);
         foreach(ExpressionSyntax expressionSyntax in syntaxReference.GetSyntax().DescendantNodes().OfType<ExpressionSyntax>())
         {
             foreach(INamedTypeSymbol namedTypeSymbol in Types(semanticModel, expressionSyntax).SelectMany(NamedTypes))
             {
                 if(conceptMap.Of(Source(namedTypeSymbol.OriginalDefinition)) is TypeContext used && !IsInside(used.NamedTypeSymbol, subject.NamedTypeSymbol))
                 {
-                    yield return new TypeUse(subject, used, expressionSyntax.GetLocation());
+                    yield return new TypeUse(subject, used, expressionSyntax.GetLocation(), signatures.IsExposed(expressionSyntax), signatures.IsInherited(expressionSyntax));
                 }
             }
         }
@@ -69,18 +70,6 @@ internal sealed class TypeUses(IReadOnlyList<Compilation> compilations, ConceptM
     private bool IsInside(INamedTypeSymbol? namedTypeSymbol, INamedTypeSymbol outer)
     {
         return namedTypeSymbol is not null && (SymbolEqualityComparer.Default.Equals(namedTypeSymbol, outer) || IsInside(namedTypeSymbol.ContainingType, outer));
-    }
-
-    private IEnumerable<TypeUse> OnePerLine(IEnumerable<TypeUse> uses)
-    {
-        return uses
-            .GroupBy(typeUse => typeUse.Used)
-            .SelectMany(group => Innermost(group).DistinctBy(typeUse => typeUse.Location.GetLineSpan().StartLinePosition.Line));
-    }
-
-    private IEnumerable<TypeUse> Innermost(IEnumerable<TypeUse> uses)
-    {
-        return uses.Where(typeUse => !uses.Any(other => other.Location.SourceSpan.Length < typeUse.Location.SourceSpan.Length && typeUse.Location.SourceSpan.Contains(other.Location.SourceSpan)));
     }
 
     private INamedTypeSymbol Source(INamedTypeSymbol namedTypeSymbol)

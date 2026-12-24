@@ -1,0 +1,9 @@
+Report/OrderReport.cs(10,14): UMP001 Report type 'OrderReport' uses Domain type 'Order', and Report denies Domain. Fix: remove the use of 'Order' from 'OrderReport'.
+Report/OrderReport.cs(11,14): UMP001 Report type 'OrderReport' uses Domain type 'Order', and Report denies Domain. Fix: remove the use of 'Order' from 'OrderReport'.
+Report/OrderReport.cs(11,14): UMP004 Report type 'OrderReport' uses Core type 'Money', and no rule covers it, and the relation default is Denied. Fix: add a Uses or Exposes rule for Report, or remove the use.
+Report/OrderReport.cs(12,14): UMP004 Report type 'OrderReport' uses Core type 'Money', and no rule covers it, and the relation default is Denied. Fix: add a Uses or Exposes rule for Report, or remove the use.
+View/ExposedView.cs(7,12): UMP004 View type 'ExposedView' uses Domain type 'Order', and no rule covers it, and the relation default is Denied. Fix: add a Uses or Exposes rule for View, or remove the use.
+View/OrderView.cs(10,14): UMP004 View type 'OrderView' uses Domain type 'Order', and no rule covers it, and the relation default is Denied. Fix: add a Uses or Exposes rule for View, or remove the use.
+View/OrderView.cs(11,14): UMP004 View type 'OrderView' uses Core type 'Money', and no rule covers it, and the relation default is Denied. Fix: add a Uses or Exposes rule for View, or remove the use.
+View/OrderView.cs(11,14): UMP004 View type 'OrderView' uses Domain type 'Order', and no rule covers it, and the relation default is Denied. Fix: add a Uses or Exposes rule for View, or remove the use.
+View/OrderView.cs(12,14): UMP004 View type 'OrderView' uses Core type 'Money', and no rule covers it, and the relation default is Denied. Fix: add a Uses or Exposes rule for View, or remove the use.

@@ -1,0 +1,11 @@
+Handler/BodyHandler.cs(10,16): UMP014 Handler type 'BodyHandler' uses Model type 'Order', and Handler can only inherit it. Fix: remove the use of 'Order' from 'BodyHandler', or add a Uses rule for Handler.
+Handler/ExtraHandler.cs(18,12): UMP014 Handler type 'ExtraHandler' uses Model type 'Order', and Handler can only inherit it. Fix: remove the use of 'Order' from 'ExtraHandler', or add a Uses rule for Handler.
+Handler/ExtraHandler.cs(20,16): UMP014 Handler type 'ExtraHandler' uses Model type 'Order', and Handler can only inherit it. Fix: remove the use of 'Order' from 'ExtraHandler', or add a Uses rule for Handler.
+Reader/PublicReader.cs(5,27): UMP013 Reader type 'PublicReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member less visible, or add an Exposes rule for Reader.
+Reader/PublicReader.cs(7,12): UMP013 Reader type 'PublicReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member less visible, or add an Exposes rule for Reader.
+Reader/PublicReader.cs(9,25): UMP013 Reader type 'PublicReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member less visible, or add an Exposes rule for Reader.
+Reader/PublicReader.cs(11,17): UMP013 Reader type 'PublicReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member less visible, or add an Exposes rule for Reader.
+Reader/PublicReader.cs(13,12): UMP013 Reader type 'PublicReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member less visible, or add an Exposes rule for Reader.
+Reader/PublicReader.cs(18,25): UMP013 Reader type 'PublicReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member less visible, or add an Exposes rule for Reader.
+Reader/PublicReader.cs(24,59): UMP013 Reader type 'PublicReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member less visible, or add an Exposes rule for Reader.
+Worker/OrderWorker.cs(18,12): UMP013 Worker type 'OrderWorker' exposes Model type 'Order', and Worker can only use it. Fix: make the member less visible, or add an Exposes rule for Worker.

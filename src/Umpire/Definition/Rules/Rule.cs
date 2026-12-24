@@ -1,4 +1,5 @@
 using ABox.Umpire.App.Features.Compilations.Domain.Shared;
+using ABox.Umpire.Definition.Placements;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Definition.Rules;
@@ -31,8 +32,13 @@ public sealed class Rule
         return Descriptor?.Check(this, typeContexts, typeUses) ?? [];
     }
 
-    internal bool Covers(TypeUse typeUse)
+    internal bool Covers(Place subject, Place used)
     {
-        return Descriptor is RelationDescriptor relationDescriptor && relationDescriptor.Covers(this, typeUse);
+        return Descriptor is RelationDescriptor relationDescriptor && relationDescriptor.Covers(this, subject, used);
+    }
+
+    internal bool Permits(TypeUse typeUse)
+    {
+        return Descriptor is RelationDescriptor relationDescriptor && relationDescriptor.Permits(typeUse) && Covers(typeUse.Subject.Place, typeUse.Used.Place);
     }
 }

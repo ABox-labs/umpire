@@ -20,11 +20,10 @@ public sealed class RuleBook
         return rule;
     }
 
-    internal IEnumerable<Diagnostic> Check(IReadOnlyList<TypeContext> typeContexts, TypeUses typeUses, Relation relation)
+    internal IEnumerable<Diagnostic> Check(IReadOnlyList<TypeContext> typeContexts, TypeUses typeUses, ArchitectureOptions architectureOptions)
     {
-        IEnumerable<Diagnostic> diagnostics = rules.SelectMany(rule => rule.Check(typeContexts, typeUses));
-        return relation == Relation.Denied
-            ? diagnostics.Concat(new RelationCheck(rules).Check(typeContexts, typeUses))
-            : diagnostics;
+        return rules
+            .SelectMany(rule => rule.Check(typeContexts, typeUses))
+            .Concat(new RelationCheck(rules, architectureOptions).Check(typeContexts, typeUses));
     }
 }

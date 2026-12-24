@@ -20,7 +20,7 @@ internal sealed class ArchitectureCheck(Architecture architecture, ArchitectureO
 
     private IEnumerable<Diagnostic> Rules(ConceptMap conceptMap, IReadOnlyList<Compilation> compilations)
     {
-        return architecture.RuleBook().Check(conceptMap.TypeContexts, new TypeUses(compilations, conceptMap), architectureOptions.Relation);
+        return architecture.RuleBook().Check(conceptMap.TypeContexts, new TypeUses(compilations, conceptMap), architectureOptions);
     }
 
     private Diagnostic[] Sort(IEnumerable<Diagnostic> diagnostics)
