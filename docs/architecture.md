@@ -2,7 +2,7 @@
 
 This document says how projects reference each other, when to make a project, and where new code goes. Read it before you add a project or code that is not in an existing project.
 
-This repository holds one project: the library. Its build also writes the app of the `umpire` command, from `src/Umpire/apphost.json`. An architecture implementation, and the code that apps run, has its own repository: VSA is in [ABox-labs/vsa](https://github.com/ABox-labs/vsa).
+This repository holds one project: the library. Its build also writes the app of the `umpire` command, from `src/apphost.json`. An architecture implementation, and the code that apps run, has its own repository: VSA is in [ABox-labs/vsa](https://github.com/ABox-labs/vsa).
 
 ## References
 
@@ -26,10 +26,9 @@ Make a project only for one of these reasons:
 ## Folders
 
 ```
-src/
-  <Project>/          one folder for each project
+src/                  the library, with its project file
 tests/
-  <Project>.Tests/    one test project for each project of src/
+  Umpire.Tests/       the tests of the library
   fixtures/<name>/    the test apps, each with its test architecture
 scripts/              file-based C# scripts
 docs/                 the guides
@@ -46,15 +45,15 @@ A project is one DLL and one package. Use the first row that fits the new code:
 | New code | Place | Reason |
 |---|---|---|
 | Code that one project uses | A folder in that project | No new project |
-| A tool command | An `ICommand` with its handler, in a slice of `src/Umpire/App/Features/` | AppHost finds it |
-| The API to write an architecture, and the validation of an app with it | `src/Umpire/` | Installed separately |
-| A host of the tool | `src/Umpire/apphost.json` | The build adds its package |
+| A tool command | An `ICommand` with its handler, in a slice of `src/App/Features/` | AppHost finds it |
+| The API to write an architecture, and the validation of an app with it | `src/` | Installed separately |
+| A host of the tool | `src/apphost.json` | The build adds its package |
 
 ## Code that two projects use
 
 1. If one project uses the code, put it in a folder in that project.
 2. If two projects use it, and it fits the job of the lower project, put it in a folder in the lower project. The upper project gets it through its reference.
-3. If it is outside the job of the lower project, or a consumer needs it without `ABox.Umpire`, make a library project: `src/<Name>/`.
+3. If it is outside the job of the lower project, or a consumer needs it without `ABox.Umpire`, make a library project. First move the library to its own folder, so that each project of `src/` has one: `src/<Name>/`.
 
 When you add a project, add its row to `docs/map.md`: folder, reason, references and package. The first project makes the file.
 

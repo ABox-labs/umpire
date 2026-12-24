@@ -1,0 +1,3 @@
+[*]
+umpire.architecture = Separate.Definition.SeparateArchitecture, Separate
+umpire.architecture.default_passed_on_use = denied

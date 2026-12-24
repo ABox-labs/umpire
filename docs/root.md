@@ -30,7 +30,7 @@ Each file in the root folder has an entry in this document. A file with no entry
 
 - **Why:** GitHub and the users of the packages read the license from it.
 - **Tradeoff:** None.
-- **Maintain:** Keep it the same as `PackageLicenseExpression` in `src/Directory.Build.props` and `tests/Packages/check.sh`.
+- **Maintain:** Keep it the same as `PackageLicenseExpression` in `src/ABox.Umpire.csproj` and `tests/Packages/check.sh`.
 
 ### `.editorconfig`
 

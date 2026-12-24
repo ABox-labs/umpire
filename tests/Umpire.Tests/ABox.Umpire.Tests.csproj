@@ -12,7 +12,7 @@
     <Using Include="NUnit.Framework" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/Umpire/ABox.Umpire.csproj" />
+    <ProjectReference Include="../../src/ABox.Umpire.csproj" />
   </ItemGroup>
   <ItemGroup>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">

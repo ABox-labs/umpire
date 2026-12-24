@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Sdk Name="ABox.AppHost.Wrapper" Version="0.1.0-preview.6" />
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Authors>ABox-labs</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/ABox-labs/umpire</RepositoryUrl>
+    <!-- The symbols are in the DLL, so a debugger needs no symbol server. -->
+    <DebugType>embedded</DebugType>
+    <Description>Defines the architecture of a .NET app in C# and checks the app with it.</Description>
+    <NoWarn>$(NoWarn);RS2008</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ABox.Messages" Version="0.1.0-preview.3" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="App/Features/Compilations/Infrastructure/CompilerArguments.proj" LogicalName="CompilerArguments.proj" />
+    <None Include="../README.md" Pack="true" PackagePath="" Visible="false" />
+  </ItemGroup>
+</Project>

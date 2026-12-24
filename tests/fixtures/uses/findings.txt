@@ -1,0 +1,16 @@
+Feature/AttributeUse.cs(8,6): UMP001 Feature type 'AttributeUse' uses Storage type 'StoredAttribute', and Feature denies Storage. Fix: remove the use of 'StoredAttribute' from 'AttributeUse'.
+Feature/Chain.cs(9,20): UMP001 Feature type 'Chain' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'Chain'.
+Feature/CustomOperator.cs(9,23): UMP001 Feature type 'CustomOperator' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'CustomOperator'.
+Feature/ExtensionBlock.cs(9,23): UMP001 Feature type 'ExtensionBlock' uses Storage type 'StoreExtensions', and Feature denies Storage. Fix: remove the use of 'StoreExtensions' from 'ExtensionBlock'.
+Feature/ExtensionMethod.cs(9,18): UMP001 Feature type 'ExtensionMethod' uses Storage type 'StoreReads', and Feature denies Storage. Fix: remove the use of 'StoreReads' from 'ExtensionMethod'.
+Feature/GenericArgument.cs(9,20): UMP001 Feature type 'GenericArgument' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'GenericArgument'.
+Feature/ImplicitConversion.cs(9,20): UMP001 Feature type 'ImplicitConversion' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'ImplicitConversion'.
+Feature/Indexer.cs(9,19): UMP001 Feature type 'Indexer' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'Indexer'.
+Feature/MultiLineChain.cs(10,14): UMP001 Feature type 'MultiLineChain' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'MultiLineChain'.
+Feature/MultiLineChain.cs(11,14): UMP001 Feature type 'MultiLineChain' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'MultiLineChain'.
+Feature/NameOf.cs(9,23): UMP001 Feature type 'NameOf' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'NameOf'.
+Feature/PassOn.cs(9,23): UMP001 Feature type 'PassOn' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'PassOn'.
+Feature/PropertyPattern.cs(9,25): UMP001 Feature type 'PropertyPattern' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'PropertyPattern'.
+Feature/ShortNew.cs(9,13): UMP001 Feature type 'ShortNew' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'ShortNew'.
+Feature/StaticImport.cs(9,16): UMP001 Feature type 'StaticImport' uses Storage type 'StoreReads', and Feature denies Storage. Fix: remove the use of 'StoreReads' from 'StaticImport'.
+Feature/WrittenName.cs(7,12): UMP001 Feature type 'WrittenName' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'WrittenName'.

@@ -1,6 +1,6 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/Umpire/ABox.Umpire.csproj" />
+    <Project Path="src/ABox.Umpire.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Umpire.Tests/ABox.Umpire.Tests.csproj" />

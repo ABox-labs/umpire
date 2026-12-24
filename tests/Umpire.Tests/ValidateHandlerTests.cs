@@ -24,10 +24,17 @@ public sealed class ValidateHandlerTests
     }
 
     [TestCase("denies")]
+    [TestCase("uses")]
     [TestCase("options")]
     [TestCase("paths")]
     [TestCase("places")]
+    [TestCase("unplaced")]
     [TestCase("relations")]
+    [TestCase("levels")]
+    [TestCase("passon")]
+    [TestCase("separate")]
+    [TestCase("roots/Default")]
+    [TestCase("roots/Setting")]
     [TestCase("traits")]
     [TestCase("projects")]
     [TestCase("settings")]
@@ -55,7 +62,7 @@ public sealed class ValidateHandlerTests
     {
         Report report = (await Validate(TestAppPath("denies"))).Value;
 
-        Assert.That(report.Summary, Is.EqualTo("Types checked: 2. Types with no concept: 3. Findings: 3."));
+        Assert.That(report.Summary, Is.EqualTo("Types checked: 2. Types with no concept: 3. Findings: 2."));
     }
 
     [Test]
@@ -76,7 +83,7 @@ public sealed class ValidateHandlerTests
 
     [TestCase("umpire.report.warnings_as_error = true", "(2): unknown key 'umpire.report.warnings_as_error'. Nearest key: 'umpire.report.warnings_as_errors'.")]
     [TestCase("umpire.report.warnings_as_errors = maybe", "(2): bad value 'maybe' for key 'umpire.report.warnings_as_errors'. Valid values: true, false.")]
-    [TestCase("umpire.architecture.relation = none", "(2): bad value 'none' for key 'umpire.architecture.relation'. Valid values: allowed, denied.")]
+    [TestCase("umpire.architecture.default_use = none", "(2): bad value 'none' for key 'umpire.architecture.default_use'. Valid values: allowed, denied.")]
     public async Task Validate_stops_on_bad_setting(string line, string message)
     {
         string folder = TemporaryFolder();
