@@ -1,6 +1,7 @@
-using ABox.Umpire.Definition.Architectures;
-using ABox.Umpire.Definition.Placements;
-using ABox.Umpire.Definition.Rules;
+using ABox.Umpire.Architectures;
+using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Relations.Steps;
+using ABox.Umpire.Architectures.Rules;
 
 namespace Denies.Definition;
 

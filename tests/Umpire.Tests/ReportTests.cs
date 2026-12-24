@@ -1,4 +1,4 @@
-using ABox.Umpire.App.Features.Validation.Domain.Shared;
+using ABox.Umpire.Validation;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Tests;
@@ -13,7 +13,7 @@ public sealed class ReportTests
         ReportOptions reportOptions = new();
         reportOptions.WarningsAsErrors = warningsAsErrors;
 
-        Report report = new(new CheckResult([Diagnostic.Create(diagnosticDescriptor, Location.None)], TypesChecked: 1, TypesWithNoConcept: 0), reportOptions);
+        Report report = new(new ValidationResult([Diagnostic.Create(diagnosticDescriptor, Location.None)], TypesChecked: 1, TypesWithNoConcept: 0), reportOptions);
 
         using(Assert.EnterMultipleScope())
         {

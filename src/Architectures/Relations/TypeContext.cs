@@ -1,0 +1,38 @@
+using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Rules;
+using Microsoft.CodeAnalysis;
+
+namespace ABox.Umpire.Architectures.Relations;
+
+public sealed record TypeContext: IRuleContext
+{
+    internal TypeContext(INamedTypeSymbol namedTypeSymbol, Place place, ConceptMap conceptMap)
+    {
+        NamedTypeSymbol = namedTypeSymbol;
+        Place = place;
+        ConceptMap = conceptMap;
+    }
+
+    public INamedTypeSymbol NamedTypeSymbol
+    {
+        get;
+    }
+
+    public Place Place
+    {
+        get;
+    }
+
+    public Compilation Compilation => ConceptMap.Compilation(NamedTypeSymbol)!;
+
+    public Location Location => NamedTypeSymbol.Locations[0];
+
+    public string ConceptName => Place.ConceptName;
+
+    public string Name => NamedTypeSymbol.Name;
+
+    internal ConceptMap ConceptMap
+    {
+        get;
+    }
+}

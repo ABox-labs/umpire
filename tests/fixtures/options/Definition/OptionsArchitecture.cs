@@ -1,5 +1,5 @@
-using ABox.Umpire.Definition.Architectures;
-using ABox.Umpire.Definition.Placements;
+using ABox.Umpire.Architectures;
+using ABox.Umpire.Architectures.Placements;
 
 namespace Options.Definition;
 

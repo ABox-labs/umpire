@@ -1,6 +1,6 @@
-using ABox.Umpire.Definition.Architectures;
-using ABox.Umpire.Definition.Placements;
-using static ABox.Umpire.Definition.Placements.Traits.PlacementTraits;
+using ABox.Umpire.Architectures;
+using ABox.Umpire.Architectures.Placements;
+using static ABox.Umpire.Architectures.Placements.Descriptors.PlaceDescriptors;
 
 namespace Unplaced.Definition;
 
