@@ -1,0 +1,3 @@
+App/Clock.cs(3,21): UMP015 Type 'Clock' is not in a place, and the default for unplaced types is Denied. Fix: move 'Clock' to a place, add a place for its folder, or make the place around it Open.
+App/Feature/Checkout.cs(5,31): UMP001 Feature type 'Checkout' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'Checkout'.
+App/Storage(1,1): UMP008 Storage place 'Storage' has 1 Storage, and Storage is AtMost(0). Fix: keep at most 0 Storage in 'Storage'.

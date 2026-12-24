@@ -33,6 +33,8 @@ public sealed class ValidateHandlerTests
     [TestCase("levels")]
     [TestCase("passon")]
     [TestCase("separate")]
+    [TestCase("roots/Default")]
+    [TestCase("roots/Setting")]
     [TestCase("traits")]
     [TestCase("projects")]
     [TestCase("settings")]

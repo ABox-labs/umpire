@@ -6,6 +6,11 @@ namespace ABox.Umpire.Definition.Architectures;
 
 public sealed class ArchitectureOptions: UmpireOptions
 {
+    public string? Root
+    {
+        get; set;
+    }
+
     public IPlacementStrategy PlacementStrategy { get; set; } = new PathStrategy();
 
     public Verdict DefaultUse { get; set; } = Verdict.Allowed;

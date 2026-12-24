@@ -14,6 +14,11 @@ public sealed class PathStrategy: IPlacementStrategy
         return address == "." ? string.Empty : Normalize(address);
     }
 
+    public bool IsInRoot(string address)
+    {
+        return !Path.IsPathRooted(address) && address.Split(Separator)[0] != "..";
+    }
+
     public string Segment(ConceptOptions conceptOptions)
     {
         return Normalize(conceptOptions.Folder);

@@ -12,6 +12,8 @@ public interface IPlacementStrategy
 
     string Address(INamedTypeSymbol namedTypeSymbol, SyntaxTree syntaxTree, string folder);
 
+    bool IsInRoot(string address);
+
     string Segment(ConceptOptions conceptOptions);
 
     Location Locate(string address, string folder);

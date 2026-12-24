@@ -3,13 +3,15 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Definition.Placements;
 
-internal sealed class ConceptMap(Dictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, IReadOnlyList<INamedTypeSymbol> typesWithNoConcept)
+internal sealed class ConceptMap(Dictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, IReadOnlyList<INamedTypeSymbol> unplacedTypes, int typesWithNoConcept)
 {
     public IReadOnlyList<TypeContext> TypeContexts { get; } = places.Select(place => new TypeContext(place.Key, place.Value)).ToArray();
 
     public IReadOnlyList<PlaceContext> PlaceContexts { get; } = placeContexts;
 
-    public IReadOnlyList<INamedTypeSymbol> TypesWithNoConcept { get; } = typesWithNoConcept;
+    public IReadOnlyList<INamedTypeSymbol> UnplacedTypes { get; } = unplacedTypes;
+
+    public int TypesWithNoConcept { get; } = typesWithNoConcept;
 
     public TypeContext? Of(INamedTypeSymbol namedTypeSymbol)
     {

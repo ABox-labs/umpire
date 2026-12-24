@@ -24,7 +24,7 @@ internal sealed class UnplacedTypes(ConceptMap conceptMap, ArchitectureOptions a
             .Where(placeContext => !placeContext.Placement.HasRuleForUnplacedTypes)
             .SelectMany(placeContext => placeContext.Strangers)
             .Select(typeContext => typeContext.NamedTypeSymbol)
-            .Concat(conceptMap.TypesWithNoConcept);
+            .Concat(conceptMap.UnplacedTypes);
     }
 
     private Diagnostic Finding(INamedTypeSymbol namedTypeSymbol)

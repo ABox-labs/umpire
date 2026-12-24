@@ -9,8 +9,9 @@ internal sealed class ArchitectureCheck(Architecture architecture, ArchitectureO
 {
     public CheckResult Check(Solution solution, IReadOnlyList<Compilation> compilations)
     {
-        ConceptMap conceptMap = new PlaceWalk(architectureOptions.PlacementStrategy, folder).Map(architecture.Placement(), solution, compilations);
-        return new CheckResult(Sort(Places(conceptMap).Concat(Rules(conceptMap, compilations))), conceptMap.TypeContexts.Count, conceptMap.TypesWithNoConcept.Count);
+        string root = Path.Combine(folder, architectureOptions.Root ?? string.Empty);
+        ConceptMap conceptMap = new PlaceWalk(architectureOptions.PlacementStrategy, root).Map(architecture.Placement(), solution, compilations);
+        return new CheckResult(Sort(Places(conceptMap).Concat(Rules(conceptMap, compilations))), conceptMap.TypeContexts.Count, conceptMap.TypesWithNoConcept);
     }
 
     private IEnumerable<Diagnostic> Places(ConceptMap conceptMap)

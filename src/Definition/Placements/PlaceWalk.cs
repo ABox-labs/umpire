@@ -16,7 +16,14 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
             ReadAddress(namedTypeSymbol, solution);
         }
         Walk(new Place(placement, string.Empty, null), addresses.Keys.ToArray());
-        return new ConceptMap(places, placeContexts, addresses.Keys.Where(namedTypeSymbol => !places.ContainsKey(namedTypeSymbol)).ToArray());
+        return new ConceptMap(places, placeContexts, UnplacedTypes(), addresses.Count - places.Count);
+    }
+
+    private INamedTypeSymbol[] UnplacedTypes()
+    {
+        return addresses.Keys
+            .Where(namedTypeSymbol => !places.ContainsKey(namedTypeSymbol) && placementStrategy.IsInRoot(addresses[namedTypeSymbol]))
+            .ToArray();
     }
 
     private IEnumerable<INamedTypeSymbol> OuterTypes(Compilation compilation)
