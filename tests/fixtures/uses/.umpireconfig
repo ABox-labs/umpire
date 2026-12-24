@@ -1,0 +1,3 @@
+[*]
+umpire.architecture = Uses.Definition.UsesArchitecture, Uses
+umpire.report.warnings_as_errors = false

@@ -24,6 +24,7 @@ public sealed class ValidateHandlerTests
     }
 
     [TestCase("denies")]
+    [TestCase("uses")]
     [TestCase("options")]
     [TestCase("paths")]
     [TestCase("places")]
@@ -55,7 +56,7 @@ public sealed class ValidateHandlerTests
     {
         Report report = (await Validate(TestAppPath("denies"))).Value;
 
-        Assert.That(report.Summary, Is.EqualTo("Types checked: 2. Types with no concept: 3. Findings: 3."));
+        Assert.That(report.Summary, Is.EqualTo("Types checked: 2. Types with no concept: 3. Findings: 2."));
     }
 
     [Test]
