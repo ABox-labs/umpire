@@ -1,6 +1,6 @@
 namespace ABox.Umpire.Definition.Architectures;
 
-public enum Relation
+public enum Verdict
 {
     Allowed,
     Denied,

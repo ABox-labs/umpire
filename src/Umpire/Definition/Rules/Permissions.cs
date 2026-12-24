@@ -1,10 +1,11 @@
 using ABox.Umpire.App.Features.Compilations.Domain.Shared;
+using ABox.Umpire.Definition.Architectures;
 using ABox.Umpire.Definition.Placements;
 using ABox.Umpire.Definition.Rules.Descriptors;
 
 namespace ABox.Umpire.Definition.Rules;
 
-internal sealed class Permissions(IReadOnlyList<Rule> rules, IReadOnlyList<Place> places, bool passOnExposed)
+internal sealed class Permissions(IReadOnlyList<Rule> rules, IReadOnlyList<Place> places, Verdict defaultPassedOnUse)
 {
     private readonly Dictionary<Place, HashSet<Place>> passedOn = new();
 
@@ -20,7 +21,7 @@ internal sealed class Permissions(IReadOnlyList<Rule> rules, IReadOnlyList<Place
 
     private bool IsPassedOn(Place subject, Place used)
     {
-        if(!passOnExposed)
+        if(defaultPassedOnUse == Verdict.Denied)
         {
             return false;
         }

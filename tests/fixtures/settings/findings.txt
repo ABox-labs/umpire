@@ -1,1 +1,1 @@
-Feature/Checkout.cs(5,31): UMP004 Feature type 'Checkout' uses Storage type 'OrderStore', and no rule covers it, and the relation default is Denied. Fix: add a Uses or Exposes rule for Feature, or remove the use.
+Feature/Checkout.cs(5,31): UMP004 Feature type 'Checkout' uses Storage type 'OrderStore', and no rule covers it, and the default use is Denied. Fix: add a Uses or Exposes rule for Feature, or remove the use.

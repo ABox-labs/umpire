@@ -9,7 +9,7 @@ internal sealed class RelationCheck(IReadOnlyList<Rule> rules, ArchitectureOptio
     private static readonly DiagnosticDescriptor noRule = new(
         "UMP004",
         "Use with no rule",
-        "{0} type '{1}' uses {2} type '{3}', and no rule covers it, and the relation default is Denied. Fix: add a Uses or Exposes rule for {0}, or remove the use.",
+        "{0} type '{1}' uses {2} type '{3}', and no rule covers it, and the default use is Denied. Fix: add a Uses or Exposes rule for {0}, or remove the use.",
         "Rules",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -32,7 +32,7 @@ internal sealed class RelationCheck(IReadOnlyList<Rule> rules, ArchitectureOptio
 
     public IEnumerable<Diagnostic> Check(IReadOnlyList<TypeContext> typeContexts, TypeUses typeUses)
     {
-        Permissions permissions = new(rules, typeContexts.Select(typeContext => typeContext.Place).Distinct().ToArray(), architectureOptions.PassOnExposed);
+        Permissions permissions = new(rules, typeContexts.Select(typeContext => typeContext.Place).Distinct().ToArray(), architectureOptions.DefaultPassedOnUse);
         return typeContexts
             .SelectMany(typeUses.Of)
             .Where(typeUse => IsLimited(typeUse) && !permissions.IsDenied(typeUse.Subject.Place, typeUse.Used.Place) && !permissions.Permits(typeUse))
@@ -42,7 +42,7 @@ internal sealed class RelationCheck(IReadOnlyList<Rule> rules, ArchitectureOptio
 
     private bool IsLimited(TypeUse typeUse)
     {
-        return IsCovered(typeUse) || (architectureOptions.Relation == Relation.Denied && typeUse.Used.Place.Concept != typeUse.Subject.Place.Concept);
+        return IsCovered(typeUse) || (architectureOptions.DefaultUse == Verdict.Denied && typeUse.Used.Place.Concept != typeUse.Subject.Place.Concept);
     }
 
     private bool IsCovered(TypeUse typeUse)
