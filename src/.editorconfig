@@ -1,0 +1,3 @@
+[*.cs]
+# The namespaces are the public API. They do not have the folders Features, Domain, Shared and Slices.
+dotnet_diagnostic.IDE0130.severity = none

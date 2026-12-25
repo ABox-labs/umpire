@@ -27,20 +27,32 @@ Make a project only for one of these reasons:
 
 ```
 src/
-  Architectures/      what an architecture is, and how to write one
-    Rules/            what each rule shares: rule, rule book, descriptor, conditions
-    Placements/       the rules for places, and the map from type to place
-    Relations/        the rules for types and their uses
-    LoadArchitecture/ finds and loads the architecture of an app
-  Compilations/       reads the solution
-  Validation/         runs the rules and makes the report
-  Plugins/            settings and the dotnet command
+  Features/
+    Architectures/
+      Domain/Shared/            what an architecture is, and how to write one
+        Rules/                  what each rule shares: rule, rule book, descriptor, conditions
+        Placements/             the rules for places, and the map from type to place
+        Relations/              the rules for types and their uses
+      Slices/LoadArchitecture/  finds and loads the architecture of an app
+    Compilations/
+      Domain/Shared/            the build options, and the request to read a solution
+      Slices/ReadSolution/      reads the solution
+    Validation/
+      Domain/                   runs the rules and makes the report
+      Slices/Validate/          the `validate` command
+  Plugins/
+    Dotnet/Domain/Shared/       the dotnet command
+    Settings/Domain/Shared/     the settings of `.umpireconfig`
 tests/
   Umpire.Tests/       the tests of the library
   fixtures/<name>/    the test apps, each with its test architecture
 scripts/              file-based C# scripts
 docs/                 the guides
 ```
+
+The folders of `src/` follow the structure of [VSA](https://github.com/ABox-labs/vsa/blob/main/docs/app.md). Only code that another feature or plugin uses goes in `Domain/Shared/`.
+
+The namespaces are the public API, so they do not have the folders `Features`, `Domain`, `Shared` and `Slices`: `Features/Architectures/Domain/Shared/Rules/` has the namespace `ABox.Umpire.Architectures.Rules`. No analyzer checks this, because `src/.editorconfig` turns off `IDE0130`.
 
 ## Rules
 
@@ -69,10 +81,10 @@ A project is one DLL and one package. Use the first row that fits the new code:
 | New code | Place | Reason |
 |---|---|---|
 | Code that one project uses | A folder in that project | No new project |
-| A rule for places | A descriptor in `src/Architectures/Placements/Descriptors/` | One class for each rule |
-| A rule for types or uses | A descriptor in `src/Architectures/Relations/Descriptors/` | One class for each rule |
-| A word of a rule statement | A step in `src/Architectures/Relations/Steps/` | It adds the descriptor to the rule |
-| A tool command | A `Command<T>` with its handler, in a folder of its domain, for example `src/Validation/Validate/`. Its `Key` is the name of the command | AppHost finds it |
+| A rule for places | A descriptor in `src/Features/Architectures/Domain/Shared/Placements/Descriptors/` | One class for each rule |
+| A rule for types or uses | A descriptor in `src/Features/Architectures/Domain/Shared/Relations/Descriptors/` | One class for each rule |
+| A word of a rule statement | A step in `src/Features/Architectures/Domain/Shared/Relations/Steps/` | It adds the descriptor to the rule |
+| A tool command | A `Command<T>` with its handler, in a slice of its feature, for example `src/Features/Validation/Slices/Validate/`. Its `Key` is the name of the command | AppHost finds it |
 | The API to write an architecture, and the validation of an app with it | `src/` | Installed separately |
 | A host of the tool | `src/apphost.json` | The build adds its package |
 
