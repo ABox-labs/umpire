@@ -7,7 +7,20 @@
     <UmpireCompile Condition="'$(IsCrossTargetingBuild)' != 'true'">Compile</UmpireCompile>
   </PropertyGroup>
 
-  <Target Name="ReadCompilerArguments">
+  <Target Name="ReadProjects">
+    <ItemGroup>
+      <UmpireSolution Include="$(UmpireFolder)/*.slnx" />
+    </ItemGroup>
+    <XmlPeek Condition="'%(UmpireSolution.Identity)' != ''" XmlInputPath="%(UmpireSolution.Identity)" Query="//Project[contains(@Path, '.csproj')]/@Path">
+      <Output TaskParameter="Result" ItemName="UmpireSolutionProject" />
+    </XmlPeek>
+    <ItemGroup Condition="'@(UmpireSolution)' != ''">
+      <UmpireProject Remove="@(UmpireProject)" />
+      <UmpireProject Include="@(UmpireSolutionProject->'$(UmpireFolder)/%(Identity)')" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="ReadCompilerArguments" DependsOnTargets="ReadProjects">
     <MSBuild Projects="@(UmpireProject)" Targets="Restore" Properties="MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" RemoveProperties="UmpireFolder;UmpireIgnoreErrors" ContinueOnError="$(UmpireIgnoreErrors)" />
     <MSBuild Projects="@(UmpireProject)" Targets="Build" BuildInParallel="true" RemoveProperties="UmpireFolder;UmpireIgnoreErrors" ContinueOnError="$(UmpireIgnoreErrors)" />
     <MSBuild Projects="@(UmpireProject)" Targets="GetCompilerArguments" BuildInParallel="true" RemoveProperties="UmpireFolder;UmpireIgnoreErrors" Properties="SkipCompilerExecution=true;ProvideCommandLineArgs=true;BuildProjectReferences=false;ProduceReferenceAssembly=false;NonExistentFile=umpire-validate;CustomAfterMicrosoftCommonTargets=$(MSBuildThisFileFullPath);CustomAfterMicrosoftCommonCrossTargetingTargets=$(MSBuildThisFileFullPath)">
