@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Sdk Name="ABox.AppHost.Wrapper" Version="0.1.0-preview.9" />
+  <Sdk Name="ABox.AppHost.Wrapper" Version="0.1.0-preview.10" />
   <PropertyGroup>
     <Version>0.1.0</Version>
     <Authors>ABox-labs</Authors>
@@ -12,7 +12,7 @@
     <NoWarn>$(NoWarn);RS2008</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="ABox.Messages" Version="0.1.0-preview.7" />
+    <PackageReference Include="ABox.Messages" Version="0.1.0-preview.12" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.0" />
   </ItemGroup>
