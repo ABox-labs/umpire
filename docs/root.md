@@ -26,6 +26,12 @@ Each file in the root folder has an entry in this document. A file with no entry
 - **Tradeoff:** Agents read all of it on each task, so each line costs time. It holds no rules, only pointers.
 - **Maintain:** Follow `docs/agents.md`.
 
+### `CLAUDE.md`
+
+- **Why:** Claude Code reads it from the root. Its one line imports `AGENTS.md`.
+- **Tradeoff:** It is a second file for one tool.
+- **Maintain:** Do not add text to it. Put the text in `AGENTS.md` or in `docs/`.
+
 ### `LICENSE`
 
 - **Why:** GitHub and the users of the packages read the license from it.
@@ -36,7 +42,13 @@ Each file in the root folder has an entry in this document. A file with no entry
 
 - **Why:** The IDE and the build read the format and style rules only from this file. `root = true` stops a search above the repository.
 - **Tradeoff:** It is long, and one file holds all rules. A subfolder file can change rules for its folder, but each one makes the rules harder to find.
-- **Maintain:** It is a base file, the same in all ABox repositories. Follow [docs/guidelines.md](https://github.com/ABox-labs/core/blob/main/docs/guidelines.md) of `ABox-labs/core`.
+- **Maintain:** It is a base file, the same in all ABox repositories. Follow `docs/workflow.md`.
+
+### `.copier-answers.yml`
+
+- **Why:** `copier update` reads it from the root. It holds the template version and the answers of this repository.
+- **Tradeoff:** None.
+- **Maintain:** Copier writes it. Do not edit it by hand.
 
 ### `.gitignore`
 

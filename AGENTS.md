@@ -15,10 +15,14 @@ If you look for why a root file exists, or how to add, change or remove one, rea
 If you look for the folders, the reference rules, when to make a project, or where new code goes, read [docs/architecture.md](docs/architecture.md).
 If you look for the list of projects, read [docs/map.md](docs/map.md).
 
+## Workflow
+
+If you look for the branches, how a version is published, or how to update the shared files, read [docs/workflow.md](docs/workflow.md).
+
 ## Code
 
 If you look for the format and style rules, read [.editorconfig](.editorconfig).
-If you look for the C# rules, how to reuse code, or how to use the platform, read [docs/code.md](docs/code.md).
+If you look for the C# rules, the folders of a library, how to reuse code, or how to use the platform, read [docs/code.md](docs/code.md).
 
 ## Tests
 
