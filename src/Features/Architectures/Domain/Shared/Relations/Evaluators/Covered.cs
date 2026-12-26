@@ -2,9 +2,9 @@ using ABox.Umpire.Architectures.Relations.Walk;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
-namespace ABox.Umpire.Architectures.Relations.Descriptors;
+namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-internal sealed record Covered(IReadOnlyList<RelationDescriptor> RelationDescriptors, Verdict DefaultUse, Verdict DefaultPassedOnUse): Descriptor<TypeContext>(noRule)
+internal sealed record Covered(IReadOnlyList<RelationEvaluator> RelationEvaluators, Verdict DefaultUse, Verdict DefaultPassedOnUse): Evaluator<TypeContext>
 {
     private static readonly DiagnosticDescriptor noRule = new(
         "UMP004",
@@ -30,12 +30,7 @@ internal sealed record Covered(IReadOnlyList<RelationDescriptor> RelationDescrip
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    private readonly Permissions permissions = new(RelationDescriptors, DefaultPassedOnUse);
-
-    public override bool Fits(TypeContext context)
-    {
-        return !Uncovered(context).Any();
-    }
+    private readonly Permissions permissions = new(RelationEvaluators, DefaultPassedOnUse);
 
     public override IEnumerable<Diagnostic> Findings(TypeContext context)
     {
@@ -55,7 +50,7 @@ internal sealed record Covered(IReadOnlyList<RelationDescriptor> RelationDescrip
 
     private bool IsCovered(TypeUse typeUse)
     {
-        return RelationDescriptors.Any(relationDescriptor => relationDescriptor.Covers(typeUse.Subject.Place, typeUse.Used.Place));
+        return RelationEvaluators.Any(relationEvaluator => relationEvaluator.Covers(typeUse.Subject.Place, typeUse.Used.Place));
     }
 
     private Diagnostic Finding(TypeUse typeUse)

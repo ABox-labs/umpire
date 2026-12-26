@@ -1,6 +1,5 @@
 using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
-using ABox.Umpire.Architectures.Rules.Conditions;
 
 namespace ABox.Umpire.Architectures.Relations;
 
@@ -13,17 +12,17 @@ public sealed class TypeRule: Rule<TypeContext>
 
     public Selector Subject
     {
-        get;
+        get; internal set;
     }
 
-    internal TCondition Then<TCondition>(TCondition condition) where TCondition : Condition<TypeContext>
+    internal TEvaluator Then<TEvaluator>(TEvaluator evaluator) where TEvaluator : Evaluator<TypeContext>
     {
-        Condition = condition;
-        return condition;
+        Evaluator = evaluator;
+        return evaluator;
     }
 
     private protected override bool Covers(TypeContext context)
     {
-        return Condition is RelationDescriptor ? Subject.Contains(context.Place) : Subject.Matches(context.Place, context.Place);
+        return Evaluator is RelationEvaluator ? Subject.SelectsAround(context.Place) : Subject.Selects(context.Place);
     }
 }

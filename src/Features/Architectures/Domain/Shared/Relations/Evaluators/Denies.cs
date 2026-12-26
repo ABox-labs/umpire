@@ -2,9 +2,9 @@ using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Relations.Walk;
 using Microsoft.CodeAnalysis;
 
-namespace ABox.Umpire.Architectures.Relations.Descriptors;
+namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-public sealed record Denies(Selector Subject, Selector Target): RelationDescriptor(Subject, Target, diagnosticDescriptor)
+public sealed record Denies(Selector Subject, Selector Target): RelationEvaluator(Subject, Target)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP001",
@@ -13,11 +13,6 @@ public sealed record Denies(Selector Subject, Selector Target): RelationDescript
         "Rules",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
-
-    public override bool Fits(TypeContext context)
-    {
-        return !Denied(context).Any();
-    }
 
     public override IEnumerable<Diagnostic> Findings(TypeContext context)
     {
@@ -36,6 +31,6 @@ public sealed record Denies(Selector Subject, Selector Target): RelationDescript
 
     private Diagnostic Finding(TypeUse typeUse)
     {
-        return Diagnostic.Create(diagnosticDescriptor, typeUse.Location, typeUse.Subject.ConceptName, typeUse.Subject.Name, typeUse.Used.ConceptName, typeUse.Used.Name, Subject.Text, Target.Text);
+        return Diagnostic.Create(diagnosticDescriptor, typeUse.Location, typeUse.Subject.ConceptName, typeUse.Subject.Name, typeUse.Used.ConceptName, typeUse.Used.Name, Subject.Text, TargetText);
     }
 }

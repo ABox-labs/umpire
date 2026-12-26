@@ -30,7 +30,7 @@ src/
   Features/
     Architectures/
       Domain/Shared/            what an architecture is, and how to write one
-        Rules/                  what each rule shares: rule, rule book, descriptor, conditions
+        Rules/                  what each rule shares: rule, rule book, evaluator
         Placements/             the rules for places, and the map from type to place
         Relations/              the rules for types and their uses
       Slices/LoadArchitecture/  finds and loads the architecture of an app
@@ -56,18 +56,19 @@ The namespaces are the public API, so they do not have the folders `Features`, `
 
 ## Rules
 
-A rule is a subject and a condition. Placements and relations use the same steps:
+A rule connects a subject to an evaluator, and the evaluator has the logic. Placements and relations use the same steps:
 
 | Step | Placements | Relations |
 |---|---|---|
 | Statement | `Add<Handler>(One)` | `For<Handler>().Are(Sealed)`, `For<Feature>().Denies<Storage>()` |
 | Rule | `PlaceRule` | `TypeRule` |
 | Context | `PlaceContext`: one place | `TypeContext`: one type |
-| Descriptor | `One` | `Sealed`, `Denies` |
+| Evaluator | `One` | `Are`, `Denies` |
 | Default | `Placed` | `Covered` |
 
-- `RuleBook` holds all rules and runs them. `Requirement` turns a condition into findings.
-- A context holds only general data. A descriptor reads what it needs, for example `Denies` reads the uses of the type.
+- `RuleBook` holds all rules and runs them. An evaluator makes the findings, with its code and message.
+- A trait, for example `Sealed`, only answers yes or no about one type. If the answer needs a reason, a number or more types, write an evaluator.
+- A context holds only general data. An evaluator reads what it needs, for example `Denies` reads the uses of the type.
 - `Rules/` never references `Placements/` or `Relations/`. `Relations/` can reference `Placements/`.
 
 ## Domain and infrastructure
@@ -81,9 +82,10 @@ A project is one DLL and one package. Use the first row that fits the new code:
 | New code | Place | Reason |
 |---|---|---|
 | Code that one project uses | A folder in that project | No new project |
-| A rule for places | A descriptor in `src/Features/Architectures/Domain/Shared/Placements/Descriptors/` | One class for each rule |
-| A rule for types or uses | A descriptor in `src/Features/Architectures/Domain/Shared/Relations/Descriptors/` | One class for each rule |
-| A word of a rule statement | A step in `src/Features/Architectures/Domain/Shared/Relations/Steps/` | It adds the descriptor to the rule |
+| A rule for places | An evaluator in `src/Features/Architectures/Domain/Shared/Placements/Evaluators/` | One class for each rule |
+| A rule for types or uses | An evaluator in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
+| A yes or no question about one type | A trait in `src/Features/Architectures/Domain/Shared/Relations/Traits/TypeTraits.cs` | One line for each trait |
+| A word of a rule statement | A step in `src/Features/Architectures/Domain/Shared/Relations/Steps/` | It adds the evaluator to the rule |
 | A tool command | A `Command<T>` with its handler, in a slice of its feature, for example `src/Features/Validation/Slices/Validate/`. Its `Key` is the name of the command | AppHost finds it |
 | The API to write an architecture, and the validation of an app with it | `src/` | Installed separately |
 | A host of the tool | `src/apphost.json` | The build adds its package |

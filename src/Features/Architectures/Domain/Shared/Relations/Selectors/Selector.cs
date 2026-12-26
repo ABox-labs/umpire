@@ -1,38 +1,23 @@
 using ABox.Umpire.Architectures.Placements;
-using ABox.Umpire.Architectures.Rules.Conditions;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public sealed class Selector
+public abstract record Selector
 {
-    private Condition<SelectorContext> concepts;
-    private Condition<SelectorContext>? limits;
-
-    internal Selector(Type concept)
+    public abstract string Text
     {
-        concepts = new Is(concept);
+        get;
     }
 
-    internal string Text => limits is null ? concepts.Text : $"{concepts.Text} {limits.Text}";
+    public abstract bool Selects(Place place);
 
-    internal void Widen(Type concept)
+    internal virtual Selector And(Selector selector)
     {
-        concepts |= new Is(concept);
+        return new Either(this, selector);
     }
 
-    internal void Narrow(Condition<SelectorContext> limit)
+    internal bool SelectsAround(Place place)
     {
-        limits = limits is null ? limit : limits & limit;
-    }
-
-    internal bool Contains(Place place)
-    {
-        return place.Path().Any(parent => Matches(parent, parent));
-    }
-
-    internal bool Matches(Place place, Place subject)
-    {
-        SelectorContext selectorContext = new(place, subject);
-        return concepts.Fits(selectorContext) && (limits is null || limits.Fits(selectorContext));
+        return place.Path().Any(Selects);
     }
 }

@@ -1,9 +1,9 @@
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
-namespace ABox.Umpire.Architectures.Placements.Descriptors;
+namespace ABox.Umpire.Architectures.Placements.Evaluators;
 
-public sealed record NameEndsWith(string Suffix): Descriptor<PlaceContext>(diagnosticDescriptor)
+public sealed record NameEndsWith(string Suffix): Evaluator<PlaceContext>
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP002",
@@ -12,11 +12,6 @@ public sealed record NameEndsWith(string Suffix): Descriptor<PlaceContext>(diagn
         "Placement",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
-
-    public override bool Fits(PlaceContext context)
-    {
-        return !Misnamed(context).Any();
-    }
 
     public override IEnumerable<Diagnostic> Findings(PlaceContext context)
     {

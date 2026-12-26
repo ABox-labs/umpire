@@ -1,6 +1,5 @@
-using ABox.Umpire.Architectures.Placements.Descriptors;
+using ABox.Umpire.Architectures.Placements.Evaluators;
 using ABox.Umpire.Architectures.Rules;
-using ABox.Umpire.Architectures.Rules.Conditions;
 
 namespace ABox.Umpire.Architectures.Placements;
 
@@ -15,12 +14,12 @@ public sealed class Placement
         this.ruleBook = ruleBook;
     }
 
-    private Placement(Placement parent, Concept concept, bool group, Condition<PlaceContext>? condition) : this(parent.ruleBook)
+    private Placement(Placement parent, Concept concept, bool group, Evaluator<PlaceContext>[] evaluators) : this(parent.ruleBook)
     {
         this.parent = parent;
         Concept = concept;
         Group = group;
-        Condition = condition;
+        Evaluators = evaluators;
     }
 
     public Concept? Concept
@@ -33,31 +32,28 @@ public sealed class Placement
         get;
     }
 
-    public Condition<PlaceContext>? Condition
-    {
-        get;
-    }
+    public IReadOnlyList<Evaluator<PlaceContext>> Evaluators { get; } = [];
 
     public IReadOnlyList<Placement> Children => children;
 
-    public Placement Add<TConcept>(Condition<PlaceContext>? condition = null) where TConcept : Concept, new()
+    public Placement Add<TConcept>(params Evaluator<PlaceContext>[] evaluators) where TConcept : Concept, new()
     {
-        return Child(new TConcept(), false, condition);
+        return Child(new TConcept(), false, evaluators);
     }
 
-    public Placement AddGroup<TConcept>(Condition<PlaceContext>? condition = null) where TConcept : Concept, new()
+    public Placement AddGroup<TConcept>(params Evaluator<PlaceContext>[] evaluators) where TConcept : Concept, new()
     {
-        return Child(new TConcept(), true, condition);
+        return Child(new TConcept(), true, evaluators);
     }
 
-    public Placement And<TConcept>(Condition<PlaceContext>? condition = null) where TConcept : Concept, new()
+    public Placement And<TConcept>(params Evaluator<PlaceContext>[] evaluators) where TConcept : Concept, new()
     {
-        return parent!.Add<TConcept>(condition);
+        return parent!.Add<TConcept>(evaluators);
     }
 
-    private Placement Child(Concept concept, bool group, Condition<PlaceContext>? condition)
+    private Placement Child(Concept concept, bool group, Evaluator<PlaceContext>[] evaluators)
     {
-        Placement child = new(this, concept, group, condition);
+        Placement child = new(this, concept, group, evaluators);
         children.Add(child);
         child.AddRules();
         return child;
@@ -65,9 +61,9 @@ public sealed class Placement
 
     private void AddRules()
     {
-        if(Condition is not null)
+        foreach(Evaluator<PlaceContext> evaluator in Evaluators)
         {
-            ruleBook.Add(new PlaceRule(this, Condition));
+            ruleBook.Add(new PlaceRule(this, evaluator));
         }
         if(Concept!.Options().NameEndsWith is string suffix)
         {

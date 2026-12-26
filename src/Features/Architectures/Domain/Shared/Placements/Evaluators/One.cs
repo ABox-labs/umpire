@@ -1,9 +1,9 @@
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
-namespace ABox.Umpire.Architectures.Placements.Descriptors;
+namespace ABox.Umpire.Architectures.Placements.Evaluators;
 
-public sealed record One(): Descriptor<PlaceContext>(diagnosticDescriptor)
+public sealed record One(): Evaluator<PlaceContext>
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP007",
@@ -13,13 +13,8 @@ public sealed record One(): Descriptor<PlaceContext>(diagnosticDescriptor)
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    public override bool Fits(PlaceContext context)
+    public override IEnumerable<Diagnostic> Findings(PlaceContext context)
     {
-        return context.Count == 1;
-    }
-
-    public override IReadOnlyList<object> Details(PlaceContext context)
-    {
-        return [context.Count];
+        return context.Count == 1 ? [] : [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, context.Count)];
     }
 }

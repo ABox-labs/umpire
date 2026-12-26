@@ -1,22 +1,22 @@
 using ABox.Umpire.Architectures.Placements;
-using ABox.Umpire.Architectures.Relations.Descriptors;
+using ABox.Umpire.Architectures.Relations.Evaluators;
 using ABox.Umpire.Architectures.Relations.Walk;
 using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations;
 
-internal sealed class Permissions(IReadOnlyList<RelationDescriptor> relationDescriptors, Verdict defaultPassedOnUse)
+internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvaluators, Verdict defaultPassedOnUse)
 {
     private readonly Dictionary<Place, HashSet<Place>> passedOn = new();
 
     public bool Permits(TypeUse typeUse)
     {
-        return relationDescriptors.Any(relationDescriptor => relationDescriptor.Permits(typeUse) && relationDescriptor.Covers(typeUse.Subject.Place, typeUse.Used.Place)) || (!typeUse.IsExposed && IsPassedOn(typeUse));
+        return relationEvaluators.Any(relationEvaluator => relationEvaluator.Permits(typeUse) && relationEvaluator.Covers(typeUse.Subject.Place, typeUse.Used.Place)) || (!typeUse.IsExposed && IsPassedOn(typeUse));
     }
 
     public bool IsDenied(Place subject, Place used)
     {
-        return relationDescriptors.Any(relationDescriptor => relationDescriptor is Denies && relationDescriptor.Covers(subject, used));
+        return relationEvaluators.Any(relationEvaluator => relationEvaluator is Denies && relationEvaluator.Covers(subject, used));
     }
 
     private bool IsPassedOn(TypeUse typeUse)
@@ -36,12 +36,12 @@ internal sealed class Permissions(IReadOnlyList<RelationDescriptor> relationDesc
     private HashSet<Place> Reached(Place subject, IReadOnlyList<Place> places)
     {
         HashSet<Place> reached = new();
-        Queue<Place> next = new(Targets(subject, places, relationDescriptor => relationDescriptor is Uses or Exposes));
+        Queue<Place> next = new(Targets(subject, places, relationEvaluator => relationEvaluator is Uses or Exposes));
         while(next.TryDequeue(out Place? place))
         {
             if(!IsDenied(subject, place) && reached.Add(place))
             {
-                foreach(Place exposed in Targets(place, places, relationDescriptor => relationDescriptor is Exposes))
+                foreach(Place exposed in Targets(place, places, relationEvaluator => relationEvaluator is Exposes))
                 {
                     next.Enqueue(exposed);
                 }
@@ -50,8 +50,8 @@ internal sealed class Permissions(IReadOnlyList<RelationDescriptor> relationDesc
         return reached;
     }
 
-    private IEnumerable<Place> Targets(Place subject, IReadOnlyList<Place> places, Func<RelationDescriptor, bool> isLevel)
+    private IEnumerable<Place> Targets(Place subject, IReadOnlyList<Place> places, Func<RelationEvaluator, bool> isLevel)
     {
-        return places.Where(place => relationDescriptors.Any(relationDescriptor => isLevel(relationDescriptor) && relationDescriptor.Covers(subject, place)) && !IsDenied(subject, place));
+        return places.Where(place => relationEvaluators.Any(relationEvaluator => isLevel(relationEvaluator) && relationEvaluator.Covers(subject, place)) && !IsDenied(subject, place));
     }
 }

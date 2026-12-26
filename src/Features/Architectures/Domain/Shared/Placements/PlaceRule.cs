@@ -1,5 +1,4 @@
 using ABox.Umpire.Architectures.Rules;
-using ABox.Umpire.Architectures.Rules.Conditions;
 
 namespace ABox.Umpire.Architectures.Placements;
 
@@ -7,10 +6,10 @@ public sealed class PlaceRule: Rule<PlaceContext>
 {
     private readonly Placement placement;
 
-    internal PlaceRule(Placement placement, Condition<PlaceContext> condition)
+    internal PlaceRule(Placement placement, Evaluator<PlaceContext> evaluator)
     {
         this.placement = placement;
-        Condition = condition;
+        Evaluator = evaluator;
     }
 
     private protected override bool Covers(PlaceContext context)

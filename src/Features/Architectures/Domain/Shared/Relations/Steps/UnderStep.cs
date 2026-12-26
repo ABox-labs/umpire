@@ -6,13 +6,13 @@ public static class UnderStep
 {
     public static TypeRule Under<TConcept>(this TypeRule typeRule) where TConcept : Concept
     {
-        typeRule.Subject.Narrow(new Under(typeof(TConcept)));
+        typeRule.Subject = new Under(typeRule.Subject, typeof(TConcept));
         return typeRule;
     }
 
-    public static RelationDescriptor Under<TConcept>(this RelationDescriptor relationDescriptor) where TConcept : Concept
+    public static RelationEvaluator Under<TConcept>(this RelationEvaluator relationEvaluator) where TConcept : Concept
     {
-        relationDescriptor.Target.Narrow(new Under(typeof(TConcept)));
-        return relationDescriptor;
+        relationEvaluator.Target = new Under(relationEvaluator.Target, typeof(TConcept));
+        return relationEvaluator;
     }
 }

@@ -1,11 +1,12 @@
-using ABox.Umpire.Architectures.Rules.Conditions;
+using ABox.Umpire.Architectures.Relations.Evaluators;
+using ABox.Umpire.Architectures.Relations.Traits;
 
 namespace ABox.Umpire.Architectures.Relations.Steps;
 
 public static class AreStep
 {
-    public static void Are(this TypeRule typeRule, Condition<TypeContext> condition)
+    public static void Are(this TypeRule typeRule, params Trait[] traits)
     {
-        typeRule.Then(condition);
+        typeRule.Then(new Are(traits));
     }
 }
