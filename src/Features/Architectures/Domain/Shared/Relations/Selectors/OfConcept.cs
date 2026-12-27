@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Traits;
 using ABox.Umpire.Architectures.Rules;
 
@@ -10,9 +9,9 @@ internal sealed record OfConcept(Type Type, Trait<TypeContext>? Trait): ConceptS
 
     private Member Member => new(Type);
 
-    protected override bool Matches(TypeContext type, IReadOnlyList<Place> places, TypeContext subject)
+    protected override bool Matches(TypeContext type, TypeContext subject)
     {
-        return places.Any(place => place.Concept == Type) || Member.Matches(type);
+        return type.Place.Of(Type) is not null || Member.Matches(type);
     }
 
     private protected override IEnumerable<Trait<TypeContext>> OwnTraits()

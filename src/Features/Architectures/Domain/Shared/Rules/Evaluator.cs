@@ -12,8 +12,6 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    internal virtual bool CoversNested => false;
-
     public IEnumerable<Diagnostic> Findings(TContext context)
     {
         if(!IsJoined)

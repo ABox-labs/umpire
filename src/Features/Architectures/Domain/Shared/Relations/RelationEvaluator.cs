@@ -8,8 +8,6 @@ public abstract record RelationEvaluator(Relation Relation): Evaluator<TypeConte
 {
     protected override string Phrase => $"{GetType().Name} {Relation.Target.Text}";
 
-    internal override bool CoversNested => true;
-
     protected override IEnumerable<Diagnostic> Check(TypeContext context)
     {
         return [];

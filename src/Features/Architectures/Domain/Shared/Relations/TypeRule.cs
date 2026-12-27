@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
 
@@ -18,7 +17,6 @@ public sealed class TypeRule: Rule<TypeContext>
 
     private protected override bool Covers(TypeContext context)
     {
-        Place[] places = Evaluator!.CoversNested ? context.Place.Path().ToArray() : [context.Place];
-        return Selector.Selects(context, places, context);
+        return Selector.Selects(context, context);
     }
 }

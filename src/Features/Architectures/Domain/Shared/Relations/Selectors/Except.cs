@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
@@ -9,9 +8,9 @@ public sealed record Except(Type Type, Trait<TypeContext>? Trait): Selector(Type
 
     private OfConcept Excluded => new(Type, Trait);
 
-    private protected override bool Check(TypeContext type, IReadOnlyList<Place> places, TypeContext subject)
+    private protected override bool Check(TypeContext type, TypeContext subject)
     {
-        return !Excluded.Selects(type, places, subject);
+        return !Excluded.Selects(type, subject);
     }
 
     private protected override IEnumerable<Trait<TypeContext>> OwnTraits()

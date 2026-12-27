@@ -7,8 +7,8 @@ public sealed record InOther(Type Type, Trait<TypeContext>? Trait): TargetSelect
 {
     protected override string Phrase => $"in other {Type.Name}";
 
-    protected override bool Matches(TypeContext type, IReadOnlyList<Place> places, TypeContext subject)
+    protected override bool Matches(TypeContext type, TypeContext subject)
     {
-        return places.Any(place => place.Of(Type) is Place to && subject.Place.Of(Type) is Place from && to.Address != from.Address);
+        return type.Place.Of(Type) is Place to && subject.Place.Of(Type) is Place from && to.Address != from.Address;
     }
 }
