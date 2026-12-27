@@ -15,8 +15,9 @@ public sealed class TypeRule: Rule<TypeContext>
         get; internal set;
     }
 
-    internal object Topic => Selector.Concepts.Count > 1 ? this : Evaluator switch
+    internal object Topic => Evaluator switch
     {
+        _ when Selector.Concepts.Count > 1 => this,
         null or { IsJoined: true } => this,
         Are<TypeContext> { Trait: NotTrait<TypeContext> { IsJoined: false } notTrait } => notTrait.Trait,
         Are<TypeContext> are => are.Trait,
@@ -32,7 +33,11 @@ public sealed class TypeRule: Rule<TypeContext>
     internal IEnumerable<TypeRule> Split()
     {
         Evaluator<TypeContext>[] parts = Evaluator?.Parts(Operation.And).SelectMany(Split).ToArray() ?? [];
-        return parts.Length == 1 ? [this] : parts.Select(Part);
+        if(parts.Length == 1)
+        {
+            return [this];
+        }
+        return parts.Select(Part);
     }
 
     internal override bool Covers(TypeContext context)
@@ -42,15 +47,23 @@ public sealed class TypeRule: Rule<TypeContext>
 
     private static IEnumerable<Evaluator<TypeContext>> Split(Evaluator<TypeContext> evaluator)
     {
-        return evaluator is Are<TypeContext> { IsJoined: false } are ? are.Trait.Parts(Operation.And).Select(trait => are with { Trait = trait }) : [evaluator];
+        if(evaluator is not Are<TypeContext> { IsJoined: false } are)
+        {
+            return [evaluator];
+        }
+        return are.Trait.Parts(Operation.And).Select(trait => are with { Trait = trait });
     }
 
     private TypeRule Part(Evaluator<TypeContext> evaluator)
     {
-        TypeRule part = new(Selector);
-        part.Evaluator = evaluator is RelationEvaluator { IsJoined: false } relationEvaluator
-            ? relationEvaluator with { Relation = new Relation(part, relationEvaluator.Relation.Target) }
-            : evaluator;
+        TypeRule part = new(Selector)
+        {
+            Evaluator = evaluator
+        };
+        if(evaluator is RelationEvaluator { IsJoined: false } relationEvaluator)
+        {
+            part.Evaluator = relationEvaluator with { Relation = new Relation(part, relationEvaluator.Relation.Target) };
+        }
         return part;
     }
 

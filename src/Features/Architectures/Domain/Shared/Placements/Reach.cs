@@ -45,6 +45,10 @@ internal sealed class Reach
 
     private Origin[] Outer(Placement? outer)
     {
-        return outer is null || outer.Options?.ApplyRulesToNested == false || placement.Options!.OuterRules == Propagation.Ignore ? [] : outer.Reach.origins;
+        if(outer is null || outer.Options?.ApplyRulesToNested == false || placement.Options!.OuterRules == Propagation.Ignore)
+        {
+            return [];
+        }
+        return outer.Reach.origins;
     }
 }
