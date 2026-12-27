@@ -8,11 +8,13 @@ internal record OfConcept(Type Type, Trait<TypeContext>? Trait): ConceptSelector
 {
     protected override string Phrase => Type.Name;
 
-    private Member Member => new(Type);
+    private Member Member => new(Type, IsOwn);
+
+    private bool IsOwn => Trait?.Includes<Own>() == true;
 
     protected override bool Matches(TypeContext type, TypeContext subject)
     {
-        return Contains(type.Place) || Member.Matches(type);
+        return (IsOwn ? type.Place.Concept == Type : Contains(type.Place)) || Member.Matches(type);
     }
 
     private protected virtual bool Contains(Place place)

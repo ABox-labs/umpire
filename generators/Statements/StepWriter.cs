@@ -28,7 +28,7 @@ internal sealed class StepWriter
         {
             "ConceptSelector" => Limit(word, "TypeSubject", OnlyConcept) + "\n\n" + Limit(word, "TypeTarget", OnlyConcept),
             "TargetSelector" => Limit(word, "TypeTarget", OnlyConcept),
-            "Selector" => Limit(word, "TypeTarget"),
+            "Selector" => Limit(word, "TypeSubject") + "\n\n" + Limit(word, "TypeTarget"),
             "RelationEvaluator" => Relation(word),
             _ when word.HasOnlyTrait => Traits(word),
             _ => Evaluator(word)
