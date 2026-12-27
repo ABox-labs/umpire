@@ -62,6 +62,18 @@ Each file in the root folder has an entry in this document. A file with no entry
 - **Tradeoff:** None for one contributor on Windows and Linux. Without it, Windows can commit CRLF and each line shows as changed.
 - **Maintain:** Add a line for a new binary file type or a Windows-only script type.
 
+### `.config/dotnet-tools.json`
+
+- **Why:** `dotnet tool restore` reads it. It pins the published `umpire` tool that checks this repository.
+- **Tradeoff:** The pin is in two places, because the test project has the version of the rules.
+- **Maintain:** Follow "Move the pin" in `docs/testing.md`.
+
+### `.umpireconfig`
+
+- **Why:** `umpire validate` reads it from the folder that it checks. It selects the VSA rules and the folder `src/`.
+- **Tradeoff:** None.
+- **Maintain:** Add only a key that the pinned tool knows. Keep the section `[/*]`, so that the test apps do not get these settings.
+
 ### `global.json`
 
 - **Why:** The `dotnet` command reads it from the root. It selects the SDK band and the test runner `Microsoft.Testing.Platform` for `dotnet test`.

@@ -34,6 +34,11 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet test --solution ABox.Umpire.slnx
+      # The self-check: a published Umpire checks this code (docs/testing.md). To only report the findings, add continue-on-error: true.
+      - name: Check the architecture
+        run: |
+          dotnet tool restore
+          dotnet umpire validate
       # A released version gives the error NU5104 if a package depends on a preview.
       - name: Pack and check the packages
         run: |

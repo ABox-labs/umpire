@@ -19,3 +19,21 @@ This document says how to write a test and how to run the tests. Read it before 
 
 - Run the tests of the projects that you changed.
 - Before a merge to `main`, run the full test set one time.
+
+## The self-check
+
+Umpire checks its own architecture with the rules of [VSA](https://github.com/ABox-labs/vsa/blob/main/docs/app.md). A published tool and published rules do the check, never the code of this repository. So a change of the engine cannot break its own check.
+
+- Run it in the root: `dotnet tool restore`, then `dotnet umpire validate`. CI runs it for each PR.
+- The pin is two versions: the tool in `.config/dotnet-tools.json`, and `ABox.Vsa.Rules` in `tests/Umpire.Tests/ABox.Umpire.Tests.csproj`.
+- If there is a finding, correct the code in the same PR.
+- If the pinned rule is wrong, do not change good code. Open an issue in the repository of the rule, and add `continue-on-error: true` to the step in `ci.yml` until the pin moves.
+
+### Move the pin
+
+A new release does not need a new pin. When you move it:
+
+1. Move the two versions together, in their own PR. Take the rules from one VSA release, and the tool version that this release uses. Rules and a tool with different rule APIs give no findings and no error.
+2. After the first stable release, use only stable versions.
+3. If a finding is correct, correct the code in its own PR first.
+4. If a finding is wrong, close the PR and open an issue. The old pin stays.
