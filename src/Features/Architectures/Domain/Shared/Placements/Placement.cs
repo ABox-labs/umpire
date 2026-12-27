@@ -53,7 +53,7 @@ public sealed class Placement
         get;
     }
 
-    internal IReadOnlyList<Type> Concepts
+    internal Type[] Concepts
     {
         get;
     } = [];

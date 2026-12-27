@@ -6,7 +6,12 @@ public sealed record Place(Placement Placement, string Address, Place? Parent)
 
     public Place? Of(Type concept)
     {
-        return Path().FirstOrDefault(place => place.Placement.Concepts.Contains(concept));
+        Place? place = this;
+        while(place is not null && !place.Placement.Concepts.Contains(concept))
+        {
+            place = place.Parent;
+        }
+        return place;
     }
 
     internal IEnumerable<Place> Path()
