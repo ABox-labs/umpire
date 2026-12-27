@@ -16,7 +16,7 @@ public sealed class FolderRule: Rule<PlaceContext>
         return placement.Reach.ContainsOwn(concept);
     }
 
-    private protected override bool Covers(PlaceContext context)
+    internal override bool Covers(PlaceContext context)
     {
         return context.IsFolder && Selects(context.Placement);
     }

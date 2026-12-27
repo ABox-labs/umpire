@@ -12,7 +12,7 @@ public sealed class PlaceRule: Rule<PlaceContext>
         Evaluator = evaluator;
     }
 
-    private protected override bool Covers(PlaceContext context)
+    internal override bool Covers(PlaceContext context)
     {
         return covers(context);
     }

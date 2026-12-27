@@ -6,16 +6,18 @@ namespace ABox.Umpire.Architectures.Relations;
 
 public sealed record Relation
 {
-    internal Relation(Selector subject, Selector target)
+    internal Relation(TypeRule rule, Selector target)
     {
-        Subject = subject;
+        Rule = rule;
         Target = target;
     }
 
-    internal Selector Subject
+    internal TypeRule Rule
     {
         get;
     }
+
+    internal Selector Subject => Rule.Selector;
 
     internal Selector Target
     {
@@ -29,7 +31,7 @@ public sealed record Relation
 
     internal bool Covers(TypeContext subject, TypeContext used)
     {
-        return Target.Selects(used, subject) && Subject.Selects(subject, subject);
+        return Target.Selects(used, subject) && Rule.Covers(subject);
     }
 
     internal bool Limits(TypeContext subject, TypeContext used)

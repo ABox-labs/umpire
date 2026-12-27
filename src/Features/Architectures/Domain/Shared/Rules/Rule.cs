@@ -20,5 +20,5 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
         return contexts.Where(Covers).SelectMany(Evaluator.Findings);
     }
 
-    private protected abstract bool Covers(TContext context);
+    internal abstract bool Covers(TContext context);
 }
