@@ -32,7 +32,7 @@ internal sealed record Covered(IReadOnlyList<RelationEvaluator> RelationEvaluato
 
     private readonly Permissions permissions = new(RelationEvaluators, DefaultPassedOnUse);
 
-    public override IEnumerable<Diagnostic> Findings(TypeContext context)
+    protected override IEnumerable<Diagnostic> Check(TypeContext context)
     {
         return Uncovered(context).OnePerLine().Select(Finding);
     }

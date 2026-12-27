@@ -4,7 +4,7 @@ namespace ABox.Umpire.Architectures.Relations.Traits;
 
 public sealed record Abstract: Trait<TypeContext>
 {
-    public override bool Matches(TypeContext context)
+    protected override bool Check(TypeContext context)
     {
         return context.NamedTypeSymbol.IsAbstract;
     }

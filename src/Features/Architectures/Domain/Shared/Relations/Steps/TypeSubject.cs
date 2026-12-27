@@ -3,21 +3,13 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Steps;
 
-public sealed class TypeSubject: LogicChain<TypeSubject, TypeContext>
+public sealed class TypeSubject: Chain<TypeSubject, TypeContext>
 {
     private readonly TypeRule typeRule;
-    private readonly Selection subject;
 
-    internal TypeSubject(TypeRule typeRule, Selection subject)
+    internal TypeSubject(TypeRule typeRule)
     {
         this.typeRule = typeRule;
-        this.subject = subject;
-    }
-
-    internal TypeSubject Limit(Func<Type, IReadOnlyList<Trait<TypeContext>>, Selector> create, Type concept, IReadOnlyList<Trait<TypeContext>> traits)
-    {
-        subject.Add(create, concept, traits);
-        return this;
     }
 
     public void Then(Evaluator<TypeContext> evaluator)
@@ -25,14 +17,25 @@ public sealed class TypeSubject: LogicChain<TypeSubject, TypeContext>
         typeRule.Evaluator = evaluator;
     }
 
-    internal TypeTarget Then(Func<Relation, RelationEvaluator> create, Type concept, IReadOnlyList<Trait<TypeContext>> traits)
+    internal TypeSubject Limit(Selector selector)
     {
-        return new TypeTarget(typeRule, subject, create, new OfConcept(concept, traits));
+        typeRule.Selector = typeRule.Selector.Limit(selector);
+        return this;
     }
 
-    private protected override TypeSubject Repeat<T>(Operation operation, Trait<TypeContext>[] traits)
+    internal TypeTarget Then(Func<Relation, RelationEvaluator> create, Type type, Trait<TypeContext>? trait)
     {
-        subject.Repeat(operation, typeof(T), traits);
+        return new TypeTarget(typeRule, create, new OfConcept(type, trait));
+    }
+
+    internal TypeTraits Then(Func<Trait<TypeContext>, Evaluator<TypeContext>> create, Trait<TypeContext> trait)
+    {
+        return new TypeTraits(typeRule, create, trait);
+    }
+
+    private protected override TypeSubject Repeat<T>(Operation operation, Trait<TypeContext>? trait)
+    {
+        typeRule.Selector = typeRule.Selector.Repeat(operation, typeof(T), trait);
         return this;
     }
 }

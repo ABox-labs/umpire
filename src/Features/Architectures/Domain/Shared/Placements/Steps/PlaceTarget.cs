@@ -3,7 +3,7 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Placements.Steps;
 
-public sealed class PlaceTarget: LogicChain<PlaceTarget, PlaceContext>
+public sealed class PlaceTarget: Chain<PlaceTarget, PlaceContext>
 {
     private readonly FolderRule folderRule;
 
@@ -12,9 +12,9 @@ public sealed class PlaceTarget: LogicChain<PlaceTarget, PlaceContext>
         this.folderRule = folderRule;
     }
 
-    private protected override PlaceTarget Repeat<T>(Operation operation, Trait<PlaceContext>[] traits)
+    private protected override PlaceTarget Repeat<T>(Operation operation, Trait<PlaceContext>? trait)
     {
-        folderRule.Evaluator = folderRule.Evaluator!.Join(operation, new Has(typeof(T), traits));
+        folderRule.Evaluator = folderRule.Evaluator!.Join(operation, new Has(typeof(T), trait));
         return this;
     }
 }

@@ -16,7 +16,7 @@ public sealed record HandledOnce: Evaluator<TypeContext>
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    public override IEnumerable<Diagnostic> Findings(TypeContext context)
+    protected override IEnumerable<Diagnostic> Check(TypeContext context)
     {
         int count = context.ConceptMap.Types.Count(type => Handles(type, context));
         if(count == 1)

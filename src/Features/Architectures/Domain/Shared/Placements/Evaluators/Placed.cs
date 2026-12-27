@@ -14,7 +14,7 @@ internal sealed record Placed(): Evaluator<PlaceContext>
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    public override IEnumerable<Diagnostic> Findings(PlaceContext context)
+    protected override IEnumerable<Diagnostic> Check(PlaceContext context)
     {
         if(HasRule(context.Placement))
         {
@@ -25,6 +25,6 @@ internal sealed record Placed(): Evaluator<PlaceContext>
 
     private bool HasRule(Placement placement)
     {
-        return placement.Traits.Any(trait => trait.Includes<Exclusive>() || trait.Includes<Open>());
+        return placement.Trait is Trait<PlaceContext> trait && (trait.Includes<Exclusive>() || trait.Includes<Open>());
     }
 }

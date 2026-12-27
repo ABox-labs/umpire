@@ -73,7 +73,8 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 - `RuleBook` holds all rules and runs them. Only an evaluator makes findings, with its code and message.
 - A trait only answers yes or no about one place or one type. It has no code, message or parameter. `Are` asks the traits of a place and of a type.
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
-- Each step takes traits as optional parameters, for example `Denies<Storage>(Abstract)`.
+- Each step takes one trait as an optional parameter, for example `Denies<Storage>(Abstract)`. Operators combine traits into one: `Are(Record & Sealed)`.
+- A selector, an evaluator and a trait are each a `RulePart`. Its own logic is in `Check`. A part can hold two others, joined with an `Operation`, so a rule has one selector and one evaluator.
 - A context holds only general data: a place context has its folders, its types and its unplaced types. An evaluator reads what it needs, for example `Denies` reads the uses of the type.
 - A group has one place context for its own folder, and one for each folder in it. `Required`, `One`, `AtMostOne` and `Optional` count the folders of the group. Umpire asks all other traits for each context, so an `Exclusive` finding shows the folder with the problem.
 - `Rules/` never references `Placements/` or `Relations/`. `Relations/` can reference `Placements/`.
@@ -114,7 +115,7 @@ A generated type is in a place if its file names a source file with `#pragma che
 
 ## Chains
 
-`And`, `Or` and `Nor` repeat the last step with another concept, and join the answers. `Chain` and `LogicChain` in `Rules/` have the only code for them, so a new selector or evaluator needs none.
+`And`, `Or` and `Nor` repeat the last step with another concept, and join the answers. `Chain` in `Rules/` has the three steps, and `RulePart` joins the parts. A new selector or evaluator needs no code for them.
 
 | Step | Answer of a selector | Answer of an evaluator |
 |---|---|---|
@@ -125,7 +126,8 @@ A generated type is in a place if its file names a source file with `#pragma che
 - `For<Job>().Or<Report>()` selects the types of the two concepts. `For<Job>().And<Report>()` selects only a type that is in both.
 - `Denies<Model>().And<Store>()` denies the two. `Denies<Model>().Or<Store>()` finds only a type that uses the two.
 - `InOther` and `Under` after an evaluator apply to each concept of the evaluator.
-- A placement has only `And`, which adds the next place. `Has` has all three.
+- After `Are`, the chain repeats `Are` with another trait. If no side of `Are(Record).Or(Sealed)` is met, it gives one finding for each side. `Are(Record | Sealed)` gives one finding for the two.
+- `And` of a placement only adds the next place. `Has` has all three steps.
 
 ## Generated code
 

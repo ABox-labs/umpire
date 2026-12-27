@@ -4,7 +4,7 @@ namespace ABox.Umpire.Architectures.Placements.Traits;
 
 public sealed record Open: Trait<PlaceContext>
 {
-    public override bool Matches(PlaceContext context)
+    protected override bool Check(PlaceContext context)
     {
         return true;
     }

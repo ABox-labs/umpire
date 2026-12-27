@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Placements.Evaluators;
 
-public sealed record Has(Type Type, IReadOnlyList<Trait<PlaceContext>> Traits): Evaluator<PlaceContext>
+public sealed record Has(Type Type, Trait<PlaceContext>? Trait): Evaluator<PlaceContext>
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP017",
@@ -14,12 +14,12 @@ public sealed record Has(Type Type, IReadOnlyList<Trait<PlaceContext>> Traits): 
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    public override string Text => $"Has {Type.Name}";
+    protected override string Phrase => $"Has {Type.Name}";
 
-    public override IEnumerable<Diagnostic> Findings(PlaceContext context)
+    protected override IEnumerable<Diagnostic> Check(PlaceContext context)
     {
         PlaceContext contents = context with { Types = context.Types.Where(namedTypeSymbol => Selects(context.Placement, namedTypeSymbol)).ToArray() };
-        return Counts()
+        return (Trait ?? new Required()).Parts(Operation.And)
             .Where(trait => !trait.Matches(contents))
             .Select(trait => Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, contents.Types.Count, Type.Name, trait));
     }
@@ -27,10 +27,5 @@ public sealed record Has(Type Type, IReadOnlyList<Trait<PlaceContext>> Traits): 
     internal bool Selects(Placement placement, INamedTypeSymbol namedTypeSymbol)
     {
         return namedTypeSymbol.Is(Type) || placement.Resolves(Type, namedTypeSymbol);
-    }
-
-    private IReadOnlyList<Trait<PlaceContext>> Counts()
-    {
-        return Traits.Count == 0 ? [new Required()] : Traits;
     }
 }

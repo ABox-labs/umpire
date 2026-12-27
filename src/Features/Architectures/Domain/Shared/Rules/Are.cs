@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Rules;
 
-public sealed record Are<TContext>(IReadOnlyList<Trait<TContext>> Traits): Evaluator<TContext> where TContext : IRuleContext
+public sealed record Are<TContext>(Trait<TContext> Trait): Evaluator<TContext> where TContext : IRuleContext
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP010",
@@ -12,9 +12,11 @@ public sealed record Are<TContext>(IReadOnlyList<Trait<TContext>> Traits): Evalu
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    public override IEnumerable<Diagnostic> Findings(TContext context)
+    protected override string Phrase => $"Are {Trait}";
+
+    protected override IEnumerable<Diagnostic> Check(TContext context)
     {
-        return Traits
+        return Trait.Parts(Operation.And)
             .Where(trait => !trait.Matches(context))
             .Select(trait => Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Description, trait, context.Name));
     }

@@ -13,7 +13,7 @@ public sealed record Denies(Relation Relation): RelationEvaluator(Relation)
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    public override IEnumerable<Diagnostic> Findings(TypeContext context)
+    protected override IEnumerable<Diagnostic> Check(TypeContext context)
     {
         return Denied(context).OnePerLine().Select(Finding);
     }
@@ -23,7 +23,7 @@ public sealed record Denies(Relation Relation): RelationEvaluator(Relation)
         return false;
     }
 
-    internal override bool IsMet(TypeContext context)
+    private protected override bool Meets(TypeContext context)
     {
         return !Denied(context).Any();
     }
@@ -35,6 +35,6 @@ public sealed record Denies(Relation Relation): RelationEvaluator(Relation)
 
     private Diagnostic Finding(TypeRelation typeRelation)
     {
-        return Diagnostic.Create(diagnosticDescriptor, typeRelation.Location, typeRelation.Subject.ConceptName, typeRelation.Subject.Name, typeRelation.Used.ConceptName, typeRelation.Used.Name, Relation.Subject.Text, Relation.TargetText);
+        return Diagnostic.Create(diagnosticDescriptor, typeRelation.Location, typeRelation.Subject.ConceptName, typeRelation.Subject.Name, typeRelation.Used.ConceptName, typeRelation.Used.Name, Relation.Subject.Text, Relation.Target.Text);
     }
 }

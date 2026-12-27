@@ -12,9 +12,9 @@ public sealed class PlaceSubject
         this.folderRule = folderRule;
     }
 
-    public PlaceTarget Has<T>(params Trait<PlaceContext>[] traits)
+    public PlaceTarget Has<T>(Trait<PlaceContext>? trait = null)
     {
-        Then(new Has(typeof(T), traits));
+        Then(new Has(typeof(T), trait));
         return new PlaceTarget(folderRule);
     }
 

@@ -20,7 +20,8 @@ internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
             baseType.Name,
             baseType.TypeArguments.FirstOrDefault()?.ToDisplayString() ?? string.Empty,
             string.Join(", ", parameters.Select(Declaration)),
-            string.Join(", ", parameters.Select(Argument)));
+            string.Join(", ", parameters.Select(Argument)),
+            parameters.Length == 1 && parameters[0].Type.Name == "Trait");
     }
 
     private IEnumerable<INamedTypeSymbol> BaseTypes()

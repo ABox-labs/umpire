@@ -4,16 +4,19 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-internal sealed record OfConcept(Type Concept, IReadOnlyList<Trait<TypeContext>> Traits): ConceptSelector(Concept, Traits)
+internal sealed record OfConcept(Type Type, Trait<TypeContext>? Trait): ConceptSelector(Type, Trait)
 {
-    private readonly Member member = new(Concept);
+    protected override string Phrase => Type.Name;
 
-    protected override string Phrase => Concept.Name;
-
-    internal override IEnumerable<Trait<TypeContext>> AllTraits => Traits.Prepend(member);
+    private Member Member => new(Type);
 
     protected override bool Matches(TypeContext type, IReadOnlyList<Place> places, TypeContext subject)
     {
-        return places.Any(place => place.Concept == Concept) || member.Matches(type);
+        return places.Any(place => place.Concept == Type) || Member.Matches(type);
+    }
+
+    private protected override IEnumerable<Trait<TypeContext>> OwnTraits()
+    {
+        return base.OwnTraits().Prepend(Member);
     }
 }

@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Placements;
 
-public sealed class Placement: Chain<Placement, PlaceContext, Concept>
+public sealed class Placement
 {
     private readonly List<Placement> children = new();
     private readonly Placement? parent;
@@ -17,12 +17,12 @@ public sealed class Placement: Chain<Placement, PlaceContext, Concept>
         this.ruleBook = ruleBook;
     }
 
-    private Placement(Placement parent, Concept concept, bool group, Trait<PlaceContext>[] traits) : this(parent.ruleBook)
+    private Placement(Placement parent, Concept concept, bool group, Trait<PlaceContext>? trait) : this(parent.ruleBook)
     {
         this.parent = parent;
         Concept = concept;
         Group = group;
-        Traits = traits.SelectMany(trait => trait.Parts()).ToArray();
+        Trait = trait;
     }
 
     public Concept? Concept
@@ -35,18 +35,26 @@ public sealed class Placement: Chain<Placement, PlaceContext, Concept>
         get;
     }
 
-    public IReadOnlyList<Trait<PlaceContext>> Traits { get; } = [];
+    public Trait<PlaceContext>? Trait
+    {
+        get;
+    }
 
     public IReadOnlyList<Placement> Children => children;
 
-    public Placement Add<TConcept>(params Trait<PlaceContext>[] traits) where TConcept : Concept, new()
+    public Placement Add<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
     {
-        return Child(new TConcept(), false, traits);
+        return Child(new TConcept(), false, trait);
     }
 
-    public Placement AddGroup<TConcept>(params Trait<PlaceContext>[] traits) where TConcept : Concept, new()
+    public Placement AddGroup<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
     {
-        return Child(new TConcept(), true, traits);
+        return Child(new TConcept(), true, trait);
+    }
+
+    public Placement And<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
+    {
+        return parent!.Child(new TConcept(), false, trait);
     }
 
     public PlaceSubject For<TConcept>() where TConcept : Concept
@@ -63,20 +71,15 @@ public sealed class Placement: Chain<Placement, PlaceContext, Concept>
     {
         Has[] contents = ruleBook.Of<FolderRule>()
             .Where(folderRule => folderRule.Selects(this))
-            .SelectMany(folderRule => folderRule.Evaluator?.Parts() ?? [])
+            .SelectMany(folderRule => folderRule.Evaluator?.Required() ?? [])
             .OfType<Has>()
             .ToArray();
         return contents.Length == 0 || contents.Any(has => has.Selects(this, namedTypeSymbol));
     }
 
-    private protected override Placement Repeat<T>(Operation operation, Trait<PlaceContext>[] traits)
+    private Placement Child(Concept concept, bool group, Trait<PlaceContext>? trait)
     {
-        return parent!.Child(Activator.CreateInstance<T>(), false, traits);
-    }
-
-    private Placement Child(Concept concept, bool group, Trait<PlaceContext>[] traits)
-    {
-        Placement child = new(this, concept, group, traits);
+        Placement child = new(this, concept, group, trait);
         children.Add(child);
         child.AddRules();
         return child;
@@ -84,9 +87,11 @@ public sealed class Placement: Chain<Placement, PlaceContext, Concept>
 
     private void AddRules()
     {
-        ILookup<bool, Trait<PlaceContext>> traits = Traits.ToLookup(trait => trait.Includes<CountTrait>());
-        ruleBook.Add(new PlaceRule(context => context.Placement == this && context.IsFolder != Group, new Are<PlaceContext>(traits[true].ToArray())));
-        ruleBook.Add(new PlaceRule(context => context.Placement == this, new Are<PlaceContext>(traits[false].ToArray())));
+        foreach(Trait<PlaceContext> trait in Trait?.Parts(Operation.And) ?? [])
+        {
+            bool counts = trait.Includes<CountTrait>();
+            ruleBook.Add(new PlaceRule(context => context.Placement == this && (!counts || context.IsFolder != Group), new Are<PlaceContext>(trait)));
+        }
         if(Concept!.Options().NameEndsWith is string suffix)
         {
             ruleBook.Add(new PlaceRule(context => context.Placement == this, new NameEndsWith(suffix)));

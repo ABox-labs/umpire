@@ -5,7 +5,7 @@ namespace ABox.Umpire.Architectures.Relations.Traits;
 
 public sealed record Immutable: Trait<TypeContext>
 {
-    public override bool Matches(TypeContext context)
+    protected override bool Check(TypeContext context)
     {
         return !context.NamedTypeSymbol.GetMembers().Any(CanChange);
     }

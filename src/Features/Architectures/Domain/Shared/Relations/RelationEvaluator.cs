@@ -6,18 +6,18 @@ namespace ABox.Umpire.Architectures.Relations;
 
 public abstract record RelationEvaluator(Relation Relation): Evaluator<TypeContext>
 {
-    public override string Text => $"{GetType().Name} {Relation.TargetText}";
+    protected override string Phrase => $"{GetType().Name} {Relation.Target.Text}";
 
     internal override bool CoversNested => true;
 
-    public override IEnumerable<Diagnostic> Findings(TypeContext context)
+    protected override IEnumerable<Diagnostic> Check(TypeContext context)
     {
         return [];
     }
 
     internal abstract bool Permits(TypeRelation typeRelation);
 
-    internal override bool IsMet(TypeContext context)
+    private protected override bool Meets(TypeContext context)
     {
         return new TypeRelations(context).Read().Any(typeRelation => Permits(typeRelation) && Relation.Covers(typeRelation.Subject, typeRelation.Used));
     }

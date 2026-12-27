@@ -13,7 +13,7 @@ public sealed record NameEndsWith(string Suffix): Evaluator<PlaceContext>
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    public override IEnumerable<Diagnostic> Findings(PlaceContext context)
+    protected override IEnumerable<Diagnostic> Check(PlaceContext context)
     {
         return Misnamed(context).Select(namedTypeSymbol => Diagnostic.Create(diagnosticDescriptor, namedTypeSymbol.SourceLocation(), context.ConceptName, namedTypeSymbol.Name, Suffix));
     }

@@ -4,7 +4,7 @@ namespace ABox.Umpire.Architectures.Placements.Traits;
 
 public abstract record CountTrait: Trait<PlaceContext>
 {
-    public override bool Matches(PlaceContext context)
+    protected override bool Check(PlaceContext context)
     {
         return Accepts(context.IsFolder ? context.Types.Count : context.Folders.Count);
     }

@@ -2,7 +2,7 @@ namespace ABox.Umpire.Generators.Statements;
 
 internal sealed record Word
 {
-    public Word(string name, string typeName, string baseName, string contextName, string parameters, string arguments)
+    public Word(string name, string typeName, string baseName, string contextName, string parameters, string arguments, bool hasOnlyTrait)
     {
         Name = name;
         TypeName = typeName;
@@ -10,6 +10,7 @@ internal sealed record Word
         ContextName = contextName;
         Parameters = parameters;
         Arguments = arguments;
+        HasOnlyTrait = hasOnlyTrait;
     }
 
     public string Name { get; }
@@ -23,4 +24,6 @@ internal sealed record Word
     public string Parameters { get; }
 
     public string Arguments { get; }
+
+    public bool HasOnlyTrait { get; }
 }

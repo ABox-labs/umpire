@@ -15,7 +15,7 @@ public sealed class TypesArchitecture: Architecture
 
     protected override void DefineRules(RuleBook ruleBook)
     {
-        ruleBook.For<Request>().Are(Record, Sealed);
+        ruleBook.For<Request>().Are(Record & Sealed);
         ruleBook.For<Handler>().Are(!Abstract);
     }
 }

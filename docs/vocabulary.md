@@ -22,8 +22,10 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Concept | A name for the types of one folder, or for the types that its `IConceptResolver` selects |
 | Real type | A type of the app or of a package, used in a rule in place of a concept |
 | Evaluator | The logic of a rule, with its finding code and message, for example `Are` or `Denies` |
+| Rule part | A selector, an evaluator or a trait. It can hold two other parts of its kind, joined with an operation |
+| Operation | The logic that joins two rule parts: `And`, `Or` or `Nor` |
 | Trait | A yes or no question about one place or one type, for example `Required` or `Sealed`. `&`, `\|` and `!` combine traits |
-| Chain | The steps `And`, `Or` and `Nor`, which repeat the last step with another concept |
+| Chain | The steps `And`, `Or` and `Nor`, which repeat the last step with another concept, real type or trait |
 | Relation evaluator | An evaluator for the uses of a type. Its relation has the subject and the target |
 | Context | What a rule looks at: one place, or one type |
 | Step | A word of a rule statement, for example `For`, `Denies` or `Under` |

@@ -3,16 +3,19 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public sealed record Except(Type Type, IReadOnlyList<Trait<TypeContext>> Traits): Selector
+public sealed record Except(Type Type, Trait<TypeContext>? Trait): Selector(Type, Trait)
 {
-    private readonly OfConcept excluded = new(Type, Traits);
+    protected override string Phrase => $"except {Excluded.Text}";
 
-    public override string Text => $"except {excluded.Text}";
+    private OfConcept Excluded => new(Type, Trait);
 
-    internal override IEnumerable<Trait<TypeContext>> AllTraits => excluded.AllTraits;
-
-    internal override bool Selects(TypeContext type, IReadOnlyList<Place> places, TypeContext subject)
+    private protected override bool Check(TypeContext type, IReadOnlyList<Place> places, TypeContext subject)
     {
-        return !excluded.Selects(type, places, subject);
+        return !Excluded.Selects(type, places, subject);
+    }
+
+    private protected override IEnumerable<Trait<TypeContext>> OwnTraits()
+    {
+        return Excluded.Traits();
     }
 }

@@ -3,22 +3,44 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public abstract record Selector
+public abstract record Selector(Type Type, Trait<TypeContext>? Trait): RulePart<Selector>
 {
-    public abstract string Text
+    internal bool Selects(TypeContext type, IReadOnlyList<Place> places, TypeContext subject)
     {
-        get;
+        if(!IsJoined)
+        {
+            return Check(type, places, subject);
+        }
+        return Operation.Holds(Parts(Operation).Select(selector => selector.Selects(type, places, subject)));
     }
 
-    internal abstract IEnumerable<Trait<TypeContext>> AllTraits
+    internal IEnumerable<Trait<TypeContext>> Traits()
     {
-        get;
+        if(!IsJoined)
+        {
+            return OwnTraits();
+        }
+        return Parts(Operation).SelectMany(selector => selector.Traits());
     }
 
-    internal virtual Selector Join(Operation operation, Selector selector)
+    internal Selector Limit(Selector? selector)
     {
-        return new JoinedSelector(operation, [this, selector]);
+        return selector is null ? this : Join(Operation.Limit, selector);
     }
 
-    internal abstract bool Selects(TypeContext type, IReadOnlyList<Place> places, TypeContext subject);
+    internal Selector Repeat(Operation operation, Type type, Trait<TypeContext>? trait)
+    {
+        if(IsJoined && Operation == Operation.Limit)
+        {
+            return this with { Right = Right.Repeat(operation, type, trait) };
+        }
+        return Join(operation, Alone() with { Type = type, Trait = trait });
+    }
+
+    private protected abstract bool Check(TypeContext type, IReadOnlyList<Place> places, TypeContext subject);
+
+    private protected virtual IEnumerable<Trait<TypeContext>> OwnTraits()
+    {
+        return Trait is null ? [] : [Trait];
+    }
 }
