@@ -1,4 +1,4 @@
-Views(1,1): UMP010 Views place 'Views' with unplaced types Row must be Exclusive. Fix: change 'Views' to be Exclusive.
+Views(1,1): UMP010 Views place 'Views' with unplaced types Row must be Exclusive. Fix: change the contents of 'Views' to make it Exclusive.
 Views/CardView.razor(1,12): UMP001 Views type 'CardView' uses Domain type 'Order', and Views denies Domain. Fix: remove the use of 'Order' from 'CardView'.
 Views/CodeView.razor.cs(7,32): UMP001 Views type 'CodeView' uses Domain type 'Order', and Views denies Domain. Fix: remove the use of 'Order' from 'CodeView'.
 Views/InjectView.razor(1,22): UMP001 Views type 'InjectView' uses Domain type 'Order', and Views denies Domain. Fix: remove the use of 'Order' from 'InjectView'.
