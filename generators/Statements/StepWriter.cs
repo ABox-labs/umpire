@@ -60,7 +60,7 @@ internal sealed class StepWriter
         return $$"""
                 public static TypeTraits {{word.Name}}(this TypeSubject step, {{word.Parameters}})
                 {
-                    return step.Then(part => new {{word.TypeName}}(part), {{word.Arguments}});
+                    return step.Then(part => new {{word.TypeName}}(part) { Subject = step.Subject }, {{word.Arguments}});
                 }
             """;
     }
