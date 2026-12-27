@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Placements.Traits;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
@@ -24,6 +25,6 @@ internal sealed record Placed(): Evaluator<PlaceContext>
 
     private bool HasRule(Placement placement)
     {
-        return placement.Evaluators.Any(evaluator => evaluator is Exclusive or Open);
+        return placement.Traits.Any(trait => trait.Includes<Exclusive>() || trait.Includes<Open>());
     }
 }

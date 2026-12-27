@@ -1,13 +1,14 @@
 using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public sealed record OfConcept(Type Concept): Selector
+internal sealed record OfConcept(Type Concept, IReadOnlyList<Trait<TypeContext>> Traits): ConceptSelector(Concept, Traits)
 {
-    public override string Text => Concept.Name;
+    protected override string Phrase => Concept.Name;
 
-    public override bool Selects(Place place)
+    protected override bool Matches(IReadOnlyList<Place> places, TypeContext subject)
     {
-        return place.Concept == Concept;
+        return places.Any(place => place.Concept == Concept);
     }
 }

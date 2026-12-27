@@ -8,7 +8,7 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
 {
     public Evaluator<TContext>? Evaluator
     {
-        get; private protected set;
+        get; internal set;
     }
 
     internal IEnumerable<Diagnostic> Check(IEnumerable<TContext> contexts)

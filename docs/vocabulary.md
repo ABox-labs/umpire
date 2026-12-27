@@ -19,9 +19,10 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Rule book | The list of rules of one architecture |
 | Rule | A subject and an evaluator. A place rule has one place as its subject, a type rule has a selector |
 | Selector | It selects the subject or the target of a rule, by place |
-| Evaluator | The logic of a rule, with its finding code and message, for example `One`, `Are` or `Denies` |
-| Trait | A yes or no question about one type, for example `Sealed`. `&`, `\|` and `!` combine traits |
-| Relation evaluator | An evaluator for the uses of a type, with a subject and a target selector |
+| Evaluator | The logic of a rule, with its finding code and message, for example `Fits`, `Are` or `Denies` |
+| Trait | A yes or no question about one place or one type, for example `Required` or `Sealed`. `&`, `\|` and `!` combine traits |
+| Chain | The steps `And`, `Or` and `Nor`, which repeat the last step with another concept |
+| Relation evaluator | An evaluator for the uses of a type. Its relation has the subject and the target |
 | Context | What a rule looks at: one place, or one type |
 | Step | A word of a rule statement, for example `For`, `Denies` or `Under` |
 | Relation | A use of one concept by another concept |
@@ -31,7 +32,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Inherited use | A use in the base list, or in the signature of a member that a base type or an interface requires. `Inherits` allows only this use |
 | Pass on | If X can use Y, and Y exposes Z, X can use Z. `umpire.architecture.default_passed_on_use` is the default for this use |
 | Unplaced type | A type in the root that is outside all places, or in a subfolder of a place that is not a place. `umpire.architecture.default_unplaced_type` is the default for it |
-| Open | A place that accepts unplaced types. An `Exclusive` place denies them |
+| Open | A trait of a place that accepts unplaced types. An `Exclusive` place denies them |
 | Finding | One broken rule: the rule, the type, the file and the line |
 | Validation | One run of all rules of an architecture on an app |
 | Tool | The `umpire` command-line tool: the one entry for each command |

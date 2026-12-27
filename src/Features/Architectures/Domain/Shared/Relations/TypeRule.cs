@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
 
@@ -5,24 +6,16 @@ namespace ABox.Umpire.Architectures.Relations;
 
 public sealed class TypeRule: Rule<TypeContext>
 {
-    internal TypeRule(Selector subject)
-    {
-        Subject = subject;
-    }
+    private readonly Selection subject;
 
-    public Selector Subject
+    internal TypeRule(Selection subject)
     {
-        get; internal set;
-    }
-
-    internal TEvaluator Then<TEvaluator>(TEvaluator evaluator) where TEvaluator : Evaluator<TypeContext>
-    {
-        Evaluator = evaluator;
-        return evaluator;
+        this.subject = subject;
     }
 
     private protected override bool Covers(TypeContext context)
     {
-        return Evaluator is RelationEvaluator ? Subject.SelectsAround(context.Place) : Subject.Selects(context.Place);
+        Place[] places = Evaluator!.CoversNested ? context.Place.Path().ToArray() : [context.Place];
+        return subject.Selects(context, places, context);
     }
 }

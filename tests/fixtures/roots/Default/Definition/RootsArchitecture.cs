@@ -2,7 +2,6 @@ using ABox.Umpire.Architectures;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Steps;
 using ABox.Umpire.Architectures.Rules;
-using static ABox.Umpire.Architectures.Placements.Evaluators.PlaceEvaluators;
 
 namespace Roots.Definition;
 

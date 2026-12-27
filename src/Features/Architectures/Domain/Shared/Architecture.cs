@@ -6,7 +6,7 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures;
 
-public abstract class Architecture
+public abstract partial class Architecture
 {
     public ArchitectureOptions Options(ArchitectureOptions architectureOptions)
     {
@@ -43,7 +43,7 @@ public abstract class Architecture
 
     private void AddDefaults(RuleBook ruleBook, ArchitectureOptions architectureOptions)
     {
-        RelationEvaluator[] relationEvaluators = ruleBook.Of<TypeRule>().Select(typeRule => typeRule.Evaluator).OfType<RelationEvaluator>().ToArray();
+        RelationEvaluator[] relationEvaluators = ruleBook.Of<TypeRule>().SelectMany(typeRule => typeRule.Evaluator?.Parts() ?? []).OfType<RelationEvaluator>().ToArray();
         ruleBook.Add(new DefaultRule<TypeContext>(new Covered(relationEvaluators, architectureOptions.DefaultUse, architectureOptions.DefaultPassedOnUse)));
         if(architectureOptions.DefaultUnplacedType == Verdict.Denied)
         {

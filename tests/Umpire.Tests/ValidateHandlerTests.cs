@@ -37,6 +37,7 @@ public sealed class ValidateHandlerTests
     [TestCase("roots/Default")]
     [TestCase("roots/Setting")]
     [TestCase("types")]
+    [TestCase("chains")]
     [TestCase("projects")]
     [TestCase("solution")]
     [TestCase("settings")]

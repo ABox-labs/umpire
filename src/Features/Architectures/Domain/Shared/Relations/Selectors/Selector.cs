@@ -1,4 +1,5 @@
 using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
@@ -9,15 +10,15 @@ public abstract record Selector
         get;
     }
 
-    public abstract bool Selects(Place place);
-
-    internal virtual Selector And(Selector selector)
+    internal abstract IEnumerable<Trait<TypeContext>> AllTraits
     {
-        return new Either(this, selector);
+        get;
     }
 
-    internal bool SelectsAround(Place place)
+    internal virtual Selector Join(Operation operation, Selector selector)
     {
-        return place.Path().Any(Selects);
+        return new JoinedSelector(operation, [this, selector]);
     }
+
+    internal abstract bool Selects(TypeContext type, IReadOnlyList<Place> places, TypeContext subject);
 }

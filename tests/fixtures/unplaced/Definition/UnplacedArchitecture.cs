@@ -1,6 +1,5 @@
 using ABox.Umpire.Architectures;
 using ABox.Umpire.Architectures.Placements;
-using static ABox.Umpire.Architectures.Placements.Evaluators.PlaceEvaluators;
 
 namespace Unplaced.Definition;
 

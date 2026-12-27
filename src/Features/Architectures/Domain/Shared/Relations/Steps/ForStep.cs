@@ -5,8 +5,9 @@ namespace ABox.Umpire.Architectures.Relations.Steps;
 
 public static class ForStep
 {
-    public static TypeRule For<TConcept>(this RuleBook ruleBook) where TConcept : Concept
+    public static TypeSubject For<TConcept>(this RuleBook ruleBook, params Trait<TypeContext>[] traits) where TConcept : Concept, new()
     {
-        return ruleBook.Add(new TypeRule(new OfConcept(typeof(TConcept))));
+        Selection subject = new Selection().Add((concept, selectorTraits) => new OfConcept(concept, selectorTraits), typeof(TConcept), traits);
+        return new TypeSubject(ruleBook.Add(new TypeRule(subject)), subject);
     }
 }

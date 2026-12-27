@@ -40,7 +40,7 @@ internal sealed record Covered(IReadOnlyList<RelationEvaluator> RelationEvaluato
     private IEnumerable<TypeUse> Uncovered(TypeContext context)
     {
         return new TypeUses(context).Read()
-            .Where(typeUse => IsLimited(typeUse) && !permissions.IsDenied(typeUse.Subject.Place, typeUse.Used.Place) && !permissions.Permits(typeUse));
+            .Where(typeUse => IsLimited(typeUse) && !permissions.IsDenied(typeUse.Subject, typeUse.Used) && !permissions.Permits(typeUse));
     }
 
     private bool IsLimited(TypeUse typeUse)
@@ -50,7 +50,7 @@ internal sealed record Covered(IReadOnlyList<RelationEvaluator> RelationEvaluato
 
     private bool IsCovered(TypeUse typeUse)
     {
-        return RelationEvaluators.Any(relationEvaluator => relationEvaluator.Covers(typeUse.Subject.Place, typeUse.Used.Place));
+        return RelationEvaluators.Any(relationEvaluator => relationEvaluator.Relation.Covers(typeUse.Subject, typeUse.Used));
     }
 
     private Diagnostic Finding(TypeUse typeUse)

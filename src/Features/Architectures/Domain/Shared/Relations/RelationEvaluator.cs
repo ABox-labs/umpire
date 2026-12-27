@@ -1,18 +1,14 @@
-using ABox.Umpire.Architectures.Placements;
-using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Relations.Walk;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations;
 
-public abstract record RelationEvaluator(Selector Subject, Selector Target): Evaluator<TypeContext>
+public abstract record RelationEvaluator(Relation Relation): Evaluator<TypeContext>
 {
-    private readonly List<Type> boundaries = new();
+    public override string Text => $"{GetType().Name} {Relation.TargetText}";
 
-    public Selector Target { get; internal set; } = Target;
-
-    internal string TargetText => Target.Text + string.Concat(boundaries.Select(boundary => $" in other {boundary.Name}"));
+    internal override bool CoversNested => true;
 
     public override IEnumerable<Diagnostic> Findings(TypeContext context)
     {
@@ -21,18 +17,8 @@ public abstract record RelationEvaluator(Selector Subject, Selector Target): Eva
 
     internal abstract bool Permits(TypeUse typeUse);
 
-    internal void Cross(Type boundary)
+    internal override bool IsMet(TypeContext context)
     {
-        boundaries.Add(boundary);
-    }
-
-    internal bool Covers(Place subject, Place used)
-    {
-        return Subject.SelectsAround(subject) && Target.Selects(used) && boundaries.All(boundary => IsCrossed(boundary, subject, used));
-    }
-
-    private bool IsCrossed(Type boundary, Place subject, Place used)
-    {
-        return used.Of(boundary) is Place to && subject.Of(boundary) is Place from && to.Address != from.Address;
+        return new TypeUses(context).Read().Any(typeUse => Permits(typeUse) && Relation.Covers(typeUse.Subject, typeUse.Used));
     }
 }
