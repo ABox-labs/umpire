@@ -37,25 +37,25 @@ internal sealed record Covered(IReadOnlyList<RelationEvaluator> RelationEvaluato
         return Uncovered(context).OnePerLine().Select(Finding);
     }
 
-    private IEnumerable<TypeUse> Uncovered(TypeContext context)
+    private IEnumerable<TypeRelation> Uncovered(TypeContext context)
     {
-        return new TypeUses(context).Read()
-            .Where(typeUse => IsLimited(typeUse) && !permissions.IsDenied(typeUse.Subject, typeUse.Used) && !permissions.Permits(typeUse));
+        return new TypeRelations(context).Read()
+            .Where(typeRelation => IsLimited(typeRelation) && !permissions.IsDenied(typeRelation.Subject, typeRelation.Used) && !permissions.Permits(typeRelation));
     }
 
-    private bool IsLimited(TypeUse typeUse)
+    private bool IsLimited(TypeRelation typeRelation)
     {
-        return IsCovered(typeUse) || (DefaultUse == Verdict.Denied && typeUse.Used.Place.Concept is not null && typeUse.Used.Place.Concept != typeUse.Subject.Place.Concept);
+        return IsCovered(typeRelation) || (DefaultUse == Verdict.Denied && typeRelation.Used.Place.Concept is not null && typeRelation.Used.Place.Concept != typeRelation.Subject.Place.Concept);
     }
 
-    private bool IsCovered(TypeUse typeUse)
+    private bool IsCovered(TypeRelation typeRelation)
     {
-        return RelationEvaluators.Any(relationEvaluator => relationEvaluator.Relation.Covers(typeUse.Subject, typeUse.Used));
+        return RelationEvaluators.Any(relationEvaluator => relationEvaluator.Relation.Covers(typeRelation.Subject, typeRelation.Used));
     }
 
-    private Diagnostic Finding(TypeUse typeUse)
+    private Diagnostic Finding(TypeRelation typeRelation)
     {
-        DiagnosticDescriptor diagnosticDescriptor = permissions.Permits(typeUse with { IsExposed = false }) ? onlyUses : IsCovered(typeUse) ? onlyInherits : noRule;
-        return Diagnostic.Create(diagnosticDescriptor, typeUse.Location, typeUse.Subject.ConceptName, typeUse.Subject.Name, typeUse.Used.ConceptName, typeUse.Used.Name);
+        DiagnosticDescriptor diagnosticDescriptor = permissions.Permits(typeRelation with { IsExposed = false }) ? onlyUses : IsCovered(typeRelation) ? onlyInherits : noRule;
+        return Diagnostic.Create(diagnosticDescriptor, typeRelation.Location, typeRelation.Subject.ConceptName, typeRelation.Subject.Name, typeRelation.Used.ConceptName, typeRelation.Used.Name);
     }
 }

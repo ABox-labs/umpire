@@ -15,10 +15,10 @@ public abstract record RelationEvaluator(Relation Relation): Evaluator<TypeConte
         return [];
     }
 
-    internal abstract bool Permits(TypeUse typeUse);
+    internal abstract bool Permits(TypeRelation typeRelation);
 
     internal override bool IsMet(TypeContext context)
     {
-        return new TypeUses(context).Read().Any(typeUse => Permits(typeUse) && Relation.Covers(typeUse.Subject, typeUse.Used));
+        return new TypeRelations(context).Read().Any(typeRelation => Permits(typeRelation) && Relation.Covers(typeRelation.Subject, typeRelation.Used));
     }
 }

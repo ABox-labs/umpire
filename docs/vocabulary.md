@@ -28,6 +28,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Context | What a rule looks at: one place, or one type |
 | Step | A word of a rule statement, for example `For`, `Denies` or `Under` |
 | Relation | A use of one concept by another concept |
+| Type relation | One use of a type by another type: its line, and if the use is exposed or inherited. `TypeRelations` finds them in the code of a type |
 | Verdict | The answer to a case: allowed or denied |
 | Default | The verdict for a case that no rule decides. `umpire.architecture.default_use` is the default for a use |
 | Exposed use | A use in a signature that code outside the assembly can see: a base type, an interface, a constraint, or the type of a member or parameter. `Exposes` allows it, `Uses` does not |
