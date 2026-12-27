@@ -1,9 +1,9 @@
 namespace ABox.Umpire.Architectures.Placements.Traits;
 
-public sealed record AtMost(int Maximum): CountTrait
+public sealed record AtMostOne: CountTrait
 {
     protected override bool Accepts(int count)
     {
-        return count <= Maximum;
+        return count <= 1;
     }
 }

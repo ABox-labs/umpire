@@ -9,6 +9,6 @@ public sealed class PlacesArchitecture: Architecture
     {
         placement.AddGroup<Feature>(Exclusive, Required)
             .Add<Handler>(Required, One)
-            .And<Request>(AtMost(1));
+            .And<Request>(AtMostOne);
     }
 }

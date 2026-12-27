@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace ABox.Umpire.Architectures.Rules;
 
 public abstract record Trait<TContext> where TContext : IRuleContext
@@ -19,8 +17,7 @@ public abstract record Trait<TContext> where TContext : IRuleContext
 
     internal virtual string Describe()
     {
-        StringBuilder members = new();
-        return PrintMembers(members) ? $"{GetType().Name}({members})" : GetType().Name;
+        return GetType().Name;
     }
 
     internal virtual bool Includes<TTrait>() where TTrait : Trait<TContext>
