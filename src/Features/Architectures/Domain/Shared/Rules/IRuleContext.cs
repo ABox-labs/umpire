@@ -23,4 +23,9 @@ public interface IRuleContext
     {
         get;
     }
+
+    string FixTarget
+    {
+        get;
+    }
 }

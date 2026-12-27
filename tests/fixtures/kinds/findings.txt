@@ -1,11 +1,11 @@
 Features/Cart/Slices/Show/CartPresenter.cs(12,12): UMP001 Slice type 'CartPresenter' uses Slice type 'PayOrder', and Feature denies Slice in other Feature except PublicMessage. Fix: remove the use of 'PayOrder' from 'CartPresenter'.
 Features/Cart/Slices/Show/CartPresenter.cs(14,12): UMP001 Slice type 'CartPresenter' uses Unplaced type 'IBehaviour', and Feature denies IBehaviour (except IHandler and except Presenter). Fix: remove the use of 'IBehaviour' from 'CartPresenter'.
 Features/Cart/Slices/Show/CartPresenter.cs(18,31): UMP001 Slice type 'CartPresenter' uses Package type 'StringBuilder', and Feature denies StringBuilder. Fix: remove the use of 'StringBuilder' from 'CartPresenter'.
-Features/Orders/Domain/Clock.cs(3,21): UMP010 Domain type 'Clock' must be Immutable. Fix: change 'Clock' to be Immutable.
-Features/Orders/Domain/Counter.cs(3,21): UMP010 Domain type 'Counter' must be Immutable. Fix: change 'Counter' to be Immutable.
+Features/Orders/Domain/Clock.cs(3,21): UMP010 Domain type 'Clock' must be Immutable. Fix: change 'Clock' to make it Immutable.
+Features/Orders/Domain/Counter.cs(3,21): UMP010 Domain type 'Counter' must be Immutable. Fix: change 'Counter' to make it Immutable.
 Features/Orders/Domain/Price.cs(9,12): UMP001 Domain type 'Price' uses Slice type 'ShowOrder', and Domain denies PublicMessage. Fix: remove the use of 'ShowOrder' from 'Price'.
-Features/Orders/Domain/Stock.cs(3,22): UMP010 Domain type 'Stock' must be Immutable. Fix: change 'Stock' to be Immutable.
+Features/Orders/Domain/Stock.cs(3,22): UMP010 Domain type 'Stock' must be Immutable. Fix: change 'Stock' to make it Immutable.
 Features/Orders/Slices/Pay/PayOrder.cs(5,22): KIND001 Slice type 'PayOrder' has 2 handlers. Fix: give 'PayOrder' one handler.
-Features/Orders/Slices/Show(1,1): UMP010 PublicMessage place 'Features/Orders/Slices/Show' must be AtMostOne. Fix: change 'Features/Orders/Slices/Show' to be AtMostOne.
-Features/Orders/Slices/Show/ShowOrders.cs(5,21): UMP010 Slice type 'ShowOrders' must be Record. Fix: change 'ShowOrders' to be Record.
+Features/Orders/Slices/Show(1,1): UMP010 PublicMessage place 'Features/Orders/Slices/Show' must be AtMostOne. Fix: change the contents of 'Features/Orders/Slices/Show' to make it AtMostOne.
+Features/Orders/Slices/Show/ShowOrders.cs(5,21): UMP010 Slice type 'ShowOrders' must be Record. Fix: change 'ShowOrders' to make it Record.
 Features/Orders/Slices/Show/ShowOrders.cs(5,21): KIND001 Slice type 'ShowOrders' has 0 handlers. Fix: give 'ShowOrders' one handler.

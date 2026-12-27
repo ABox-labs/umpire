@@ -33,6 +33,8 @@ public sealed record TypeContext: IRuleContext
 
     public string Description => $"type '{Name}'";
 
+    public string FixTarget => $"'{Name}'";
+
     public ConceptMap ConceptMap
     {
         get;
