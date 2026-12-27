@@ -1,0 +1,21 @@
+Job/ModelJob.cs(5,24): UMP001 Job type 'ModelJob' uses Model type 'Order', and Job denies Model. Fix: remove the use of 'Order' from 'ModelJob'.
+Job/OpenJob.cs(3,14): UMP010 Job type 'OpenJob' must be (Record or Sealed). Fix: change 'OpenJob' to be (Record or Sealed).
+Job/StoreJob.cs(5,53): UMP001 Job type 'StoreJob' uses Store type 'BaseStore', and Job denies Store(Abstract). Fix: remove the use of 'BaseStore' from 'StoreJob'.
+Job/StoreJob.cs(9,44): UMP001 Job type 'StoreJob' uses Store type 'BaseStore', and Job denies Store(Abstract). Fix: remove the use of 'BaseStore' from 'StoreJob'.
+Model(1,1): UMP010 Model place 'Model' must be not One. Fix: change 'Model' to be not One.
+Module/Cart/Panel/CartPanel.cs(5,32): UMP001 Panel type 'CartPanel' uses Panel type 'ShopPanel', and Panel denies Panel in other Module. Fix: remove the use of 'ShopPanel' from 'CartPanel'.
+Module/Shop/Panel/ShopPanel.cs(5,31): UMP001 Panel type 'ShopPanel' uses Store type 'OrderStore', and Panel (under Module or under Screen) denies Store. Fix: remove the use of 'OrderStore' from 'ShopPanel'.
+Module/Shop/Panel/ShopPanel.cs(7,45): UMP001 Panel type 'ShopPanel' uses Store type 'OrderStore', and Panel (under Module or under Screen) denies Store. Fix: remove the use of 'OrderStore' from 'ShopPanel'.
+Report/BothReport.cs(6,32): UMP001 Report type 'BothReport' uses Store type 'OrderStore', and Report denies Store. Fix: remove the use of 'OrderStore' from 'BothReport'.
+Report/BothReport.cs(6,55): UMP001 Report type 'BothReport' uses Model type 'Order', and Report denies Model. Fix: remove the use of 'Order' from 'BothReport'.
+Report/BothReport.cs(8,45): UMP001 Report type 'BothReport' uses Store type 'OrderStore', and Report denies Store. Fix: remove the use of 'OrderStore' from 'BothReport'.
+Report/BothReport.cs(10,40): UMP001 Report type 'BothReport' uses Model type 'Order', and Report denies Model. Fix: remove the use of 'Order' from 'BothReport'.
+Screen/Home/Panel/HomePanel.cs(6,31): UMP001 Panel type 'HomePanel' uses Report type 'StoreReport', and (Model nor Store nor Job) denies Report. Fix: remove the use of 'StoreReport' from 'HomePanel'.
+Screen/Home/Panel/HomePanel.cs(6,56): UMP001 Panel type 'HomePanel' uses Store type 'OrderStore', and Panel (under Module or under Screen) denies Store. Fix: remove the use of 'OrderStore' from 'HomePanel'.
+Screen/Home/Panel/HomePanel.cs(8,46): UMP001 Panel type 'HomePanel' uses Report type 'StoreReport', and (Model nor Store nor Job) denies Report. Fix: remove the use of 'StoreReport' from 'HomePanel'.
+Screen/Home/Panel/HomePanel.cs(10,45): UMP001 Panel type 'HomePanel' uses Store type 'OrderStore', and Panel (under Module or under Screen) denies Store. Fix: remove the use of 'OrderStore' from 'HomePanel'.
+Store/BaseStore.cs(3,23): UMP010 Store type 'BaseStore' must be (Record or (Sealed and Abstract)). Fix: change 'BaseStore' to be (Record or (Sealed and Abstract)).
+Store/OrderStore.cs(3,21): UMP010 Store type 'OrderStore' must be (Record or (Sealed and Abstract)). Fix: change 'OrderStore' to be (Record or (Sealed and Abstract)).
+View/ModelView.cs(5,21): UMP016 View 'ModelView' must not match Uses Model, and the rule is '(Uses Model nor Uses Store)'. Fix: change 'ModelView' so that it does not match Uses Model.
+View/OpenView.cs(5,14): UMP010 View type 'OpenView' must be Record. Fix: change 'OpenView' to be Record.
+View/OpenView.cs(5,14): UMP010 View type 'OpenView' must be Sealed. Fix: change 'OpenView' to be Sealed.

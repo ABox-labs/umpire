@@ -1,0 +1,39 @@
+<Project>
+  <ItemGroup Condition="'$(UmpireFolder)' != ''">
+    <UmpireProject Include="$(UmpireFolder)/**/*.csproj" Exclude="$(UmpireFolder)/**/bin/**;$(UmpireFolder)/**/obj/**" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(UmpireFolder)' == ''">
+    <UmpireCompile Condition="'$(IsCrossTargetingBuild)' != 'true'">Compile</UmpireCompile>
+  </PropertyGroup>
+
+  <Target Name="ReadProjects">
+    <ItemGroup>
+      <UmpireSolution Include="$(UmpireFolder)/*.slnx" />
+    </ItemGroup>
+    <XmlPeek Condition="'%(UmpireSolution.Identity)' != ''" XmlInputPath="%(UmpireSolution.Identity)" Query="//Project[contains(@Path, '.csproj')]/@Path">
+      <Output TaskParameter="Result" ItemName="UmpireSolutionProject" />
+    </XmlPeek>
+    <ItemGroup Condition="'@(UmpireSolution)' != ''">
+      <UmpireProject Remove="@(UmpireProject)" />
+      <UmpireProject Include="@(UmpireSolutionProject->'$(UmpireFolder)/%(Identity)')" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="ReadCompilerArguments" DependsOnTargets="ReadProjects">
+    <MSBuild Projects="@(UmpireProject)" Targets="Restore" Properties="MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" RemoveProperties="UmpireFolder;UmpireIgnoreErrors" ContinueOnError="$(UmpireIgnoreErrors)" />
+    <MSBuild Projects="@(UmpireProject)" Targets="Build" BuildInParallel="true" RemoveProperties="UmpireFolder;UmpireIgnoreErrors" ContinueOnError="$(UmpireIgnoreErrors)" />
+    <MSBuild Projects="@(UmpireProject)" Targets="GetCompilerArguments" BuildInParallel="true" RemoveProperties="UmpireFolder;UmpireIgnoreErrors" Properties="SkipCompilerExecution=true;ProvideCommandLineArgs=true;BuildProjectReferences=false;ProduceReferenceAssembly=false;NonExistentFile=umpire-validate;CustomAfterMicrosoftCommonTargets=$(MSBuildThisFileFullPath);CustomAfterMicrosoftCommonCrossTargetingTargets=$(MSBuildThisFileFullPath)">
+      <Output TaskParameter="TargetOutputs" ItemName="CompilerArgument" />
+    </MSBuild>
+  </Target>
+
+  <Target Name="GetCompilerArguments" DependsOnTargets="$(UmpireCompile)" Returns="@(CompilerArgument)">
+    <ItemGroup Condition="'$(UmpireCompile)' != ''">
+      <CompilerArgument Include="@(CscCommandLineArgs)" Project="$(MSBuildProjectFullPath)" />
+    </ItemGroup>
+    <MSBuild Condition="'$(UmpireCompile)' == ''" Projects="$(MSBuildProjectFullPath)" Targets="GetCompilerArguments" Properties="TargetFramework=$(TargetFrameworks.Split(';')[0].Trim())">
+      <Output TaskParameter="TargetOutputs" ItemName="CompilerArgument" />
+    </MSBuild>
+  </Target>
+</Project>
