@@ -7,6 +7,6 @@ public static class ForStep
 {
     public static TypeSubject For<T>(this RuleBook ruleBook, Trait<TypeContext>? trait = null)
     {
-        return new TypeSubject(ruleBook.Add(new TypeRule(new OfConcept(typeof(T), trait))));
+        return new TypeSubject(ruleBook.Add(new TypeRule(new OfSubject(typeof(T), trait))));
     }
 }

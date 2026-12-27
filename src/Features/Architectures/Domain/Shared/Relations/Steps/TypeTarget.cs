@@ -44,6 +44,6 @@ public sealed class TypeTarget: Chain<TypeTarget, TypeContext>
 
     private RelationEvaluator Evaluator(Selector target)
     {
-        return create(new Relation(typeRule.Selector, target.Limit(limit)));
+        return create(new Relation(typeRule, target.Limit(limit)));
     }
 }

@@ -7,7 +7,7 @@ internal sealed class DefaultRule<TContext>: Rule<TContext> where TContext : IRu
         Evaluator = evaluator;
     }
 
-    private protected override bool Covers(TContext context)
+    internal override bool Covers(TContext context)
     {
         return true;
     }

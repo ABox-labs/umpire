@@ -1,0 +1,5 @@
+[*]
+umpire.architecture = DefaultsArchitecture
+umpire.architecture.default_parent_rules = ignore
+umpire.architecture.default_outer_rules = override
+umpire.architecture.default_apply_rules_to_nested = false

@@ -11,18 +11,24 @@ public sealed class Placement
     private readonly List<Placement> children = new();
     private readonly Placement? parent;
     private readonly RuleBook ruleBook;
+    private readonly ArchitectureOptions architectureOptions;
 
-    internal Placement(RuleBook ruleBook)
+    internal Placement(RuleBook ruleBook, ArchitectureOptions architectureOptions)
     {
         this.ruleBook = ruleBook;
+        this.architectureOptions = architectureOptions;
+        Reach = new Reach(this, null);
     }
 
-    private Placement(Placement parent, Concept concept, bool group, Trait<PlaceContext>? trait) : this(parent.ruleBook)
+    private Placement(Placement parent, Concept concept, bool group, Trait<PlaceContext>? trait) : this(parent.ruleBook, parent.architectureOptions)
     {
         this.parent = parent;
         Concept = concept;
         Group = group;
         Trait = trait;
+        Options = concept.Options(architectureOptions);
+        Concepts = Bases(concept.GetType()).ToArray();
+        Reach = new Reach(this, parent);
     }
 
     public Concept? Concept
@@ -42,6 +48,21 @@ public sealed class Placement
 
     public IReadOnlyList<Placement> Children => children;
 
+    internal ConceptOptions? Options
+    {
+        get;
+    }
+
+    internal Type[] Concepts
+    {
+        get;
+    } = [];
+
+    internal Reach Reach
+    {
+        get;
+    }
+
     public Placement Add<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
     {
         return Child(new TConcept(), false, trait);
@@ -57,9 +78,9 @@ public sealed class Placement
         return parent!.Child(new TConcept(), false, trait);
     }
 
-    public PlaceSubject For<TConcept>() where TConcept : Concept
+    public PlaceSubject For<TConcept>(Own? own = null) where TConcept : Concept
     {
-        return new PlaceSubject(ruleBook.Add(new FolderRule(typeof(TConcept))));
+        return new PlaceSubject(ruleBook.Add(new FolderRule(typeof(TConcept), own)));
     }
 
     internal bool Resolves(Type concept, INamedTypeSymbol namedTypeSymbol)
@@ -69,12 +90,24 @@ public sealed class Placement
 
     internal bool Accepts(INamedTypeSymbol namedTypeSymbol)
     {
-        Has[] contents = ruleBook.Of<FolderRule>()
-            .Where(folderRule => folderRule.Selects(this))
+        return !Contents(folderRule => folderRule.Describes(this)).Any()
+            || Contents(folderRule => folderRule.Selects(this)).Any(has => has.Selects(this, namedTypeSymbol));
+    }
+
+    private IEnumerable<Has> Contents(Func<FolderRule, bool> selects)
+    {
+        return ruleBook.Of<FolderRule>()
+            .Where(selects)
             .SelectMany(folderRule => folderRule.Evaluator?.Required() ?? [])
-            .OfType<Has>()
-            .ToArray();
-        return contents.Length == 0 || contents.Any(has => has.Selects(this, namedTypeSymbol));
+            .OfType<Has>();
+    }
+
+    private static IEnumerable<Type> Bases(Type concept)
+    {
+        for(Type type = concept; type != typeof(Concept); type = type.BaseType!)
+        {
+            yield return type;
+        }
     }
 
     private Placement Child(Concept concept, bool group, Trait<PlaceContext>? trait)
@@ -92,7 +125,7 @@ public sealed class Placement
             bool counts = trait.Includes<CountTrait>();
             ruleBook.Add(new PlaceRule(context => context.Placement == this && (!counts || context.IsFolder != Group), new Are<PlaceContext>(trait)));
         }
-        if(Concept!.Options().NameEndsWith is string suffix)
+        if(Options!.NameEndsWith is string suffix)
         {
             ruleBook.Add(new PlaceRule(context => context.Placement == this, new NameEndsWith(suffix)));
         }

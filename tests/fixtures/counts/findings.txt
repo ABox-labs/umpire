@@ -1,0 +1,6 @@
+App/Domain/GetOrder.cs(3,14): UMP015 Type 'GetOrder' is not in a place, and the default for unplaced types is Denied. Fix: move 'GetOrder' to a place, add a place for its folder, or make the place around it Open.
+App/Domain/Legacy/OldOrder.cs(3,14): UMP015 Type 'OldOrder' is not in a place, and the default for unplaced types is Denied. Fix: move 'OldOrder' to a place, add a place for its folder, or make the place around it Open.
+App/Domain/Shared(1,1): UMP017 Shared place 'Domain/Shared' has 0 IInstaller, and IInstaller must be Required. Fix: change the number of IInstaller in 'Domain/Shared'.
+App/Infra(1,1): UMP017 Infra place 'Infra' has 0 IInstaller, and IInstaller must be Required. Fix: change the number of IInstaller in 'Infra'.
+App/Infra/Adapter/SecureSocket.cs(3,14): UMP015 Type 'SecureSocket' is not in a place, and the default for unplaced types is Denied. Fix: move 'SecureSocket' to a place, add a place for its folder, or make the place around it Open.
+App/Infra/Reader.cs(3,14): UMP015 Type 'Reader' is not in a place, and the default for unplaced types is Denied. Fix: move 'Reader' to a place, add a place for its folder, or make the place around it Open.

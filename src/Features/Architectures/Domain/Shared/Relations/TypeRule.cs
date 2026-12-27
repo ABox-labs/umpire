@@ -1,10 +1,9 @@
-using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations;
 
-public sealed class TypeRule: Rule<TypeContext>
+public sealed class TypeRule: ConceptRule<TypeContext>
 {
     internal TypeRule(Selector selector)
     {
@@ -16,9 +15,28 @@ public sealed class TypeRule: Rule<TypeContext>
         get; internal set;
     }
 
-    private protected override bool Covers(TypeContext context)
+    private protected override IReadOnlyList<Type> Concepts => Selector.Concepts;
+
+    private protected override bool Selects(TypeContext context)
     {
-        Place[] places = Evaluator!.CoversNested ? context.Place.Path().ToArray() : [context.Place];
-        return Selector.Selects(context, places, context);
+        return Selector.Selects(context, context);
+    }
+
+    private protected override IEnumerable<Rule<TypeContext>> Parts(Evaluator<TypeContext> evaluator)
+    {
+        return Selector.Split().Select(selector => Part(selector, evaluator));
+    }
+
+    private TypeRule Part(Selector selector, Evaluator<TypeContext> evaluator)
+    {
+        TypeRule part = new(selector);
+        part.Evaluator = evaluator switch
+        {
+            { IsJoined: true } => evaluator,
+            Are<TypeContext> are => are with { Subject = selector.Text },
+            RelationEvaluator relationEvaluator => relationEvaluator with { Relation = new Relation(part, relationEvaluator.Relation.Target) },
+            _ => evaluator
+        };
+        return part;
     }
 }

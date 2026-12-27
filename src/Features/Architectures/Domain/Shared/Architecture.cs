@@ -8,23 +8,29 @@ namespace ABox.Umpire.Architectures;
 
 public abstract partial class Architecture
 {
+    protected static Own Own { get; } = new();
+
     public ArchitectureOptions Options(ArchitectureOptions architectureOptions)
     {
         Configure(architectureOptions);
         return architectureOptions;
     }
 
-    public Placement Placement(RuleBook ruleBook)
+    public Placement Placement(RuleBook ruleBook, ArchitectureOptions architectureOptions)
     {
-        Placement placement = new(ruleBook);
+        RuleBook written = new();
+        Placement placement = new(written, architectureOptions);
         DefinePlacement(placement);
+        ruleBook.AddParts<PlaceContext>(written);
         return placement;
     }
 
     public RuleBook RuleBook(ArchitectureOptions architectureOptions)
     {
+        RuleBook written = new();
+        DefineRules(written);
         RuleBook ruleBook = new();
-        DefineRules(ruleBook);
+        ruleBook.AddParts<TypeContext>(written);
         AddDefaults(ruleBook, architectureOptions);
         return ruleBook;
     }

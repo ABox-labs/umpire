@@ -20,6 +20,11 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Rule | A subject and an evaluator. A place rule has one place as its subject, a type rule has a selector |
 | Selector | It selects the subject or the target of a rule, by concept or real type |
 | Concept | A name for the types of one folder, or for the types that its `IConceptResolver` selects |
+| Parent, child | A concept or real type, and one that derives from it. Rules go down by inheritance |
+| Outer, nested | A concept, and one that is in its place. Rules go down by nesting |
+| Propagation | What a concept does with the rules of its parent or outer concept: `Apply`, `Override` or `Ignore` |
+| Reach | The concepts whose rules reach a place, the nearest first |
+| Topic | What a rule is about: its trait, its target or its evaluator. `Override` replaces a rule with the same topic |
 | Real type | A type of the app or of a package, used in a rule in place of a concept |
 | Evaluator | The logic of a rule, with its finding code and message, for example `Are` or `Denies` |
 | Rule part | A selector, an evaluator or a trait. It can hold two other parts of its kind, joined with an operation |

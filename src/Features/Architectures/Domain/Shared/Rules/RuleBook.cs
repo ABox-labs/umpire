@@ -16,6 +16,17 @@ public sealed class RuleBook
         return rule;
     }
 
+    internal void AddParts<TContext>(RuleBook written) where TContext : IRuleContext
+    {
+        Rule<TContext>[] parts = written.Of<Rule<TContext>>().SelectMany(rule => rule.Split()).ToArray();
+        ILookup<object, ConceptRule<TContext>> topics = parts.OfType<ConceptRule<TContext>>().ToLookup(rule => rule.Topic);
+        foreach(ConceptRule<TContext> rule in topics.SelectMany(topic => topic))
+        {
+            rule.SameTopic = topics[rule.Topic];
+        }
+        rules.AddRange(parts);
+    }
+
     internal IEnumerable<TRule> Of<TRule>() where TRule : Rule
     {
         return rules.OfType<TRule>();

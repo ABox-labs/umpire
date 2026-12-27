@@ -18,7 +18,7 @@ internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvalu
 
     public bool IsDenied(TypeContext subject, TypeContext used)
     {
-        return relationEvaluators.Any(relationEvaluator => relationEvaluator is Denies && relationEvaluator.Relation.Covers(subject, used));
+        return relationEvaluators.Any(relationEvaluator => relationEvaluator is Denies && relationEvaluator.Relation.Limits(subject, used));
     }
 
     private bool IsPassedOn(TypeRelation typeRelation)

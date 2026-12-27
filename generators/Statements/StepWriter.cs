@@ -3,7 +3,7 @@ namespace ABox.Umpire.Generators.Statements;
 internal sealed class StepWriter
 {
     private const string Trait = "Trait<TypeContext>? trait = null";
-    private const string OnlyConcept = " where T : Concept, new()";
+    private const string OnlyConcept = " where T : Concept";
 
     public string Write(Word word)
     {
@@ -28,7 +28,7 @@ internal sealed class StepWriter
         {
             "ConceptSelector" => Limit(word, "TypeSubject", OnlyConcept) + "\n\n" + Limit(word, "TypeTarget", OnlyConcept),
             "TargetSelector" => Limit(word, "TypeTarget", OnlyConcept),
-            "Selector" => Limit(word, "TypeTarget"),
+            "Selector" => Limit(word, "TypeSubject") + "\n\n" + Limit(word, "TypeTarget"),
             "RelationEvaluator" => Relation(word),
             _ when word.HasOnlyTrait => Traits(word),
             _ => Evaluator(word)
@@ -60,7 +60,7 @@ internal sealed class StepWriter
         return $$"""
                 public static TypeTraits {{word.Name}}(this TypeSubject step, {{word.Parameters}})
                 {
-                    return step.Then(part => new {{word.TypeName}}(part), {{word.Arguments}});
+                    return step.Then(part => new {{word.TypeName}}(part) { Subject = step.Subject }, {{word.Arguments}});
                 }
             """;
     }

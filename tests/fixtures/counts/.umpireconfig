@@ -1,0 +1,4 @@
+[*]
+umpire.architecture = CountsArchitecture
+umpire.architecture.root = App
+umpire.architecture.default_unplaced_type = denied

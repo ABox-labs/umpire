@@ -1,0 +1,3 @@
+[*]
+umpire.architecture = ExactArchitecture
+umpire.architecture.default_use = denied

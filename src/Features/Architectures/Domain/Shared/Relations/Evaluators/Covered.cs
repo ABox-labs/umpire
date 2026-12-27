@@ -50,7 +50,7 @@ internal sealed record Covered(IReadOnlyList<RelationEvaluator> RelationEvaluato
 
     private bool IsCovered(TypeRelation typeRelation)
     {
-        return RelationEvaluators.Any(relationEvaluator => relationEvaluator.Relation.Covers(typeRelation.Subject, typeRelation.Used));
+        return RelationEvaluators.Any(relationEvaluator => relationEvaluator.Relation.Limits(typeRelation.Subject, typeRelation.Used));
     }
 
     private Diagnostic Finding(TypeRelation typeRelation)

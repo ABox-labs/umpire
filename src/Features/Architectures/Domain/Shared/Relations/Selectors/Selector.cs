@@ -1,17 +1,41 @@
-using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
 public abstract record Selector(Type Type, Trait<TypeContext>? Trait): RulePart<Selector>
 {
-    internal bool Selects(TypeContext type, IReadOnlyList<Place> places, TypeContext subject)
+    internal IReadOnlyList<Type> Concepts
+    {
+        get
+        {
+            if(!IsJoined)
+            {
+                return [Type];
+            }
+            return Operation == Operation.Limit ? Left.Concepts : [.. Left.Concepts, .. Right.Concepts];
+        }
+    }
+
+    internal bool Selects(TypeContext type, TypeContext subject)
     {
         if(!IsJoined)
         {
-            return Check(type, places, subject);
+            return Check(type, subject);
         }
-        return Operation.Holds(Parts(Operation).Select(selector => selector.Selects(type, places, subject)));
+        return Operation.Holds(Parts(Operation).Select(selector => selector.Selects(type, subject)));
+    }
+
+    internal IEnumerable<Selector> Split()
+    {
+        if(Operation == Operation.Or)
+        {
+            return Parts(Operation).SelectMany(selector => selector.Split());
+        }
+        if(IsJoined && Operation == Operation.Limit)
+        {
+            return Left.Split().Select(selector => selector.Limit(Right));
+        }
+        return [this];
     }
 
     internal IEnumerable<Trait<TypeContext>> Traits()
@@ -37,7 +61,7 @@ public abstract record Selector(Type Type, Trait<TypeContext>? Trait): RulePart<
         return Join(operation, Alone() with { Type = type, Trait = trait });
     }
 
-    private protected abstract bool Check(TypeContext type, IReadOnlyList<Place> places, TypeContext subject);
+    private protected abstract bool Check(TypeContext type, TypeContext subject);
 
     private protected virtual IEnumerable<Trait<TypeContext>> OwnTraits()
     {

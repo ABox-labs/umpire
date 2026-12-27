@@ -12,6 +12,8 @@ public sealed class TypeSubject: Chain<TypeSubject, TypeContext>
         this.typeRule = typeRule;
     }
 
+    internal string Subject => typeRule.Selector.Text;
+
     public void Then(Evaluator<TypeContext> evaluator)
     {
         typeRule.Evaluator = evaluator;

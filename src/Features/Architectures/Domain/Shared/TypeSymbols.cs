@@ -13,15 +13,15 @@ public static class TypeSymbols
     {
         for(INamedTypeSymbol? baseType = namedTypeSymbol; baseType is not null; baseType = baseType.BaseType)
         {
-            if(HasName(baseType, type))
+            if(baseType.HasName(type))
             {
                 return true;
             }
         }
-        return namedTypeSymbol.AllInterfaces.Any(contract => HasName(contract, type));
+        return namedTypeSymbol.AllInterfaces.Any(contract => contract.HasName(type));
     }
 
-    private static bool HasName(INamedTypeSymbol namedTypeSymbol, Type type)
+    internal static bool HasName(this INamedTypeSymbol namedTypeSymbol, Type type)
     {
         if(namedTypeSymbol.MetadataName != type.Name)
         {
@@ -29,7 +29,7 @@ public static class TypeSymbols
         }
         if(namedTypeSymbol.ContainingType is INamedTypeSymbol containingType)
         {
-            return type.DeclaringType is not null && HasName(containingType, type.DeclaringType);
+            return type.DeclaringType is not null && containingType.HasName(type.DeclaringType);
         }
         return type.DeclaringType is null && Namespace(namedTypeSymbol.ContainingNamespace) == type.Namespace;
     }

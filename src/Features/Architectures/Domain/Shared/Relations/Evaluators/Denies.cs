@@ -30,7 +30,7 @@ public sealed record Denies(Relation Relation): RelationEvaluator(Relation)
 
     private IEnumerable<TypeRelation> Denied(TypeContext context)
     {
-        return new TypeRelations(context).Read().Where(typeRelation => Relation.Covers(typeRelation.Subject, typeRelation.Used));
+        return new TypeRelations(context).Read().Where(typeRelation => Relation.Limits(typeRelation.Subject, typeRelation.Used));
     }
 
     private Diagnostic Finding(TypeRelation typeRelation)
