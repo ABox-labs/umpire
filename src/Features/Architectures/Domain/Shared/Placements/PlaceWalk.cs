@@ -55,10 +55,10 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
     private void Walk(Place parent, INamedTypeSymbol[] namedTypeSymbols)
     {
         ILookup<bool, Placement> children = parent.Placement.Children.ToLookup(child => child.Concept is IConceptResolver);
-        foreach(Placement child in children[false])
+        Place[] siblings = children[false].Select(child => new Place(child, Combine(parent.Address, placementStrategy.Segment(child.Concept!.Options())), parent)).ToArray();
+        foreach(Place place in siblings)
         {
-            string address = Combine(parent.Address, placementStrategy.Segment(child.Concept!.Options()));
-            Visit(new Place(child, address, parent), In(address, namedTypeSymbols));
+            Visit(place, Own(place, siblings, namedTypeSymbols));
         }
         foreach(Placement child in children[true])
         {
@@ -124,11 +124,22 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
             .ToArray();
     }
 
+    private INamedTypeSymbol[] Own(Place place, Place[] siblings, INamedTypeSymbol[] namedTypeSymbols)
+    {
+        IEnumerable<INamedTypeSymbol> others = siblings
+            .Where(sibling => sibling.Address != place.Address && IsIn(place.Address, sibling.Address))
+            .SelectMany(sibling => In(sibling.Address, namedTypeSymbols));
+        return In(place.Address, namedTypeSymbols).Except<INamedTypeSymbol>(others, SymbolEqualityComparer.Default).ToArray();
+    }
+
     private INamedTypeSymbol[] In(string address, INamedTypeSymbol[] namedTypeSymbols)
     {
-        return namedTypeSymbols
-            .Where(namedTypeSymbol => addresses[namedTypeSymbol] == address || addresses[namedTypeSymbol].StartsWith(address + placementStrategy.Separator, StringComparison.Ordinal))
-            .ToArray();
+        return namedTypeSymbols.Where(namedTypeSymbol => IsIn(address, addresses[namedTypeSymbol])).ToArray();
+    }
+
+    private bool IsIn(string address, string other)
+    {
+        return other == address || other.StartsWith(address + placementStrategy.Separator, StringComparison.Ordinal);
     }
 
     private string Combine(string address, string segment)
