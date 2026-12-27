@@ -31,6 +31,8 @@ public sealed record TypeContext: IRuleContext
 
     public string Name => NamedTypeSymbol.Name;
 
+    public string Description => $"type '{Name}'";
+
     internal ConceptMap ConceptMap
     {
         get;

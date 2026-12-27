@@ -2,7 +2,7 @@ Job/ModelJob.cs(5,24): UMP001 Job type 'ModelJob' uses Model type 'Order', and J
 Job/OpenJob.cs(3,14): UMP010 Job type 'OpenJob' must be (Record or Sealed). Fix: change 'OpenJob' to be (Record or Sealed).
 Job/StoreJob.cs(5,53): UMP001 Job type 'StoreJob' uses Store type 'BaseStore', and Job denies Store(Abstract). Fix: remove the use of 'BaseStore' from 'StoreJob'.
 Job/StoreJob.cs(9,44): UMP001 Job type 'StoreJob' uses Store type 'BaseStore', and Job denies Store(Abstract). Fix: remove the use of 'BaseStore' from 'StoreJob'.
-Model(1,1): UMP006 Model place 'Model' must be (Required and not One), and it has 1 Model. Fix: change 'Model' to be (Required and not One).
+Model(1,1): UMP010 Model place 'Model' must be (Required and not One). Fix: change 'Model' to be (Required and not One).
 Module/Cart/Panel/CartPanel.cs(5,32): UMP001 Panel type 'CartPanel' uses Panel type 'ShopPanel', and Panel denies Panel in other Module. Fix: remove the use of 'ShopPanel' from 'CartPanel'.
 Module/Shop/Panel/ShopPanel.cs(5,31): UMP001 Panel type 'ShopPanel' uses Store type 'OrderStore', and Panel (under Module or under Screen) denies Store. Fix: remove the use of 'OrderStore' from 'ShopPanel'.
 Module/Shop/Panel/ShopPanel.cs(7,45): UMP001 Panel type 'ShopPanel' uses Store type 'OrderStore', and Panel (under Module or under Screen) denies Store. Fix: remove the use of 'OrderStore' from 'ShopPanel'.

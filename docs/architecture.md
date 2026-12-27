@@ -67,14 +67,14 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 | Rule | `PlaceRule` | `TypeRule` |
 | Context | `PlaceContext`: one place | `TypeContext`: one type |
 | Trait | `Required`, `AtMost(1)` | `Sealed`, `Record` |
-| Evaluator | `Fits` | `Are`, `Denies` |
+| Evaluator | `Are` | `Are`, `Denies` |
 | Default | `Placed` | `Covered` |
 
 - `RuleBook` holds all rules and runs them. Only an evaluator makes findings, with its code and message.
-- A trait only answers yes or no about one place or one type. It has a text, and no code or message.
+- A trait only answers yes or no about one place or one type. It has no code or message. `Are` asks the traits of a place and of a type.
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
 - Each step takes traits as optional parameters, for example `Denies<Storage>(Abstract)`.
-- A context holds only general data. An evaluator reads what it needs, for example `Denies` reads the uses of the type.
+- A context holds only general data: a place context has its folders, its types and its unplaced types. An evaluator reads what it needs, for example `Denies` reads the uses of the type.
 - `Rules/` never references `Placements/` or `Relations/`. `Relations/` can reference `Placements/`.
 
 ## Chains

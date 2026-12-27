@@ -1,13 +1,9 @@
-using ABox.Umpire.Architectures.Rules;
-
 namespace ABox.Umpire.Architectures.Placements.Traits;
 
-public sealed record AtMost(int Maximum): Trait<PlaceContext>
+public sealed record AtMost(int Maximum): CountTrait
 {
-    public override string Text => $"AtMost({Maximum})";
-
-    public override bool Matches(PlaceContext context)
+    protected override bool Accepts(int count)
     {
-        return context.Count <= Maximum;
+        return count <= Maximum;
     }
 }

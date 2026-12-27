@@ -6,6 +6,6 @@ public sealed record Exclusive: Trait<PlaceContext>
 {
     public override bool Matches(PlaceContext context)
     {
-        return context.Strangers.Count == 0;
+        return context.UnplacedTypes.Count == 0;
     }
 }

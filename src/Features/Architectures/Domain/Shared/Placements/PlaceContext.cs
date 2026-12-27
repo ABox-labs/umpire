@@ -3,9 +3,11 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Placements;
 
-public sealed record PlaceContext(Placement Placement, string Address, Location Location, int Count, IReadOnlyList<INamedTypeSymbol> Types, IReadOnlyList<INamedTypeSymbol> Strangers): IRuleContext
+public sealed record PlaceContext(Placement Placement, string Address, Location Location, IReadOnlyList<string> Folders, IReadOnlyList<INamedTypeSymbol> Types, IReadOnlyList<INamedTypeSymbol> UnplacedTypes): IRuleContext
 {
     public string ConceptName => Placement.Concept!.GetType().Name;
 
     public string Name => Address;
+
+    public string Description => UnplacedTypes.Count == 0 ? $"place '{Name}'" : $"place '{Name}' with unplaced types {string.Join(", ", UnplacedTypes.Select(namedTypeSymbol => namedTypeSymbol.Name))}";
 }

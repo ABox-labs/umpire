@@ -19,7 +19,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Rule book | The list of rules of one architecture |
 | Rule | A subject and an evaluator. A place rule has one place as its subject, a type rule has a selector |
 | Selector | It selects the subject or the target of a rule, by place |
-| Evaluator | The logic of a rule, with its finding code and message, for example `Fits`, `Are` or `Denies` |
+| Evaluator | The logic of a rule, with its finding code and message, for example `Are` or `Denies` |
 | Trait | A yes or no question about one place or one type, for example `Required` or `Sealed`. `&`, `\|` and `!` combine traits |
 | Chain | The steps `And`, `Or` and `Nor`, which repeat the last step with another concept |
 | Relation evaluator | An evaluator for the uses of a type. Its relation has the subject and the target |

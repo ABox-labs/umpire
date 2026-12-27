@@ -61,7 +61,7 @@ public sealed class Placement: Chain<Placement, PlaceContext>
 
     private void AddRules()
     {
-        ruleBook.Add(new PlaceRule(this, new Fits(Traits)));
+        ruleBook.Add(new PlaceRule(this, new Are<PlaceContext>(Traits)));
         if(Concept!.Options().NameEndsWith is string suffix)
         {
             ruleBook.Add(new PlaceRule(this, new NameEndsWith(suffix)));

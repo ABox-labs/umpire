@@ -1,4 +1,4 @@
-Features(1,1): UMP006 Feature place 'Features' must be Exclusive, and it has 2 Feature and types outside its places: Helper. Fix: change 'Features' to be Exclusive.
-Features/Billing/Handlers(1,1): UMP006 Handler place 'Features/Billing/Handlers' must be Required, and it has 0 Handler. Fix: change 'Features/Billing/Handlers' to be Required.
-Features/Billing/Handlers(1,1): UMP006 Handler place 'Features/Billing/Handlers' must be One, and it has 0 Handler. Fix: change 'Features/Billing/Handlers' to be One.
-Features/Checkout/Requests(1,1): UMP006 Request place 'Features/Checkout/Requests' must be AtMost(1), and it has 2 Request. Fix: change 'Features/Checkout/Requests' to be AtMost(1).
+Features(1,1): UMP010 Feature place 'Features' with unplaced types Helper must be Exclusive. Fix: change 'Features' to be Exclusive.
+Features/Billing/Handlers(1,1): UMP010 Handler place 'Features/Billing/Handlers' must be Required. Fix: change 'Features/Billing/Handlers' to be Required.
+Features/Billing/Handlers(1,1): UMP010 Handler place 'Features/Billing/Handlers' must be One. Fix: change 'Features/Billing/Handlers' to be One.
+Features/Checkout/Requests(1,1): UMP010 Request place 'Features/Checkout/Requests' must be AtMost(Maximum = 1). Fix: change 'Features/Checkout/Requests' to be AtMost(Maximum = 1).

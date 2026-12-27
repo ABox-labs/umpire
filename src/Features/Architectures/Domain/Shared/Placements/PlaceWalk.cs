@@ -21,7 +21,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
 
     private PlaceContext Root(Placement placement)
     {
-        return new PlaceContext(placement, string.Empty, placementStrategy.Locate(string.Empty, folder), 0, [], UnplacedTypes());
+        return new PlaceContext(placement, string.Empty, placementStrategy.Locate(string.Empty, folder), [], [], UnplacedTypes());
     }
 
     private INamedTypeSymbol[] UnplacedTypes()
@@ -85,9 +85,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
         ILookup<bool, INamedTypeSymbol> own = namedTypeSymbols
             .Where(namedTypeSymbol => places[namedTypeSymbol].Placement == place.Placement)
             .ToLookup(namedTypeSymbol => instances.Contains(addresses[namedTypeSymbol]));
-        INamedTypeSymbol[] types = own[true].ToArray();
-        int count = place.Placement.Group ? instances.Length : types.Length;
-        return new PlaceContext(place.Placement, place.Address, placementStrategy.Locate(place.Address, folder), count, types, own[false].ToArray());
+        return new PlaceContext(place.Placement, place.Address, placementStrategy.Locate(place.Address, folder), instances, own[true].ToArray(), own[false].ToArray());
     }
 
     private string[] Instances(string address, INamedTypeSymbol[] namedTypeSymbols)

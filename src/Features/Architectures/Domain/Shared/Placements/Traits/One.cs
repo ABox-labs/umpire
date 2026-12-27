@@ -1,11 +1,9 @@
-using ABox.Umpire.Architectures.Rules;
-
 namespace ABox.Umpire.Architectures.Placements.Traits;
 
-public sealed record One: Trait<PlaceContext>
+public sealed record One: CountTrait
 {
-    public override bool Matches(PlaceContext context)
+    protected override bool Accepts(int count)
     {
-        return context.Count == 1;
+        return count == 1;
     }
 }

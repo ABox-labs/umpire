@@ -5,7 +5,7 @@ namespace ABox.Umpire.Architectures.Relations.Selectors;
 
 public abstract record ConceptSelector(Type Concept, IReadOnlyList<Trait<TypeContext>> Traits): Selector
 {
-    public override string Text => Traits.Count == 0 ? Phrase : $"{Phrase}({string.Join(", ", Traits.Select(trait => trait.Text))})";
+    public override string Text => Traits.Count == 0 ? Phrase : $"{Phrase}({string.Join(", ", Traits)})";
 
     internal override IEnumerable<Trait<TypeContext>> AllTraits => Traits;
 

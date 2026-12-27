@@ -20,7 +20,7 @@ internal sealed record Placed(): Evaluator<PlaceContext>
         {
             return [];
         }
-        return context.Strangers.Select(namedTypeSymbol => Diagnostic.Create(diagnosticDescriptor, namedTypeSymbol.Locations[0], namedTypeSymbol.Name));
+        return context.UnplacedTypes.Select(namedTypeSymbol => Diagnostic.Create(diagnosticDescriptor, namedTypeSymbol.Locations[0], namedTypeSymbol.Name));
     }
 
     private bool HasRule(Placement placement)
