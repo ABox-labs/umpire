@@ -18,4 +18,9 @@ public interface IRuleContext
     {
         get;
     }
+
+    string Description
+    {
+        get;
+    }
 }

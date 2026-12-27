@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Rules.Conditions;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Rules;
@@ -7,14 +6,18 @@ public abstract class Rule;
 
 public abstract class Rule<TContext>: Rule where TContext : IRuleContext
 {
-    public Condition<TContext>? Condition
+    public Evaluator<TContext>? Evaluator
     {
-        get; private protected set;
+        get; internal set;
     }
 
     internal IEnumerable<Diagnostic> Check(IEnumerable<TContext> contexts)
     {
-        return Condition is null ? [] : contexts.Where(Covers).SelectMany(new Requirement<TContext>(Condition).Check);
+        if(Evaluator is null)
+        {
+            return [];
+        }
+        return contexts.Where(Covers).SelectMany(Evaluator.Findings);
     }
 
     private protected abstract bool Covers(TContext context);

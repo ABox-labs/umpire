@@ -9,7 +9,7 @@ public interface IPlacementStrategy
         get;
     }
 
-    string Address(INamedTypeSymbol namedTypeSymbol, SyntaxTree syntaxTree, string folder);
+    string Address(INamedTypeSymbol namedTypeSymbol, string file, string folder);
 
     bool IsInRoot(string address);
 

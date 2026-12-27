@@ -1,13 +1,14 @@
-using ABox.Umpire.Architectures.Rules.Conditions;
+using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public sealed record Under(Type Concept): Condition<SelectorContext>
+public sealed record Under(Type Type, Trait<TypeContext>? Trait): ConceptSelector(Type, Trait)
 {
-    public override string Text => $"under {Concept.Name}";
+    protected override string Phrase => $"under {Type.Name}";
 
-    public override bool Fits(SelectorContext context)
+    protected override bool Matches(TypeContext type, IReadOnlyList<Place> places, TypeContext subject)
     {
-        return context.Place.Of(Concept) is not null;
+        return places.Any(place => place.Of(Type) is not null);
     }
 }

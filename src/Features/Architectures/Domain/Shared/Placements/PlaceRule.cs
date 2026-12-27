@@ -1,20 +1,19 @@
 using ABox.Umpire.Architectures.Rules;
-using ABox.Umpire.Architectures.Rules.Conditions;
 
 namespace ABox.Umpire.Architectures.Placements;
 
 public sealed class PlaceRule: Rule<PlaceContext>
 {
-    private readonly Placement placement;
+    private readonly Func<PlaceContext, bool> covers;
 
-    internal PlaceRule(Placement placement, Condition<PlaceContext> condition)
+    internal PlaceRule(Func<PlaceContext, bool> covers, Evaluator<PlaceContext> evaluator)
     {
-        this.placement = placement;
-        Condition = condition;
+        this.covers = covers;
+        Evaluator = evaluator;
     }
 
     private protected override bool Covers(PlaceContext context)
     {
-        return context.Placement == placement;
+        return covers(context);
     }
 }

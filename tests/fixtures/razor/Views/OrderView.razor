@@ -1,0 +1,7 @@
+@using Razor.Domain
+<h1>Order</h1>
+<p>@order.Text</p>
+
+@code {
+    private readonly Order order = new("Tea");
+}

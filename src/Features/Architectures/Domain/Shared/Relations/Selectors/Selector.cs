@@ -1,38 +1,46 @@
 using ABox.Umpire.Architectures.Placements;
-using ABox.Umpire.Architectures.Rules.Conditions;
+using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public sealed class Selector
+public abstract record Selector(Type Type, Trait<TypeContext>? Trait): RulePart<Selector>
 {
-    private Condition<SelectorContext> concepts;
-    private Condition<SelectorContext>? limits;
-
-    internal Selector(Type concept)
+    internal bool Selects(TypeContext type, IReadOnlyList<Place> places, TypeContext subject)
     {
-        concepts = new Is(concept);
+        if(!IsJoined)
+        {
+            return Check(type, places, subject);
+        }
+        return Operation.Holds(Parts(Operation).Select(selector => selector.Selects(type, places, subject)));
     }
 
-    internal string Text => limits is null ? concepts.Text : $"{concepts.Text} {limits.Text}";
-
-    internal void Widen(Type concept)
+    internal IEnumerable<Trait<TypeContext>> Traits()
     {
-        concepts |= new Is(concept);
+        if(!IsJoined)
+        {
+            return OwnTraits();
+        }
+        return Parts(Operation).SelectMany(selector => selector.Traits());
     }
 
-    internal void Narrow(Condition<SelectorContext> limit)
+    internal Selector Limit(Selector? selector)
     {
-        limits = limits is null ? limit : limits & limit;
+        return selector is null ? this : Join(Operation.Limit, selector);
     }
 
-    internal bool Contains(Place place)
+    internal Selector Repeat(Operation operation, Type type, Trait<TypeContext>? trait)
     {
-        return place.Path().Any(parent => Matches(parent, parent));
+        if(IsJoined && Operation == Operation.Limit)
+        {
+            return this with { Right = Right.Repeat(operation, type, trait) };
+        }
+        return Join(operation, Alone() with { Type = type, Trait = trait });
     }
 
-    internal bool Matches(Place place, Place subject)
+    private protected abstract bool Check(TypeContext type, IReadOnlyList<Place> places, TypeContext subject);
+
+    private protected virtual IEnumerable<Trait<TypeContext>> OwnTraits()
     {
-        SelectorContext selectorContext = new(place, subject);
-        return concepts.Fits(selectorContext) && (limits is null || limits.Fits(selectorContext));
+        return Trait is null ? [] : [Trait];
     }
 }

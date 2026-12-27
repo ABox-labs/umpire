@@ -2,15 +2,40 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Placements;
 
-internal sealed class ConceptMap(IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, IReadOnlyList<Compilation> compilations, int typesWithNoConcept)
+public sealed class ConceptMap
 {
-    public IReadOnlyList<INamedTypeSymbol> Types { get; } = places.Keys.ToArray();
+    private readonly IReadOnlyDictionary<INamedTypeSymbol, Place> places;
+    private readonly IReadOnlyList<Compilation> compilations;
 
-    public IReadOnlyList<Place> Places { get; } = places.Values.Distinct().ToArray();
+    internal ConceptMap(Place root, IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, IReadOnlyList<Compilation> compilations, int typesWithNoConcept)
+    {
+        Root = root;
+        this.places = places;
+        PlaceContexts = placeContexts;
+        this.compilations = compilations;
+        TypesWithNoConcept = typesWithNoConcept;
+        Types = places.Keys.ToArray();
+    }
 
-    public IReadOnlyList<PlaceContext> PlaceContexts { get; } = placeContexts;
+    public IReadOnlyList<INamedTypeSymbol> Types
+    {
+        get;
+    }
 
-    public int TypesWithNoConcept { get; } = typesWithNoConcept;
+    internal Place Root
+    {
+        get;
+    }
+
+    internal IReadOnlyList<PlaceContext> PlaceContexts
+    {
+        get;
+    }
+
+    internal int TypesWithNoConcept
+    {
+        get;
+    }
 
     public Place? Of(INamedTypeSymbol namedTypeSymbol)
     {
@@ -22,16 +47,16 @@ internal sealed class ConceptMap(IReadOnlyDictionary<INamedTypeSymbol, Place> pl
         return places.GetValueOrDefault(outer);
     }
 
-    public Compilation? Compilation(INamedTypeSymbol namedTypeSymbol)
-    {
-        return compilations.FirstOrDefault(compilation => compilation.AssemblyName == namedTypeSymbol.ContainingAssembly?.Name);
-    }
-
     public INamedTypeSymbol Source(INamedTypeSymbol namedTypeSymbol)
     {
         Compilation? compilation = Compilation(namedTypeSymbol);
         return compilation is null || SymbolEqualityComparer.Default.Equals(compilation.Assembly, namedTypeSymbol.ContainingAssembly)
             ? namedTypeSymbol
             : DocumentationCommentId.GetFirstSymbolForDeclarationId(namedTypeSymbol.GetDocumentationCommentId()!, compilation) as INamedTypeSymbol ?? namedTypeSymbol;
+    }
+
+    internal Compilation? Compilation(INamedTypeSymbol namedTypeSymbol)
+    {
+        return compilations.FirstOrDefault(compilation => compilation.AssemblyName == namedTypeSymbol.ContainingAssembly?.Name);
     }
 }

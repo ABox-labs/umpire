@@ -64,6 +64,6 @@ Each file in the root folder has an entry in this document. A file with no entry
 
 ### `ABox.Umpire.slnx`
 
-- **Why:** `dotnet build` and `dotnet test` in the root use it. It lists the projects of `src/` and `tests/`.
+- **Why:** `dotnet build` and `dotnet test` in the root use it. It lists the projects of `generators/`, `src/` and `tests/`.
 - **Tradeoff:** The test apps of `tests/fixtures/` are not in it, because the tests build them.
-- **Maintain:** Add each new project of `src/` and `tests/` in the PR that adds the project.
+- **Maintain:** Add each new project of `generators/`, `src/` and `tests/` in the PR that adds the project.
