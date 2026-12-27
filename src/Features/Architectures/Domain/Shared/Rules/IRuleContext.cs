@@ -28,4 +28,6 @@ public interface IRuleContext
     {
         get;
     }
+
+    internal bool Replaces(Type near, Type far);
 }

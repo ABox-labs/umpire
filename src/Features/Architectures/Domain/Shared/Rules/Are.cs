@@ -19,6 +19,27 @@ public sealed record Are<TContext>(Trait<TContext> Trait): Evaluator<TContext> w
 
     protected override string Phrase => $"Are {Trait}";
 
+    internal override object Topic
+    {
+        get
+        {
+            if(Trait is NotTrait<TContext> { IsJoined: false } notTrait)
+            {
+                return notTrait.Trait;
+            }
+            return Trait;
+        }
+    }
+
+    internal override IEnumerable<Evaluator<TContext>> Split()
+    {
+        if(IsJoined)
+        {
+            return [this];
+        }
+        return Trait.Parts(Operation.And).Select(trait => this with { Trait = trait });
+    }
+
     protected override IEnumerable<Diagnostic> Check(TContext context)
     {
         return Trait.Parts(Operation.And)

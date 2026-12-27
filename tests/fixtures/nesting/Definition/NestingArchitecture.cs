@@ -19,7 +19,7 @@ public sealed class NestingArchitecture: Architecture
 
     protected override void DefineRules(RuleBook ruleBook)
     {
-        ruleBook.For<Domain>().Are(Sealed & Record);
+        ruleBook.For<Domain>().Or<Storage>().Are(Sealed & Record);
         ruleBook.For<Domain>().Denies<Storage>();
         ruleBook.For<Shared>().Are(!Sealed);
         ruleBook.For<Shared>().Or<Plugin>().Denies<Domain>();

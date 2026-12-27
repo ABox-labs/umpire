@@ -39,4 +39,9 @@ public sealed record TypeContext: IRuleContext
     {
         get;
     }
+
+    bool IRuleContext.Replaces(Type near, Type far)
+    {
+        return Place.Placement.Reach.Replaces(near, far);
+    }
 }

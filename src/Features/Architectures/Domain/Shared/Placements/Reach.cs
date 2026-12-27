@@ -45,7 +45,7 @@ internal sealed class Reach
 
     private Origin[] Outer(Placement? outer)
     {
-        if(outer is null || outer.Options?.ApplyRulesToNested == false || placement.Options!.OuterRules == Propagation.Ignore)
+        if(outer is null || placement.Concept is IConceptResolver || outer.Options?.ApplyRulesToNested == false || placement.Options!.OuterRules == Propagation.Ignore)
         {
             return [];
         }

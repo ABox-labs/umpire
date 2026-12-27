@@ -10,7 +10,7 @@ internal record OfConcept(Type Type, Trait<TypeContext>? Trait): ConceptSelector
 
     private Member Member => new(Type, IsOwn);
 
-    private bool IsOwn => Trait?.Includes<Own>() == true;
+    private bool IsOwn => Trait?.Includes<OwnType<TypeContext>>() == true;
 
     protected override bool Matches(TypeContext type, TypeContext subject)
     {

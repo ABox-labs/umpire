@@ -3,7 +3,7 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations;
 
-public sealed class TypeRule: Rule<TypeContext>
+public sealed class TypeRule: ConceptRule<TypeContext>
 {
     internal TypeRule(Selector selector)
     {
@@ -15,60 +15,28 @@ public sealed class TypeRule: Rule<TypeContext>
         get; internal set;
     }
 
-    internal object Topic => Evaluator switch
-    {
-        _ when Selector.Concepts.Count > 1 => this,
-        null or { IsJoined: true } => this,
-        Are<TypeContext> { Trait: NotTrait<TypeContext> { IsJoined: false } notTrait } => notTrait.Trait,
-        Are<TypeContext> are => are.Trait,
-        RelationEvaluator relationEvaluator => relationEvaluator.Relation.Target.Concepts[0],
-        _ => Evaluator.GetType()
-    };
+    private protected override IReadOnlyList<Type> Concepts => Selector.Concepts;
 
-    internal IEnumerable<TypeRule> SameTopic
+    private protected override bool Selects(TypeContext context)
     {
-        get; set;
-    } = [];
-
-    internal IEnumerable<TypeRule> Split()
-    {
-        Evaluator<TypeContext>[] parts = Evaluator?.Parts(Operation.And).SelectMany(Split).ToArray() ?? [];
-        if(parts.Length == 1)
-        {
-            return [this];
-        }
-        return parts.Select(Part);
+        return Selector.Selects(context, context);
     }
 
-    internal override bool Covers(TypeContext context)
+    private protected override IEnumerable<Rule<TypeContext>> Parts(Evaluator<TypeContext> evaluator)
     {
-        return Selector.Selects(context, context) && !SameTopic.Any(other => other.Replaces(this, context));
+        return Selector.Split().Select(selector => Part(selector, evaluator));
     }
 
-    private static IEnumerable<Evaluator<TypeContext>> Split(Evaluator<TypeContext> evaluator)
+    private TypeRule Part(Selector selector, Evaluator<TypeContext> evaluator)
     {
-        if(evaluator is not Are<TypeContext> { IsJoined: false } are)
+        TypeRule part = new(selector);
+        part.Evaluator = evaluator switch
         {
-            return [evaluator];
-        }
-        return are.Trait.Parts(Operation.And).Select(trait => are with { Trait = trait });
-    }
-
-    private TypeRule Part(Evaluator<TypeContext> evaluator)
-    {
-        TypeRule part = new(Selector)
-        {
-            Evaluator = evaluator
+            { IsJoined: true } => evaluator,
+            Are<TypeContext> are => are with { Subject = selector.Text },
+            RelationEvaluator relationEvaluator => relationEvaluator with { Relation = new Relation(part, relationEvaluator.Relation.Target) },
+            _ => evaluator
         };
-        if(evaluator is RelationEvaluator { IsJoined: false } relationEvaluator)
-        {
-            part.Evaluator = relationEvaluator with { Relation = new Relation(part, relationEvaluator.Relation.Target) };
-        }
         return part;
-    }
-
-    private bool Replaces(TypeRule rule, TypeContext context)
-    {
-        return context.Place.Placement.Reach.Replaces(Selector.Concepts[0], rule.Selector.Concepts[0]) && Selector.Selects(context, context);
     }
 }

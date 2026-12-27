@@ -8,6 +8,8 @@ namespace ABox.Umpire.Architectures;
 
 public abstract partial class Architecture
 {
+    protected static Own Own { get; } = new();
+
     public ArchitectureOptions Options(ArchitectureOptions architectureOptions)
     {
         Configure(architectureOptions);
@@ -16,15 +18,19 @@ public abstract partial class Architecture
 
     public Placement Placement(RuleBook ruleBook, ArchitectureOptions architectureOptions)
     {
-        Placement placement = new(ruleBook, architectureOptions);
+        RuleBook written = new();
+        Placement placement = new(written, architectureOptions);
         DefinePlacement(placement);
+        ruleBook.AddParts<PlaceContext>(written);
         return placement;
     }
 
     public RuleBook RuleBook(ArchitectureOptions architectureOptions)
     {
+        RuleBook written = new();
+        DefineRules(written);
         RuleBook ruleBook = new();
-        AddRules(ruleBook);
+        ruleBook.AddParts<TypeContext>(written);
         AddDefaults(ruleBook, architectureOptions);
         return ruleBook;
     }
@@ -39,19 +45,6 @@ public abstract partial class Architecture
 
     protected virtual void DefineRules(RuleBook ruleBook)
     {
-    }
-
-    private void AddRules(RuleBook ruleBook)
-    {
-        RuleBook written = new();
-        DefineRules(written);
-        TypeRule[] typeRules = written.Of<TypeRule>().SelectMany(typeRule => typeRule.Split()).ToArray();
-        ILookup<object, TypeRule> topics = typeRules.ToLookup(typeRule => typeRule.Topic);
-        foreach(TypeRule typeRule in typeRules)
-        {
-            typeRule.SameTopic = topics[typeRule.Topic];
-            ruleBook.Add(typeRule);
-        }
     }
 
     private void AddDefaults(RuleBook ruleBook, ArchitectureOptions architectureOptions)

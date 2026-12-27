@@ -12,6 +12,8 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
+    internal virtual object Topic => GetType();
+
     public IEnumerable<Diagnostic> Findings(TContext context)
     {
         if(!IsJoined)
@@ -27,6 +29,11 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
             return [];
         }
         return Parts(Operation).SelectMany(evaluator => evaluator.Findings(context));
+    }
+
+    internal virtual IEnumerable<Evaluator<TContext>> Split()
+    {
+        return [this];
     }
 
     internal IEnumerable<Evaluator<TContext>> Required()

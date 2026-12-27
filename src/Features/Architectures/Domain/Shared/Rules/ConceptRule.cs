@@ -1,0 +1,45 @@
+namespace ABox.Umpire.Architectures.Rules;
+
+public abstract class ConceptRule<TContext>: Rule<TContext> where TContext : IRuleContext
+{
+    private protected ConceptRule()
+    {
+    }
+
+    internal object Topic
+    {
+        get
+        {
+            if(Concepts.Count > 1 || Evaluator!.IsJoined)
+            {
+                return this;
+            }
+            return Evaluator.Topic;
+        }
+    }
+
+    internal IEnumerable<ConceptRule<TContext>> SameTopic
+    {
+        get; set;
+    } = [];
+
+    private protected abstract IReadOnlyList<Type> Concepts
+    {
+        get;
+    }
+
+    internal override IEnumerable<Rule<TContext>> Split()
+    {
+        IEnumerable<Evaluator<TContext>> evaluators = Evaluator?.Parts(Operation.And) ?? [];
+        return evaluators.SelectMany(evaluator => evaluator.Split()).SelectMany(Parts);
+    }
+
+    internal override bool Covers(TContext context)
+    {
+        return Selects(context) && !SameTopic.Any(other => context.Replaces(other.Concepts[0], Concepts[0]) && other.Selects(context));
+    }
+
+    private protected abstract bool Selects(TContext context);
+
+    private protected abstract IEnumerable<Rule<TContext>> Parts(Evaluator<TContext> evaluator);
+}

@@ -1,5 +1,5 @@
 Job/ModelJob.cs(5,24): UMP001 Job type 'ModelJob' uses Model type 'Order', and Job denies Model. Fix: remove the use of 'Order' from 'ModelJob'.
-Job/OpenJob.cs(3,14): UMP010 Job type 'OpenJob' must be (Record or Sealed), and (Job or Report) requires (Record or Sealed). Fix: change 'OpenJob' to make it (Record or Sealed).
+Job/OpenJob.cs(3,14): UMP010 Job type 'OpenJob' must be (Record or Sealed), and Job requires (Record or Sealed). Fix: change 'OpenJob' to make it (Record or Sealed).
 Job/StoreJob.cs(5,53): UMP001 Job type 'StoreJob' uses Store type 'BaseStore', and Job denies Store(Abstract). Fix: remove the use of 'BaseStore' from 'StoreJob'.
 Job/StoreJob.cs(9,44): UMP001 Job type 'StoreJob' uses Store type 'BaseStore', and Job denies Store(Abstract). Fix: remove the use of 'BaseStore' from 'StoreJob'.
 Model(1,1): UMP010 Model place 'Model' must be not One. Fix: change the contents of 'Model' to make it not One.

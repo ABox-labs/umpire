@@ -14,4 +14,9 @@ public sealed record PlaceContext(Placement Placement, string Address, Location 
     internal bool IsFolder => !Placement.Group || Folders.Contains(Address);
 
     public string Description => UnplacedTypes.Count == 0 ? $"place '{Name}'" : $"place '{Name}' with unplaced types {string.Join(", ", UnplacedTypes.Select(namedTypeSymbol => namedTypeSymbol.Name))}";
+
+    bool IRuleContext.Replaces(Type near, Type far)
+    {
+        return Placement.Reach.Replaces(near, far);
+    }
 }

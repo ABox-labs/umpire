@@ -25,6 +25,19 @@ public abstract record Selector(Type Type, Trait<TypeContext>? Trait): RulePart<
         return Operation.Holds(Parts(Operation).Select(selector => selector.Selects(type, subject)));
     }
 
+    internal IEnumerable<Selector> Split()
+    {
+        if(Operation == Operation.Or)
+        {
+            return Parts(Operation).SelectMany(selector => selector.Split());
+        }
+        if(IsJoined && Operation == Operation.Limit)
+        {
+            return Left.Split().Select(selector => selector.Limit(Right));
+        }
+        return [this];
+    }
+
     internal IEnumerable<Trait<TypeContext>> Traits()
     {
         if(!IsJoined)

@@ -78,9 +78,9 @@ public sealed class Placement
         return parent!.Child(new TConcept(), false, trait);
     }
 
-    public PlaceSubject For<TConcept>() where TConcept : Concept
+    public PlaceSubject For<TConcept>(Own? own = null) where TConcept : Concept
     {
-        return new PlaceSubject(ruleBook.Add(new FolderRule(typeof(TConcept))));
+        return new PlaceSubject(ruleBook.Add(new FolderRule(typeof(TConcept), own)));
     }
 
     internal bool Resolves(Type concept, INamedTypeSymbol namedTypeSymbol)
@@ -90,12 +90,16 @@ public sealed class Placement
 
     internal bool Accepts(INamedTypeSymbol namedTypeSymbol)
     {
-        Has[] contents = ruleBook.Of<FolderRule>()
-            .Where(folderRule => folderRule.Selects(this))
+        return !Contents(folderRule => folderRule.Describes(this)).Any()
+            || Contents(folderRule => folderRule.Selects(this)).Any(has => has.Selects(this, namedTypeSymbol));
+    }
+
+    private IEnumerable<Has> Contents(Func<FolderRule, bool> selects)
+    {
+        return ruleBook.Of<FolderRule>()
+            .Where(selects)
             .SelectMany(folderRule => folderRule.Evaluator?.Required() ?? [])
-            .OfType<Has>()
-            .ToArray();
-        return contents.Length == 0 || contents.Any(has => has.Selects(this, namedTypeSymbol));
+            .OfType<Has>();
     }
 
     private static IEnumerable<Type> Bases(Type concept)

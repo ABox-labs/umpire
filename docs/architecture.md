@@ -94,7 +94,7 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 - Umpire compares real types by full name. It ignores the type arguments of a generic type.
 - `Resolve` gets a Roslyn symbol. `type.Is<IRequest>()` compares it with a real type.
 - `Denies<Slice>().Except<PublicMessage>()` permits a part of the target. `For<Layer>().Except<Infra>()` keeps a part of the subject out of the rule. `And` after `Except` adds an exception.
-- The trait `Own` selects only the written concept or type: `For<Domain>(Own)`, `Denies<Domain>(Own)`, `Except<IRequest>(Own)`. It has no use in `Are`.
+- The trait `Own` limits the concept or type that has it to itself: `For<Domain>(Own)`, `Denies<Domain>(Own)`, `placement.For<Domain>(Own)`, `Has<Installer>(Own)`. It has no use in `Are`.
 
 ## Inheritance and nesting
 
@@ -105,7 +105,7 @@ A rule also applies to concepts below its concept, in two ways:
 | Inheritance | `class Domain: Layer` | `Layer` is the parent, `Domain` is the child |
 | Nesting | `Add<Domain>().Add<Shared>()` | `Domain` is the outer concept, `Shared` is the nested concept |
 
-By default all rules apply, and a type must meet each of them. If two rules contradict each other, each type has a finding. The options of a concept change this:
+This is the same for rules on types and on places. No rule has its own behavior. By default all rules apply, and a type or a place must meet each of them. If two rules contradict each other, each type has a finding. The options of a concept change this:
 
 ```csharp
 conceptOptions.ParentRules = Propagation.Override;
@@ -121,20 +121,21 @@ conceptOptions.ApplyRulesToNested = false;
 
 - `ApplyRulesToNested = false` is a stopping point: no rule of this concept, or from above it, goes to its nested concepts.
 - `ArchitectureOptions` has the defaults: `DefaultParentRules`, `DefaultOuterRules` and `DefaultApplyRulesToNested`. A child concept inherits `Configure` of its parent, as in C#.
-- Two rules have the same topic if they have the same trait (`Sealed` and `!Sealed`), the same target (`Denies<Storage>` and `Uses<Storage>`), or the same other evaluator. `Override` can replace one part of `Are(Sealed & Record)`. It never replaces a rule with `Or` or `Nor`.
+- Two rules have the same topic if they have the same trait (`Sealed` and `!Sealed`), the same target (`Denies<Storage>` and `Uses<Storage>`), or the same other evaluator. `Override` can replace one part of `Are(Sealed & Record)`, and `For<A>().Or<B>()` for `A` only. It never replaces an evaluator with `Or` or `Nor`.
 - A type has the rules of its parent concept on two ways if its outer concept has the same parent. To refuse them, set the two options.
 - The options change only the subject of a rule. A target always includes the child and nested concepts.
 - `For<Shared>().Denies<Domain>()` permits the uses between the types of `Shared`.
 - `Under` and `InOther` use the nearest place of the concept. `InOther<Layer>()` accepts a parent concept.
-- `placement.For<Layer>()` reaches the child concepts, and `ParentRules` can refuse it with `Ignore`. A rule for a place does not go to nested concepts, because it counts the types of one folder.
-- The options have no effect on real types and on a concept with `IConceptResolver`.
+- `placement.For<Domain>().Has<Installer>()` also applies to the folder of `Shared`. To keep it in the folder of `Domain`, write `placement.For<Domain>(Own)`. To make it optional in `Shared`, set `Override` and write `placement.For<Shared>().Has<Installer>(Optional)`.
+- `ConceptRule` in `Rules/` splits a rule into its topics and finds the rule that replaces it. `TypeRule` and `FolderRule` derive from it.
+- The options have no effect on real types and on a concept with `IConceptResolver`. A `Has` rule of an outer concept does not go to such a concept, because it has no folder.
 
 `Reach` in `Placements/` gives the concepts whose rules reach a place, the nearest first. An evaluator has no logic for this.
 
 ## Contents of a place
 
-- `placement.For<Feature>().Has<Installer>(AtMostOne)` counts the types directly in each folder of the place. With no trait, `Has` is `Required`.
-- If a place has a `Has` rule, all other types directly in its folder are unplaced types. `Has<Installer>(Optional)` permits a type and does not count it.
+- `placement.For<Feature>().Has<Installer>(AtMostOne)` counts the types directly in each folder of the place. With no count trait, `Has` is `Required`. `Has<Installer>(Own)` does not count a type that derives from `Installer`.
+- If the concept of a place, or its parent, has a `Has` rule, all other types directly in its folder are unplaced types. A `Has` rule that arrives by nesting only counts its types. `Has<Installer>(Optional)` permits a type and does not count it.
 
 ## Rules of another package
 
