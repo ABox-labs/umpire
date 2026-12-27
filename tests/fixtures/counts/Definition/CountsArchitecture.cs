@@ -8,11 +8,12 @@ public sealed class CountsArchitecture: Architecture
 {
     protected override void DefinePlacement(Placement placement)
     {
-        Placement domain = placement.Add<Domain>();
+        Placement domain = placement.Add<Domain>(Closed);
         domain.Add<Shared>();
-        domain.Add<Legacy>();
+        domain.Add<Legacy>(Closed);
+        domain.Add<Plugin>(Closed);
         domain.Add<Query>();
-        placement.Add<Infra>().Add<Adapter>();
+        placement.Add<Infra>().Add<Adapter>(Closed);
         placement.For<Domain>().Has<IInstaller>();
         placement.For<Legacy>().Has<IInstaller>(Optional);
         placement.For<Infra>(Own).Has<IInstaller>();

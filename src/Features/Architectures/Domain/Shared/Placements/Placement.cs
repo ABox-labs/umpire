@@ -90,14 +90,18 @@ public sealed class Placement
 
     internal bool Accepts(INamedTypeSymbol namedTypeSymbol)
     {
-        return !Contents(folderRule => folderRule.Describes(this)).Any()
-            || Contents(folderRule => folderRule.Selects(this)).Any(has => has.Selects(this, namedTypeSymbol));
+        if(Trait?.Includes<Closed>() != true)
+        {
+            return true;
+        }
+        Has[] contents = Contents().ToArray();
+        return contents.Length == 0 || contents.Any(has => has.Selects(this, namedTypeSymbol));
     }
 
-    private IEnumerable<Has> Contents(Func<FolderRule, bool> selects)
+    private IEnumerable<Has> Contents()
     {
         return ruleBook.Of<FolderRule>()
-            .Where(selects)
+            .Where(folderRule => folderRule.Selects(this))
             .SelectMany(folderRule => folderRule.Evaluator?.Required() ?? [])
             .OfType<Has>();
     }
