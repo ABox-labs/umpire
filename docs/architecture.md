@@ -2,12 +2,13 @@
 
 This document says how projects reference each other, when to make a project, and where new code goes. Read it before you add a project or code that is not in an existing project.
 
-This repository holds one project: the library. Its build also writes the app of the `umpire` command, from `src/apphost.json`. An architecture implementation, and the code that apps run, has its own repository: VSA is in [ABox-labs/vsa](https://github.com/ABox-labs/vsa).
+This repository holds two projects: the library and its generators. The build of the library also writes the app of the `umpire` command, from `src/apphost.json`. An architecture implementation, and the code that apps run, has its own repository: VSA is in [ABox-labs/vsa](https://github.com/ABox-labs/vsa).
 
 ## References
 
 - References go down only.
 - `ABox.Umpire` never references AppHost. The generated app references both.
+- `ABox.Umpire` uses `ABox.Umpire.Generators` as an analyzer, so the package does not contain it.
 - A project never references a project above it.
 - Each project references other projects of this repository as project references.
 
@@ -26,15 +27,25 @@ Make a project only for one of these reasons:
 ## Folders
 
 ```
+generators/
+  Statements/           writes the steps and the trait members of an architecture
 src/
-  Architectures/      what an architecture is, and how to write one
-    Rules/            what each rule shares: rule, rule book, descriptor, conditions
-    Placements/       the rules for places, and the map from type to place
-    Relations/        the rules for types and their uses
-    LoadArchitecture/ finds and loads the architecture of an app
-  Compilations/       reads the solution
-  Validation/         runs the rules and makes the report
-  Plugins/            settings and the dotnet command
+  Features/
+    Architectures/
+      Domain/Shared/            what an architecture is, and how to write one
+        Rules/                  what each rule shares: rule, rule book, evaluator, trait, chain
+        Placements/             the rules for places, and the map from type to place
+        Relations/              the rules for types and their uses
+      Slices/LoadArchitecture/  finds and loads the architecture of an app
+    Compilations/
+      Domain/Shared/            the build options, and the request to read a solution
+      Slices/ReadSolution/      reads the solution
+    Validation/
+      Domain/                   runs the rules and makes the report
+      Slices/Validate/          the `validate` command
+  Plugins/
+    Dotnet/Domain/Shared/       the dotnet command
+    Settings/Domain/Shared/     the settings of `.umpireconfig`
 tests/
   Umpire.Tests/       the tests of the library
   fixtures/<name>/    the test apps, each with its test architecture
@@ -42,21 +53,90 @@ scripts/              file-based C# scripts
 docs/                 the guides
 ```
 
+The folders of `src/` follow the structure of [VSA](https://github.com/ABox-labs/vsa/blob/main/docs/app.md). Only code that another feature or plugin uses goes in `Domain/Shared/`.
+
+The namespaces are the public API, so they do not have the folders `Features`, `Domain`, `Shared` and `Slices`: `Features/Architectures/Domain/Shared/Rules/` has the namespace `ABox.Umpire.Architectures.Rules`. No analyzer checks this, because `src/.editorconfig` turns off `IDE0130`.
+
 ## Rules
 
-A rule is a subject and a condition. Placements and relations use the same steps:
+A rule connects a selector to an evaluator. Places and types use the same parts:
 
-| Step | Placements | Relations |
+| Part | Places | Types |
 |---|---|---|
-| Statement | `Add<Handler>(One)` | `For<Handler>().Are(Sealed)`, `For<Feature>().Denies<Storage>()` |
-| Rule | `PlaceRule` | `TypeRule` |
+| Statement | `Add<Handler>(One)`, `For<Feature>().Has<Installer>(One)` | `For<Handler>().Are(Sealed)`, `For<Feature>().Denies<Storage>()` |
+| Rule | `PlaceRule`, `FolderRule` | `TypeRule` |
 | Context | `PlaceContext`: one place | `TypeContext`: one type |
-| Descriptor | `One` | `Sealed`, `Denies` |
+| Trait | `Required`, `AtMostOne` | `Sealed`, `Record` |
+| Evaluator | `Are`, `Has` | `Are`, `Denies` |
 | Default | `Placed` | `Covered` |
 
-- `RuleBook` holds all rules and runs them. `Requirement` turns a condition into findings.
-- A context holds only general data. A descriptor reads what it needs, for example `Denies` reads the uses of the type.
+- `RuleBook` holds all rules and runs them. Only an evaluator makes findings, with its code and message.
+- A trait only answers yes or no about one place or one type. It has no code, message or parameter. `Are` asks the traits of a place and of a type.
+- If a trait needs more than its context to answer, or its own message, write an evaluator.
+- Each step takes one trait as an optional parameter, for example `Denies<Storage>(Abstract)`. Operators combine traits into one: `Are(Record & Sealed)`.
+- A selector, an evaluator and a trait are each a `RulePart`. Its own logic is in `Check`. A part can hold two others, joined with an `Operation`, so a rule has one selector and one evaluator.
+- A context holds only general data: a place context has its folders, its types and its unplaced types. An evaluator reads what it needs, for example `Denies` reads the uses of the type.
+- A group has one place context for its own folder, and one for each folder in it. `Required`, `One`, `AtMostOne` and `Optional` count the folders of the group. Umpire asks all other traits for each context, so an `Exclusive` finding shows the folder with the problem.
 - `Rules/` never references `Placements/` or `Relations/`. `Relations/` can reference `Placements/`.
+
+## Concepts and real types
+
+`For`, `Denies`, `Has`, `Except` and the chains accept a concept or a real type. `Under`, `InOther`, `Add` and `placement.For` accept only a concept.
+
+| Written type | It selects |
+|---|---|
+| A concept | The types in its folder |
+| A concept with `IConceptResolver` | The types in its parent place for which `Resolve` is true. They keep their place, so a type can be in two concepts |
+| A real type, for example `IRequest` | The type, and each type that derives from it or implements it |
+
+- `Denies` and `Uses` also find the types of a package, for example `Denies<PipelineBuilder>()`. A finding calls them `Package` types.
+- Umpire compares real types by full name. It ignores the type arguments of a generic type.
+- `Resolve` gets a Roslyn symbol. `type.Is<IRequest>()` compares it with a real type.
+- `Denies<Slice>().Except<PublicMessage>()` permits a part of the target. `And` after `Except` adds an exception.
+
+## Contents of a place
+
+- `placement.For<Feature>().Has<Installer>(AtMostOne)` counts the types directly in each folder of the place. With no trait, `Has` is `Required`.
+- If a place has a `Has` rule, all other types directly in its folder are unplaced types. `Has<Installer>(Optional)` permits a type and does not count it.
+
+## Rules of another package
+
+An architecture package can write its own traits and evaluators:
+
+1. Derive a record from `Evaluator<TypeContext>` or `Evaluator<PlaceContext>`. Give it a code that is not a `UMP` code.
+2. To search the full app, read `ConceptMap` of the type context: `Types`, `Of` and `Source`.
+3. Write a step as an extension method of `TypeSubject` or `PlaceSubject`. It calls `Then` with the evaluator.
+
+The test app `tests/fixtures/kinds` has an example: `AreHandledOnce`.
+
+## Generated types
+
+A generated type is in a place if its file names a source file with `#pragma checksum`, as the code of a `.razor` file does. The type has the place of that file, and its findings show that file.
+
+## Chains
+
+`And`, `Or` and `Nor` repeat the last step with another concept, and join the answers. `Chain` in `Rules/` has the three steps, and `RulePart` joins the parts. A new selector or evaluator needs no code for them.
+
+| Step | Answer of a selector | Answer of an evaluator |
+|---|---|---|
+| `And` | All select the type | The type meets all |
+| `Or` | One or more select it | The type meets one or more |
+| `Nor` | None selects it | The type meets none |
+
+- `For<Job>().Or<Report>()` selects the types of the two concepts. `For<Job>().And<Report>()` selects only a type that is in both.
+- `Denies<Model>().And<Store>()` denies the two. `Denies<Model>().Or<Store>()` finds only a type that uses the two.
+- `InOther` and `Under` after an evaluator apply to each concept of the evaluator.
+- After `Are`, the chain repeats `Are` with another trait. If no side of `Are(Record).Or(Sealed)` is met, it gives one finding for each side. `Are(Record | Sealed)` gives one finding for the two.
+- `And` of a placement only adds the next place. `Has` has all three steps.
+
+## Generated code
+
+The generator reads each public selector, evaluator and trait of the library:
+
+| New class | Generated code |
+|---|---|
+| A selector or an evaluator for types | Its step, for example `UnderStep`. The step of a class that derives directly from `Selector` accepts real types |
+| A trait | A member of `Architecture`, so an architecture writes only `Sealed` |
 
 ## Domain and infrastructure
 
@@ -69,10 +149,11 @@ A project is one DLL and one package. Use the first row that fits the new code:
 | New code | Place | Reason |
 |---|---|---|
 | Code that one project uses | A folder in that project | No new project |
-| A rule for places | A descriptor in `src/Architectures/Placements/Descriptors/` | One class for each rule |
-| A rule for types or uses | A descriptor in `src/Architectures/Relations/Descriptors/` | One class for each rule |
-| A word of a rule statement | A step in `src/Architectures/Relations/Steps/` | It adds the descriptor to the rule |
-| A tool command | A `Command<T>` with its handler, in a folder of its domain, for example `src/Validation/Validate/`. Its `Key` is the name of the command | AppHost finds it |
+| A rule for places | An evaluator in `src/Features/Architectures/Domain/Shared/Placements/Evaluators/` | One class for each rule |
+| A rule for types or uses | An evaluator in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
+| A yes or no question about one place or type | A trait in `Placements/Traits/` or `Relations/Traits/` | The generator adds it to `Architecture` |
+| A way to select types | A selector in `src/Features/Architectures/Domain/Shared/Relations/Selectors/` | The generator writes its step |
+| A tool command | A `Command<T>` with its handler, in a slice of its feature, for example `src/Features/Validation/Slices/Validate/`. Its `Key` is the name of the command | AppHost finds it |
 | The API to write an architecture, and the validation of an app with it | `src/` | Installed separately |
 | A host of the tool | `src/apphost.json` | The build adds its package |
 
