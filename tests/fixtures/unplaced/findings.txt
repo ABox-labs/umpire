@@ -1,4 +1,4 @@
 Features/Checkout/Misc/Helper.cs(3,21): UMP015 Type 'Helper' is not in a place, and the default for unplaced types is Denied. Fix: move 'Helper' to a place, add a place for its folder, or make the place around it Open.
 Features/Clock.cs(3,21): UMP015 Type 'Clock' is not in a place, and the default for unplaced types is Denied. Fix: move 'Clock' to a place, add a place for its folder, or make the place around it Open.
 Startup.cs(3,21): UMP015 Type 'Startup' is not in a place, and the default for unplaced types is Denied. Fix: move 'Startup' to a place, add a place for its folder, or make the place around it Open.
-Stores(1,1): UMP010 Storage place 'Stores' with unplaced types FileStore must be Exclusive. Fix: change 'Stores' to be Exclusive.
+Stores(1,1): UMP010 Storage place 'Stores' with unplaced types FileStore must be Exclusive. Fix: change the contents of 'Stores' to make it Exclusive.

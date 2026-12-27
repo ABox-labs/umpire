@@ -1,6 +1,6 @@
-App/Features/Cart(1,1): UMP010 Feature place 'App/Features/Cart' with unplaced types CartHelper must be Exclusive. Fix: change 'App/Features/Cart' to be Exclusive.
+App/Features/Cart(1,1): UMP010 Feature place 'App/Features/Cart' with unplaced types CartHelper must be Exclusive. Fix: change the contents of 'App/Features/Cart' to make it Exclusive.
 App/Features/Cart(1,1): UMP017 Feature place 'App/Features/Cart' has 2 Installer, and Installer must be AtMostOne. Fix: change the number of Installer in 'App/Features/Cart'.
 App/Features/Cart/Slices/Pay(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Pay' has 0 IHandler, and IHandler must be Required. Fix: change the number of IHandler in 'App/Features/Cart/Slices/Pay'.
 App/Features/Cart/Slices/Show(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Show' has 2 ICommand, and ICommand must be AtMostOne. Fix: change the number of ICommand in 'App/Features/Cart/Slices/Show'.
-App/Features/Orders(1,1): UMP010 Feature place 'App/Features/Orders' with unplaced types OrdersHelper must be Exclusive. Fix: change 'App/Features/Orders' to be Exclusive.
+App/Features/Orders(1,1): UMP010 Feature place 'App/Features/Orders' with unplaced types OrdersHelper must be Exclusive. Fix: change the contents of 'App/Features/Orders' to make it Exclusive.
 App/Plugins/Audit(1,1): UMP017 Plugin place 'App/Plugins/Audit' has 0 Installer, and Installer must be One. Fix: change the number of Installer in 'App/Plugins/Audit'.
