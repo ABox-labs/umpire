@@ -1,3 +1,4 @@
+using System.Reflection;
 using ABox.Umpire.Architectures.Placements.Evaluators;
 using ABox.Umpire.Architectures.Placements.Steps;
 using ABox.Umpire.Architectures.Placements.Traits;
@@ -81,6 +82,42 @@ public sealed class Placement
     public PlaceSubject For<TConcept>(Own? own = null) where TConcept : Concept
     {
         return new PlaceSubject(ruleBook.Add(new FolderRule(typeof(TConcept), own)));
+    }
+
+    internal IEnumerable<Placement> Resolving(INamedTypeSymbol type)
+    {
+        return children.Where(child => child.Concept is IConceptResolver resolver && resolver.Resolve(type));
+    }
+
+    internal void AddTypeConcepts(IEnumerable<Assembly> assemblies)
+    {
+        Type[] placed = Descendants().Select(placement => placement.Concept!.GetType()).ToArray();
+        foreach(Type type in assemblies.Distinct().SelectMany(Types).Where(type => !type.IsAbstract && IsTypeConcept(type)).Except(placed))
+        {
+            Child((Concept)Activator.CreateInstance(type)!, false, null);
+        }
+    }
+
+    private static Type[] Types(Assembly assembly)
+    {
+        try
+        {
+            return assembly.GetTypes();
+        }
+        catch(ReflectionTypeLoadException exception)
+        {
+            return exception.Types.OfType<Type>().ToArray();
+        }
+    }
+
+    private static bool IsTypeConcept(Type type)
+    {
+        return type.IsSubclassOf(typeof(Concept)) && Bases(type).Any(concept => concept.IsGenericType && concept.GetGenericTypeDefinition() == typeof(Concept<>));
+    }
+
+    private IEnumerable<Placement> Descendants()
+    {
+        return children.SelectMany(child => child.Descendants().Prepend(child));
     }
 
     internal bool Resolves(Type concept, INamedTypeSymbol namedTypeSymbol)

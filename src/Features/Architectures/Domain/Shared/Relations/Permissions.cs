@@ -38,7 +38,7 @@ internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvalu
 
     private TypeKind Kind(TypeContext type)
     {
-        return new TypeKind(type.Place, string.Concat(traits.Select(trait => trait.Matches(type) ? '1' : '0')));
+        return new TypeKind(type.Place, type.Reach.Key + string.Concat(traits.Select(trait => trait.Matches(type) ? '1' : '0')));
     }
 
     private TypeContext[] Examples(ConceptMap conceptMap)

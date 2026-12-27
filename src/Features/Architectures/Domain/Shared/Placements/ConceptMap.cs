@@ -6,6 +6,7 @@ public sealed class ConceptMap
 {
     private readonly IReadOnlyDictionary<INamedTypeSymbol, Place> places;
     private readonly IReadOnlyList<Compilation> compilations;
+    private readonly Dictionary<INamedTypeSymbol, TypeReach> reaches = new(SymbolEqualityComparer.Default);
 
     internal ConceptMap(Place root, IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, IReadOnlyList<Compilation> compilations, int typesWithNoConcept)
     {
@@ -45,6 +46,16 @@ public sealed class ConceptMap
             outer = outer.ContainingType;
         }
         return places.GetValueOrDefault(outer);
+    }
+
+    internal TypeReach Reach(INamedTypeSymbol type, Place place)
+    {
+        if(!reaches.TryGetValue(type, out TypeReach? reach))
+        {
+            reach = new TypeReach(place.Placement, place.Path().SelectMany(outer => outer.Placement.Resolving(type)).DistinctBy(concept => concept.Concept!.GetType()).ToArray());
+            reaches.Add(type, reach);
+        }
+        return reach;
     }
 
     public INamedTypeSymbol Source(INamedTypeSymbol namedTypeSymbol)

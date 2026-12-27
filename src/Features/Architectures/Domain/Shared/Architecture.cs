@@ -1,3 +1,4 @@
+using System.Reflection;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Placements.Evaluators;
 using ABox.Umpire.Architectures.Relations;
@@ -21,6 +22,7 @@ public abstract partial class Architecture
         RuleBook written = new();
         Placement placement = new(written, architectureOptions);
         DefinePlacement(placement);
+        placement.AddTypeConcepts(Assemblies());
         ruleBook.AddParts<PlaceContext>(written);
         return placement;
     }
@@ -45,6 +47,14 @@ public abstract partial class Architecture
 
     protected virtual void DefineRules(RuleBook ruleBook)
     {
+    }
+
+    private IEnumerable<Assembly> Assemblies()
+    {
+        for(Type type = GetType(); type != typeof(Architecture); type = type.BaseType!)
+        {
+            yield return type.Assembly;
+        }
     }
 
     private void AddDefaults(RuleBook ruleBook, ArchitectureOptions architectureOptions)
