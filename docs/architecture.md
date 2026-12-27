@@ -63,23 +63,59 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 
 | Part | Places | Types |
 |---|---|---|
-| Statement | `Add<Handler>(One)` | `For<Handler>().Are(Sealed)`, `For<Feature>().Denies<Storage>()` |
-| Rule | `PlaceRule` | `TypeRule` |
+| Statement | `Add<Handler>(One)`, `For<Feature>().Has<Installer>(One)` | `For<Handler>().Are(Sealed)`, `For<Feature>().Denies<Storage>()` |
+| Rule | `PlaceRule`, `FolderRule` | `TypeRule` |
 | Context | `PlaceContext`: one place | `TypeContext`: one type |
 | Trait | `Required`, `AtMostOne` | `Sealed`, `Record` |
-| Evaluator | `Are` | `Are`, `Denies` |
+| Evaluator | `Are`, `Has` | `Are`, `Denies` |
 | Default | `Placed` | `Covered` |
 
 - `RuleBook` holds all rules and runs them. Only an evaluator makes findings, with its code and message.
 - A trait only answers yes or no about one place or one type. It has no code, message or parameter. `Are` asks the traits of a place and of a type.
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
-- Each step takes traits as optional parameters, for example `Denies<Storage>(Abstract)`.
+- Each step takes one trait as an optional parameter, for example `Denies<Storage>(Abstract)`. Operators combine traits into one: `Are(Record & Sealed)`.
+- A selector, an evaluator and a trait are each a `RulePart`. Its own logic is in `Check`. A part can hold two others, joined with an `Operation`, so a rule has one selector and one evaluator.
 - A context holds only general data: a place context has its folders, its types and its unplaced types. An evaluator reads what it needs, for example `Denies` reads the uses of the type.
+- A group has one place context for its own folder, and one for each folder in it. `Required`, `One`, `AtMostOne` and `Optional` count the folders of the group. Umpire asks all other traits for each context, so an `Exclusive` finding shows the folder with the problem.
 - `Rules/` never references `Placements/` or `Relations/`. `Relations/` can reference `Placements/`.
+
+## Concepts and real types
+
+`For`, `Denies`, `Has`, `Except` and the chains accept a concept or a real type. `Under`, `InOther`, `Add` and `placement.For` accept only a concept.
+
+| Written type | It selects |
+|---|---|
+| A concept | The types in its folder |
+| A concept with `IConceptResolver` | The types in its parent place for which `Resolve` is true. They keep their place, so a type can be in two concepts |
+| A real type, for example `IRequest` | The type, and each type that derives from it or implements it |
+
+- `Denies` and `Uses` also find the types of a package, for example `Denies<PipelineBuilder>()`. A finding calls them `Package` types.
+- Umpire compares real types by full name. It ignores the type arguments of a generic type.
+- `Resolve` gets a Roslyn symbol. `type.Is<IRequest>()` compares it with a real type.
+- `Denies<Slice>().Except<PublicMessage>()` permits a part of the target. `And` after `Except` adds an exception.
+
+## Contents of a place
+
+- `placement.For<Feature>().Has<Installer>(AtMostOne)` counts the types directly in each folder of the place. With no trait, `Has` is `Required`.
+- If a place has a `Has` rule, all other types directly in its folder are unplaced types. `Has<Installer>(Optional)` permits a type and does not count it.
+
+## Rules of another package
+
+An architecture package can write its own traits and evaluators:
+
+1. Derive a record from `Evaluator<TypeContext>` or `Evaluator<PlaceContext>`. Give it a code that is not a `UMP` code.
+2. To search the full app, read `ConceptMap` of the type context: `Types`, `Of` and `Source`.
+3. Write a step as an extension method of `TypeSubject` or `PlaceSubject`. It calls `Then` with the evaluator.
+
+The test app `tests/fixtures/kinds` has an example: `AreHandledOnce`.
+
+## Generated types
+
+A generated type is in a place if its file names a source file with `#pragma checksum`, as the code of a `.razor` file does. The type has the place of that file, and its findings show that file.
 
 ## Chains
 
-`And`, `Or` and `Nor` repeat the last step with another concept, and join the answers. `Chain` and `LogicChain` in `Rules/` have the only code for them, so a new selector or evaluator needs none.
+`And`, `Or` and `Nor` repeat the last step with another concept, and join the answers. `Chain` in `Rules/` has the three steps, and `RulePart` joins the parts. A new selector or evaluator needs no code for them.
 
 | Step | Answer of a selector | Answer of an evaluator |
 |---|---|---|
@@ -90,7 +126,8 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 - `For<Job>().Or<Report>()` selects the types of the two concepts. `For<Job>().And<Report>()` selects only a type that is in both.
 - `Denies<Model>().And<Store>()` denies the two. `Denies<Model>().Or<Store>()` finds only a type that uses the two.
 - `InOther` and `Under` after an evaluator apply to each concept of the evaluator.
-- A placement has only `And`, which adds the next place.
+- After `Are`, the chain repeats `Are` with another trait. If no side of `Are(Record).Or(Sealed)` is met, it gives one finding for each side. `Are(Record | Sealed)` gives one finding for the two.
+- `And` of a placement only adds the next place. `Has` has all three steps.
 
 ## Generated code
 
@@ -98,7 +135,7 @@ The generator reads each public selector, evaluator and trait of the library:
 
 | New class | Generated code |
 |---|---|
-| A selector or an evaluator for types | Its step, for example `UnderStep` |
+| A selector or an evaluator for types | Its step, for example `UnderStep`. The step of a class that derives directly from `Selector` accepts real types |
 | A trait | A member of `Architecture`, so an architecture writes only `Sealed` |
 
 ## Domain and infrastructure

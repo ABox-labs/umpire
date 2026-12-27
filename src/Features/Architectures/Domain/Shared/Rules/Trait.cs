@@ -1,26 +1,34 @@
 namespace ABox.Umpire.Architectures.Rules;
 
-public abstract record Trait<TContext> where TContext : IRuleContext
+public abstract record Trait<TContext>: RulePart<Trait<TContext>> where TContext : IRuleContext
 {
-    public static Trait<TContext> operator &(Trait<TContext> left, Trait<TContext> right) => new JoinedTrait<TContext>(Operation.And, left, right);
+    public static Trait<TContext> operator &(Trait<TContext> left, Trait<TContext> right) => left.Join(Operation.And, right);
 
-    public static Trait<TContext> operator |(Trait<TContext> left, Trait<TContext> right) => new JoinedTrait<TContext>(Operation.Or, left, right);
+    public static Trait<TContext> operator |(Trait<TContext> left, Trait<TContext> right) => left.Join(Operation.Or, right);
 
     public static Trait<TContext> operator !(Trait<TContext> trait) => new NotTrait<TContext>(trait);
 
-    public abstract bool Matches(TContext context);
-
-    public sealed override string ToString()
+    public bool Matches(TContext context)
     {
-        return Describe();
+        if(!IsJoined)
+        {
+            return Check(context);
+        }
+        return Operation.Holds(Parts(Operation).Select(trait => trait.Matches(context)));
     }
 
-    internal virtual string Describe()
+    internal bool Includes<TTrait>() where TTrait : Trait<TContext>
     {
-        return GetType().Name;
+        if(!IsJoined)
+        {
+            return Contains<TTrait>();
+        }
+        return Parts(Operation).Any(trait => trait.Includes<TTrait>());
     }
 
-    internal virtual bool Includes<TTrait>() where TTrait : Trait<TContext>
+    protected abstract bool Check(TContext context);
+
+    private protected virtual bool Contains<TTrait>() where TTrait : Trait<TContext>
     {
         return this is TTrait;
     }

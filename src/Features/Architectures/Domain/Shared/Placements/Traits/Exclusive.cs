@@ -4,7 +4,7 @@ namespace ABox.Umpire.Architectures.Placements.Traits;
 
 public sealed record Exclusive: Trait<PlaceContext>
 {
-    public override bool Matches(PlaceContext context)
+    protected override bool Check(PlaceContext context)
     {
         return context.UnplacedTypes.Count == 0;
     }

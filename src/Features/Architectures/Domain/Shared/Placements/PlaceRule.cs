@@ -4,16 +4,16 @@ namespace ABox.Umpire.Architectures.Placements;
 
 public sealed class PlaceRule: Rule<PlaceContext>
 {
-    private readonly Placement placement;
+    private readonly Func<PlaceContext, bool> covers;
 
-    internal PlaceRule(Placement placement, Evaluator<PlaceContext> evaluator)
+    internal PlaceRule(Func<PlaceContext, bool> covers, Evaluator<PlaceContext> evaluator)
     {
-        this.placement = placement;
+        this.covers = covers;
         Evaluator = evaluator;
     }
 
     private protected override bool Covers(PlaceContext context)
     {
-        return context.Placement == placement;
+        return covers(context);
     }
 }

@@ -27,6 +27,6 @@ internal sealed class SolutionReader
 
     private bool IsMissingAnalyzer(string argument)
     {
-        return argument.StartsWith(Analyzer, StringComparison.Ordinal) && !File.Exists(argument[Analyzer.Length..]);
+        return argument.StartsWith(Analyzer, StringComparison.Ordinal) && !File.Exists(argument[Analyzer.Length..].Trim('"'));
     }
 }

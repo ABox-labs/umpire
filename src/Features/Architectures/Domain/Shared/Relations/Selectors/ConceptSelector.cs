@@ -3,21 +3,21 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public abstract record ConceptSelector(Type Concept, IReadOnlyList<Trait<TypeContext>> Traits): Selector
+public abstract record ConceptSelector(Type Type, Trait<TypeContext>? Trait): Selector(Type, Trait)
 {
-    public override string Text => Traits.Count == 0 ? Phrase : $"{Phrase}({string.Join(", ", Traits)})";
+    protected abstract bool Matches(TypeContext type, IReadOnlyList<Place> places, TypeContext subject);
 
-    internal override IEnumerable<Trait<TypeContext>> AllTraits => Traits;
-
-    protected abstract string Phrase
+    private protected override bool Check(TypeContext type, IReadOnlyList<Place> places, TypeContext subject)
     {
-        get;
+        return Matches(type, places, subject) && (Trait is null || Trait.Matches(type));
     }
 
-    protected abstract bool Matches(IReadOnlyList<Place> places, TypeContext subject);
-
-    internal override bool Selects(TypeContext type, IReadOnlyList<Place> places, TypeContext subject)
+    private protected override string Describe()
     {
-        return Matches(places, subject) && Traits.All(trait => trait.Matches(type));
+        if(Trait is null)
+        {
+            return Phrase;
+        }
+        return Trait.IsJoined ? $"{Phrase}{Trait}" : $"{Phrase}({Trait})";
     }
 }

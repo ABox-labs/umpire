@@ -3,40 +3,47 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Steps;
 
-public sealed class TypeTarget: LogicChain<TypeTarget, TypeContext>
+public sealed class TypeTarget: Chain<TypeTarget, TypeContext>
 {
     private readonly TypeRule typeRule;
-    private readonly Selection subject;
-    private readonly Selection limits = new();
     private readonly Func<Relation, RelationEvaluator> create;
+    private Func<Evaluator<TypeContext>> evaluator;
+    private Selector? limit;
 
-    internal TypeTarget(TypeRule typeRule, Selection subject, Func<Relation, RelationEvaluator> create, Selector target)
+    internal TypeTarget(TypeRule typeRule, Func<Relation, RelationEvaluator> create, Selector target)
     {
         this.typeRule = typeRule;
-        this.subject = subject;
         this.create = create;
-        typeRule.Evaluator = Evaluator(target);
+        evaluator = () => Evaluator(target);
+        typeRule.Evaluator = evaluator();
     }
 
-    internal TypeTarget Limit(Func<Type, IReadOnlyList<Trait<TypeContext>>, Selector> create, Type concept, IReadOnlyList<Trait<TypeContext>> traits)
+    internal TypeTarget Limit(Selector selector)
     {
-        limits.Add(create, concept, traits);
-        return this;
+        limit = limit?.Limit(selector) ?? selector;
+        return Update();
     }
 
-    private protected override TypeTarget Repeat<TConcept>(Operation operation, Trait<TypeContext>[] traits)
+    private protected override TypeTarget Repeat<T>(Operation operation, Trait<TypeContext>? trait)
     {
-        if(limits.IsEmpty)
+        if(limit is not null)
         {
-            typeRule.Evaluator = typeRule.Evaluator!.Join(operation, Evaluator(new OfConcept(typeof(TConcept), traits)));
-            return this;
+            limit = limit.Repeat(operation, typeof(T), trait);
+            return Update();
         }
-        limits.Repeat(operation, typeof(TConcept), traits);
+        Func<Evaluator<TypeContext>> before = evaluator;
+        evaluator = () => before().Join(operation, Evaluator(new OfConcept(typeof(T), trait)));
+        return Update();
+    }
+
+    private TypeTarget Update()
+    {
+        typeRule.Evaluator = evaluator();
         return this;
     }
 
     private RelationEvaluator Evaluator(Selector target)
     {
-        return create(new Relation(subject, target, limits));
+        return create(new Relation(typeRule.Selector, target.Limit(limit)));
     }
 }

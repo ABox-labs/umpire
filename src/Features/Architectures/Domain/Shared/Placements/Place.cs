@@ -4,8 +4,6 @@ public sealed record Place(Placement Placement, string Address, Place? Parent)
 {
     public Type? Concept => Placement.Concept?.GetType();
 
-    public string ConceptName => Concept!.Name;
-
     public Place? Of(Type concept)
     {
         return Path().FirstOrDefault(place => place.Concept == concept);

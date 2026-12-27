@@ -13,28 +13,28 @@ public sealed record Denies(Relation Relation): RelationEvaluator(Relation)
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    public override IEnumerable<Diagnostic> Findings(TypeContext context)
+    protected override IEnumerable<Diagnostic> Check(TypeContext context)
     {
         return Denied(context).OnePerLine().Select(Finding);
     }
 
-    internal override bool Permits(TypeUse typeUse)
+    internal override bool Permits(TypeRelation typeRelation)
     {
         return false;
     }
 
-    internal override bool IsMet(TypeContext context)
+    private protected override bool Meets(TypeContext context)
     {
         return !Denied(context).Any();
     }
 
-    private IEnumerable<TypeUse> Denied(TypeContext context)
+    private IEnumerable<TypeRelation> Denied(TypeContext context)
     {
-        return new TypeUses(context).Read().Where(typeUse => Relation.Covers(typeUse.Subject, typeUse.Used));
+        return new TypeRelations(context).Read().Where(typeRelation => Relation.Covers(typeRelation.Subject, typeRelation.Used));
     }
 
-    private Diagnostic Finding(TypeUse typeUse)
+    private Diagnostic Finding(TypeRelation typeRelation)
     {
-        return Diagnostic.Create(diagnosticDescriptor, typeUse.Location, typeUse.Subject.ConceptName, typeUse.Subject.Name, typeUse.Used.ConceptName, typeUse.Used.Name, Relation.Subject.Text, Relation.TargetText);
+        return Diagnostic.Create(diagnosticDescriptor, typeRelation.Location, typeRelation.Subject.ConceptName, typeRelation.Subject.Name, typeRelation.Used.ConceptName, typeRelation.Used.Name, Relation.Subject.Text, Relation.Target.Text);
     }
 }

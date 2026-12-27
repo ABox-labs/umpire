@@ -5,29 +5,30 @@ namespace ABox.Umpire.Architectures.Relations;
 
 public sealed record Relation
 {
-    private readonly Selector target;
-    private readonly Selection limits;
-
-    internal Relation(Selection subject, Selector target, Selection limits)
+    internal Relation(Selector subject, Selector target)
     {
         Subject = subject;
-        this.target = target;
-        this.limits = limits;
+        Target = target;
     }
 
-    internal Selection Subject
+    internal Selector Subject
     {
         get;
     }
 
-    internal string TargetText => limits.IsEmpty ? target.Text : $"{target.Text} {limits.Text}";
+    internal Selector Target
+    {
+        get;
+    }
 
-    internal IEnumerable<Trait<TypeContext>> AllTraits => Subject.AllTraits.Concat(target.AllTraits).Concat(limits.AllTraits);
+    internal IEnumerable<Trait<TypeContext>> Traits()
+    {
+        return Subject.Traits().Concat(Target.Traits());
+    }
 
     internal bool Covers(TypeContext subject, TypeContext used)
     {
-        return Subject.Selects(subject, subject.Place.Path().ToArray(), subject)
-            && target.Selects(used, [used.Place], subject)
-            && limits.Selects(used, [used.Place], subject);
+        return Target.Selects(used, [used.Place], subject)
+            && Subject.Selects(subject, subject.Place.Path().ToArray(), subject);
     }
 }

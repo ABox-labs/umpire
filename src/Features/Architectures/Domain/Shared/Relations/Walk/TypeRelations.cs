@@ -1,20 +1,19 @@
 using System.Runtime.CompilerServices;
-using ABox.Umpire.Architectures.Placements;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace ABox.Umpire.Architectures.Relations.Walk;
 
-internal sealed class TypeUses(TypeContext subject)
+internal sealed class TypeRelations(TypeContext subject)
 {
-    private static readonly ConditionalWeakTable<TypeContext, IReadOnlyList<TypeUse>> walked = new();
+    private static readonly ConditionalWeakTable<TypeContext, IReadOnlyList<TypeRelation>> walked = new();
 
-    public IReadOnlyList<TypeUse> Read()
+    public IReadOnlyList<TypeRelation> Read()
     {
         return walked.GetValue(subject, _ => subject.NamedTypeSymbol.DeclaringSyntaxReferences.SelectMany(Walk).ToArray());
     }
 
-    private IEnumerable<TypeUse> Walk(SyntaxReference syntaxReference)
+    private IEnumerable<TypeRelation> Walk(SyntaxReference syntaxReference)
     {
         SemanticModel semanticModel = subject.Compilation.GetSemanticModel(syntaxReference.SyntaxTree);
         Signatures signatures = new(semanticModel);
@@ -22,7 +21,7 @@ internal sealed class TypeUses(TypeContext subject)
         {
             foreach(TypeContext used in Types(semanticModel, expressionSyntax).SelectMany(NamedTypes).Select(Used).OfType<TypeContext>())
             {
-                yield return new TypeUse(subject, used, expressionSyntax.GetLocation(), signatures.IsExposed(expressionSyntax), signatures.IsInherited(expressionSyntax));
+                yield return new TypeRelation(subject, used, expressionSyntax.GetLocation().InSourceFile(), signatures.IsExposed(expressionSyntax), signatures.IsInherited(expressionSyntax));
             }
         }
     }
@@ -30,7 +29,7 @@ internal sealed class TypeUses(TypeContext subject)
     private TypeContext? Used(INamedTypeSymbol namedTypeSymbol)
     {
         INamedTypeSymbol source = subject.ConceptMap.Source(namedTypeSymbol.OriginalDefinition);
-        return subject.ConceptMap.Of(source) is Place place && !IsInside(source, subject.NamedTypeSymbol) ? new TypeContext(source, place, subject.ConceptMap) : null;
+        return IsInside(source, subject.NamedTypeSymbol) ? null : new TypeContext(source, subject.ConceptMap.Of(source) ?? subject.ConceptMap.Root, subject.ConceptMap);
     }
 
     private IEnumerable<ITypeSymbol?> Types(SemanticModel semanticModel, ExpressionSyntax expressionSyntax)

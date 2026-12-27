@@ -21,6 +21,9 @@ public sealed class ChainsArchitecture: Architecture
     protected override void DefineRules(RuleBook ruleBook)
     {
         ruleBook.For<Job>().Or<Report>().Are(Record | Sealed);
+        ruleBook.For<View>().Are(Record).Or(Sealed);
+        ruleBook.For<Report>().Are((Record | Sealed) & !Abstract);
+        ruleBook.For<Store>().Are(Record | (Sealed & Abstract));
         ruleBook.For<Job>().Denies<Model>().And<Store>(Abstract);
         ruleBook.For<Report>().Denies<Model>().Or<Store>();
         ruleBook.For<View>(Sealed).Uses<Model>().Nor<Store>();
