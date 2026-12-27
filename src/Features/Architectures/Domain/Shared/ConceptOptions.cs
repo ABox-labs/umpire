@@ -8,4 +8,19 @@ public sealed class ConceptOptions(string folder)
     {
         get; set;
     }
+
+    public Propagation ParentRules
+    {
+        get; set;
+    }
+
+    public Propagation OuterRules
+    {
+        get; set;
+    }
+
+    public bool ApplyRulesToNested
+    {
+        get; set;
+    }
 }

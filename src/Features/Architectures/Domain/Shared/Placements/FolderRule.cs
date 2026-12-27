@@ -13,7 +13,7 @@ public sealed class FolderRule: Rule<PlaceContext>
 
     internal bool Selects(Placement placement)
     {
-        return placement.Concept?.GetType() == concept;
+        return placement.Reach.ContainsOwn(concept);
     }
 
     private protected override bool Covers(PlaceContext context)

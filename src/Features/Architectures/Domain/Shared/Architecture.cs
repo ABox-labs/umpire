@@ -14,9 +14,9 @@ public abstract partial class Architecture
         return architectureOptions;
     }
 
-    public Placement Placement(RuleBook ruleBook)
+    public Placement Placement(RuleBook ruleBook, ArchitectureOptions architectureOptions)
     {
-        Placement placement = new(ruleBook);
+        Placement placement = new(ruleBook, architectureOptions);
         DefinePlacement(placement);
         return placement;
     }

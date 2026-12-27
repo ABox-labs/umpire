@@ -3,7 +3,7 @@ namespace ABox.Umpire.Generators.Statements;
 internal sealed class StepWriter
 {
     private const string Trait = "Trait<TypeContext>? trait = null";
-    private const string OnlyConcept = " where T : Concept, new()";
+    private const string OnlyConcept = " where T : Concept";
 
     public string Write(Word word)
     {

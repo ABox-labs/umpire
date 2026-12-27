@@ -11,18 +11,24 @@ public sealed class Placement
     private readonly List<Placement> children = new();
     private readonly Placement? parent;
     private readonly RuleBook ruleBook;
+    private readonly ArchitectureOptions architectureOptions;
 
-    internal Placement(RuleBook ruleBook)
+    internal Placement(RuleBook ruleBook, ArchitectureOptions architectureOptions)
     {
         this.ruleBook = ruleBook;
+        this.architectureOptions = architectureOptions;
+        Reach = new Reach(this, null);
     }
 
-    private Placement(Placement parent, Concept concept, bool group, Trait<PlaceContext>? trait) : this(parent.ruleBook)
+    private Placement(Placement parent, Concept concept, bool group, Trait<PlaceContext>? trait) : this(parent.ruleBook, parent.architectureOptions)
     {
         this.parent = parent;
         Concept = concept;
         Group = group;
         Trait = trait;
+        Options = concept.Options(architectureOptions);
+        Concepts = Bases(concept.GetType()).ToArray();
+        Reach = new Reach(this, parent);
     }
 
     public Concept? Concept
@@ -41,6 +47,21 @@ public sealed class Placement
     }
 
     public IReadOnlyList<Placement> Children => children;
+
+    internal ConceptOptions? Options
+    {
+        get;
+    }
+
+    internal IReadOnlyList<Type> Concepts
+    {
+        get;
+    } = [];
+
+    internal Reach Reach
+    {
+        get;
+    }
 
     public Placement Add<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
     {
@@ -77,6 +98,14 @@ public sealed class Placement
         return contents.Length == 0 || contents.Any(has => has.Selects(this, namedTypeSymbol));
     }
 
+    private static IEnumerable<Type> Bases(Type concept)
+    {
+        for(Type type = concept; type != typeof(Concept); type = type.BaseType!)
+        {
+            yield return type;
+        }
+    }
+
     private Placement Child(Concept concept, bool group, Trait<PlaceContext>? trait)
     {
         Placement child = new(this, concept, group, trait);
@@ -92,7 +121,7 @@ public sealed class Placement
             bool counts = trait.Includes<CountTrait>();
             ruleBook.Add(new PlaceRule(context => context.Placement == this && (!counts || context.IsFolder != Group), new Are<PlaceContext>(trait)));
         }
-        if(Concept!.Options().NameEndsWith is string suffix)
+        if(Options!.NameEndsWith is string suffix)
         {
             ruleBook.Add(new PlaceRule(context => context.Placement == this, new NameEndsWith(suffix)));
         }

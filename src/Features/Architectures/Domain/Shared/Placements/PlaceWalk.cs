@@ -55,7 +55,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
     private void Walk(Place parent, INamedTypeSymbol[] namedTypeSymbols)
     {
         ILookup<bool, Placement> children = parent.Placement.Children.ToLookup(child => child.Concept is IConceptResolver);
-        Place[] siblings = children[false].Select(child => new Place(child, Combine(parent.Address, placementStrategy.Segment(child.Concept!.Options())), parent)).ToArray();
+        Place[] siblings = children[false].Select(child => new Place(child, Combine(parent.Address, placementStrategy.Segment(child.Options!)), parent)).ToArray();
         foreach(Place place in siblings)
         {
             Visit(place, Own(place, siblings, namedTypeSymbols));

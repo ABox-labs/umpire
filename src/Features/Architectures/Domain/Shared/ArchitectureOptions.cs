@@ -19,4 +19,10 @@ public sealed class ArchitectureOptions: UmpireOptions
     public Verdict DefaultPassedOnUse { get; set; } = Verdict.Allowed;
 
     public Verdict DefaultUnplacedType { get; set; } = Verdict.Allowed;
+
+    public Propagation DefaultParentRules { get; set; } = Propagation.Apply;
+
+    public Propagation DefaultOuterRules { get; set; } = Propagation.Apply;
+
+    public bool DefaultApplyRulesToNested { get; set; } = true;
 }
