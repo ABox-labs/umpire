@@ -1,0 +1,11 @@
+Domain/Closed/Gate.cs(3,14): UMP010 Closed type 'Gate' must be Sealed, and Domain requires Sealed. Fix: change 'Gate' to make it Sealed.
+Domain/Closed/Gate.cs(3,14): UMP010 Closed type 'Gate' must be Record, and Domain requires Record. Fix: change 'Gate' to make it Record.
+Domain/Legacy/OldOrder.cs(5,14): UMP010 Legacy type 'OldOrder' must be Record, and Domain requires Record. Fix: change 'OldOrder' to make it Record.
+Domain/Order.cs(5,14): UMP010 Domain type 'Order' must be Sealed, and Domain requires Sealed. Fix: change 'Order' to make it Sealed.
+Domain/Order.cs(5,14): UMP010 Domain type 'Order' must be Record, and Domain requires Record. Fix: change 'Order' to make it Record.
+Domain/Order.cs(7,12): UMP001 Domain type 'Order' uses Storage type 'Table', and Domain denies Storage. Fix: remove the use of 'Table' from 'Order'.
+Domain/Plugin/Tool.cs(12,12): UMP001 Plugin type 'Tool' uses Domain type 'Order', and (Shared or Plugin) denies Domain. Fix: remove the use of 'Order' from 'Tool'.
+Domain/Shared/Price.cs(3,22): UMP010 Shared type 'Price' must be not Sealed, and Shared requires not Sealed. Fix: change 'Price' to make it not Sealed.
+Domain/Shared/Rate.cs(3,15): UMP010 Shared type 'Rate' must be Sealed, and Domain requires Sealed. Fix: change 'Rate' to make it Sealed.
+Domain/Shared/Rate.cs(3,20): UMP001 Shared type 'Rate' uses Domain type 'Order', and (Shared or Plugin) denies Domain. Fix: remove the use of 'Order' from 'Rate'.
+Storage/OrderStore.cs(8,12): UMP001 Storage type 'OrderStore' uses Domain type 'Order', and Storage denies Domain(Own). Fix: remove the use of 'Order' from 'OrderStore'.

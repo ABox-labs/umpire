@@ -1,0 +1,31 @@
+using ABox.Umpire.Architectures;
+using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Relations.Steps;
+using ABox.Umpire.Architectures.Rules;
+
+namespace Nesting.Definition;
+
+public sealed class NestingArchitecture: Architecture
+{
+    protected override void DefinePlacement(Placement placement)
+    {
+        Placement domain = placement.Add<Domain>();
+        domain.Add<Shared>();
+        domain.Add<Legacy>();
+        domain.Add<Plugin>();
+        domain.Add<Closed>().Add<Inner>();
+        placement.Add<Storage>();
+    }
+
+    protected override void DefineRules(RuleBook ruleBook)
+    {
+        ruleBook.For<Domain>().Are(Sealed & Record);
+        ruleBook.For<Domain>().Denies<Storage>();
+        ruleBook.For<Shared>().Are(!Sealed);
+        ruleBook.For<Shared>().Or<Plugin>().Denies<Domain>();
+        ruleBook.For<Legacy>().Are(!Sealed);
+        ruleBook.For<Legacy>().Are(!Record | Abstract);
+        ruleBook.For<Legacy>().Exposes<Storage>();
+        ruleBook.For<Storage>().Denies<Domain>(Own);
+    }
+}

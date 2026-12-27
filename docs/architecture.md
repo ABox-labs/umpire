@@ -86,14 +86,50 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 
 | Written type | It selects |
 |---|---|
-| A concept | The types in its folder |
+| A concept | The types in its folder, and in the folders of its child concepts |
 | A concept with `IConceptResolver` | The types in its parent place for which `Resolve` is true. They keep their place, so a type can be in two concepts |
 | A real type, for example `IRequest` | The type, and each type that derives from it or implements it |
 
 - `Denies` and `Uses` also find the types of a package, for example `Denies<PipelineBuilder>()`. A finding calls them `Package` types.
 - Umpire compares real types by full name. It ignores the type arguments of a generic type.
 - `Resolve` gets a Roslyn symbol. `type.Is<IRequest>()` compares it with a real type.
-- `Denies<Slice>().Except<PublicMessage>()` permits a part of the target. `And` after `Except` adds an exception.
+- `Denies<Slice>().Except<PublicMessage>()` permits a part of the target. `For<Layer>().Except<Infra>()` keeps a part of the subject out of the rule. `And` after `Except` adds an exception.
+- The trait `Own` selects only the written concept or type: `For<Domain>(Own)`, `Denies<Domain>(Own)`, `Except<IRequest>(Own)`. It has no use in `Are`.
+
+## Inheritance and nesting
+
+A rule also applies to concepts below its concept, in two ways:
+
+| Way | Code | Names |
+|---|---|---|
+| Inheritance | `class Domain: Layer` | `Layer` is the parent, `Domain` is the child |
+| Nesting | `Add<Domain>().Add<Shared>()` | `Domain` is the outer concept, `Shared` is the nested concept |
+
+By default all rules apply, and a type must meet each of them. If two rules contradict each other, each type has a finding. The options of a concept change this:
+
+```csharp
+conceptOptions.ParentRules = Propagation.Override;
+conceptOptions.OuterRules = Propagation.Ignore;
+conceptOptions.ApplyRulesToNested = false;
+```
+
+| `Propagation` | The rules that arrive |
+|---|---|
+| `Apply` | All apply |
+| `Override` | A rule of this concept replaces the one with the same topic. The others apply |
+| `Ignore` | None applies |
+
+- `ApplyRulesToNested = false` is a stopping point: no rule of this concept, or from above it, goes to its nested concepts.
+- `ArchitectureOptions` has the defaults: `DefaultParentRules`, `DefaultOuterRules` and `DefaultApplyRulesToNested`. A child concept inherits `Configure` of its parent, as in C#.
+- Two rules have the same topic if they have the same trait (`Sealed` and `!Sealed`), the same target (`Denies<Storage>` and `Uses<Storage>`), or the same other evaluator. `Override` can replace one part of `Are(Sealed & Record)`. It never replaces a rule with `Or` or `Nor`.
+- A type has the rules of its parent concept on two ways if its outer concept has the same parent. To refuse them, set the two options.
+- The options change only the subject of a rule. A target always includes the child and nested concepts.
+- `For<Shared>().Denies<Domain>()` permits the uses between the types of `Shared`.
+- `Under` and `InOther` use the nearest place of the concept. `InOther<Layer>()` accepts a parent concept.
+- `placement.For<Layer>()` reaches the child concepts, and `ParentRules` can refuse it with `Ignore`. A rule for a place does not go to nested concepts, because it counts the types of one folder.
+- The options have no effect on real types and on a concept with `IConceptResolver`.
+
+`Reach` in `Placements/` gives the concepts whose rules reach a place, the nearest first. An evaluator has no logic for this.
 
 ## Contents of a place
 
