@@ -13,7 +13,11 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
 
     internal IEnumerable<Diagnostic> Check(IEnumerable<TContext> contexts)
     {
-        return Evaluator is null ? [] : contexts.Where(Covers).SelectMany(Evaluator.Findings);
+        if(Evaluator is null)
+        {
+            return [];
+        }
+        return contexts.Where(Covers).SelectMany(Evaluator.Findings);
     }
 
     private protected abstract bool Covers(TContext context);

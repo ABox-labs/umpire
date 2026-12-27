@@ -15,7 +15,11 @@ internal sealed record Placed(): Evaluator<PlaceContext>
 
     public override IEnumerable<Diagnostic> Findings(PlaceContext context)
     {
-        return HasRule(context.Placement) ? [] : context.Strangers.Select(namedTypeSymbol => Diagnostic.Create(diagnosticDescriptor, namedTypeSymbol.Locations[0], namedTypeSymbol.Name));
+        if(HasRule(context.Placement))
+        {
+            return [];
+        }
+        return context.Strangers.Select(namedTypeSymbol => Diagnostic.Create(diagnosticDescriptor, namedTypeSymbol.Locations[0], namedTypeSymbol.Name));
     }
 
     private bool HasRule(Placement placement)

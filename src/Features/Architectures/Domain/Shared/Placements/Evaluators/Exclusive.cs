@@ -15,6 +15,10 @@ public sealed record Exclusive(): Evaluator<PlaceContext>
 
     public override IEnumerable<Diagnostic> Findings(PlaceContext context)
     {
-        return context.Strangers.Count == 0 ? [] : [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, string.Join(", ", context.Strangers.Select(stranger => stranger.Name)))];
+        if(context.Strangers.Count == 0)
+        {
+            return [];
+        }
+        return [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, string.Join(", ", context.Strangers.Select(stranger => stranger.Name)))];
     }
 }

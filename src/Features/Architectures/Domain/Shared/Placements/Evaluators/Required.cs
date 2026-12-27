@@ -15,6 +15,10 @@ public sealed record Required(): Evaluator<PlaceContext>
 
     public override IEnumerable<Diagnostic> Findings(PlaceContext context)
     {
-        return context.Count > 0 ? [] : [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name)];
+        if(context.Count > 0)
+        {
+            return [];
+        }
+        return [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name)];
     }
 }

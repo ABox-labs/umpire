@@ -15,6 +15,10 @@ public sealed record AtMost(int Maximum): Evaluator<PlaceContext>
 
     public override IEnumerable<Diagnostic> Findings(PlaceContext context)
     {
-        return context.Count <= Maximum ? [] : [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, context.Count, Maximum)];
+        if(context.Count <= Maximum)
+        {
+            return [];
+        }
+        return [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, context.Count, Maximum)];
     }
 }
