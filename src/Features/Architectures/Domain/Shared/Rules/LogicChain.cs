@@ -1,14 +1,14 @@
 namespace ABox.Umpire.Architectures.Rules;
 
-public abstract class LogicChain<TChain, TContext>: Chain<TChain, TContext> where TContext : IRuleContext
+public abstract class LogicChain<TChain, TContext>: Chain<TChain, TContext, object> where TContext : IRuleContext
 {
-    public TChain Or<TConcept>(params Trait<TContext>[] traits) where TConcept : Concept, new()
+    public TChain Or<T>(params Trait<TContext>[] traits) where T : notnull
     {
-        return Repeat<TConcept>(Operation.Or, traits);
+        return Repeat<T>(Operation.Or, traits);
     }
 
-    public TChain Nor<TConcept>(params Trait<TContext>[] traits) where TConcept : Concept, new()
+    public TChain Nor<T>(params Trait<TContext>[] traits) where T : notnull
     {
-        return Repeat<TConcept>(Operation.Nor, traits);
+        return Repeat<T>(Operation.Nor, traits);
     }
 }

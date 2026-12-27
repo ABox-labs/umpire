@@ -7,9 +7,9 @@ public sealed class PathStrategy: IPlacementStrategy
 {
     public char Separator => '/';
 
-    public string Address(INamedTypeSymbol namedTypeSymbol, SyntaxTree syntaxTree, string folder)
+    public string Address(INamedTypeSymbol namedTypeSymbol, string file, string folder)
     {
-        string address = Path.GetRelativePath(folder, Path.GetDirectoryName(syntaxTree.FilePath)!);
+        string address = Path.GetRelativePath(folder, Path.GetDirectoryName(file)!);
         return address == "." ? string.Empty : Normalize(address);
     }
 

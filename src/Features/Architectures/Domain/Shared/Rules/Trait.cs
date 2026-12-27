@@ -20,6 +20,11 @@ public abstract record Trait<TContext> where TContext : IRuleContext
         return GetType().Name;
     }
 
+    internal virtual IEnumerable<Trait<TContext>> Parts()
+    {
+        return [this];
+    }
+
     internal virtual bool Includes<TTrait>() where TTrait : Trait<TContext>
     {
         return this is TTrait;

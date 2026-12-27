@@ -45,7 +45,7 @@ internal sealed record Covered(IReadOnlyList<RelationEvaluator> RelationEvaluato
 
     private bool IsLimited(TypeUse typeUse)
     {
-        return IsCovered(typeUse) || (DefaultUse == Verdict.Denied && typeUse.Used.Place.Concept != typeUse.Subject.Place.Concept);
+        return IsCovered(typeUse) || (DefaultUse == Verdict.Denied && typeUse.Used.Place.Concept is not null && typeUse.Used.Place.Concept != typeUse.Subject.Place.Concept);
     }
 
     private bool IsCovered(TypeUse typeUse)

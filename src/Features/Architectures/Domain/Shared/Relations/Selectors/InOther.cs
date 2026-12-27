@@ -7,7 +7,7 @@ public sealed record InOther(Type Concept, IReadOnlyList<Trait<TypeContext>> Tra
 {
     protected override string Phrase => $"in other {Concept.Name}";
 
-    protected override bool Matches(IReadOnlyList<Place> places, TypeContext subject)
+    protected override bool Matches(TypeContext type, IReadOnlyList<Place> places, TypeContext subject)
     {
         return places.Any(place => place.Of(Concept) is Place to && subject.Place.Of(Concept) is Place from && to.Address != from.Address);
     }

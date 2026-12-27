@@ -24,14 +24,14 @@ public sealed class TypeTarget: LogicChain<TypeTarget, TypeContext>
         return this;
     }
 
-    private protected override TypeTarget Repeat<TConcept>(Operation operation, Trait<TypeContext>[] traits)
+    private protected override TypeTarget Repeat<T>(Operation operation, Trait<TypeContext>[] traits)
     {
         if(limits.IsEmpty)
         {
-            typeRule.Evaluator = typeRule.Evaluator!.Join(operation, Evaluator(new OfConcept(typeof(TConcept), traits)));
+            typeRule.Evaluator = typeRule.Evaluator!.Join(operation, Evaluator(new OfConcept(typeof(T), traits)));
             return this;
         }
-        limits.Repeat(operation, typeof(TConcept), traits);
+        limits.Repeat(operation, typeof(T), traits);
         return this;
     }
 

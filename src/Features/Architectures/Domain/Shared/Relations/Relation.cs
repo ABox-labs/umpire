@@ -26,8 +26,8 @@ public sealed record Relation
 
     internal bool Covers(TypeContext subject, TypeContext used)
     {
-        return Subject.Selects(subject, subject.Place.Path().ToArray(), subject)
-            && target.Selects(used, [used.Place], subject)
-            && limits.Selects(used, [used.Place], subject);
+        return target.Selects(used, [used.Place], subject)
+            && limits.Selects(used, [used.Place], subject)
+            && Subject.Selects(subject, subject.Place.Path().ToArray(), subject);
     }
 }

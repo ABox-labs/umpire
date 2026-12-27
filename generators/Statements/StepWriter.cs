@@ -3,6 +3,7 @@ namespace ABox.Umpire.Generators.Statements;
 internal sealed class StepWriter
 {
     private const string Traits = "params IReadOnlyList<Trait<TypeContext>> traits";
+    private const string OnlyConcept = " where T : Concept, new()";
 
     public string Write(Word word)
     {
@@ -26,19 +27,20 @@ internal sealed class StepWriter
     {
         return word.BaseName switch
         {
-            "ConceptSelector" => Limit(word, "TypeSubject") + "\n\n" + Limit(word, "TypeTarget"),
-            "TargetSelector" => Limit(word, "TypeTarget"),
+            "ConceptSelector" => Limit(word, "TypeSubject", OnlyConcept) + "\n\n" + Limit(word, "TypeTarget", OnlyConcept),
+            "TargetSelector" => Limit(word, "TypeTarget", OnlyConcept),
+            "Selector" => Limit(word, "TypeTarget"),
             "RelationEvaluator" => Relation(word),
             _ => Evaluator(word)
         };
     }
 
-    private string Limit(Word word, string step)
+    private string Limit(Word word, string step, string constraint = "")
     {
         return $$"""
-                public static {{step}} {{word.Name}}<TConcept>(this {{step}} step, {{Traits}}) where TConcept : Concept, new()
+                public static {{step}} {{word.Name}}<T>(this {{step}} step, {{Traits}}){{constraint}}
                 {
-                    return step.Limit((concept, selectorTraits) => new {{word.TypeName}}(concept, selectorTraits), typeof(TConcept), traits);
+                    return step.Limit((type, selectorTraits) => new {{word.TypeName}}(type, selectorTraits), typeof(T), traits);
                 }
             """;
     }
@@ -46,9 +48,9 @@ internal sealed class StepWriter
     private string Relation(Word word)
     {
         return $$"""
-                public static TypeTarget {{word.Name}}<TConcept>(this TypeSubject step, {{Traits}}) where TConcept : Concept, new()
+                public static TypeTarget {{word.Name}}<T>(this TypeSubject step, {{Traits}})
                 {
-                    return step.Then(relation => new {{word.TypeName}}(relation), typeof(TConcept), traits);
+                    return step.Then(relation => new {{word.TypeName}}(relation), typeof(T), traits);
                 }
             """;
     }

@@ -25,15 +25,15 @@ public sealed record TypeContext: IRuleContext
 
     public Compilation Compilation => ConceptMap.Compilation(NamedTypeSymbol)!;
 
-    public Location Location => NamedTypeSymbol.Locations[0];
+    public Location Location => NamedTypeSymbol.SourceLocation();
 
-    public string ConceptName => Place.ConceptName;
+    public string ConceptName => Place.Concept?.Name ?? (ConceptMap.Compilation(NamedTypeSymbol) is null ? "Package" : "Unplaced");
 
     public string Name => NamedTypeSymbol.Name;
 
     public string Description => $"type '{Name}'";
 
-    internal ConceptMap ConceptMap
+    public ConceptMap ConceptMap
     {
         get;
     }

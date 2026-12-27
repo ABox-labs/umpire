@@ -1,9 +1,12 @@
 using ABox.Umpire.Architectures.Placements.Evaluators;
+using ABox.Umpire.Architectures.Placements.Steps;
+using ABox.Umpire.Architectures.Placements.Traits;
 using ABox.Umpire.Architectures.Rules;
+using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Placements;
 
-public sealed class Placement: Chain<Placement, PlaceContext>
+public sealed class Placement: Chain<Placement, PlaceContext, Concept>
 {
     private readonly List<Placement> children = new();
     private readonly Placement? parent;
@@ -19,7 +22,7 @@ public sealed class Placement: Chain<Placement, PlaceContext>
         this.parent = parent;
         Concept = concept;
         Group = group;
-        Traits = traits;
+        Traits = traits.SelectMany(trait => trait.Parts()).ToArray();
     }
 
     public Concept? Concept
@@ -46,9 +49,29 @@ public sealed class Placement: Chain<Placement, PlaceContext>
         return Child(new TConcept(), true, traits);
     }
 
-    private protected override Placement Repeat<TConcept>(Operation operation, Trait<PlaceContext>[] traits)
+    public PlaceSubject For<TConcept>() where TConcept : Concept
     {
-        return parent!.Add<TConcept>(traits);
+        return new PlaceSubject(ruleBook.Add(new FolderRule(typeof(TConcept))));
+    }
+
+    internal bool Resolves(Type concept, INamedTypeSymbol namedTypeSymbol)
+    {
+        return children.Any(child => child.Concept is IConceptResolver conceptResolver && conceptResolver.GetType() == concept && conceptResolver.Resolve(namedTypeSymbol));
+    }
+
+    internal bool Accepts(INamedTypeSymbol namedTypeSymbol)
+    {
+        Has[] contents = ruleBook.Of<FolderRule>()
+            .Where(folderRule => folderRule.Selects(this))
+            .SelectMany(folderRule => folderRule.Evaluator?.Parts() ?? [])
+            .OfType<Has>()
+            .ToArray();
+        return contents.Length == 0 || contents.Any(has => has.Selects(this, namedTypeSymbol));
+    }
+
+    private protected override Placement Repeat<T>(Operation operation, Trait<PlaceContext>[] traits)
+    {
+        return parent!.Child(Activator.CreateInstance<T>(), false, traits);
     }
 
     private Placement Child(Concept concept, bool group, Trait<PlaceContext>[] traits)
@@ -61,10 +84,12 @@ public sealed class Placement: Chain<Placement, PlaceContext>
 
     private void AddRules()
     {
-        ruleBook.Add(new PlaceRule(this, new Are<PlaceContext>(Traits)));
+        ILookup<bool, Trait<PlaceContext>> traits = Traits.ToLookup(trait => trait.Includes<CountTrait>());
+        ruleBook.Add(new PlaceRule(context => context.Placement == this && context.IsFolder != Group, new Are<PlaceContext>(traits[true].ToArray())));
+        ruleBook.Add(new PlaceRule(context => context.Placement == this, new Are<PlaceContext>(traits[false].ToArray())));
         if(Concept!.Options().NameEndsWith is string suffix)
         {
-            ruleBook.Add(new PlaceRule(this, new NameEndsWith(suffix)));
+            ruleBook.Add(new PlaceRule(context => context.Placement == this, new NameEndsWith(suffix)));
         }
     }
 }

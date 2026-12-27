@@ -5,7 +5,7 @@ internal static class TypeUseLines
     public static IEnumerable<TypeUse> OnePerLine(this IEnumerable<TypeUse> typeUses)
     {
         return typeUses
-            .GroupBy(typeUse => new { typeUse.Subject, typeUse.Used, typeUse.Location.SourceTree })
+            .GroupBy(typeUse => new { typeUse.Subject, typeUse.Used, typeUse.Location.GetLineSpan().Path })
             .SelectMany(group => Innermost(group).DistinctBy(typeUse => typeUse.Location.GetLineSpan().StartLinePosition.Line));
     }
 

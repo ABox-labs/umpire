@@ -7,7 +7,7 @@ public sealed record Under(Type Concept, IReadOnlyList<Trait<TypeContext>> Trait
 {
     protected override string Phrase => $"under {Concept.Name}";
 
-    protected override bool Matches(IReadOnlyList<Place> places, TypeContext subject)
+    protected override bool Matches(TypeContext type, IReadOnlyList<Place> places, TypeContext subject)
     {
         return places.Any(place => place.Of(Concept) is not null);
     }

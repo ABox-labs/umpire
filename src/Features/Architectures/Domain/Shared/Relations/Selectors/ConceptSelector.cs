@@ -14,10 +14,10 @@ public abstract record ConceptSelector(Type Concept, IReadOnlyList<Trait<TypeCon
         get;
     }
 
-    protected abstract bool Matches(IReadOnlyList<Place> places, TypeContext subject);
+    protected abstract bool Matches(TypeContext type, IReadOnlyList<Place> places, TypeContext subject);
 
     internal override bool Selects(TypeContext type, IReadOnlyList<Place> places, TypeContext subject)
     {
-        return Matches(places, subject) && Traits.All(trait => trait.Matches(type));
+        return Matches(type, places, subject) && Traits.All(trait => trait.Matches(type));
     }
 }

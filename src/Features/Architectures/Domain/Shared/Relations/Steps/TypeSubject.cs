@@ -20,7 +20,7 @@ public sealed class TypeSubject: LogicChain<TypeSubject, TypeContext>
         return this;
     }
 
-    internal void Then(Evaluator<TypeContext> evaluator)
+    public void Then(Evaluator<TypeContext> evaluator)
     {
         typeRule.Evaluator = evaluator;
     }
@@ -30,9 +30,9 @@ public sealed class TypeSubject: LogicChain<TypeSubject, TypeContext>
         return new TypeTarget(typeRule, subject, create, new OfConcept(concept, traits));
     }
 
-    private protected override TypeSubject Repeat<TConcept>(Operation operation, Trait<TypeContext>[] traits)
+    private protected override TypeSubject Repeat<T>(Operation operation, Trait<TypeContext>[] traits)
     {
-        subject.Repeat(operation, typeof(TConcept), traits);
+        subject.Repeat(operation, typeof(T), traits);
         return this;
     }
 }

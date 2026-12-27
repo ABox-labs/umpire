@@ -15,7 +15,7 @@ public sealed record NameEndsWith(string Suffix): Evaluator<PlaceContext>
 
     public override IEnumerable<Diagnostic> Findings(PlaceContext context)
     {
-        return Misnamed(context).Select(namedTypeSymbol => Diagnostic.Create(diagnosticDescriptor, namedTypeSymbol.Locations[0], context.ConceptName, namedTypeSymbol.Name, Suffix));
+        return Misnamed(context).Select(namedTypeSymbol => Diagnostic.Create(diagnosticDescriptor, namedTypeSymbol.SourceLocation(), context.ConceptName, namedTypeSymbol.Name, Suffix));
     }
 
     private IEnumerable<INamedTypeSymbol> Misnamed(PlaceContext context)

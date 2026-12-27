@@ -18,7 +18,9 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Pack | The projects of one architecture implementation, for example VSA, in its own repository |
 | Rule book | The list of rules of one architecture |
 | Rule | A subject and an evaluator. A place rule has one place as its subject, a type rule has a selector |
-| Selector | It selects the subject or the target of a rule, by place |
+| Selector | It selects the subject or the target of a rule, by concept or real type |
+| Concept | A name for the types of one folder, or for the types that its `IConceptResolver` selects |
+| Real type | A type of the app or of a package, used in a rule in place of a concept |
 | Evaluator | The logic of a rule, with its finding code and message, for example `Are` or `Denies` |
 | Trait | A yes or no question about one place or one type, for example `Required` or `Sealed`. `&`, `\|` and `!` combine traits |
 | Chain | The steps `And`, `Or` and `Nor`, which repeat the last step with another concept |
@@ -31,7 +33,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Exposed use | A use in a signature that code outside the assembly can see: a base type, an interface, a constraint, or the type of a member or parameter. `Exposes` allows it, `Uses` does not |
 | Inherited use | A use in the base list, or in the signature of a member that a base type or an interface requires. `Inherits` allows only this use |
 | Pass on | If X can use Y, and Y exposes Z, X can use Z. `umpire.architecture.default_passed_on_use` is the default for this use |
-| Unplaced type | A type in the root that is outside all places, or in a subfolder of a place that is not a place. `umpire.architecture.default_unplaced_type` is the default for it |
+| Unplaced type | A type in the root that is outside all places, in a subfolder of a place that is not a place, or directly in a place that has other contents (`Has`). `umpire.architecture.default_unplaced_type` is the default for it |
 | Open | A trait of a place that accepts unplaced types. An `Exclusive` place denies them |
 | Finding | One broken rule: the rule, the type, the file and the line |
 | Validation | One run of all rules of an architecture on an app |

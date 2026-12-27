@@ -12,6 +12,11 @@ internal sealed record JoinedTrait<TContext>(Operation Operation, Trait<TContext
         return Left.Includes<TTrait>() || Right.Includes<TTrait>();
     }
 
+    internal override IEnumerable<Trait<TContext>> Parts()
+    {
+        return Operation == Operation.And ? Left.Parts().Concat(Right.Parts()) : base.Parts();
+    }
+
     internal override string Describe()
     {
         return $"({Left} {Operation.Name} {Right})";
