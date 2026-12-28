@@ -1,24 +1,33 @@
 using System.Text.Json.Serialization;
-using ABox.Messages.Messages;
+using ABox.Umpire.Plugins.Settings;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Validation;
 
-public sealed class Report(ValidationResult validationResult, ReportOptions reportOptions): IExitCode
+public sealed class Report
 {
+    public Report(ValidationResult validationResult, ReportOptions reportOptions)
+    {
+        Diagnostics = validationResult.Diagnostics.Select(diagnostic => reportOptions.WarningsAsErrors && diagnostic.Severity == DiagnosticSeverity.Warning ? Error(diagnostic) : diagnostic).ToArray();
+        ExitCode = Diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error) ? 1 : 0;
+        Summary = $"Types checked: {validationResult.TypesChecked}. Types with no concept: {validationResult.TypesWithNoConcept}. Findings: {validationResult.Diagnostics.Count}.";
+    }
+
+    public Report(SettingsException settingsException)
+    {
+        Diagnostics = [];
+        ExitCode = 2;
+        Summary = settingsException.Message;
+    }
+
     [JsonIgnore]
-    public IReadOnlyList<Diagnostic> Diagnostics => validationResult.Diagnostics.Select(diagnostic => IsWarningAsError(diagnostic) ? Error(diagnostic) : diagnostic).ToArray();
+    public IReadOnlyList<Diagnostic> Diagnostics { get; }
 
     public IReadOnlyList<string> Findings => Diagnostics.Select(diagnostic => diagnostic.ToString()).ToArray();
 
-    public int ExitCode => Diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error) ? 1 : 0;
+    public int ExitCode { get; }
 
-    public string Summary => $"Types checked: {validationResult.TypesChecked}. Types with no concept: {validationResult.TypesWithNoConcept}. Findings: {validationResult.Diagnostics.Count}.";
-
-    private bool IsWarningAsError(Diagnostic diagnostic)
-    {
-        return reportOptions.WarningsAsErrors && diagnostic.Severity == DiagnosticSeverity.Warning;
-    }
+    public string Summary { get; }
 
     private Diagnostic Error(Diagnostic diagnostic)
     {
