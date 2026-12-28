@@ -40,8 +40,10 @@ public sealed record TypeContext: IRuleContext
         get;
     }
 
+    internal TypeReach Reach => ConceptMap.Reach(NamedTypeSymbol, Place);
+
     bool IRuleContext.Replaces(Type near, Type far)
     {
-        return Place.Placement.Reach.Replaces(near, far);
+        return Reach.Replaces(near, far);
     }
 }

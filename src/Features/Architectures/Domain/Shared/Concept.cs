@@ -1,3 +1,5 @@
+using Microsoft.CodeAnalysis;
+
 namespace ABox.Umpire.Architectures;
 
 public abstract class Concept
@@ -16,5 +18,13 @@ public abstract class Concept
 
     protected virtual void Configure(ConceptOptions conceptOptions)
     {
+    }
+}
+
+public abstract class Concept<T>: Concept, IConceptResolver
+{
+    public bool Resolve(INamedTypeSymbol type)
+    {
+        return type.Is<T>();
     }
 }

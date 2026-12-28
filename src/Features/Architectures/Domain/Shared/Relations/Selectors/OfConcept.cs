@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Traits;
 using ABox.Umpire.Architectures.Rules;
 
@@ -14,12 +13,12 @@ internal record OfConcept(Type Type, Trait<TypeContext>? Trait): ConceptSelector
 
     protected override bool Matches(TypeContext type, TypeContext subject)
     {
-        return (IsOwn ? type.Place.Concept == Type : Contains(type.Place)) || Member.Matches(type);
+        return IsOwn ? type.Place.Concept == Type || Member.Matches(type) : Contains(type);
     }
 
-    private protected virtual bool Contains(Place place)
+    private protected virtual bool Contains(TypeContext type)
     {
-        return place.Of(Type) is not null;
+        return type.Place.Of(Type) is not null || Member.Matches(type);
     }
 
     private protected override IEnumerable<Trait<TypeContext>> OwnTraits()

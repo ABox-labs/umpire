@@ -83,6 +83,15 @@ public sealed class Placement
         return new PlaceSubject(ruleBook.Add(new FolderRule(typeof(TConcept), own)));
     }
 
+    internal void AddMissing(IEnumerable<Concept> concepts)
+    {
+        Type[] placed = Descendants().Select(placement => placement.Concept!.GetType()).ToArray();
+        foreach(Concept concept in concepts.Where(concept => !placed.Contains(concept.GetType())))
+        {
+            Child(concept, false, null);
+        }
+    }
+
     internal bool Resolves(Type concept, INamedTypeSymbol namedTypeSymbol)
     {
         return Resolving(namedTypeSymbol).Any(child => child.Concept!.GetType() == concept);
@@ -95,9 +104,14 @@ public sealed class Placement
             || Contents().Any(has => has.Selects(this, namedTypeSymbol));
     }
 
-    private IEnumerable<Placement> Resolving(INamedTypeSymbol namedTypeSymbol)
+    internal IEnumerable<Placement> Resolving(INamedTypeSymbol namedTypeSymbol)
     {
         return children.Where(child => child.Concept is IConceptResolver conceptResolver && conceptResolver.Resolve(namedTypeSymbol));
+    }
+
+    private IEnumerable<Placement> Descendants()
+    {
+        return children.SelectMany(child => child.Descendants().Prepend(child));
     }
 
     private IEnumerable<Has> Contents()

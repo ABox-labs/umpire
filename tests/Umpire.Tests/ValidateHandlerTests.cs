@@ -39,6 +39,7 @@ public sealed class ValidateHandlerTests
     [TestCase("roots/Setting")]
     [TestCase("nesting")]
     [TestCase("inheritance")]
+    [TestCase("messages")]
     [TestCase("defaults")]
     [TestCase("counts")]
     [TestCase("exact")]
