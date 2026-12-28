@@ -92,6 +92,7 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 | A real type, for example `IRequest` | The type, and each type that derives from it or implements it |
 
 - `Denies` and `Uses` also find the types of a package, for example `Denies<PipelineBuilder>()`. A finding calls them `Package` types.
+- A real type can come from a shared framework, for example `Has<ComponentBase>()` of ASP.NET Core. Umpire loads it from the installed runtime, which must have the same .NET version as the runtime of the tool.
 - Umpire compares real types by full name. It ignores the type arguments of a generic type.
 - `Resolve` gets a Roslyn symbol. `type.Is<IRequest>()` compares it with a real type.
 - `Denies<Slice>().Except<PublicMessage>()` permits a part of the target. `For<Layer>().Except<Infra>()` keeps a part of the subject out of the rule. `And` after `Except` adds an exception.

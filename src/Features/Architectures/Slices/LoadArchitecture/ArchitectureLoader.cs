@@ -30,11 +30,7 @@ internal sealed class ArchitectureLoader(IReadOnlyList<Compilation> compilations
 
     private Assembly? LoadPackage(AssemblyLoadContext assemblyLoadContext, AssemblyName assemblyName)
     {
-        string? path = compilations
-            .SelectMany(compilation => compilation.References)
-            .OfType<PortableExecutableReference>()
-            .Select(portableExecutableReference => portableExecutableReference.FilePath)
-            .FirstOrDefault(filePath => Path.GetFileNameWithoutExtension(filePath) == assemblyName.Name);
+        string? path = new PackageAssemblyFinder(compilations).Find(assemblyName.Name!);
         return path is null ? null : assemblyLoadContext.LoadFromAssemblyPath(path);
     }
 
