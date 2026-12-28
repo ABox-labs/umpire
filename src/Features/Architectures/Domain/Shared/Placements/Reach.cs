@@ -16,11 +16,6 @@ internal sealed class Reach
         return Position(concept) >= 0;
     }
 
-    public bool ContainsOwn(Type concept)
-    {
-        return origins.Contains(new Origin(concept, placement));
-    }
-
     public bool Replaces(Type near, Type far)
     {
         int position = Position(near);

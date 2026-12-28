@@ -25,6 +25,6 @@ internal sealed record Placed(): Evaluator<PlaceContext>
 
     private bool HasRule(Placement placement)
     {
-        return placement.Trait is Trait<PlaceContext> trait && (trait.Includes<Exclusive>() || trait.Includes<Open>());
+        return placement.Trait is Trait<PlaceContext> trait && (trait.Includes<Closed>() || trait.Includes<Open>());
     }
 }

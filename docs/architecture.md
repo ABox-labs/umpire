@@ -77,7 +77,7 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 - A selector, an evaluator and a trait are each a `RulePart`. Its own logic is in `Check`. A part can hold two others, joined with an `Operation`, so a rule has one selector and one evaluator.
 - A context holds only general data: a place context has its folders, its types and its unplaced types. An evaluator reads what it needs, for example `Denies` reads the uses of the type.
 - If the folder of a place is inside the folder of a sibling place, only the inner place has its types. For example, `Add<SharedSlice>()` with the folder `Slices/Shared` is not a slice of `AddGroup<Slice>()`. The order of the statements has no effect.
-- A group has one place context for its own folder, and one for each folder in it. `Required`, `One`, `AtMostOne` and `Optional` count the folders of the group. Umpire asks all other traits for each context, so an `Exclusive` finding shows the folder with the problem.
+- A group has one place context for its own folder, and one for each folder in it. `Required`, `One`, `AtMostOne` and `Optional` count the folders of the group. Umpire asks all other traits for each context, so a `Closed` finding shows the folder with the problem.
 - `Rules/` never references `Placements/` or `Relations/`. `Relations/` can reference `Placements/`.
 
 ## Concepts and real types
@@ -135,7 +135,10 @@ conceptOptions.ApplyRulesToNested = false;
 ## Contents of a place
 
 - `placement.For<Feature>().Has<Installer>(AtMostOne)` counts the types directly in each folder of the place. With no count trait, `Has` is `Required`. `Has<Installer>(Own)` does not count a type that derives from `Installer`.
-- If the concept of a place, or its parent, has a `Has` rule, all other types directly in its folder are unplaced types. A `Has` rule that arrives by nesting only counts its types. `Has<Installer>(Optional)` permits a type and does not count it.
+- `Has` only requires its types. All other types in the folder are permitted.
+- `Add<Feature>(Closed)` permits only what the architecture defines: the nested concepts, and the types that a `Has` rule names. Each other type directly in the folder is an unplaced type. `Has<Installer>(Optional)` names a type and does not count it.
+- `Add<Modules>(Closed).Add<Billing>()` makes `Modules` a place only for organization: it can have the folder of `Billing` and files with no code.
+- `Closed` also denies each type in a subfolder that is not a place. `Open` is its match: it accepts all unplaced types, also if the default denies them.
 
 ## Rules of another package
 

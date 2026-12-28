@@ -1,6 +1,6 @@
-App/Domain/GetOrder.cs(3,14): UMP015 Type 'GetOrder' is not in a place, and the default for unplaced types is Denied. Fix: move 'GetOrder' to a place, add a place for its folder, or make the place around it Open.
-App/Domain/Legacy/OldOrder.cs(3,14): UMP015 Type 'OldOrder' is not in a place, and the default for unplaced types is Denied. Fix: move 'OldOrder' to a place, add a place for its folder, or make the place around it Open.
+App/Domain(1,1): UMP010 Domain place 'Domain' with unplaced types Order must be Closed. Fix: change the contents of 'Domain' to make it Closed.
+App/Domain/Legacy(1,1): UMP010 Legacy place 'Domain/Legacy' with unplaced types OldOrder must be Closed. Fix: change the contents of 'Domain/Legacy' to make it Closed.
+App/Domain/Plugin(1,1): UMP010 Plugin place 'Domain/Plugin' with unplaced types Tool must be Closed. Fix: change the contents of 'Domain/Plugin' to make it Closed.
 App/Domain/Shared(1,1): UMP017 Shared place 'Domain/Shared' has 0 IInstaller, and IInstaller must be Required. Fix: change the number of IInstaller in 'Domain/Shared'.
 App/Infra(1,1): UMP017 Infra place 'Infra' has 0 IInstaller, and IInstaller must be Required. Fix: change the number of IInstaller in 'Infra'.
-App/Infra/Adapter/SecureSocket.cs(3,14): UMP015 Type 'SecureSocket' is not in a place, and the default for unplaced types is Denied. Fix: move 'SecureSocket' to a place, add a place for its folder, or make the place around it Open.
-App/Infra/Reader.cs(3,14): UMP015 Type 'Reader' is not in a place, and the default for unplaced types is Denied. Fix: move 'Reader' to a place, add a place for its folder, or make the place around it Open.
+App/Infra/Adapter(1,1): UMP010 Adapter place 'Infra/Adapter' with unplaced types SecureSocket must be Closed. Fix: change the contents of 'Infra/Adapter' to make it Closed.
