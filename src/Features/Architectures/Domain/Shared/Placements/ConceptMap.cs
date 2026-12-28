@@ -48,12 +48,12 @@ public sealed class ConceptMap
         return places.GetValueOrDefault(outer);
     }
 
-    internal TypeReach Reach(INamedTypeSymbol type, Place place)
+    internal TypeReach Reach(INamedTypeSymbol namedTypeSymbol, Place place)
     {
-        if(!reaches.TryGetValue(type, out TypeReach? reach))
+        if(!reaches.TryGetValue(namedTypeSymbol, out TypeReach? reach))
         {
-            reach = new TypeReach(place.Placement, place.Path().SelectMany(outer => outer.Placement.Resolving(type)).DistinctBy(concept => concept.Concept!.GetType()).ToArray());
-            reaches.Add(type, reach);
+            reach = new TypeReach(place.Placement.Reach, place.Path().SelectMany(outer => outer.Placement.Resolving(namedTypeSymbol)));
+            reaches.Add(namedTypeSymbol, reach);
         }
         return reach;
     }

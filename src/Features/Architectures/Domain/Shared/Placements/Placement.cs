@@ -1,4 +1,3 @@
-using System.Reflection;
 using ABox.Umpire.Architectures.Placements.Evaluators;
 using ABox.Umpire.Architectures.Placements.Steps;
 using ABox.Umpire.Architectures.Placements.Traits;
@@ -84,40 +83,13 @@ public sealed class Placement
         return new PlaceSubject(ruleBook.Add(new FolderRule(typeof(TConcept), own)));
     }
 
-    internal IEnumerable<Placement> Resolving(INamedTypeSymbol type)
-    {
-        return children.Where(child => child.Concept is IConceptResolver resolver && resolver.Resolve(type));
-    }
-
-    internal void AddTypeConcepts(IEnumerable<Assembly> assemblies)
+    internal void AddMissing(IEnumerable<Concept> concepts)
     {
         Type[] placed = Descendants().Select(placement => placement.Concept!.GetType()).ToArray();
-        foreach(Type type in assemblies.Distinct().SelectMany(Types).Where(type => !type.IsAbstract && IsTypeConcept(type)).Except(placed))
+        foreach(Concept concept in concepts.Where(concept => !placed.Contains(concept.GetType())))
         {
-            Child((Concept)Activator.CreateInstance(type)!, false, null);
+            Child(concept, false, null);
         }
-    }
-
-    private static Type[] Types(Assembly assembly)
-    {
-        try
-        {
-            return assembly.GetTypes();
-        }
-        catch(ReflectionTypeLoadException exception)
-        {
-            return exception.Types.OfType<Type>().ToArray();
-        }
-    }
-
-    private static bool IsTypeConcept(Type type)
-    {
-        return type.IsSubclassOf(typeof(Concept)) && Bases(type).Any(concept => concept.IsGenericType && concept.GetGenericTypeDefinition() == typeof(Concept<>));
-    }
-
-    private IEnumerable<Placement> Descendants()
-    {
-        return children.SelectMany(child => child.Descendants().Prepend(child));
     }
 
     internal bool Resolves(Type concept, INamedTypeSymbol namedTypeSymbol)
@@ -132,9 +104,14 @@ public sealed class Placement
             || Contents().Any(has => has.Selects(this, namedTypeSymbol));
     }
 
-    private IEnumerable<Placement> Resolving(INamedTypeSymbol namedTypeSymbol)
+    internal IEnumerable<Placement> Resolving(INamedTypeSymbol namedTypeSymbol)
     {
         return children.Where(child => child.Concept is IConceptResolver conceptResolver && conceptResolver.Resolve(namedTypeSymbol));
+    }
+
+    private IEnumerable<Placement> Descendants()
+    {
+        return children.SelectMany(child => child.Descendants().Prepend(child));
     }
 
     private IEnumerable<Has> Contents()

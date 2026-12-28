@@ -1,37 +1,48 @@
 namespace ABox.Umpire.Architectures.Placements;
 
-internal sealed class TypeReach(Placement place, Placement[] concepts)
+internal sealed class TypeReach
 {
-    private readonly bool isClosed = concepts.Any(concept => concept.Options!.OuterRules == Propagation.Ignore);
+    private readonly Reach folder;
+    private readonly Placement[] placements;
+    private readonly Type[] concepts;
 
-    public string Key { get; } = string.Join(',', concepts.Select(concept => concept.Concept!.GetType().FullName));
+    public TypeReach(Reach folder, IEnumerable<Placement> resolving)
+    {
+        this.folder = folder;
+        placements = resolving.ToArray();
+        concepts = placements.SelectMany(placement => placement.Concepts).Distinct().Where(concept => !IsIgnored(concept)).ToArray();
+        Key = string.Join(',', concepts.Select(concept => concept.FullName));
+    }
+
+    public string Key
+    {
+        get;
+    }
 
     public bool Contains(Type concept)
     {
-        return Reaching(concept).Any() || (!isClosed && place.Reach.Contains(concept));
+        return concepts.Contains(concept) || folder.Contains(concept);
     }
 
     public bool Replaces(Type near, Type far)
     {
-        Placement[] nearest = Reaching(near).ToArray();
-        if(nearest.Length == 0)
-        {
-            return !isClosed && !Reaching(far).Any() && place.Reach.Replaces(near, far);
-        }
-        if(Reaching(far).Any())
-        {
-            return nearest.Any(concept => concept.Options!.ParentRules == Propagation.Override && (concept.Reach.Replaces(near, far) || Reaching(far).Any(other => IsChild(concept, other))));
-        }
-        return nearest.Any(concept => concept.Options!.OuterRules == Propagation.Override);
+        return Contains(far)
+            && (!folder.Contains(far) || folder.Replaces(near, far))
+            && (!concepts.Contains(far) || HasReplaced(near, far));
     }
 
-    private IEnumerable<Placement> Reaching(Type concept)
+    private bool IsIgnored(Type concept)
     {
-        return concepts.Where(placement => placement.Reach.Contains(concept) && !concepts.Any(child => IsChild(child, placement) && child.Options!.ParentRules == Propagation.Ignore));
+        return Children(Propagation.Ignore).Any(placement => placement.Concept!.GetType().IsChildOf(concept));
     }
 
-    private static bool IsChild(Placement child, Placement parent)
+    private bool HasReplaced(Type near, Type far)
     {
-        return child.Concept!.IsChildOf(parent.Concept!);
+        return near.IsChildOf(far) && Children(Propagation.Override).Any(placement => placement.Concepts.Contains(near));
+    }
+
+    private IEnumerable<Placement> Children(Propagation parentRules)
+    {
+        return placements.Where(placement => placement.Options!.ParentRules == parentRules);
     }
 }

@@ -13,7 +13,7 @@ internal record OfConcept(Type Type, Trait<TypeContext>? Trait): ConceptSelector
 
     protected override bool Matches(TypeContext type, TypeContext subject)
     {
-        return (IsOwn ? type.Place.Concept == Type || Member.Matches(type) : Contains(type));
+        return IsOwn ? type.Place.Concept == Type || Member.Matches(type) : Contains(type);
     }
 
     private protected virtual bool Contains(TypeContext type)
