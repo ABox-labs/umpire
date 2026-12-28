@@ -1,3 +1,4 @@
 {
-  "hosts": ["Console"]
+  "hosts": ["Console"],
+  "discovery": { "methods": { "validate": ["ABox.Umpire.Validation.Validate.Validator.Validate"] } }
 }

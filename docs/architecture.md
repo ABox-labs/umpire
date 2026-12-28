@@ -7,7 +7,7 @@ This repository holds two projects: the library and its generators. The build of
 ## References
 
 - References go down only.
-- `ABox.Umpire` never references AppHost. The generated app references both.
+- `ABox.Umpire` never references AppHost or another ABox package. The generated app references AppHost and `ABox.Umpire`.
 - `ABox.Umpire` uses `ABox.Umpire.Generators` as an analyzer, so the package does not contain it.
 - A project never references a project above it.
 - Each project references other projects of this repository as project references.
@@ -38,7 +38,7 @@ src/
         Relations/              the rules for types and their uses
       Slices/LoadArchitecture/  finds and loads the architecture of an app
     Compilations/
-      Domain/Shared/            the build options, and the request to read a solution
+      Domain/Shared/            the build options and the build error
       Slices/ReadSolution/      reads the solution
     Validation/
       Domain/                   runs the rules and makes the report
@@ -210,7 +210,7 @@ A project is one DLL and one package. Use the first row that fits the new code:
 | A rule for types or uses | An evaluator in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
 | A yes or no question about one place or type | A trait in `Placements/Traits/` or `Relations/Traits/` | The generator adds it to `Architecture` |
 | A way to select types | A selector in `src/Features/Architectures/Domain/Shared/Relations/Selectors/` | The generator writes its step |
-| A tool command | A `Command<T>` with its handler, in a slice of its feature, for example `src/Features/Validation/Slices/Validate/`. Its `Key` is the name of the command | AppHost finds it |
+| A tool command | A public method of a class in a slice of its feature, for example `Validator.Validate` in `src/Features/Validation/Slices/Validate/`. `src/apphost.json` gives it its name. The `ExitCode` property of its result is the exit code of the tool | AppHost runs it |
 | The API to write an architecture, and the validation of an app with it | `src/` | Installed separately |
 | A host of the tool | `src/apphost.json` | The build adds its package |
 

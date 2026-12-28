@@ -1,17 +1,12 @@
 using System.Reflection;
-using ABox.Messages;
-using ABox.Messages.Bus;
-using ABox.Messages.Envelopes.Results;
-using ABox.Types;
-using ABox.Types.Scan;
+using ABox.Umpire.Compilations;
 using ABox.Umpire.Validation;
 using ABox.Umpire.Validation.Validate;
 using Microsoft.CodeAnalysis;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace ABox.Umpire.Tests;
 
-public sealed class ValidateHandlerTests
+public sealed class ValidatorTests
 {
     private readonly List<string> folders = new();
 
@@ -59,7 +54,7 @@ public sealed class ValidateHandlerTests
     public async Task Validate_matches_expected_findings(string path)
     {
         string folder = TestAppPath(path);
-        Report report = (await Validate(folder)).Value;
+        Report report = await Validate(folder);
 
         string[] findings = report.Diagnostics.Select(diagnostic => Finding(folder, diagnostic)).ToArray();
 
@@ -73,25 +68,23 @@ public sealed class ValidateHandlerTests
     [Test]
     public async Task Summary_counts_types_and_findings()
     {
-        Report report = (await Validate(TestAppPath("denies"))).Value;
+        Report report = await Validate(TestAppPath("denies"));
 
         Assert.That(report.Summary, Is.EqualTo("Types checked: 2. Types with no concept: 3. Findings: 2."));
     }
 
     [Test]
-    public async Task Validate_stops_on_build_error()
+    public void Validate_stops_on_build_error()
     {
-        Result<Report> result = await Validate(TestAppPath("builderrors/Features"));
-
-        Assert.That(result.Error?.Code, Is.EqualTo("build.failed"));
+        Assert.That(async () => await Validate(TestAppPath("builderrors/Features")), Throws.TypeOf<BuildException>());
     }
 
     [Test]
     public async Task Validate_stops_without_umpireconfig()
     {
-        Result<Report> result = await Validate(TemporaryFolder());
+        Report report = await Validate(TemporaryFolder());
 
-        Assert.That(result.Error?.Code, Is.EqualTo("value.not_valid"));
+        Assert.That(report.ExitCode, Is.EqualTo(2));
     }
 
     [TestCase("umpire.report.warnings_as_error = true", "(2): unknown key 'umpire.report.warnings_as_error'. Nearest key: 'umpire.report.warnings_as_errors'.")]
@@ -102,9 +95,13 @@ public sealed class ValidateHandlerTests
         string folder = TemporaryFolder();
         File.WriteAllLines(Path.Combine(folder, ".umpireconfig"), ["[*]", line]);
 
-        Result<Report> result = await Validate(folder);
+        Report report = await Validate(folder);
 
-        Assert.That(result.Error, Is.EqualTo(new Error("value.not_valid", Path.Combine(folder, ".umpireconfig") + message)));
+        using(Assert.EnterMultipleScope())
+        {
+            Assert.That(report.Summary, Is.EqualTo(Path.Combine(folder, ".umpireconfig") + message));
+            Assert.That(report.ExitCode, Is.EqualTo(2));
+        }
     }
 
     private string TemporaryFolder()
@@ -114,14 +111,9 @@ public sealed class ValidateHandlerTests
         return folder;
     }
 
-    private static async Task<Result<Report>> Validate(string folder)
+    private static async Task<Report> Validate(string folder)
     {
-        ServiceCollection serviceCollection = new();
-        serviceCollection.AddTypeScan(new TypeScope([typeof(ValidateCommand).Assembly], ["ABox.Umpire"], []));
-        serviceCollection.AddBus();
-        await using ServiceProvider serviceProvider = serviceCollection.BuildServiceProvider();
-        await using AsyncServiceScope asyncServiceScope = serviceProvider.CreateAsyncScope();
-        return await asyncServiceScope.ServiceProvider.GetRequiredService<IBus>().Send(new ValidateCommand(folder));
+        return await new Validator().Validate(folder);
     }
 
     private static string Finding(string folder, Diagnostic diagnostic)
@@ -133,7 +125,7 @@ public sealed class ValidateHandlerTests
 
     private static string TestAppPath(string path)
     {
-        string fixtures = typeof(ValidateHandlerTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(attribute => attribute.Key == "Fixtures").Value!;
+        string fixtures = typeof(ValidatorTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(attribute => attribute.Key == "Fixtures").Value!;
         return Path.GetFullPath(Path.Combine(fixtures, path));
     }
 }

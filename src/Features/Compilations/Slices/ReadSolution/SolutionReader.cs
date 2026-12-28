@@ -1,3 +1,4 @@
+using ABox.Umpire.Plugins.Dotnet;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Compilations.ReadSolution;
@@ -6,7 +7,14 @@ internal sealed class SolutionReader
 {
     private const string Analyzer = "/analyzer:";
 
-    public Solution Read(IReadOnlyList<ProjectArguments> projects)
+    private readonly CompilerArguments compilerArguments = new(new DotnetCli());
+
+    public async Task<Solution> ReadAsync(string folder, BuildOptions buildOptions, CancellationToken cancellationToken)
+    {
+        return Read(await compilerArguments.ReadAsync(folder, buildOptions, cancellationToken));
+    }
+
+    private Solution Read(IReadOnlyList<ProjectArguments> projects)
     {
         AdhocWorkspace adhocWorkspace = new();
         Dictionary<ProjectArguments, ProjectInfo> projectInfos = projects.ToDictionary(project => project, project => Info(project, projects, adhocWorkspace));

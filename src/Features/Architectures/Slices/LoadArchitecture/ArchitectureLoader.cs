@@ -8,7 +8,12 @@ namespace ABox.Umpire.Architectures.LoadArchitecture;
 
 internal sealed class ArchitectureLoader(IReadOnlyList<Compilation> compilations)
 {
-    public Architecture Load(INamedTypeSymbol namedTypeSymbol)
+    public Architecture Load(string architecture)
+    {
+        return Load(new ArchitectureFinder(compilations).Find(architecture));
+    }
+
+    private Architecture Load(INamedTypeSymbol namedTypeSymbol)
     {
         AssemblyLoadContext assemblyLoadContext = new(namedTypeSymbol.ContainingAssembly.Name);
         assemblyLoadContext.Resolving += Resolve;
