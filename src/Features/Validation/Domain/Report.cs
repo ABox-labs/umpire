@@ -6,14 +6,14 @@ namespace ABox.Umpire.Validation;
 
 public sealed class Report
 {
-    public Report(ValidationResult validationResult, ReportOptions reportOptions)
+    internal Report(ValidationResult validationResult, ReportOptions reportOptions)
     {
         Diagnostics = validationResult.Diagnostics.Select(diagnostic => reportOptions.WarningsAsErrors && diagnostic.Severity == DiagnosticSeverity.Warning ? Error(diagnostic) : diagnostic).ToArray();
         ExitCode = Diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error) ? 1 : 0;
         Summary = $"Types checked: {validationResult.TypesChecked}. Types with no concept: {validationResult.TypesWithNoConcept}. Findings: {validationResult.Diagnostics.Count}.";
     }
 
-    public Report(SettingsException settingsException)
+    internal Report(SettingsException settingsException)
     {
         Diagnostics = [];
         ExitCode = 2;
