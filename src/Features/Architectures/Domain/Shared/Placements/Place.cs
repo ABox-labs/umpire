@@ -1,8 +1,30 @@
 namespace ABox.Umpire.Architectures.Placements;
 
-public sealed record Place(Placement Placement, string Address, Place? Parent)
+public sealed record Place
 {
+    internal Place(Placement placement, string name, Place? parent)
+    {
+        Placement = placement;
+        Name = name;
+        Parent = parent;
+    }
+
     public Type? Concept => Placement.Concept?.GetType();
+
+    public string Name
+    {
+        get; internal init;
+    }
+
+    public Place? Parent
+    {
+        get;
+    }
+
+    internal Placement Placement
+    {
+        get; init;
+    }
 
     public Place? Of(Type concept)
     {

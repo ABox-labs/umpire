@@ -8,7 +8,7 @@ public abstract record CountTrait: Trait<PlaceContext>
 
     protected override bool Check(PlaceContext context)
     {
-        return Accepts(context.IsFolder ? context.Types.Count : context.Folders.Count);
+        return Accepts(context.IsGroup ? context.Places.Count : context.Types.Count);
     }
 
     protected abstract bool Accepts(int count);

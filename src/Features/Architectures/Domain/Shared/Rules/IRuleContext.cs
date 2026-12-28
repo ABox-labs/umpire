@@ -19,12 +19,12 @@ public interface IRuleContext
         get;
     }
 
-    string Description
+    internal string Description
     {
         get;
     }
 
-    string FixTarget
+    internal string FixTarget
     {
         get;
     }

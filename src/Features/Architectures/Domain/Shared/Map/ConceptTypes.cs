@@ -1,4 +1,4 @@
-namespace ABox.Umpire.Architectures.Placements;
+namespace ABox.Umpire.Architectures.Map;
 
 internal static class ConceptTypes
 {

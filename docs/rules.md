@@ -9,7 +9,7 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 | Part | Places | Types |
 |---|---|---|
 | Statement | `Add<Handler>(One)`, `For<Layer>().Are(Closed)`, `For<Feature>().Has<Installer>(One)` | `For<Handler>().Are(Sealed)`, `For<Feature>().Denies<Storage>()` |
-| Rule | `PlaceRule`, `FolderRule` | `TypeRule` |
+| Rule | `PlaceRule` | `TypeRule` |
 | Context | `PlaceContext`: one place | `TypeContext`: one type |
 | Trait | `Required`, `AtMostOne` | `Sealed`, `Record` |
 | Evaluator | `Are`, `Has` | `Are`, `Denies` |
@@ -20,9 +20,10 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
 - Each step takes one trait as an optional parameter, for example `Denies<Storage>(Abstract)`. Operators combine traits into one: `Are(Record & Sealed)`.
 - A selector, an evaluator and a trait are each a `RulePart`. Its own logic is in `Check`. A part can hold two others, joined with an `Operation`, so a rule has one selector and one evaluator.
-- A context holds only general data: a place context has its folders, its types and its unplaced types. An evaluator reads what it needs, for example `Denies` reads the uses of the type.
+- A rule knows a place by its concept and its name. The placement strategy decides what a place is: `PathStrategy` makes it from a folder.
+- A context holds only general data: a place context has its concept, its name, its places, its types and its unplaced types. An evaluator reads what it needs, for example `Denies` reads the uses of the type.
 - If the folder of a place is inside the folder of a sibling place, only the inner place has its types. For example, `Add<SharedSlice>()` with the folder `Slices/Shared` is not a slice of `AddGroup<Slice>()`. The order of the statements has no effect.
-- A group has one place context for its own folder, and one for each folder in it. `Required`, `One`, `AtMostOne` and `Optional` count the folders of the group. Umpire asks all other traits for each context, also with `For<Feature>().Are(Closed)`, so a `Closed` finding shows the folder with the problem.
+- A group has one context for itself, and one for each place in it. `Required`, `One`, `AtMostOne` and `Optional` count the places of the group. Umpire asks all other traits for each context, also with `For<Feature>().Are(Closed)`, so a `Closed` finding shows the place with the problem.
 
 ## Concepts and real types
 
@@ -75,7 +76,7 @@ conceptOptions.ApplyRulesToNested = false;
 - `placement.For<Layer>().Are(Closed)` applies to each place of `Layer` and to the places in it, as a rule for types does. `Add<Domain>(Closed)` applies only to that one place.
 - `Open` and `Closed` have the same topic, and so do all count traits. With `Override`, `placement.For<Legacy>().Are(Open)` replaces the `Closed` of an outer concept.
 - `placement.For<Domain>().Has<Installer>()` also applies to the folder of `Shared`. To keep it in the folder of `Domain`, write `placement.For<Domain>(Own)`. To make it optional in `Shared`, set `Override` and write `placement.For<Shared>().Has<Installer>(Optional)`.
-- `ConceptRule` in `Rules/` splits a rule into its topics and finds the rule that replaces it. `TypeRule` and `FolderRule` derive from it.
+- `ConceptRule` in `Rules/` splits a rule into its topics and finds the rule that replaces it. `TypeRule` and `PlaceRule` derive from it.
 - The options have no effect on real types. A `Has` rule of an outer concept does not go to a concept with `IConceptResolver`, because it has no folder.
 
 ### Concepts for real types

@@ -1,19 +1,64 @@
+using ABox.Umpire.Architectures.Placements.Traits;
 using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Placements;
 
-public sealed class PlaceRule: Rule<PlaceContext>
+public sealed class PlaceRule: ConceptRule<PlaceContext>
 {
-    private readonly Func<PlaceContext, bool> covers;
+    private readonly Type concept;
+    private readonly Func<Placement, bool> selects;
 
-    internal PlaceRule(Func<PlaceContext, bool> covers, Evaluator<PlaceContext> evaluator)
+    internal PlaceRule(Type concept, Own? own) : this(concept, placement => own is null ? placement.Reach.Contains(concept) : placement.Concept?.GetType() == concept)
     {
-        this.covers = covers;
+        Subject = own is null ? concept.Name : $"{concept.Name}({nameof(Own)})";
+    }
+
+    internal PlaceRule(Placement placement, Evaluator<PlaceContext> evaluator) : this(placement.Concept!.GetType(), other => other == placement)
+    {
         Evaluator = evaluator;
     }
 
-    internal override bool Covers(PlaceContext context)
+    private PlaceRule(Type concept, Func<Placement, bool> selects)
     {
-        return covers(context);
+        this.concept = concept;
+        this.selects = selects;
+    }
+
+    internal string? Subject
+    {
+        get;
+    }
+
+    private protected override IReadOnlyList<Type> Concepts => [concept];
+
+    internal bool Selects(Placement placement)
+    {
+        return selects(placement);
+    }
+
+    internal bool Covers(Placement placement)
+    {
+        return Selects(placement) && !SameTopic.OfType<PlaceRule>().Any(other => placement.Reach.Replaces(other.concept, concept) && other.Selects(placement));
+    }
+
+    private protected override bool Selects(PlaceContext context)
+    {
+        return IsAskedOf(context) && Selects(context.Placement);
+    }
+
+    private protected override IEnumerable<Rule<PlaceContext>> Parts(Evaluator<PlaceContext> evaluator)
+    {
+        PlaceRule part = new(concept, selects);
+        part.Evaluator = evaluator;
+        return [part];
+    }
+
+    private bool IsAskedOf(PlaceContext context)
+    {
+        if(Evaluator is Are<PlaceContext> { IsJoined: false } are)
+        {
+            return !are.Trait.Includes<CountTrait>() || context.IsGroup == context.Placement.Group;
+        }
+        return !context.IsGroup;
     }
 }
