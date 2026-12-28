@@ -16,15 +16,10 @@ internal sealed record Placed(): Evaluator<PlaceContext>
 
     protected override IEnumerable<Diagnostic> Check(PlaceContext context)
     {
-        if(HasRule(context.Placement))
+        if(context.Placement.Is<Closed>() || context.Placement.Is<Open>())
         {
             return [];
         }
         return context.UnplacedTypes.Select(namedTypeSymbol => Diagnostic.Create(diagnosticDescriptor, namedTypeSymbol.SourceLocation(), namedTypeSymbol.Name));
-    }
-
-    private bool HasRule(Placement placement)
-    {
-        return placement.Trait is Trait<PlaceContext> trait && (trait.Includes<Closed>() || trait.Includes<Open>());
     }
 }
