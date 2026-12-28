@@ -5,26 +5,26 @@ namespace ABox.Umpire.Architectures.Placements.Steps;
 
 public sealed class PlaceSubject
 {
-    private readonly FolderRule folderRule;
+    private readonly PlaceRule placeRule;
 
-    internal PlaceSubject(FolderRule folderRule)
+    internal PlaceSubject(PlaceRule placeRule)
     {
-        this.folderRule = folderRule;
+        this.placeRule = placeRule;
     }
 
     public PlaceTarget Has<T>(Trait<PlaceContext>? trait = null)
     {
         Then(new Has(typeof(T), trait));
-        return new PlaceTarget(folderRule);
+        return new PlaceTarget(placeRule);
     }
 
     public PlaceTraits Are(Trait<PlaceContext> trait)
     {
-        return new PlaceTraits(folderRule, trait);
+        return new PlaceTraits(placeRule, trait);
     }
 
     public void Then(Evaluator<PlaceContext> evaluator)
     {
-        folderRule.Evaluator = evaluator;
+        placeRule.Evaluator = evaluator;
     }
 }

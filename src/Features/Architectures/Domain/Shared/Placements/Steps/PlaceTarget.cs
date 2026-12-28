@@ -5,16 +5,16 @@ namespace ABox.Umpire.Architectures.Placements.Steps;
 
 public sealed class PlaceTarget: Chain<PlaceTarget, PlaceContext>
 {
-    private readonly FolderRule folderRule;
+    private readonly PlaceRule placeRule;
 
-    internal PlaceTarget(FolderRule folderRule)
+    internal PlaceTarget(PlaceRule placeRule)
     {
-        this.folderRule = folderRule;
+        this.placeRule = placeRule;
     }
 
     private protected override PlaceTarget Repeat<T>(Operation operation, Trait<PlaceContext>? trait)
     {
-        folderRule.Evaluator = folderRule.Evaluator!.Join(operation, new Has(typeof(T), trait));
+        placeRule.Evaluator = placeRule.Evaluator!.Join(operation, new Has(typeof(T), trait));
         return this;
     }
 }

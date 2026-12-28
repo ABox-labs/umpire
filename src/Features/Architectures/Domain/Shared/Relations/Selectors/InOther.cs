@@ -9,6 +9,6 @@ public sealed record InOther(Type Type, Trait<TypeContext>? Trait): TargetSelect
 
     protected override bool Matches(TypeContext type, TypeContext subject)
     {
-        return type.Place.Of(Type) is Place to && subject.Place.Of(Type) is Place from && to.Address != from.Address;
+        return type.Place.Of(Type) is Place to && subject.Place.Of(Type) is Place from && to.Name != from.Name;
     }
 }

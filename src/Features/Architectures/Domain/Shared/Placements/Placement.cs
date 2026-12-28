@@ -80,7 +80,7 @@ public sealed class Placement
 
     public PlaceSubject For<TConcept>(Own? own = null) where TConcept : Concept
     {
-        return new PlaceSubject(ruleBook.Add(new FolderRule(typeof(TConcept), own)));
+        return new PlaceSubject(ruleBook.Add(new PlaceRule(typeof(TConcept), own)));
     }
 
     internal void AddMissing(IEnumerable<Concept> concepts)
@@ -106,9 +106,9 @@ public sealed class Placement
 
     internal bool Is<TTrait>() where TTrait : Trait<PlaceContext>
     {
-        return ruleBook.Of<FolderRule>()
-            .Where(folderRule => folderRule.Covers(this))
-            .SelectMany(folderRule => folderRule.Evaluator?.Required() ?? [])
+        return ruleBook.Of<PlaceRule>()
+            .Where(placeRule => placeRule.Covers(this))
+            .SelectMany(placeRule => placeRule.Evaluator?.Required() ?? [])
             .OfType<Are<PlaceContext>>()
             .Any(are => are.Trait.Includes<TTrait>());
     }
@@ -125,9 +125,9 @@ public sealed class Placement
 
     private IEnumerable<Has> Contents()
     {
-        return ruleBook.Of<FolderRule>()
-            .Where(folderRule => folderRule.Selects(this))
-            .SelectMany(folderRule => folderRule.Evaluator?.Required() ?? [])
+        return ruleBook.Of<PlaceRule>()
+            .Where(placeRule => placeRule.Selects(this))
+            .SelectMany(placeRule => placeRule.Evaluator?.Required() ?? [])
             .OfType<Has>();
     }
 
@@ -151,11 +151,11 @@ public sealed class Placement
     {
         if(Trait is not null)
         {
-            ruleBook.Add(new FolderRule(this, Trait));
+            ruleBook.Add(new PlaceRule(this, new Are<PlaceContext>(Trait)));
         }
         if(Options!.NameEndsWith is string suffix)
         {
-            ruleBook.Add(new PlaceRule(context => context.Placement == this, new NameEndsWith(suffix)));
+            ruleBook.Add(new PlaceRule(this, new NameEndsWith(suffix)));
         }
     }
 }

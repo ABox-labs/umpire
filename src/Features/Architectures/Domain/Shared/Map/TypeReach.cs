@@ -1,14 +1,16 @@
-namespace ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Placements;
+
+namespace ABox.Umpire.Architectures.Map;
 
 internal sealed class TypeReach
 {
-    private readonly Reach folder;
+    private readonly Reach place;
     private readonly Placement[] placements;
     private readonly Type[] concepts;
 
-    public TypeReach(Reach folder, IEnumerable<Placement> resolving)
+    public TypeReach(Reach place, IEnumerable<Placement> resolving)
     {
-        this.folder = folder;
+        this.place = place;
         placements = resolving.ToArray();
         concepts = placements.SelectMany(placement => placement.Concepts).Distinct().Where(concept => !IsIgnored(concept)).ToArray();
         Key = string.Join(',', concepts.Select(concept => concept.FullName));
@@ -21,13 +23,13 @@ internal sealed class TypeReach
 
     public bool Contains(Type concept)
     {
-        return concepts.Contains(concept) || folder.Contains(concept);
+        return concepts.Contains(concept) || place.Contains(concept);
     }
 
     public bool Replaces(Type near, Type far)
     {
         return Contains(far)
-            && (!folder.Contains(far) || folder.Replaces(near, far))
+            && (!place.Contains(far) || place.Replaces(near, far))
             && (!concepts.Contains(far) || HasReplaced(near, far));
     }
 

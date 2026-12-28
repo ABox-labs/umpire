@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace ABox.Umpire.Architectures.Placements;
+namespace ABox.Umpire.Architectures.Map;
 
 internal sealed class TypeConceptFinder(Type architecture)
 {

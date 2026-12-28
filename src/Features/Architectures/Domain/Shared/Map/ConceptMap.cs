@@ -1,6 +1,7 @@
+using ABox.Umpire.Architectures.Placements;
 using Microsoft.CodeAnalysis;
 
-namespace ABox.Umpire.Architectures.Placements;
+namespace ABox.Umpire.Architectures.Map;
 
 public sealed class ConceptMap
 {

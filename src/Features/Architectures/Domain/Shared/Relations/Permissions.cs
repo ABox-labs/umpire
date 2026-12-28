@@ -1,4 +1,4 @@
-using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Relations.Evaluators;
 using ABox.Umpire.Architectures.Relations.Walk;
 using ABox.Umpire.Architectures.Rules;

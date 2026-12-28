@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
@@ -31,9 +32,9 @@ public sealed record TypeContext: IRuleContext
 
     public string Name => NamedTypeSymbol.Name;
 
-    public string Description => $"type '{Name}'";
+    string IRuleContext.Description => $"type '{Name}'";
 
-    public string FixTarget => $"'{Name}'";
+    string IRuleContext.FixTarget => $"'{Name}'";
 
     public ConceptMap ConceptMap
     {

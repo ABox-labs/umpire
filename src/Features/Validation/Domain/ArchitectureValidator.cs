@@ -1,5 +1,5 @@
 using ABox.Umpire.Architectures;
-using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;

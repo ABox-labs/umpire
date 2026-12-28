@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace ABox.Umpire.Plugins.Settings;
 
-public sealed class UmpireConfig(string folder)
+internal sealed class UmpireConfig(string folder)
 {
     private const string FileName = ".umpireconfig";
     private const string Prefix = "umpire.";

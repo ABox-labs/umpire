@@ -1,6 +1,7 @@
+using ABox.Umpire.Architectures.Placements;
 using Microsoft.CodeAnalysis;
 
-namespace ABox.Umpire.Architectures.Placements;
+namespace ABox.Umpire.Architectures.Map;
 
 internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string folder)
 {
@@ -16,13 +17,13 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
         }
         Place root = new(placement, string.Empty, null);
         Walk(root, addresses.Keys.ToArray());
-        placeContexts.Add(Root(placement));
+        placeContexts.Add(Root(root));
         return new ConceptMap(root, places, placeContexts, compilations, addresses.Count - places.Count);
     }
 
-    private PlaceContext Root(Placement placement)
+    private PlaceContext Root(Place root)
     {
-        return new PlaceContext(placement, string.Empty, placementStrategy.Locate(string.Empty, folder), [], [], UnplacedTypes());
+        return new PlaceContext(root, placementStrategy.Locate(root.Name, folder), [], [], UnplacedTypes());
     }
 
     private INamedTypeSymbol[] UnplacedTypes()
@@ -55,7 +56,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
     private void Walk(Place parent, INamedTypeSymbol[] namedTypeSymbols)
     {
         ILookup<bool, Placement> children = parent.Placement.Children.ToLookup(child => child.Concept is IConceptResolver);
-        Place[] siblings = children[false].Select(child => new Place(child, Combine(parent.Address, placementStrategy.Segment(child.Options!)), parent)).ToArray();
+        Place[] siblings = children[false].Select(child => new Place(child, Combine(parent.Name, placementStrategy.Segment(child.Options!)), parent)).ToArray();
         foreach(Place place in siblings)
         {
             Visit(place, Own(place, siblings, namedTypeSymbols));
@@ -71,26 +72,26 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
         Put(place, namedTypeSymbols);
         if(!place.Placement.Group)
         {
-            VisitFolder(place, namedTypeSymbols);
+            VisitPlace(place, namedTypeSymbols);
             return;
         }
-        string[] folders = Folders(place.Address, namedTypeSymbols);
-        placeContexts.Add(new PlaceContext(place.Placement, place.Address, placementStrategy.Locate(place.Address, folder), folders, [], namedTypeSymbols.Where(namedTypeSymbol => addresses[namedTypeSymbol] == place.Address).ToArray()));
-        foreach(string address in folders)
+        string[] names = Names(place.Name, namedTypeSymbols);
+        placeContexts.Add(new PlaceContext(place, placementStrategy.Locate(place.Name, folder), names, [], namedTypeSymbols.Where(namedTypeSymbol => addresses[namedTypeSymbol] == place.Name).ToArray()));
+        foreach(string name in names)
         {
-            Place folderPlace = place with { Address = address };
-            INamedTypeSymbol[] inFolder = In(address, namedTypeSymbols);
-            Put(folderPlace, inFolder);
-            VisitFolder(folderPlace, inFolder);
+            Place member = place with { Name = name };
+            INamedTypeSymbol[] inMember = In(name, namedTypeSymbols);
+            Put(member, inMember);
+            VisitPlace(member, inMember);
         }
     }
 
-    private void VisitFolder(Place place, INamedTypeSymbol[] namedTypeSymbols)
+    private void VisitPlace(Place place, INamedTypeSymbol[] namedTypeSymbols)
     {
         Walk(place, namedTypeSymbols);
         ILookup<bool, INamedTypeSymbol> own = namedTypeSymbols
             .Where(namedTypeSymbol => places[namedTypeSymbol] == place)
-            .ToLookup(namedTypeSymbol => addresses[namedTypeSymbol] == place.Address && place.Placement.Accepts(namedTypeSymbol));
+            .ToLookup(namedTypeSymbol => addresses[namedTypeSymbol] == place.Name && place.Placement.Accepts(namedTypeSymbol));
         placeContexts.Add(Context(place, own[true], own[false]));
     }
 
@@ -101,7 +102,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
 
     private PlaceContext Context(Place place, IEnumerable<INamedTypeSymbol> types, IEnumerable<INamedTypeSymbol> unplacedTypes)
     {
-        return new PlaceContext(place.Placement, place.Address, placementStrategy.Locate(place.Address, folder), [place.Address], types.ToArray(), unplacedTypes.ToArray());
+        return new PlaceContext(place, placementStrategy.Locate(place.Name, folder), [place.Name], types.ToArray(), unplacedTypes.ToArray());
     }
 
     private void Put(Place place, INamedTypeSymbol[] namedTypeSymbols)
@@ -112,7 +113,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
         }
     }
 
-    private string[] Folders(string address, INamedTypeSymbol[] namedTypeSymbols)
+    private string[] Names(string address, INamedTypeSymbol[] namedTypeSymbols)
     {
         return namedTypeSymbols
             .Select(namedTypeSymbol => addresses[namedTypeSymbol])
@@ -127,9 +128,9 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
     private INamedTypeSymbol[] Own(Place place, Place[] siblings, INamedTypeSymbol[] namedTypeSymbols)
     {
         IEnumerable<INamedTypeSymbol> others = siblings
-            .Where(sibling => sibling.Address != place.Address && IsIn(place.Address, sibling.Address))
-            .SelectMany(sibling => In(sibling.Address, namedTypeSymbols));
-        return In(place.Address, namedTypeSymbols).Except<INamedTypeSymbol>(others, SymbolEqualityComparer.Default).ToArray();
+            .Where(sibling => sibling.Name != place.Name && IsIn(place.Name, sibling.Name))
+            .SelectMany(sibling => In(sibling.Name, namedTypeSymbols));
+        return In(place.Name, namedTypeSymbols).Except<INamedTypeSymbol>(others, SymbolEqualityComparer.Default).ToArray();
     }
 
     private INamedTypeSymbol[] In(string address, INamedTypeSymbol[] namedTypeSymbols)

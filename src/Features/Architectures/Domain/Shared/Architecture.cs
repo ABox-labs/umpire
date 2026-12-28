@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Placements.Evaluators;
 using ABox.Umpire.Architectures.Relations;
@@ -10,13 +11,13 @@ public abstract partial class Architecture
 {
     protected static Own Own { get; } = new();
 
-    public ArchitectureOptions Options(ArchitectureOptions architectureOptions)
+    internal ArchitectureOptions Options(ArchitectureOptions architectureOptions)
     {
         Configure(architectureOptions);
         return architectureOptions;
     }
 
-    public Placement Placement(RuleBook ruleBook, ArchitectureOptions architectureOptions)
+    internal Placement Placement(RuleBook ruleBook, ArchitectureOptions architectureOptions)
     {
         RuleBook written = new();
         Placement placement = new(written, architectureOptions);
@@ -26,7 +27,7 @@ public abstract partial class Architecture
         return placement;
     }
 
-    public RuleBook RuleBook(ArchitectureOptions architectureOptions)
+    internal RuleBook RuleBook(ArchitectureOptions architectureOptions)
     {
         RuleBook written = new();
         DefineRules(written);
