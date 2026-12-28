@@ -23,6 +23,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Parent, child | A concept or real type, and one that derives from it. Rules go down by inheritance |
 | Outer, nested | A concept, and one that is in its place. Rules go down by nesting |
 | Propagation | What a concept does with the rules of its parent or outer concept: `Apply`, `Override` or `Ignore` |
+| Concept map | The place of each type of an app. `ConceptMap` holds it |
 | Reach | The concepts whose rules reach a place or a type |
 | Topic | What a rule is about: its trait, its target or its evaluator. `Override` replaces a rule with the same topic |
 | Real type | A type of the app or of a package, used in a rule in place of a concept |

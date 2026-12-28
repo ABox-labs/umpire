@@ -99,9 +99,18 @@ public sealed class Placement
 
     internal bool Accepts(INamedTypeSymbol namedTypeSymbol)
     {
-        return Trait?.Includes<Closed>() != true
+        return !Is<Closed>()
             || Resolving(namedTypeSymbol).Any()
             || Contents().Any(has => has.Selects(this, namedTypeSymbol));
+    }
+
+    internal bool Is<TTrait>() where TTrait : Trait<PlaceContext>
+    {
+        return ruleBook.Of<FolderRule>()
+            .Where(folderRule => folderRule.Covers(this))
+            .SelectMany(folderRule => folderRule.Evaluator?.Required() ?? [])
+            .OfType<Are<PlaceContext>>()
+            .Any(are => are.Trait.Includes<TTrait>());
     }
 
     internal IEnumerable<Placement> Resolving(INamedTypeSymbol namedTypeSymbol)
@@ -140,10 +149,9 @@ public sealed class Placement
 
     private void AddRules()
     {
-        foreach(Trait<PlaceContext> trait in Trait?.Parts(Operation.And) ?? [])
+        if(Trait is not null)
         {
-            bool counts = trait.Includes<CountTrait>();
-            ruleBook.Add(new PlaceRule(context => context.Placement == this && (!counts || context.IsFolder != Group), new Are<PlaceContext>(trait)));
+            ruleBook.Add(new FolderRule(this, Trait));
         }
         if(Options!.NameEndsWith is string suffix)
         {

@@ -18,6 +18,11 @@ public sealed class PlaceSubject
         return new PlaceTarget(folderRule);
     }
 
+    public PlaceTraits Are(Trait<PlaceContext> trait)
+    {
+        return new PlaceTraits(folderRule, trait);
+    }
+
     public void Then(Evaluator<PlaceContext> evaluator)
     {
         folderRule.Evaluator = evaluator;

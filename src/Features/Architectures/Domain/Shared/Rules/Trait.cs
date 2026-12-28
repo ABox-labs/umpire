@@ -8,6 +8,8 @@ public abstract record Trait<TContext>: RulePart<Trait<TContext>> where TContext
 
     public static Trait<TContext> operator !(Trait<TContext> trait) => new NotTrait<TContext>(trait);
 
+    internal virtual object Topic => this;
+
     public bool Matches(TContext context)
     {
         if(!IsJoined)
