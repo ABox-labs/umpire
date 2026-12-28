@@ -24,11 +24,6 @@ public sealed class FolderRule: ConceptRule<PlaceContext>
         return placement.Reach.Contains(concept);
     }
 
-    internal bool Describes(Placement placement)
-    {
-        return Selects(placement) && placement.Reach.ContainsOwn(concept);
-    }
-
     private protected override bool Selects(PlaceContext context)
     {
         return context.IsFolder && Selects(context.Placement);

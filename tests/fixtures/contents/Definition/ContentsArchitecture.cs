@@ -10,8 +10,8 @@ public sealed class ContentsArchitecture: Architecture
 {
     protected override void DefinePlacement(Placement placement)
     {
-        Placement app = placement.Add<App>(Exclusive);
-        Placement feature = app.AddGroup<Feature>(Exclusive);
+        Placement app = placement.Add<App>(Closed);
+        Placement feature = app.AddGroup<Feature>(Closed);
         feature.Add<SharedSlice>();
         feature.AddGroup<Slice>();
         app.AddGroup<Plugin>();

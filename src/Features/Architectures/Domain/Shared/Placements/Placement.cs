@@ -85,19 +85,25 @@ public sealed class Placement
 
     internal bool Resolves(Type concept, INamedTypeSymbol namedTypeSymbol)
     {
-        return children.Any(child => child.Concept is IConceptResolver conceptResolver && conceptResolver.GetType() == concept && conceptResolver.Resolve(namedTypeSymbol));
+        return Resolving(namedTypeSymbol).Any(child => child.Concept!.GetType() == concept);
     }
 
     internal bool Accepts(INamedTypeSymbol namedTypeSymbol)
     {
-        return !Contents(folderRule => folderRule.Describes(this)).Any()
-            || Contents(folderRule => folderRule.Selects(this)).Any(has => has.Selects(this, namedTypeSymbol));
+        return Trait?.Includes<Closed>() != true
+            || Resolving(namedTypeSymbol).Any()
+            || Contents().Any(has => has.Selects(this, namedTypeSymbol));
     }
 
-    private IEnumerable<Has> Contents(Func<FolderRule, bool> selects)
+    private IEnumerable<Placement> Resolving(INamedTypeSymbol namedTypeSymbol)
+    {
+        return children.Where(child => child.Concept is IConceptResolver conceptResolver && conceptResolver.Resolve(namedTypeSymbol));
+    }
+
+    private IEnumerable<Has> Contents()
     {
         return ruleBook.Of<FolderRule>()
-            .Where(selects)
+            .Where(folderRule => folderRule.Selects(this))
             .SelectMany(folderRule => folderRule.Evaluator?.Required() ?? [])
             .OfType<Has>();
     }

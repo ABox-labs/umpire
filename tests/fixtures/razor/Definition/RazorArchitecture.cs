@@ -9,7 +9,7 @@ public sealed class RazorArchitecture: Architecture
 {
     protected override void DefinePlacement(Placement placement)
     {
-        placement.Add<Views>(Exclusive).And<Domain>();
+        placement.Add<Views>(Closed).And<Domain>();
     }
 
     protected override void DefineRules(RuleBook ruleBook)

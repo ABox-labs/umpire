@@ -7,7 +7,7 @@ public sealed class PlacesArchitecture: Architecture
 {
     protected override void DefinePlacement(Placement placement)
     {
-        placement.AddGroup<Feature>(Exclusive & Required)
+        placement.AddGroup<Feature>(Closed & Required)
             .Add<Handler>(Required & One)
             .And<Request>(AtMostOne);
     }
