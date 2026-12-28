@@ -1,0 +1,14 @@
+namespace ABox.Umpire.Architectures.Rules;
+
+internal sealed class DefaultRule<TContext>: Rule<TContext> where TContext : IRuleContext
+{
+    public DefaultRule(Evaluator<TContext> evaluator)
+    {
+        Evaluator = evaluator;
+    }
+
+    internal override bool Covers(TContext context)
+    {
+        return true;
+    }
+}

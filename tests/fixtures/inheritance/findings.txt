@@ -1,0 +1,11 @@
+Domain/DomainManifest.cs(6,37): UMP001 Domain type 'DomainManifest' uses Infra type 'Reader', and Layer denies Layer in other Layer. Fix: remove the use of 'Reader' from 'DomainManifest'.
+Domain/DomainManifest.cs(6,52): UMP001 Domain type 'DomainManifest' uses Host type 'Startup', and Layer denies Layer in other Layer. Fix: remove the use of 'Startup' from 'DomainManifest'.
+Domain/Order.cs(6,14): UMP010 Domain type 'Order' must be Sealed, and Layer requires Sealed. Fix: change 'Order' to make it Sealed.
+Domain/Order.cs(6,14): UMP010 Domain type 'Order' must be Record, and Layer requires Record. Fix: change 'Order' to make it Record.
+Domain/Order.cs(8,12): UMP001 Domain type 'Order' uses Shared type 'Price', and Layer denies Layer in other Layer. Fix: remove the use of 'Price' from 'Order'.
+Domain/Order.cs(13,12): UMP001 Domain type 'Order' uses Storage type 'Table', and Layer except Infra denies Storage. Fix: remove the use of 'Table' from 'Order'.
+Domain/Shared/Price.cs(3,14): UMP010 Shared type 'Price' must be Sealed, and Layer requires Sealed. Fix: change 'Price' to make it Sealed.
+Domain/Shared/Price.cs(3,14): UMP010 Shared type 'Price' must be Record, and Layer requires Record. Fix: change 'Price' to make it Record.
+Host/Startup.cs(5,14): UMP010 Host type 'Startup' must be Abstract, and IMessage requires Abstract. Fix: change 'Startup' to make it Abstract.
+Infra(1,1): UMP017 Infra place 'Infra' has 0 IManifest, and IManifest must be Required. Fix: change the number of IManifest in 'Infra'.
+Infra/Reader.cs(5,14): UMP010 Infra type 'Reader' must be Record, and Layer requires Record. Fix: change 'Reader' to make it Record.

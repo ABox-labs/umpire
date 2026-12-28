@@ -26,6 +26,12 @@ Each file in the root folder has an entry in this document. A file with no entry
 - **Tradeoff:** Agents read all of it on each task, so each line costs time. It holds no rules, only pointers.
 - **Maintain:** Follow `docs/agents.md`.
 
+### `CLAUDE.md`
+
+- **Why:** Claude Code reads it from the root. Its one line imports `AGENTS.md`.
+- **Tradeoff:** It is a second file for one tool.
+- **Maintain:** Do not add text to it. Put the text in `AGENTS.md` or in `docs/`.
+
 ### `LICENSE`
 
 - **Why:** GitHub and the users of the packages read the license from it.
@@ -36,7 +42,13 @@ Each file in the root folder has an entry in this document. A file with no entry
 
 - **Why:** The IDE and the build read the format and style rules only from this file. `root = true` stops a search above the repository.
 - **Tradeoff:** It is long, and one file holds all rules. A subfolder file can change rules for its folder, but each one makes the rules harder to find.
-- **Maintain:** It is a base file, the same in all ABox repositories. Follow [docs/guidelines.md](https://github.com/ABox-labs/core/blob/main/docs/guidelines.md) of `ABox-labs/core`.
+- **Maintain:** It is a base file, the same in all ABox repositories. Follow `docs/workflow.md`.
+
+### `.copier-answers.yml`
+
+- **Why:** `copier update` reads it from the root. It holds the template version and the answers of this repository.
+- **Tradeoff:** None.
+- **Maintain:** Copier writes it. Do not edit it by hand.
 
 ### `.gitignore`
 
@@ -49,6 +61,18 @@ Each file in the root folder has an entry in this document. A file with no entry
 - **Why:** Git reads it from the root. It keeps LF line endings in the repository on each machine, and marks binary files.
 - **Tradeoff:** None for one contributor on Windows and Linux. Without it, Windows can commit CRLF and each line shows as changed.
 - **Maintain:** Add a line for a new binary file type or a Windows-only script type.
+
+### `.config/dotnet-tools.json`
+
+- **Why:** `dotnet tool restore` reads it. It pins the published `umpire` tool that checks this repository.
+- **Tradeoff:** The pin is in two places, because the test project has the version of the rules.
+- **Maintain:** Follow "Move the pin" in `docs/testing.md`.
+
+### `.umpireconfig`
+
+- **Why:** `umpire validate` reads it from the folder that it checks. It selects the VSA rules and the folder `src/`.
+- **Tradeoff:** None.
+- **Maintain:** Add only a key that the pinned tool knows. Keep the section `[/*]`, so that the test apps do not get these settings.
 
 ### `global.json`
 
@@ -64,6 +88,6 @@ Each file in the root folder has an entry in this document. A file with no entry
 
 ### `ABox.Umpire.slnx`
 
-- **Why:** `dotnet build` and `dotnet test` in the root use it. It lists the projects of `src/` and `tests/`.
+- **Why:** `dotnet build` and `dotnet test` in the root use it. It lists the projects of `generators/`, `src/` and `tests/`.
 - **Tradeoff:** The test apps of `tests/fixtures/` are not in it, because the tests build them.
-- **Maintain:** Add each new project of `src/` and `tests/` in the PR that adds the project.
+- **Maintain:** Add each new project of `generators/`, `src/` and `tests/` in the PR that adds the project.

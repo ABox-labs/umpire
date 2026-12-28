@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/generators/">
+    <Project Path="generators/ABox.Umpire.Generators.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/ABox.Umpire.csproj" />
   </Folder>

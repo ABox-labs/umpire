@@ -51,6 +51,13 @@ actual=$(grep -c UMP001 <<< "$output") || true
 [ "$actual" = "$expected" ] || { echo "Expected $expected findings, but the tool reported $actual." >&2; exit 1; }
 [ "$code" = 1 ] || { echo "Expected exit code 1 for the findings, but the tool gave $code." >&2; exit 1; }
 
+# A bad setting has its own exit code, so a script can tell it from a finding.
+mkdir settings
+printf '[*]\numpire.unknown = true\n' > settings/.umpireconfig
+code=0
+tools/umpire validate --folder settings || code=$?
+[ "$code" = 2 ] || { echo "Expected exit code 2 for the bad setting, but the tool gave $code." >&2; exit 1; }
+
 # The build file of Umpire stays inside the library, so the output of the app does not contain it.
 leaked=$(find bin -name CompilerArguments.proj)
 [ -z "$leaked" ] || { echo "The package put a build file in the output of the app: $leaked" >&2; exit 1; }

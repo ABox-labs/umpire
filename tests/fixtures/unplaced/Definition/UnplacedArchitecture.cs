@@ -1,6 +1,5 @@
 using ABox.Umpire.Architectures;
 using ABox.Umpire.Architectures.Placements;
-using static ABox.Umpire.Architectures.Placements.Descriptors.PlaceDescriptors;
 
 namespace Unplaced.Definition;
 
@@ -10,7 +9,7 @@ public sealed class UnplacedArchitecture: Architecture
     {
         placement.Add<Rules>();
         placement.Add<Legacy>(Required & Open);
-        placement.Add<Storage>(Exclusive);
+        placement.Add<Storage>(Closed);
         placement.AddGroup<Feature>().Add<Handler>();
     }
 }

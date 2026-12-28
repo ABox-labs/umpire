@@ -1,0 +1,5 @@
+# The pattern /* gives these settings only to this folder. The test apps have their own settings.
+[/*]
+umpire.architecture = VsaArchitecture
+umpire.architecture.root = src
+umpire.architecture.default_unplaced_type = denied
