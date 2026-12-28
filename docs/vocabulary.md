@@ -41,7 +41,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Exposed use | A use in a signature that code outside the assembly can see: a base type, an interface, a constraint, or the type of a member or parameter. `Exposes` allows it, `Uses` does not |
 | Inherited use | A use in the base list, or in the signature of a member that a base type or an interface requires. `Inherits` allows only this use |
 | Pass on | If X can use Y, and Y exposes Z, X can use Z. `umpire.architecture.default_passed_on_use` is the default for this use |
-| Unplaced type | A type in the root that is outside all places, in a subfolder of a place that is not a place, or directly in a `Closed` place that has `Has` rules, and none names it. `umpire.architecture.default_unplaced_type` is the default for it |
+| Unplaced type | A type in the root that is outside all places, in a subfolder of a place that is not a place, or directly in a `Closed` place, if no `Has` rule or nested concept selects it. `umpire.architecture.default_unplaced_type` is the default for it |
 | Open | A trait of a place that accepts unplaced types. A `Closed` place denies them |
 | Finding | One broken rule: the rule, the type, the file and the line |
 | Validation | One run of all rules of an architecture on an app |

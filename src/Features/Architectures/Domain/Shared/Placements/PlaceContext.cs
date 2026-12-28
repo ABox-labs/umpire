@@ -13,7 +13,7 @@ public sealed record PlaceContext(Placement Placement, string Address, Location 
 
     internal bool IsFolder => !Placement.Group || Folders.Contains(Address);
 
-    public string Description => UnplacedTypes.Count == 0 ? $"place '{Name}'" : $"place '{Name}' with unplaced types {string.Join(", ", UnplacedTypes.Select(namedTypeSymbol => namedTypeSymbol.Name))}";
+    public string Description => UnplacedTypes.Count == 0 ? $"place '{Name}'" : $"place '{Name}' with unplaced types {string.Join(", ", UnplacedTypes.Select(namedTypeSymbol => namedTypeSymbol.Name).Order(StringComparer.Ordinal))}";
 
     bool IRuleContext.Replaces(Type near, Type far)
     {

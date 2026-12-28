@@ -136,7 +136,8 @@ conceptOptions.ApplyRulesToNested = false;
 
 - `placement.For<Feature>().Has<Installer>(AtMostOne)` counts the types directly in each folder of the place. With no count trait, `Has` is `Required`. `Has<Installer>(Own)` does not count a type that derives from `Installer`.
 - `Has` only requires its types. All other types in the folder are permitted.
-- `Add<Feature>(Closed)` permits only the listed types: a type directly in the folder that no `Has` rule names is an unplaced type. `Has<Installer>(Optional)` lists a type and does not count it. If no `Has` rule reaches the place, all types directly in its folder are permitted.
+- `Add<Feature>(Closed)` permits only what the architecture defines: the nested concepts, and the types that a `Has` rule names. Each other type directly in the folder is an unplaced type. `Has<Installer>(Optional)` names a type and does not count it.
+- `Add<Modules>(Closed).Add<Billing>()` makes `Modules` a place only for organization: it can have the folder of `Billing` and files with no code.
 - `Closed` also denies each type in a subfolder that is not a place. `Open` is its match: it accepts all unplaced types, also if the default denies them.
 
 ## Rules of another package

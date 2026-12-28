@@ -13,6 +13,7 @@ public sealed class CountsArchitecture: Architecture
         domain.Add<Legacy>(Closed);
         domain.Add<Plugin>(Closed);
         domain.Add<Query>();
+        placement.Add<Modules>(Closed).Add<Billing>();
         placement.Add<Infra>().Add<Adapter>(Closed);
         placement.For<Domain>().Has<IInstaller>();
         placement.For<Legacy>().Has<IInstaller>(Optional);

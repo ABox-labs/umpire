@@ -85,17 +85,19 @@ public sealed class Placement
 
     internal bool Resolves(Type concept, INamedTypeSymbol namedTypeSymbol)
     {
-        return children.Any(child => child.Concept is IConceptResolver conceptResolver && conceptResolver.GetType() == concept && conceptResolver.Resolve(namedTypeSymbol));
+        return Resolving(namedTypeSymbol).Any(child => child.Concept!.GetType() == concept);
     }
 
     internal bool Accepts(INamedTypeSymbol namedTypeSymbol)
     {
-        if(Trait?.Includes<Closed>() != true)
-        {
-            return true;
-        }
-        Has[] contents = Contents().ToArray();
-        return contents.Length == 0 || contents.Any(has => has.Selects(this, namedTypeSymbol));
+        return Trait?.Includes<Closed>() != true
+            || Resolving(namedTypeSymbol).Any()
+            || Contents().Any(has => has.Selects(this, namedTypeSymbol));
+    }
+
+    private IEnumerable<Placement> Resolving(INamedTypeSymbol namedTypeSymbol)
+    {
+        return children.Where(child => child.Concept is IConceptResolver conceptResolver && conceptResolver.Resolve(namedTypeSymbol));
     }
 
     private IEnumerable<Has> Contents()
