@@ -11,14 +11,15 @@ public static class TypeSymbols
 
     internal static bool Is(this INamedTypeSymbol namedTypeSymbol, Type type)
     {
-        for(INamedTypeSymbol? baseType = namedTypeSymbol; baseType is not null; baseType = baseType.BaseType)
+        return namedTypeSymbol.BaseTypes().Prepend(namedTypeSymbol).Concat(namedTypeSymbol.AllInterfaces).Any(contract => contract.HasName(type));
+    }
+
+    internal static IEnumerable<INamedTypeSymbol> BaseTypes(this INamedTypeSymbol namedTypeSymbol)
+    {
+        for(INamedTypeSymbol? baseType = namedTypeSymbol.BaseType; baseType is not null; baseType = baseType.BaseType)
         {
-            if(baseType.HasName(type))
-            {
-                return true;
-            }
+            yield return baseType;
         }
-        return namedTypeSymbol.AllInterfaces.Any(contract => contract.HasName(type));
     }
 
     internal static bool HasName(this INamedTypeSymbol namedTypeSymbol, Type type)

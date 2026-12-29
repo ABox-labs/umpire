@@ -14,20 +14,20 @@ public sealed record Has(Type Type, Trait<PlaceContext>? Trait): Evaluator<Place
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    private static readonly DiagnosticDescriptor noArgument = new(
+    private static readonly DiagnosticDescriptor noConnection = new(
         "UMP021",
-        "No generic argument of the place",
-        "{0} type '{1}' has no {2} of place '{3}' as a generic argument. Fix: change the generic arguments of '{1}', or move '{1}' to the place of its {2}.",
+        "No connected type of the place",
+        "{0} type '{1}' has no {2} of place '{3}' as a {4}. Fix: change the {4} of '{1}', or move '{1}' to the place of its {2}.",
         "Placement",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    internal IReadOnlyList<Type> Arguments
+    internal IReadOnlyList<Named> Named
     {
         get; init;
     } = [];
 
-    protected override string Phrase => $"Has {Type.Title()}{string.Concat(Arguments.Select(argument => $" with generic argument {argument.Title()}"))}";
+    protected override string Phrase => $"Has {Type.Title()}{string.Concat(Named.Select(named => $" with {named.ConnectionKind.Name} {named.Type.Title()}"))}";
 
     internal override object Topic => Type;
 
@@ -46,10 +46,9 @@ public sealed record Has(Type Type, Trait<PlaceContext>? Trait): Evaluator<Place
 
     private IEnumerable<Diagnostic> Missing(PlaceContext context, INamedTypeSymbol owner)
     {
-        INamedTypeSymbol[] arguments = context.GenericArguments.Of(owner).Select(genericArgument => genericArgument.Type).Where(context.Contains).ToArray();
-        return Arguments
-            .Where(type => !arguments.Any(argument => new Has(type, null).Selects(context.Placement, argument)))
-            .Select(type => Diagnostic.Create(noArgument, owner.SourceLocation(), context.ConceptName, owner.Name, type.Title(), context.Name));
+        return Named
+            .Where(named => !context.TypeConnections.From(named.ConnectionKind, owner).Select(connection => connection.Type).Where(context.Contains).Any(type => new Has(named.Type, null).Selects(context.Placement, type)))
+            .Select(named => Diagnostic.Create(noConnection, owner.SourceLocation(), context.ConceptName, owner.Name, named.Type.Title(), context.Name, named.ConnectionKind.Name));
     }
 
     private bool IsType(INamedTypeSymbol namedTypeSymbol)

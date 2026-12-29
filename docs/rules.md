@@ -58,8 +58,10 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 
 - The first two steps take a count trait, as `Has` does. With no count trait, they are `Required`.
 - `InSame<Slice>()` after them also requires that the two types are in the same place of `Slice`. It is the last step, and applies to each part of the chain.
-- `IsGenericArgumentOf(typeof(Mapper<,>), at: 0)` reads only the first type argument.
+- `IsGenericArgumentOf(typeof(Mapper<,>), at: 0)` reads only the first type argument. `And`, `Or` and `Nor` read all of them.
 - `WithGenericArgument` does not change the count of `Has`.
+
+A generic argument is one kind of connection. `ConnectionKind` says where a kind finds its types, and all rules for connections accept each kind.
 
 Umpire finds the connection in all base types and interfaces of a type, also in the inherited ones:
 

@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Placements.Evaluators;
 using ABox.Umpire.Architectures.Rules;
 
@@ -16,14 +17,9 @@ public sealed class PlaceTarget: Chain<PlaceTarget, PlaceContext>
         Update();
     }
 
-    public PlaceTarget WithGenericArgument<T>()
+    internal PlaceTarget With(ConnectionKind connectionKind, Type type)
     {
-        return WithGenericArgument(typeof(T));
-    }
-
-    public PlaceTarget WithGenericArgument(Type type)
-    {
-        last = last with { Arguments = [.. last.Arguments, type] };
+        last = last with { Named = [.. last.Named, new Named(connectionKind, type)] };
         return Update();
     }
 

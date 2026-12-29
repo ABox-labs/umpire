@@ -30,9 +30,9 @@ public sealed class TypeSubject: Chain<TypeSubject, TypeContext>
         return new TypeTarget(typeRule, create, new OfConcept(type, trait));
     }
 
-    internal GenericTarget Then(GenericEvaluator genericEvaluator)
+    internal ConnectionTarget Then(ConnectionEvaluator connectionEvaluator)
     {
-        return new GenericTarget(typeRule, genericEvaluator);
+        return new ConnectionTarget(typeRule, connectionEvaluator);
     }
 
     internal TypeTraits Then(Func<Trait<TypeContext>, Evaluator<TypeContext>> create, Trait<TypeContext> trait)

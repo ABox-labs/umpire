@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
@@ -5,12 +6,12 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-internal sealed record HasGenericArgument(Type Type, Trait<PlaceContext>? Trait, int? Position): GenericEvaluator(Type, Trait, Position)
+internal sealed record Names(ConnectionKind ConnectionKind, Type Type, Trait<PlaceContext>? Trait, int? Position): ConnectionEvaluator(ConnectionKind, Type, Trait, Position)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP020",
-        "Wrong number of generic arguments",
-        "{0} type '{1}' has {2} {3} as a generic argument, and {3} must be {4}. Fix: change the generic arguments in the base type or interfaces of '{1}'.",
+        "Wrong number of named types",
+        "{0} type '{1}' has {2} {3} as a {5}, and {3} must be {4}. Fix: change the {5} of '{1}'.",
         "Rules",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -19,9 +20,9 @@ internal sealed record HasGenericArgument(Type Type, Trait<PlaceContext>? Trait,
 
     private protected override IEnumerable<TypeContext> Connected(TypeContext context)
     {
-        return context.ConceptMap.GenericArguments.Of(context.NamedTypeSymbol)
-            .Where(genericArgument => genericArgument.IsAt(Position))
-            .Select(genericArgument => context.Other(genericArgument.Type))
+        return context.ConceptMap.TypeConnections.From(ConnectionKind, context.NamedTypeSymbol)
+            .Where(connection => connection.IsAt(Position))
+            .Select(connection => context.Other(connection.Type))
             .Where(argument => new OfConcept(Type, null).Selects(argument, context))
             .Distinct();
     }

@@ -28,5 +28,6 @@ public sealed class GenericsArchitecture: Architecture
         ruleBook.For<IEvent>().IsGenericArgumentOf(typeof(IEventHandler<>)).Or<IValidator>();
         ruleBook.For<IEntity>().IsGenericArgumentOf<Repository>(One).And(typeof(Mapper<,>), AtMostOne).InSame<Feature>();
         ruleBook.For<IEntity>().IsGenericArgumentOf(typeof(Mapper<,>), One, at: 0);
+        ruleBook.For<IEvent>().IsGenericArgumentOf<Domain>();
     }
 }

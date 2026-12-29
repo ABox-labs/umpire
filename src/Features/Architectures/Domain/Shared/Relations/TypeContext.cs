@@ -50,7 +50,7 @@ public sealed record TypeContext: IRuleContext
 
     internal PlaceContext With(IEnumerable<TypeContext> types)
     {
-        return new PlaceContext(Place, Location, [Place.Name], types.Select(type => type.NamedTypeSymbol).ToArray(), [], ConceptMap.GenericArguments);
+        return new PlaceContext(Place, Location, [Place.Name], types.Select(type => type.NamedTypeSymbol).ToArray(), [], ConceptMap.TypeConnections);
     }
 
     bool IRuleContext.Replaces(Type near, Type far)

@@ -1,0 +1,22 @@
+using ABox.Umpire.Architectures.Connections;
+using ABox.Umpire.Architectures.Relations.Traits;
+using ABox.Umpire.Architectures.Rules;
+
+namespace ABox.Umpire.Architectures.Relations.Selectors;
+
+public abstract record ExceptNamedBy(ConnectionKind ConnectionKind, Type Type, Trait<TypeContext>? Trait): Selector(Type, Trait)
+{
+    protected sealed override string Phrase => $"except {ConnectionKind.Name} of {Type.Title()}";
+
+    private NamedBy NamedBy => new(ConnectionKind, Type, null);
+
+    private protected override bool Check(TypeContext type, TypeContext subject)
+    {
+        return !NamedBy.Matches(type) || Trait?.Matches(type) == false;
+    }
+
+    private protected override IEnumerable<Trait<TypeContext>> OwnTraits()
+    {
+        return base.OwnTraits().Prepend(NamedBy);
+    }
+}

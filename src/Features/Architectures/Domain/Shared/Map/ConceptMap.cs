@@ -1,4 +1,4 @@
-using ABox.Umpire.Architectures.Generics;
+using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Placements;
 using Microsoft.CodeAnalysis;
 
@@ -10,13 +10,13 @@ public sealed class ConceptMap
     private readonly SourceTypes sourceTypes;
     private readonly Dictionary<INamedTypeSymbol, TypeReach> reaches = new(SymbolEqualityComparer.Default);
 
-    internal ConceptMap(Place root, IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, SourceTypes sourceTypes, GenericArguments genericArguments, int typesWithNoConcept)
+    internal ConceptMap(Place root, IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, SourceTypes sourceTypes, TypeConnections typeConnections, int typesWithNoConcept)
     {
         Root = root;
         this.places = places;
         PlaceContexts = placeContexts;
         this.sourceTypes = sourceTypes;
-        GenericArguments = genericArguments;
+        TypeConnections = typeConnections;
         TypesWithNoConcept = typesWithNoConcept;
         Types = places.Keys.ToArray();
     }
@@ -36,7 +36,7 @@ public sealed class ConceptMap
         get;
     }
 
-    internal GenericArguments GenericArguments
+    internal TypeConnections TypeConnections
     {
         get;
     }

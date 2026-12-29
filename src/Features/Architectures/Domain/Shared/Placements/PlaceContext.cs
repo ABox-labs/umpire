@@ -1,4 +1,4 @@
-using ABox.Umpire.Architectures.Generics;
+using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
@@ -6,7 +6,7 @@ namespace ABox.Umpire.Architectures.Placements;
 
 public sealed record PlaceContext: IRuleContext
 {
-    internal PlaceContext(Place place, Location location, IReadOnlyList<string> places, IReadOnlyList<INamedTypeSymbol> types, IReadOnlyList<INamedTypeSymbol> unplacedTypes, GenericArguments genericArguments)
+    internal PlaceContext(Place place, Location location, IReadOnlyList<string> places, IReadOnlyList<INamedTypeSymbol> types, IReadOnlyList<INamedTypeSymbol> unplacedTypes, TypeConnections typeConnections)
     {
         Placement = place.Placement;
         Name = place.Name;
@@ -14,7 +14,7 @@ public sealed record PlaceContext: IRuleContext
         Places = places;
         Types = types;
         UnplacedTypes = unplacedTypes;
-        GenericArguments = genericArguments;
+        TypeConnections = typeConnections;
     }
 
     public Type? Concept => Placement.Concept?.GetType();
@@ -46,7 +46,7 @@ public sealed record PlaceContext: IRuleContext
         get;
     }
 
-    internal GenericArguments GenericArguments
+    internal TypeConnections TypeConnections
     {
         get;
     }

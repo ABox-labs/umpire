@@ -1,0 +1,28 @@
+using ABox.Umpire.Architectures.Connections;
+using ABox.Umpire.Architectures.Relations.Selectors;
+using ABox.Umpire.Architectures.Rules;
+
+namespace ABox.Umpire.Architectures.Relations.Traits;
+
+internal sealed record NamedBy(ConnectionKind ConnectionKind, Type Type, int? Position): Trait<TypeContext>
+{
+    public IEnumerable<TypeContext> Owners(TypeContext context)
+    {
+        return context.ConceptMap.TypeConnections.To(ConnectionKind, context.NamedTypeSymbol)
+            .Where(connection => connection.IsAt(Position) && IsOwned(connection, context))
+            .Select(connection => context.Other(connection.Owner))
+            .Distinct();
+    }
+
+    protected override bool Check(TypeContext context)
+    {
+        return Owners(context).Any();
+    }
+
+    private bool IsOwned(Connection connection, TypeContext context)
+    {
+        return Type.IsSubclassOf(typeof(Concept))
+            ? new OfConcept(Type, null).Selects(context.Other(connection.Owner), context)
+            : ConnectionKind.IsFrom(connection, Type);
+    }
+}
