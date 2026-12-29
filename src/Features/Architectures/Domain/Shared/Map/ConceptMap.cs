@@ -26,17 +26,17 @@ public sealed class ConceptMap
         get;
     }
 
+    public TypeConnections TypeConnections
+    {
+        get;
+    }
+
     internal Place Root
     {
         get;
     }
 
     internal IReadOnlyList<PlaceContext> PlaceContexts
-    {
-        get;
-    }
-
-    internal TypeConnections TypeConnections
     {
         get;
     }

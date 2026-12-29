@@ -46,7 +46,7 @@ public sealed record PlaceContext: IRuleContext
         get;
     }
 
-    internal TypeConnections TypeConnections
+    public TypeConnections TypeConnections
     {
         get;
     }

@@ -136,9 +136,10 @@ An architecture package can write its own traits and evaluators:
 
 1. Derive a record from `Evaluator<TypeContext>` or `Evaluator<PlaceContext>`. Give it a code that is not a `UMP` code.
 2. To search the full app, read `ConceptMap` of the type context: `Types`, `Of` and `Source`.
-3. Write a step as an extension method of `TypeSubject` or `PlaceSubject`. It calls `Then` with the evaluator.
+3. To read the generic arguments, use `TypeConnections` of the place context or of `ConceptMap`. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.
+4. Write a step as an extension method of `TypeSubject` or `PlaceSubject`. It calls `Then` with the evaluator.
 
-The test app `tests/fixtures/kinds` has an example: `AreHandledOnce`.
+The test apps in `tests/fixtures/` have examples: `AreHandledOnce` in `kinds` for types, and `SameResponse` in `generics` for places.
 
 ## Generated types
 

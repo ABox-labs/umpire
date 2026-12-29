@@ -14,4 +14,5 @@ Features/Orders/Slices/List(1,1): UMP017 Slice place 'Features/Orders/Slices/Lis
 Features/Orders/Slices/Merge/MergeHandler.cs(5,21): UMP020 Slice type 'MergeHandler' has 2 ICommand<> as a generic argument, and ICommand<> must be One. Fix: change the generic argument of 'MergeHandler'.
 Features/Orders/Slices/Pay(1,1): UMP017 Slice place 'Features/Orders/Slices/Pay' has 2 IHandler<,>, and IHandler<,> must be AtMostOne. Fix: change the number of IHandler<,> in 'Features/Orders/Slices/Pay'.
 Features/Orders/Slices/Pay/PayOrder.cs(5,22): UMP018 Slice type 'PayOrder' is a generic argument of 2 IHandler<,>, and IHandler<,> must be One. Fix: change the number of IHandler<,> that have 'PayOrder' as a generic argument.
+Features/Orders/Slices/Refund/RefundOrderHandler.cs(5,21): GEN001 Handler 'RefundOrderHandler' and its command must name the same response. Fix: change the response of 'RefundOrderHandler'.
 Features/Orders/Slices/Ship/ShipOrder.cs(5,22): UMP019 Slice type 'ShipOrder' and Slice type 'ShipOrderHandler' must be in the same Slice, because one is a generic argument of the other. Fix: move 'ShipOrder' or 'ShipOrderHandler'.

@@ -1,4 +1,4 @@
-using ABox.Umpire.Architectures;
+using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules;
 using Kinds.Kernel;
@@ -18,21 +18,11 @@ public sealed record HandledOnce: Evaluator<TypeContext>
 
     protected override IEnumerable<Diagnostic> Check(TypeContext context)
     {
-        int count = context.ConceptMap.Types.Count(type => Handles(type, context));
+        int count = context.ConceptMap.TypeConnections.To(new GenericArgument(), context.NamedTypeSymbol).Count(connection => connection.IsFrom(typeof(IHandler<>)));
         if(count == 1)
         {
             return [];
         }
         return [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, count)];
-    }
-
-    private bool Handles(INamedTypeSymbol type, TypeContext message)
-    {
-        return type.AllInterfaces.Any(contract => contract.Is<IHandler>() && contract.TypeArguments.OfType<INamedTypeSymbol>().Any(argument => IsMessage(message.ConceptMap.Source(argument), message)));
-    }
-
-    private bool IsMessage(INamedTypeSymbol argument, TypeContext message)
-    {
-        return SymbolEqualityComparer.Default.Equals(argument, message.NamedTypeSymbol);
     }
 }

@@ -23,6 +23,6 @@ internal sealed record NamedBy(ConnectionKind ConnectionKind, Type Type, int? Po
     {
         return Type.IsSubclassOf(typeof(Concept))
             ? new OfConcept(Type, null).Selects(context.Other(connection.Owner), context)
-            : ConnectionKind.IsFrom(connection, Type);
+            : connection.IsFrom(Type);
     }
 }

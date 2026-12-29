@@ -2,15 +2,22 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Connections;
 
-internal sealed class TypeConnections(IEnumerable<INamedTypeSymbol> namedTypeSymbols, SourceTypes sourceTypes)
+public sealed class TypeConnections
 {
+    private readonly IEnumerable<INamedTypeSymbol> namedTypeSymbols;
+    private readonly SourceTypes sourceTypes;
     private readonly Dictionary<ConnectionKind, ILookup<INamedTypeSymbol, Connection>> byType = new();
+
+    internal TypeConnections(IEnumerable<INamedTypeSymbol> namedTypeSymbols, SourceTypes sourceTypes)
+    {
+        this.namedTypeSymbols = namedTypeSymbols;
+        this.sourceTypes = sourceTypes;
+    }
 
     public IEnumerable<Connection> From(ConnectionKind connectionKind, INamedTypeSymbol owner)
     {
         return connectionKind.Read(owner)
-            .SelectMany(named => NamedTypes(named.Type).Select(namedTypeSymbol => new Connection(owner, named.Source, namedTypeSymbol, named.Position)))
-            .Where(connection => !SymbolEqualityComparer.Default.Equals(connection.Type, owner));
+            .SelectMany(named => NamedTypes(named.Type).Select(namedTypeSymbol => new Connection(connectionKind, owner, named.Source, namedTypeSymbol, named.Position)));
     }
 
     public IEnumerable<Connection> To(ConnectionKind connectionKind, INamedTypeSymbol namedTypeSymbol)
