@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Reflection;
+using System.Text.Json;
 
 namespace ABox.Umpire.Plugins.Settings;
 
@@ -25,12 +26,7 @@ internal sealed class SettingKeys(string prefix)
     {
         Type type = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
         return section.Length == 0
-            ? new SettingKey(prefix + Snake(property.Name), property.Name, type)
-            : new SettingKey($"{prefix}{Snake(section)}.{Snake(property.Name)}", $"{section}:{property.Name}", type);
-    }
-
-    private string Snake(string name)
-    {
-        return string.Concat(name.Select((character, index) => char.IsUpper(character) && index > 0 ? "_" + char.ToLowerInvariant(character) : char.ToLowerInvariant(character).ToString()));
+            ? new SettingKey(prefix + JsonNamingPolicy.SnakeCaseLower.ConvertName(property.Name), property.Name, type)
+            : new SettingKey($"{prefix}{JsonNamingPolicy.SnakeCaseLower.ConvertName(section)}.{JsonNamingPolicy.SnakeCaseLower.ConvertName(property.Name)}", $"{section}:{property.Name}", type);
     }
 }
