@@ -1,35 +1,40 @@
-using System.Runtime.CompilerServices;
+using System.Collections.Concurrent;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace ABox.Umpire.Architectures.Relations.Walk;
+namespace ABox.Umpire.Architectures.Walk;
 
-internal sealed class TypeRelations(TypeContext subject)
+public sealed class TypeUses
 {
-    private static readonly ConditionalWeakTable<TypeContext, IReadOnlyList<TypeRelation>> walked = new();
+    private readonly SourceTypes sourceTypes;
+    private readonly ConcurrentDictionary<INamedTypeSymbol, IReadOnlyList<TypeUse>> byOwner = new(SymbolEqualityComparer.Default);
 
-    public IReadOnlyList<TypeRelation> Read()
+    internal TypeUses(SourceTypes sourceTypes)
     {
-        return walked.GetValue(subject, _ => subject.NamedTypeSymbol.DeclaringSyntaxReferences.SelectMany(Walk).ToArray());
+        this.sourceTypes = sourceTypes;
     }
 
-    private IEnumerable<TypeRelation> Walk(SyntaxReference syntaxReference)
+    public IReadOnlyList<TypeUse> From(INamedTypeSymbol owner)
     {
-        SemanticModel semanticModel = subject.Compilation.GetSemanticModel(syntaxReference.SyntaxTree);
+        return byOwner.GetOrAdd(owner, _ => owner.DeclaringSyntaxReferences.SelectMany(syntaxReference => Walk(owner, syntaxReference)).ToArray());
+    }
+
+    private IEnumerable<TypeUse> Walk(INamedTypeSymbol owner, SyntaxReference syntaxReference)
+    {
+        SemanticModel semanticModel = sourceTypes.Compilation(owner)!.GetSemanticModel(syntaxReference.SyntaxTree);
         Signatures signatures = new(semanticModel);
         foreach(ExpressionSyntax expressionSyntax in syntaxReference.GetSyntax().DescendantNodes().OfType<ExpressionSyntax>())
         {
-            foreach(TypeContext used in Types(semanticModel, expressionSyntax).SelectMany(NamedTypes).Select(Used).OfType<TypeContext>())
+            foreach(INamedTypeSymbol used in Types(semanticModel, expressionSyntax).SelectMany(NamedTypes).Select(Source).Where(used => !IsInside(used, owner)))
             {
-                yield return new TypeRelation(subject, used, expressionSyntax.GetLocation().InSourceFile(), signatures.IsExposed(expressionSyntax), signatures.IsInherited(expressionSyntax));
+                yield return new TypeUse(owner, used, expressionSyntax.GetLocation().InSourceFile(), signatures.IsExposed(expressionSyntax), signatures.IsInherited(expressionSyntax));
             }
         }
     }
 
-    private TypeContext? Used(INamedTypeSymbol namedTypeSymbol)
+    private INamedTypeSymbol Source(INamedTypeSymbol namedTypeSymbol)
     {
-        INamedTypeSymbol source = subject.ConceptMap.Source(namedTypeSymbol.OriginalDefinition);
-        return IsInside(source, subject.NamedTypeSymbol) ? null : subject.Other(source);
+        return sourceTypes.Source(namedTypeSymbol.OriginalDefinition);
     }
 
     private IEnumerable<ITypeSymbol?> Types(SemanticModel semanticModel, ExpressionSyntax expressionSyntax)

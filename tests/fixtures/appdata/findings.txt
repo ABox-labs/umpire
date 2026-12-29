@@ -1,0 +1,3 @@
+Features/Cart/Cart.cs(5,12): DATA001 Type 'Cart' uses the namespace 'System.Text'. Fix: remove the use of 'System.Text' from 'Cart'.
+Features/Orders/Order.cs(1,1): DATA001 Type 'Order' uses the namespace 'System.Text'. Fix: remove the use of 'System.Text' from 'Order'.
+Features/Orders/Order.cs(9,16): DATA001 Type 'Order' uses the namespace 'System.Text'. Fix: remove the use of 'System.Text' from 'Order'.

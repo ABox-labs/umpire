@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Relations.Walk;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
@@ -39,7 +38,7 @@ internal sealed record Covered(IReadOnlyList<RelationEvaluator> RelationEvaluato
 
     private IEnumerable<TypeRelation> Uncovered(TypeContext context)
     {
-        return new TypeRelations(context).Read()
+        return context.Relations()
             .Where(typeRelation => IsLimited(typeRelation) && !permissions.IsDenied(typeRelation.Subject, typeRelation.Used) && !permissions.Permits(typeRelation));
     }
 

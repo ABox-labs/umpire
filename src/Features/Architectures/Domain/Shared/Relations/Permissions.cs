@@ -1,6 +1,5 @@
 using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Relations.Evaluators;
-using ABox.Umpire.Architectures.Relations.Walk;
 using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations;
@@ -43,7 +42,7 @@ internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvalu
 
     private TypeContext[] Examples(ConceptMap conceptMap)
     {
-        return conceptMap.Types
+        return conceptMap.PlacedTypes
             .Select(namedTypeSymbol => new TypeContext(namedTypeSymbol, conceptMap.Of(namedTypeSymbol)!, conceptMap))
             .DistinctBy(Kind)
             .ToArray();

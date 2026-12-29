@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Connections;
@@ -6,7 +7,7 @@ public sealed class TypeConnections
 {
     private readonly IEnumerable<INamedTypeSymbol> namedTypeSymbols;
     private readonly SourceTypes sourceTypes;
-    private readonly Dictionary<ConnectionKind, ILookup<INamedTypeSymbol, Connection>> byType = new();
+    private readonly ConcurrentDictionary<ConnectionKind, ILookup<INamedTypeSymbol, Connection>> byType = new();
 
     internal TypeConnections(IEnumerable<INamedTypeSymbol> namedTypeSymbols, SourceTypes sourceTypes)
     {
@@ -22,14 +23,14 @@ public sealed class TypeConnections
 
     public IEnumerable<Connection> To(ConnectionKind connectionKind, INamedTypeSymbol namedTypeSymbol)
     {
-        if(!byType.TryGetValue(connectionKind, out ILookup<INamedTypeSymbol, Connection>? connections))
-        {
-            connections = namedTypeSymbols.SelectMany(WithNested)
-                .SelectMany(owner => From(connectionKind, owner))
-                .ToLookup(connection => connection.Type, (IEqualityComparer<INamedTypeSymbol>)SymbolEqualityComparer.Default);
-            byType.Add(connectionKind, connections);
-        }
-        return connections[namedTypeSymbol];
+        return byType.GetOrAdd(connectionKind, Read)[namedTypeSymbol];
+    }
+
+    private ILookup<INamedTypeSymbol, Connection> Read(ConnectionKind connectionKind)
+    {
+        return namedTypeSymbols.SelectMany(WithNested)
+            .SelectMany(owner => From(connectionKind, owner))
+            .ToLookup(connection => connection.Type, (IEqualityComparer<INamedTypeSymbol>)SymbolEqualityComparer.Default);
     }
 
     private IEnumerable<INamedTypeSymbol> NamedTypes(ITypeSymbol typeSymbol)

@@ -24,11 +24,11 @@ public sealed record TypeContext: IRuleContext
         get;
     }
 
-    public Compilation Compilation => ConceptMap.Compilation(NamedTypeSymbol)!;
+    public Compilation Compilation => AppModel.Compilation(NamedTypeSymbol)!;
 
     public Location Location => NamedTypeSymbol.SourceLocation();
 
-    public string ConceptName => Place.Concept?.Name ?? (ConceptMap.Compilation(NamedTypeSymbol) is null ? "Package" : "Unplaced");
+    public string ConceptName => Place.Concept?.Name ?? (AppModel.Compilation(NamedTypeSymbol) is null ? "Package" : "Unplaced");
 
     public string Name => NamedTypeSymbol.Name;
 
@@ -44,6 +44,11 @@ public sealed record TypeContext: IRuleContext
     }
 
     internal TypeReach Reach => ConceptMap.Reach(NamedTypeSymbol, Place);
+
+    internal IEnumerable<TypeRelation> Relations()
+    {
+        return AppModel.TypeUses.From(NamedTypeSymbol).Select(typeUse => new TypeRelation(this, Other(typeUse.Type), typeUse.Location, typeUse.IsExposed, typeUse.IsInherited));
+    }
 
     internal TypeContext Other(INamedTypeSymbol namedTypeSymbol)
     {

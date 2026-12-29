@@ -42,6 +42,7 @@ public sealed class ValidatorTests
     [TestCase("chains")]
     [TestCase("kinds")]
     [TestCase("generics")]
+    [TestCase("appdata")]
     [TestCase("contents")]
     [TestCase("placetraits")]
     [TestCase("razor")]

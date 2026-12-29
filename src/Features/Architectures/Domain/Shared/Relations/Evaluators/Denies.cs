@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Relations.Walk;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
@@ -30,7 +29,7 @@ public sealed record Denies(Relation Relation): RelationEvaluator(Relation)
 
     private IEnumerable<TypeRelation> Denied(TypeContext context)
     {
-        return new TypeRelations(context).Read().Where(typeRelation => Relation.Limits(typeRelation.Subject, typeRelation.Used));
+        return context.Relations().Where(typeRelation => Relation.Limits(typeRelation.Subject, typeRelation.Used));
     }
 
     private Diagnostic Finding(TypeRelation typeRelation)

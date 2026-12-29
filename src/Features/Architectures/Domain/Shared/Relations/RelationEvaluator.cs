@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Relations.Walk;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
@@ -19,6 +18,6 @@ public abstract record RelationEvaluator(Relation Relation): Evaluator<TypeConte
 
     private protected override bool Meets(TypeContext context)
     {
-        return new TypeRelations(context).Read().Any(typeRelation => Permits(typeRelation) && Relation.Covers(typeRelation.Subject, typeRelation.Used));
+        return context.Relations().Any(typeRelation => Permits(typeRelation) && Relation.Covers(typeRelation.Subject, typeRelation.Used));
     }
 }

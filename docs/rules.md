@@ -135,21 +135,36 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 An architecture package can write its own traits and evaluators:
 
 1. Derive a record from `Evaluator<TypeContext>` or `Evaluator<PlaceContext>`. Give it a code that is not a `UMP` code.
-2. To search the full app, read `ConceptMap` of the type context: `Types`, `Of` and `Source`.
+2. To read the code of the app, use `AppModel` of the context. To find the place of a type, use `ConceptMap` of the type context: `PlacedTypes` and `Of`.
 3. To read the generic arguments, use `AppModel.TypeConnections` of the context. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.
-4. Write a step as an extension method of `TypeSubject` or `PlaceSubject`. It calls `Then` with the evaluator.
+4. To read what a type uses, call `AppModel.TypeUses.From`. It gives one `TypeUse` for each use, with its line.
+5. Write a step as an extension method of `TypeSubject` or `PlaceSubject`. It calls `Then` with the evaluator.
 
-The test apps in `tests/fixtures/` have examples: `AreHandledOnce` in `kinds` for types, and `SameResponse` in `generics` for places.
+The test apps in `tests/fixtures/` have examples: `AreHandledOnce` in `kinds` for types, and `SameResponse` in `generics` for places. `DeniesNamespace` in `appdata` uses data of its own package.
 
 ## New data for rules
 
-`AppModel` holds the data that all rules share. Umpire makes it one time for each validation, and each context has it as `AppModel`.
+Two objects describe the app:
+
+| Object | Its question | Example |
+|---|---|---|
+| `AppModel` | What is in the code? | `Types`, `TypeConnections`, `TypeUses` |
+| `ConceptMap` | Where is it in the architecture? | `PlacedTypes`, `Of` |
+
+`ConceptMap` reads `AppModel`, and `AppModel` does not know the architecture. Data with a concept or a place never goes in `AppModel`. Umpire makes each object one time for each validation, and each context has `AppModel`.
 
 1. If the data needs its own logic or model, write a class for it, as `TypeConnections`.
-2. Add the data to `AppModel` as a property.
+2. Add the data to `AppModel`. In Umpire, add a property. In an architecture package, add an extension property that calls `Get`.
 3. Write a rule that reads it from `context.AppModel`.
 
-The contexts and the map do not change. Data that only one rule needs stays in that rule.
+```csharp
+extension(AppModel appModel)
+{
+    public UsingLines UsingLines => appModel.Get(model => new UsingLines(model));
+}
+```
+
+`Get` makes the data at its first use, and keeps one object for each type. The contexts and the map do not change. Data that only one rule needs stays in that rule.
 
 ## Generated types
 

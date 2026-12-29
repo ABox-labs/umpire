@@ -15,10 +15,10 @@ public sealed class ConceptMap
         PlaceContexts = placeContexts;
         AppModel = appModel;
         TypesWithNoConcept = typesWithNoConcept;
-        Types = places.Keys.ToArray();
+        PlacedTypes = places.Keys.ToArray();
     }
 
-    public IReadOnlyList<INamedTypeSymbol> Types
+    public IReadOnlyList<INamedTypeSymbol> PlacedTypes
     {
         get;
     }
@@ -61,15 +61,5 @@ public sealed class ConceptMap
             reaches.Add(namedTypeSymbol, reach);
         }
         return reach;
-    }
-
-    public INamedTypeSymbol Source(INamedTypeSymbol namedTypeSymbol)
-    {
-        return AppModel.SourceTypes.Source(namedTypeSymbol);
-    }
-
-    internal Compilation? Compilation(INamedTypeSymbol namedTypeSymbol)
-    {
-        return AppModel.SourceTypes.Compilation(namedTypeSymbol);
     }
 }

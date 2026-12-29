@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace ABox.Umpire.Architectures.Relations.Walk;
+namespace ABox.Umpire.Architectures.Walk;
 
 internal sealed class Signatures(SemanticModel semanticModel)
 {
