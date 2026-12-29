@@ -63,6 +63,7 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 
 Umpire finds the connection in all base types and interfaces of a type, also in the inherited ones:
 
+- `typeof(IHandler<,>)` accepts only the arguments of `IHandler<,>`, not the other arguments of a class that implements it. A type with no type arguments, such as `IHandler`, accepts the arguments of each type that derives from it.
 - An array, or a generic type of a package, also gives its own arguments: `ICommand<IReadOnlyList<OrderRow>>` gives `OrderRow`. A generic type of the app gives only itself.
 - `IsGenericArgumentOf` does not count an abstract type, and `WithGenericArgument` does not check it. `Has` counts it. An open type, such as `AuditHandler<T>: IHandler<T, Receipt>`, gives no connection for `T`.
 - Rules check only outer types. A nested type counts as a handler, but no rule selects a nested command.

@@ -21,8 +21,10 @@ internal sealed record GenericArgumentOf(Type Type, int? Position): Trait<TypeCo
 
     private bool IsOwned(GenericArgument genericArgument, TypeContext context)
     {
-        return Type.IsSubclassOf(typeof(Concept))
-            ? new OfConcept(Type, null).Selects(context.Other(genericArgument.Owner), context)
-            : genericArgument.Contract.Is(Type);
+        if(Type.IsSubclassOf(typeof(Concept)))
+        {
+            return new OfConcept(Type, null).Selects(context.Other(genericArgument.Owner), context);
+        }
+        return Type.IsGenericType ? genericArgument.Contract.HasName(Type) : genericArgument.Contract.Is(Type);
     }
 }
