@@ -136,10 +136,20 @@ An architecture package can write its own traits and evaluators:
 
 1. Derive a record from `Evaluator<TypeContext>` or `Evaluator<PlaceContext>`. Give it a code that is not a `UMP` code.
 2. To search the full app, read `ConceptMap` of the type context: `Types`, `Of` and `Source`.
-3. To read the generic arguments, use `TypeConnections` of the place context or of `ConceptMap`. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.
+3. To read the generic arguments, use `AppModel.TypeConnections` of the context. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.
 4. Write a step as an extension method of `TypeSubject` or `PlaceSubject`. It calls `Then` with the evaluator.
 
 The test apps in `tests/fixtures/` have examples: `AreHandledOnce` in `kinds` for types, and `SameResponse` in `generics` for places.
+
+## New data for rules
+
+`AppModel` holds the data that all rules share. Umpire makes it one time for each validation, and each context has it as `AppModel`.
+
+1. If the data needs its own logic or model, write a class for it, as `TypeConnections`.
+2. Add the data to `AppModel` as a property.
+3. Write a rule that reads it from `context.AppModel`.
+
+The contexts and the map do not change. Data that only one rule needs stays in that rule.
 
 ## Generated types
 

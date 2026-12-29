@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Placements;
 using Microsoft.CodeAnalysis;
 
@@ -7,16 +6,14 @@ namespace ABox.Umpire.Architectures.Map;
 public sealed class ConceptMap
 {
     private readonly IReadOnlyDictionary<INamedTypeSymbol, Place> places;
-    private readonly SourceTypes sourceTypes;
     private readonly Dictionary<INamedTypeSymbol, TypeReach> reaches = new(SymbolEqualityComparer.Default);
 
-    internal ConceptMap(Place root, IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, SourceTypes sourceTypes, TypeConnections typeConnections, int typesWithNoConcept)
+    internal ConceptMap(Place root, IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, AppModel appModel, int typesWithNoConcept)
     {
         Root = root;
         this.places = places;
         PlaceContexts = placeContexts;
-        this.sourceTypes = sourceTypes;
-        TypeConnections = typeConnections;
+        AppModel = appModel;
         TypesWithNoConcept = typesWithNoConcept;
         Types = places.Keys.ToArray();
     }
@@ -26,7 +23,7 @@ public sealed class ConceptMap
         get;
     }
 
-    public TypeConnections TypeConnections
+    internal AppModel AppModel
     {
         get;
     }
@@ -68,11 +65,11 @@ public sealed class ConceptMap
 
     public INamedTypeSymbol Source(INamedTypeSymbol namedTypeSymbol)
     {
-        return sourceTypes.Source(namedTypeSymbol);
+        return AppModel.SourceTypes.Source(namedTypeSymbol);
     }
 
     internal Compilation? Compilation(INamedTypeSymbol namedTypeSymbol)
     {
-        return sourceTypes.Compilation(namedTypeSymbol);
+        return AppModel.SourceTypes.Compilation(namedTypeSymbol);
     }
 }

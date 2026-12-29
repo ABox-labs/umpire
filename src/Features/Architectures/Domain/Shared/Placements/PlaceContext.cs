@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
@@ -6,7 +5,7 @@ namespace ABox.Umpire.Architectures.Placements;
 
 public sealed record PlaceContext: IRuleContext
 {
-    internal PlaceContext(Place place, Location location, IReadOnlyList<string> places, IReadOnlyList<INamedTypeSymbol> types, IReadOnlyList<INamedTypeSymbol> unplacedTypes, TypeConnections typeConnections)
+    internal PlaceContext(Place place, Location location, IReadOnlyList<string> places, IReadOnlyList<INamedTypeSymbol> types, IReadOnlyList<INamedTypeSymbol> unplacedTypes, AppModel appModel)
     {
         Placement = place.Placement;
         Name = place.Name;
@@ -14,7 +13,7 @@ public sealed record PlaceContext: IRuleContext
         Places = places;
         Types = types;
         UnplacedTypes = unplacedTypes;
-        TypeConnections = typeConnections;
+        AppModel = appModel;
     }
 
     public Type? Concept => Placement.Concept?.GetType();
@@ -46,7 +45,7 @@ public sealed record PlaceContext: IRuleContext
         get;
     }
 
-    public TypeConnections TypeConnections
+    public AppModel AppModel
     {
         get;
     }

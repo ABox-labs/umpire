@@ -32,6 +32,8 @@ public sealed record TypeContext: IRuleContext
 
     public string Name => NamedTypeSymbol.Name;
 
+    public AppModel AppModel => ConceptMap.AppModel;
+
     string IRuleContext.Description => $"type '{Name}'";
 
     string IRuleContext.FixTarget => $"'{Name}'";
@@ -50,7 +52,7 @@ public sealed record TypeContext: IRuleContext
 
     internal PlaceContext With(IEnumerable<TypeContext> types)
     {
-        return new PlaceContext(Place, Location, [Place.Name], types.Select(type => type.NamedTypeSymbol).ToArray(), [], ConceptMap.TypeConnections);
+        return new PlaceContext(Place, Location, [Place.Name], types.Select(type => type.NamedTypeSymbol).ToArray(), [], AppModel);
     }
 
     bool IRuleContext.Replaces(Type near, Type far)

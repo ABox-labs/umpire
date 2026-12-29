@@ -13,6 +13,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Term | Meaning |
 |---|---|
 | App | A .NET application that Umpire checks |
+| App model | The data of one app that all rules share, for example its types and connections. `AppModel` holds it, and each context has it |
 | Architecture | The rules for the structure of an app, written in C# |
 | Root | The folder that holds the places of an app. `ArchitectureOptions.Root` gives the default, and `umpire.architecture.root` replaces it |
 | Pack | The projects of one architecture implementation, for example VSA, in its own repository |

@@ -8,7 +8,7 @@ internal sealed record NamedBy(ConnectionKind ConnectionKind, Type Type, int? Po
 {
     public IEnumerable<TypeContext> Owners(TypeContext context)
     {
-        return context.ConceptMap.TypeConnections.To(ConnectionKind, context.NamedTypeSymbol)
+        return context.AppModel.TypeConnections.To(ConnectionKind, context.NamedTypeSymbol)
             .Where(connection => connection.IsAt(Position) && IsOwned(connection, context))
             .Select(connection => context.Other(connection.Owner))
             .Distinct();

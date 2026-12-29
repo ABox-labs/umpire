@@ -12,7 +12,7 @@ internal sealed class ArchitectureValidator(Architecture architecture, Architect
     {
         string root = Path.Combine(folder, architectureOptions.Root ?? string.Empty);
         RuleBook ruleBook = architecture.RuleBook(architectureOptions);
-        ConceptMap conceptMap = new PlaceWalk(architectureOptions.PlacementStrategy, root, compilations).Map(architecture.Placement(ruleBook, architectureOptions), solution);
+        ConceptMap conceptMap = new PlaceWalk(architectureOptions.PlacementStrategy, root, new AppModel(solution, compilations)).Map(architecture.Placement(ruleBook, architectureOptions));
         TypeContext[] typeContexts = conceptMap.Types.Select(namedTypeSymbol => new TypeContext(namedTypeSymbol, conceptMap.Of(namedTypeSymbol)!, conceptMap)).ToArray();
         return new ValidationResult(Sort(ruleBook.Check(conceptMap.PlaceContexts).Concat(ruleBook.Check(typeContexts))), typeContexts.Length, conceptMap.TypesWithNoConcept);
     }
