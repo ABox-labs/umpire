@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Generics;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
@@ -5,7 +6,7 @@ namespace ABox.Umpire.Architectures.Placements;
 
 public sealed record PlaceContext: IRuleContext
 {
-    internal PlaceContext(Place place, Location location, IReadOnlyList<string> places, IReadOnlyList<INamedTypeSymbol> types, IReadOnlyList<INamedTypeSymbol> unplacedTypes)
+    internal PlaceContext(Place place, Location location, IReadOnlyList<string> places, IReadOnlyList<INamedTypeSymbol> types, IReadOnlyList<INamedTypeSymbol> unplacedTypes, GenericArguments genericArguments)
     {
         Placement = place.Placement;
         Name = place.Name;
@@ -13,6 +14,7 @@ public sealed record PlaceContext: IRuleContext
         Places = places;
         Types = types;
         UnplacedTypes = unplacedTypes;
+        GenericArguments = genericArguments;
     }
 
     public Type? Concept => Placement.Concept?.GetType();
@@ -44,12 +46,22 @@ public sealed record PlaceContext: IRuleContext
         get;
     }
 
+    internal GenericArguments GenericArguments
+    {
+        get;
+    }
+
     internal Placement Placement
     {
         get;
     }
 
     internal bool IsGroup => Placement.Group && !Places.Contains(Name);
+
+    internal bool Contains(INamedTypeSymbol namedTypeSymbol)
+    {
+        return namedTypeSymbol.ContainingType is INamedTypeSymbol outer ? Contains(outer) : Types.Contains<INamedTypeSymbol>(namedTypeSymbol, SymbolEqualityComparer.Default);
+    }
 
     string IRuleContext.Description => UnplacedTypes.Count == 0 ? $"place '{Name}'" : $"place '{Name}' with unplaced types {string.Join(", ", UnplacedTypes.Select(namedTypeSymbol => namedTypeSymbol.Name).Order(StringComparer.Ordinal))}";
 

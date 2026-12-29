@@ -30,14 +30,19 @@ public sealed class TypeSubject: Chain<TypeSubject, TypeContext>
         return new TypeTarget(typeRule, create, new OfConcept(type, trait));
     }
 
+    internal GenericTarget Then(GenericEvaluator genericEvaluator)
+    {
+        return new GenericTarget(typeRule, genericEvaluator);
+    }
+
     internal TypeTraits Then(Func<Trait<TypeContext>, Evaluator<TypeContext>> create, Trait<TypeContext> trait)
     {
         return new TypeTraits(typeRule, create, trait);
     }
 
-    private protected override TypeSubject Repeat<T>(Operation operation, Trait<TypeContext>? trait)
+    private protected override TypeSubject Repeat(Operation operation, Type type, Trait<TypeContext>? trait)
     {
-        typeRule.Selector = typeRule.Selector.Repeat(operation, typeof(T), trait);
+        typeRule.Selector = typeRule.Selector.Repeat(operation, type, trait);
         return this;
     }
 }

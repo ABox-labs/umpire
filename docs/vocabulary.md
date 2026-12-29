@@ -29,6 +29,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Reach | The concepts whose rules reach a place or a type |
 | Topic | What a rule is about: its trait, its target or its evaluator. `Override` replaces a rule with the same topic |
 | Real type | A type of the app or of a package, used in a rule in place of a concept |
+| Generic argument | A type in the type arguments of a base type or interface of another type. `ICommand<Receipt>` gives `Receipt` |
 | Evaluator | The logic of a rule, with its finding code and message, for example `Are` or `Denies` |
 | Rule part | A selector, an evaluator or a trait. It can hold two other parts of its kind, joined with an operation |
 | Operation | The logic that joins two rule parts: `And`, `Or` or `Nor` |

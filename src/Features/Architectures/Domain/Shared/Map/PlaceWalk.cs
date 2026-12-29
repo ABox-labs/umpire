@@ -1,15 +1,30 @@
+using ABox.Umpire.Architectures.Generics;
 using ABox.Umpire.Architectures.Placements;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Map;
 
-internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string folder)
+internal sealed class PlaceWalk
 {
+    private readonly IPlacementStrategy placementStrategy;
+    private readonly string folder;
+    private readonly IReadOnlyList<Compilation> compilations;
+    private readonly SourceTypes sourceTypes;
+    private readonly GenericArguments genericArguments;
     private readonly Dictionary<INamedTypeSymbol, string> addresses = new(SymbolEqualityComparer.Default);
     private readonly Dictionary<INamedTypeSymbol, Place> places = new(SymbolEqualityComparer.Default);
     private readonly List<PlaceContext> placeContexts = new();
 
-    public ConceptMap Map(Placement placement, Solution solution, IReadOnlyList<Compilation> compilations)
+    public PlaceWalk(IPlacementStrategy placementStrategy, string folder, IReadOnlyList<Compilation> compilations)
+    {
+        this.placementStrategy = placementStrategy;
+        this.folder = folder;
+        this.compilations = compilations;
+        sourceTypes = new SourceTypes(compilations);
+        genericArguments = new GenericArguments(addresses.Keys, sourceTypes);
+    }
+
+    public ConceptMap Map(Placement placement, Solution solution)
     {
         foreach(INamedTypeSymbol namedTypeSymbol in compilations.SelectMany(OuterTypes))
         {
@@ -18,12 +33,12 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
         Place root = new(placement, string.Empty, null);
         Walk(root, addresses.Keys.ToArray());
         placeContexts.Add(Root(root));
-        return new ConceptMap(root, places, placeContexts, compilations, addresses.Count - places.Count);
+        return new ConceptMap(root, places, placeContexts, sourceTypes, genericArguments, addresses.Count - places.Count);
     }
 
     private PlaceContext Root(Place root)
     {
-        return new PlaceContext(root, placementStrategy.Locate(root.Name, folder), [], [], UnplacedTypes());
+        return new PlaceContext(root, placementStrategy.Locate(root.Name, folder), [], [], UnplacedTypes(), genericArguments);
     }
 
     private INamedTypeSymbol[] UnplacedTypes()
@@ -76,7 +91,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
             return;
         }
         string[] names = Names(place.Name, namedTypeSymbols);
-        placeContexts.Add(new PlaceContext(place, placementStrategy.Locate(place.Name, folder), names, [], namedTypeSymbols.Where(namedTypeSymbol => addresses[namedTypeSymbol] == place.Name).ToArray()));
+        placeContexts.Add(new PlaceContext(place, placementStrategy.Locate(place.Name, folder), names, [], namedTypeSymbols.Where(namedTypeSymbol => addresses[namedTypeSymbol] == place.Name).ToArray(), genericArguments));
         foreach(string name in names)
         {
             Place member = place with { Name = name };
@@ -102,7 +117,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
 
     private PlaceContext Context(Place place, IEnumerable<INamedTypeSymbol> types, IEnumerable<INamedTypeSymbol> unplacedTypes)
     {
-        return new PlaceContext(place, placementStrategy.Locate(place.Name, folder), [place.Name], types.ToArray(), unplacedTypes.ToArray());
+        return new PlaceContext(place, placementStrategy.Locate(place.Name, folder), [place.Name], types.ToArray(), unplacedTypes.ToArray(), genericArguments);
     }
 
     private void Put(Place place, INamedTypeSymbol[] namedTypeSymbols)

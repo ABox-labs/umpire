@@ -14,8 +14,12 @@ public sealed class PlaceSubject
 
     public PlaceTarget Has<T>(Trait<PlaceContext>? trait = null)
     {
-        Then(new Has(typeof(T), trait));
-        return new PlaceTarget(placeRule);
+        return Has(typeof(T), trait);
+    }
+
+    public PlaceTarget Has(Type type, Trait<PlaceContext>? trait = null)
+    {
+        return new PlaceTarget(placeRule, new Has(type, trait));
     }
 
     public PlaceTraits Are(Trait<PlaceContext> trait)

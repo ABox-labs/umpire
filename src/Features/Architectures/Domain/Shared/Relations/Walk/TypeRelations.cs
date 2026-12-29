@@ -29,7 +29,7 @@ internal sealed class TypeRelations(TypeContext subject)
     private TypeContext? Used(INamedTypeSymbol namedTypeSymbol)
     {
         INamedTypeSymbol source = subject.ConceptMap.Source(namedTypeSymbol.OriginalDefinition);
-        return IsInside(source, subject.NamedTypeSymbol) ? null : new TypeContext(source, subject.ConceptMap.Of(source) ?? subject.ConceptMap.Root, subject.ConceptMap);
+        return IsInside(source, subject.NamedTypeSymbol) ? null : subject.Other(source);
     }
 
     private IEnumerable<ITypeSymbol?> Types(SemanticModel semanticModel, ExpressionSyntax expressionSyntax)

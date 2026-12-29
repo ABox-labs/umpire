@@ -24,15 +24,15 @@ public sealed class TypeTarget: Chain<TypeTarget, TypeContext>
         return Update();
     }
 
-    private protected override TypeTarget Repeat<T>(Operation operation, Trait<TypeContext>? trait)
+    private protected override TypeTarget Repeat(Operation operation, Type type, Trait<TypeContext>? trait)
     {
         if(limit is not null)
         {
-            limit = limit.Repeat(operation, typeof(T), trait);
+            limit = limit.Repeat(operation, type, trait);
             return Update();
         }
         Func<Evaluator<TypeContext>> before = evaluator;
-        evaluator = () => before().Join(operation, Evaluator(new OfConcept(typeof(T), trait)));
+        evaluator = () => before().Join(operation, Evaluator(new OfConcept(type, trait)));
         return Update();
     }
 

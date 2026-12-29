@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Generics;
 using ABox.Umpire.Architectures.Placements;
 using Microsoft.CodeAnalysis;
 
@@ -6,15 +7,16 @@ namespace ABox.Umpire.Architectures.Map;
 public sealed class ConceptMap
 {
     private readonly IReadOnlyDictionary<INamedTypeSymbol, Place> places;
-    private readonly IReadOnlyList<Compilation> compilations;
+    private readonly SourceTypes sourceTypes;
     private readonly Dictionary<INamedTypeSymbol, TypeReach> reaches = new(SymbolEqualityComparer.Default);
 
-    internal ConceptMap(Place root, IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, IReadOnlyList<Compilation> compilations, int typesWithNoConcept)
+    internal ConceptMap(Place root, IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, SourceTypes sourceTypes, GenericArguments genericArguments, int typesWithNoConcept)
     {
         Root = root;
         this.places = places;
         PlaceContexts = placeContexts;
-        this.compilations = compilations;
+        this.sourceTypes = sourceTypes;
+        GenericArguments = genericArguments;
         TypesWithNoConcept = typesWithNoConcept;
         Types = places.Keys.ToArray();
     }
@@ -30,6 +32,11 @@ public sealed class ConceptMap
     }
 
     internal IReadOnlyList<PlaceContext> PlaceContexts
+    {
+        get;
+    }
+
+    internal GenericArguments GenericArguments
     {
         get;
     }
@@ -61,14 +68,11 @@ public sealed class ConceptMap
 
     public INamedTypeSymbol Source(INamedTypeSymbol namedTypeSymbol)
     {
-        Compilation? compilation = Compilation(namedTypeSymbol);
-        return compilation is null || SymbolEqualityComparer.Default.Equals(compilation.Assembly, namedTypeSymbol.ContainingAssembly)
-            ? namedTypeSymbol
-            : DocumentationCommentId.GetFirstSymbolForDeclarationId(namedTypeSymbol.GetDocumentationCommentId()!, compilation) as INamedTypeSymbol ?? namedTypeSymbol;
+        return sourceTypes.Source(namedTypeSymbol);
     }
 
     internal Compilation? Compilation(INamedTypeSymbol namedTypeSymbol)
     {
-        return compilations.FirstOrDefault(compilation => compilation.AssemblyName == namedTypeSymbol.ContainingAssembly?.Name);
+        return sourceTypes.Compilation(namedTypeSymbol);
     }
 }

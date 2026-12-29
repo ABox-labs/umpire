@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../../../src/ABox.Umpire.csproj" />
+    <ProjectReference Include="../Kernel/Generics.Kernel.csproj" />
+  </ItemGroup>
+</Project>

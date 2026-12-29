@@ -35,13 +35,37 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 | A concept with `IConceptResolver` | The types in its parent place for which `Resolve` is true. They keep their place, so a type can be in two concepts |
 | A concept for a real type, for example `MessageConcept: Concept<IMessage>` | The same types as `IMessage`, in all places of the app |
 | A real type, for example `IRequest` | The type, and each type that derives from it or implements it |
+| An open generic type, for example `typeof(ICommand<>)` | Each type that derives from it or implements it, with all type arguments |
 
+- C# accepts an open generic type only in `typeof`. So each step that accepts a real type has a second form: `For(typeof(ICommand<>))`, `Has(typeof(ICommand<>))`, `Denies<Model>().And(typeof(ICommand<>))`.
 - `Denies` and `Uses` also find the types of a package, for example `Denies<PipelineBuilder>()`. A finding calls them `Package` types.
 - A real type can come from a shared framework, for example `Has<ComponentBase>()` of ASP.NET Core. Umpire loads it from the installed runtime, which must have the same .NET version as the runtime of the tool.
 - Umpire compares real types by full name. It ignores the type arguments of a generic type.
 - `Resolve` gets a Roslyn symbol. `type.Is<IRequest>()` compares it with a real type.
 - `Denies<Slice>().Except<PublicMessage>()` permits a part of the target. `For<Layer>().Except<Infra>()` keeps a part of the subject out of the rule. `And` after `Except` adds an exception.
 - The trait `Own` limits the concept or type that has it to itself: `For<Domain>(Own)`, `Denies<Domain>(Own)`, `placement.For<Domain>(Own)`, `Has<Installer>(Own)`. It has no use in `Are`.
+
+## Generic arguments
+
+`PlaceOrder` is a generic argument of `PlaceOrderHandler: IHandler<PlaceOrder, Receipt>`. These steps use this connection:
+
+| Step | Meaning |
+|---|---|
+| `For(typeof(ICommand<>)).IsGenericArgumentOf(typeof(IHandler<,>), One)` | Each command has one handler in the app |
+| `For(typeof(ICommand<>)).HasGenericArgument<IResponse>()` | Each command names a response |
+| `Has(typeof(IHandler<,>), One).WithGenericArgument(typeof(ICommand<>))` | The place has one handler, and the handler names a command directly in that place |
+| `Denies<Slice>().ExceptGenericArgumentOf(typeof(ICommand<>))` | A use of the response of a command is permitted |
+
+- The first two steps take a count trait, as `Has` does. With no count trait, they are `Required`.
+- `InSame<Slice>()` after them also requires that the two types are in the same place of `Slice`. It is the last step, and applies to each part of the chain.
+- `IsGenericArgumentOf(typeof(Mapper<,>), at: 0)` reads only the first type argument.
+- `WithGenericArgument` does not change the count of `Has`.
+
+Umpire finds the connection in all base types and interfaces of a type, also in the inherited ones:
+
+- An array, or a generic type of a package, also gives its own arguments: `ICommand<IReadOnlyList<OrderRow>>` gives `OrderRow`. A generic type of the app gives only itself.
+- `IsGenericArgumentOf` does not count an abstract type, and `WithGenericArgument` does not check it. `Has` counts it. An open type, such as `AuditHandler<T>: IHandler<T, Receipt>`, gives no connection for `T`.
+- Rules check only outer types. A nested type counts as a handler, but no rule selects a nested command.
 
 ## Inheritance and nesting
 

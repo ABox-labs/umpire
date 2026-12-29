@@ -42,6 +42,7 @@ src/
     Architectures/
       Domain/Shared/            what an architecture is, and how to write one
         Rules/                  what each rule shares: rule, rule book, evaluator, trait, chain
+        Generics/               the type arguments in the base types and interfaces of a type
         Placements/             the places, and the rules for them
         Map/                    the map from type to place
         Relations/              the rules for types and their uses
@@ -72,17 +73,17 @@ The generator reads each public selector, evaluator and trait of the library:
 
 | New class | Generated code |
 |---|---|
-| A selector or an evaluator for types | Its step, for example `UnderStep`. The step of a class that derives directly from `Selector` accepts real types |
+| A selector or an evaluator for types | Its step, for example `UnderStep`. The step of a class that derives directly from `Selector` accepts real types, also with `typeof` |
 | A trait | A member of `Architecture`, so an architecture writes only `Sealed` |
 
 ## References in `Architectures`
 
 ```text
-Rules ← Placements ← Map ← Relations
+Rules ← Generics ← Placements ← Map ← Relations
 ```
 
 - Each folder uses only the folders on its left. `Map/` is not in `Placements/`, because only the rules for types and `Validation` use the map.
-- `Architecture`, `ArchitectureOptions` and `Own` connect the four folders.
+- `Architecture`, `ArchitectureOptions` and `Own` connect the folders.
 
 ## Domain and infrastructure
 

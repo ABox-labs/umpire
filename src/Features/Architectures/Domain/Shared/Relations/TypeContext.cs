@@ -43,6 +43,16 @@ public sealed record TypeContext: IRuleContext
 
     internal TypeReach Reach => ConceptMap.Reach(NamedTypeSymbol, Place);
 
+    internal TypeContext Other(INamedTypeSymbol namedTypeSymbol)
+    {
+        return new TypeContext(namedTypeSymbol, ConceptMap.Of(namedTypeSymbol) ?? ConceptMap.Root, ConceptMap);
+    }
+
+    internal PlaceContext With(IEnumerable<TypeContext> types)
+    {
+        return new PlaceContext(Place, Location, [Place.Name], types.Select(type => type.NamedTypeSymbol).ToArray(), [], ConceptMap.GenericArguments);
+    }
+
     bool IRuleContext.Replaces(Type near, Type far)
     {
         return Reach.Replaces(near, far);

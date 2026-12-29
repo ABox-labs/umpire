@@ -28,7 +28,7 @@ internal sealed class StepWriter
         {
             "ConceptSelector" => Limit(word, "TypeSubject", OnlyConcept) + "\n\n" + Limit(word, "TypeTarget", OnlyConcept),
             "TargetSelector" => Limit(word, "TypeTarget", OnlyConcept),
-            "Selector" => Limit(word, "TypeSubject") + "\n\n" + Limit(word, "TypeTarget"),
+            "Selector" => string.Join("\n\n", Limit(word, "TypeSubject"), LimitType(word, "TypeSubject"), Limit(word, "TypeTarget"), LimitType(word, "TypeTarget")),
             "RelationEvaluator" => Relation(word),
             _ when word.HasOnlyTrait => Traits(word),
             _ => Evaluator(word)
@@ -45,12 +45,27 @@ internal sealed class StepWriter
             """;
     }
 
+    private string LimitType(Word word, string step)
+    {
+        return $$"""
+                public static {{step}} {{word.Name}}(this {{step}} step, System.Type type, {{Trait}})
+                {
+                    return step.Limit(new {{word.TypeName}}(type, trait));
+                }
+            """;
+    }
+
     private string Relation(Word word)
     {
         return $$"""
                 public static TypeTarget {{word.Name}}<T>(this TypeSubject step, {{Trait}})
                 {
-                    return step.Then(relation => new {{word.TypeName}}(relation), typeof(T), trait);
+                    return step.{{word.Name}}(typeof(T), trait);
+                }
+
+                public static TypeTarget {{word.Name}}(this TypeSubject step, System.Type type, {{Trait}})
+                {
+                    return step.Then(relation => new {{word.TypeName}}(relation), type, trait);
                 }
             """;
     }
