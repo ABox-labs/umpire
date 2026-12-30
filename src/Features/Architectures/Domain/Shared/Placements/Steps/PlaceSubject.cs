@@ -2,7 +2,7 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Placements.Steps;
 
-public sealed partial class PlaceSubject
+public sealed class PlaceSubject
 {
     private readonly PlaceRule placeRule;
 

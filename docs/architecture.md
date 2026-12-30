@@ -80,7 +80,9 @@ The generator reads the library:
 | A selector or an evaluator with two or more parameters, other than `Type` and `Trait` | Its own chain: `And`, `Or` and `Nor` with its parameters. A class with only a `Type` also gets one |
 | A trait | A member of `Architecture`, so an architecture writes only `Sealed` |
 
-The library has two chains, and the parts share them. `Chain` in `Rules/` is for a type and a trait. `ValueChain` is for one parameter of any other type, such as the `string` of `NameEndsWith`. A step gives its chain the action that adds the next part. The steps only write in the rule: `TypeRule` holds the selector, the evaluator and the limit of the target, and `RulePart` joins the parts.
+The library has two chains, and the parts share them. `Chain` in `Rules/` is for a type and a trait. `ValueChain` is for one parameter of any other type, such as the `string` of `NameEndsWith`. A step gives its chain the action that adds the next part. After a step, only the chain of its own parameters is available.
+
+Each generated step is an extension method. The steps for the checked types extend `ITypeSubject`, and the steps for the targets of a relation extend `ITypeTarget`. The steps only write in the rule: `TypeRule` holds the selector, the evaluator and the limit of the target, and `RulePart` joins the parts.
 
 A step has the parameters of the class. A `Type` parameter gives a second form: `Has(typeof(X))` and `Has<X>()`.
 

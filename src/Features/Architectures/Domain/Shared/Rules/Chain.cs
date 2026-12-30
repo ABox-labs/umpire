@@ -2,14 +2,11 @@ namespace ABox.Umpire.Architectures.Rules;
 
 public abstract partial class Chain<TStep, TContext> where TStep : Chain<TStep, TContext> where TContext : IRuleContext
 {
+    private readonly Action<Operation, Type, Trait<TContext>?> append;
+
     private protected Chain(Action<Operation, Type, Trait<TContext>?> append)
     {
-        Append = append;
-    }
-
-    private protected Action<Operation, Type, Trait<TContext>?> Append
-    {
-        get; set;
+        this.append = append;
     }
 
     public TStep And(Type type, Trait<TContext>? trait = null)
@@ -29,7 +26,7 @@ public abstract partial class Chain<TStep, TContext> where TStep : Chain<TStep, 
 
     private TStep Join(Operation operation, Type type, Trait<TContext>? trait)
     {
-        Append(operation, type, trait);
+        append(operation, type, trait);
         return (TStep)this;
     }
 }

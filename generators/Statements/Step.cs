@@ -1,9 +1,7 @@
 namespace ABox.Umpire.Generators.Statements;
 
-internal sealed class Step(string returns, string name, Signature signature)
+internal sealed class Step(string owner, string returns, string name, Signature signature)
 {
-    public string Receiver { get; set; } = string.Empty;
-
     public string Constraint { get; set; } = string.Empty;
 
     public string Write(Func<string, string> body)
@@ -25,12 +23,10 @@ internal sealed class Step(string returns, string name, Signature signature)
 
     private string Method(string step, string parameters, string body)
     {
-        string modifiers = Receiver.Length == 0 ? "public" : "public static";
-        string receiver = Receiver.Length == 0 ? string.Empty : $"this {returns} {Receiver}";
         return $$"""
-                    {{modifiers}} {{returns}} {{step}}({{string.Join(", ", new[] { receiver, parameters }.Where(part => part.Length > 0))}}){{Constraint}}
+                    public static {{returns}} {{step}}(this {{owner}} step{{(parameters.Length == 0 ? string.Empty : $", {parameters}")}}){{Constraint}}
                     {
-                        return {{body}};
+                        return step.{{body}};
                     }
             """;
     }
