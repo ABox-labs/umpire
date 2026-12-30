@@ -1,11 +1,9 @@
-using ABox.Umpire.Architectures.Placements;
-
 namespace ABox.Umpire.Architectures.Map;
 
-internal sealed record ConceptMapQuery(Placement Placement, IPlacementStrategy PlacementStrategy, string Folder): IQuery<ConceptMap>
+internal sealed class ConceptMapQuery(AppLayout appLayout, Model<AppTypes> appTypes, IServiceProvider models): IQuery<ConceptMap>
 {
-    public ConceptMap Run(AppModel appModel)
+    public ConceptMap Run()
     {
-        return new PlaceWalk(PlacementStrategy, Folder, appModel).Map(Placement);
+        return new PlaceWalk(appLayout.PlacementStrategy, appLayout.Folder, appTypes.Value, models).Map(appLayout.Placement);
     }
 }

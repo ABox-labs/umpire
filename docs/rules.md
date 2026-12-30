@@ -135,9 +135,9 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 An architecture package can write its own traits and evaluators:
 
 1. Derive a record from `Evaluator<TypeContext>` or `Evaluator<PlaceContext>`. Give it a code that is not a `UMP` code.
-2. To read the code of the app, use `AppModel` of the context. To find the place of a type, use `ConceptMap` of the type context: `PlacedTypes` and `Of`.
-3. To read the generic arguments, call `AppModel.Get(new TypeConnectionsQuery(new GenericArgument()))`. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.
-4. To read what a type uses, call `AppModel.Get(new TypeUsesQuery())`. `ByOwner` gives one `TypeUse` for each type that it uses, with the lines.
+2. To read data about the app, call `Get` of the context with the type of the model. To find the place of a type, use `ConceptMap` of the type context: `PlacedTypes` and `Of`.
+3. To read the generic arguments, call `context.Get<TypeConnections>()`. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.
+4. To read what a type uses, call `context.Get<TypeUses>()`. `ByOwner` gives one `TypeUse` for each type that it uses, with the lines.
 5. Write a step as an extension method of `TypeSubject` or `PlaceSubject`. It calls `Then` with the evaluator.
 
 The test apps in `tests/fixtures/` have examples: `AreHandledOnce` in `kinds` for types, and `SameResponse` in `generics` for places. `DeniesNamespace` in `appdata` uses data of its own package.
@@ -153,27 +153,27 @@ Four parts work together:
 | Evaluator | Reads models and gives findings | `Denies` |
 | Rule | Selects the subjects for an evaluator | `For<Slice>().Denies<Storage>()` |
 
-`AppModel` holds the `Solution` and runs the queries. It runs each query one time for each validation, and keeps the model. Each context has `AppModel`.
+Umpire finds each query in its own assembly, and in the assemblies of the architecture and its base architectures. It registers each one with `ABox.Composition`. Each validation has one scope: a query runs at most one time in it, at the first use of its model.
 
 1. Write the model: a record with only data.
-2. Write its query: a record that derives from `IQuery<TModel>`. If the query has parameters, each value has its own model.
-3. In the evaluator, call `context.AppModel.Get` with the query.
+2. Write its query: a class that derives from `IQuery<TModel>`. It asks for its data in the constructor: `Solution` for the code, or `Model<TModel>` for another model.
+3. In the evaluator, call `context.Get<TModel>()`.
 
 ```csharp
 public sealed record UsingLines(ILookup<INamedTypeSymbol, UsingLine> ByOwner);
 
-public sealed record UsingLinesQuery: IQuery<UsingLines>
+public sealed class UsingLinesQuery(Model<AppTypes> appTypes): IQuery<UsingLines>
 {
-    public UsingLines Run(AppModel appModel)
+    public UsingLines Run()
     {
         ...
     }
 }
 
-context.AppModel.Get(new UsingLinesQuery()).ByOwner[context.NamedTypeSymbol]
+context.Get<UsingLines>().ByOwner[context.NamedTypeSymbol]
 ```
 
-A query reads the code from `AppModel.Solution`, or calls another query. The types of the app are in `AppTypesQuery`. A new query changes no context and no other class. Data that only one rule needs stays in that rule.
+Umpire checks the constructors of all queries before the first rule runs. A parameter with no service, or two models that need each other, stops the check with an error. A new query changes no context and no other class. Data that only one rule needs stays in that rule.
 
 `ConceptMap` says where each type is in the architecture: `PlacedTypes`, `UnplacedTypes` and `Of`. Data with a concept or a place goes there, and the models of the code do not know the architecture.
 

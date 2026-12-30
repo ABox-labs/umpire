@@ -84,7 +84,7 @@ Rules ← Connections, Walk ← Placements ← Map ← Relations
 ```
 
 - Each folder uses only the folders on its left. `Map/` is not in `Placements/`, because only the rules for types and `Validation` use the map.
-- `Architecture`, `ArchitectureOptions`, `AppModel` and `Own` connect the folders.
+- `Architecture`, `ArchitectureOptions`, `IQuery`, `Model` and `Own` connect the folders.
 
 ## Domain and infrastructure
 
@@ -101,8 +101,8 @@ A project is one DLL and one package. Use the first row that fits the new code:
 | A rule for types or uses | An evaluator in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
 | A yes or no question about one place or type | A trait in `Placements/Traits/` or `Relations/Traits/` | The generator adds it to `Architecture` |
 | A kind of connection between two types | A `ConnectionKind` in `Connections/`, its steps in `Relations/Steps/`, and its `Except` selector in `Relations/Selectors/` | The rules and the search are shared |
-| Data about the code that many rules share | A model and its `IQuery<TModel>`, in the folder of its subject | `AppModel` runs each query one time |
-| Data about places that many rules share | A property of `ConceptMap` | `AppModel` does not know the architecture |
+| Data about the code that many rules share | A model and its `IQuery<TModel>`, in the folder of its subject | Umpire finds and registers the query |
+| Data about places that many rules share | A property of `ConceptMap` | The models of the code do not know the architecture |
 | A way to select types | A selector in `src/Features/Architectures/Domain/Shared/Relations/Selectors/` | The generator writes its step |
 | A tool command | A public method of a class in a slice of its feature, for example `Validator.Validate` in `src/Features/Validation/Slices/Validate/`. `src/apphost.json` gives it its name. The `ExitCode` property of its result is the exit code of the tool | AppHost runs it |
 | The API to write an architecture, and the validation of an app with it | `src/` | Installed separately |

@@ -1,3 +1,4 @@
+using System.Reflection;
 using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Placements.Evaluators;
@@ -22,9 +23,17 @@ public abstract partial class Architecture
         RuleBook written = new();
         Placement placement = new(written, architectureOptions);
         DefinePlacement(placement);
-        placement.AddMissing(new TypeConceptFinder(GetType()).Find());
+        placement.AddMissing(new TypeConceptFinder(Assemblies()).Find());
         ruleBook.AddParts<PlaceContext>(written);
         return placement;
+    }
+
+    internal IEnumerable<Assembly> Assemblies()
+    {
+        for(Type type = GetType(); type != typeof(object); type = type.BaseType!)
+        {
+            yield return type.Assembly;
+        }
     }
 
     internal RuleBook RuleBook(ArchitectureOptions architectureOptions)

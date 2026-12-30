@@ -2,13 +2,13 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Connections;
 
-public sealed record TypeConnectionsQuery(ConnectionKind ConnectionKind): IQuery<TypeConnections>
+public sealed class TypeConnectionsQuery(Solution solution, Model<AppTypes> appTypes, IEnumerable<ConnectionKind> connectionKinds): IQuery<TypeConnections>
 {
-    public TypeConnections Run(AppModel appModel)
+    public TypeConnections Run()
     {
-        Connection[] connections = appModel.Get(new AppTypesQuery()).All
+        Connection[] connections = appTypes.Value.All
             .SelectMany(type => WithNested(type.Symbol))
-            .SelectMany(owner => ConnectionKind.Read(owner).SelectMany(named => NamedTypes(appModel.Solution, named.Type).Select(namedTypeSymbol => new Connection(ConnectionKind, owner, named.Source, namedTypeSymbol, named.Position))))
+            .SelectMany(owner => connectionKinds.SelectMany(connectionKind => connectionKind.Read(owner).SelectMany(named => NamedTypes(solution, named.Type).Select(namedTypeSymbol => new Connection(connectionKind, owner, named.Source, namedTypeSymbol, named.Position)))))
             .ToArray();
         IEqualityComparer<INamedTypeSymbol> comparer = SymbolEqualityComparer.Default;
         return new TypeConnections(connections.ToLookup(connection => connection.Owner, comparer), connections.ToLookup(connection => connection.Type, comparer));

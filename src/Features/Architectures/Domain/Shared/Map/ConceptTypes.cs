@@ -1,17 +1,12 @@
+using ABox.Types.Generics;
+
 namespace ABox.Umpire.Architectures.Map;
 
 internal static class ConceptTypes
 {
     public static Type? RealType(this Type concept)
     {
-        for(Type? type = concept; type is not null; type = type.BaseType)
-        {
-            if(type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Concept<>))
-            {
-                return type.GenericTypeArguments[0];
-            }
-        }
-        return null;
+        return ClosedBase.OfSelfOrBase(concept, typeof(Concept<>))?.GenericTypeArguments[0];
     }
 
     public static bool IsChildOf(this Type concept, Type other)

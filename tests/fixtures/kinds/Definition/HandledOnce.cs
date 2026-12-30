@@ -18,7 +18,7 @@ public sealed record HandledOnce: Evaluator<TypeContext>
 
     protected override IEnumerable<Diagnostic> Check(TypeContext context)
     {
-        int count = context.AppModel.Get(new TypeConnectionsQuery(new GenericArgument())).To[context.NamedTypeSymbol].Count(connection => connection.IsFrom(typeof(IHandler<>)));
+        int count = context.Get<TypeConnections>().To[context.NamedTypeSymbol].Count(connection => connection.IsFrom(typeof(IHandler<>)));
         if(count == 1)
         {
             return [];

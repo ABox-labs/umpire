@@ -3,17 +3,18 @@ using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Rules;
 using ABox.Umpire.Architectures.Walk;
 using Microsoft.CodeAnalysis;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ABox.Umpire.Architectures.Relations;
 
 public sealed record TypeContext: IRuleContext
 {
-    internal TypeContext(INamedTypeSymbol namedTypeSymbol, Place place, ConceptMap conceptMap, AppModel appModel)
+    internal TypeContext(INamedTypeSymbol namedTypeSymbol, Place place, ConceptMap conceptMap, IServiceProvider models)
     {
         NamedTypeSymbol = namedTypeSymbol;
         Place = place;
         ConceptMap = conceptMap;
-        AppModel = appModel;
+        Models = models;
     }
 
     public INamedTypeSymbol NamedTypeSymbol
@@ -26,15 +27,15 @@ public sealed record TypeContext: IRuleContext
         get;
     }
 
-    public Compilation Compilation => AppModel.Solution.Compilation(NamedTypeSymbol)!;
+    public Compilation Compilation => Models.GetRequiredService<Solution>().Compilation(NamedTypeSymbol)!;
 
     public Location Location => NamedTypeSymbol.SourceLocation();
 
-    public string ConceptName => Place.Concept?.Name ?? (AppModel.Solution.Compilation(NamedTypeSymbol) is null ? "Package" : "Unplaced");
+    public string ConceptName => Place.Concept?.Name ?? (Models.GetRequiredService<Solution>().Compilation(NamedTypeSymbol) is null ? "Package" : "Unplaced");
 
     public string Name => NamedTypeSymbol.Name;
 
-    public AppModel AppModel
+    internal IServiceProvider Models
     {
         get;
     }
@@ -50,19 +51,24 @@ public sealed record TypeContext: IRuleContext
 
     internal TypeReach Reach => new(Place.Placement.Reach, Place.Path().SelectMany(outer => outer.Placement.Resolving(NamedTypeSymbol)));
 
+    public TModel Get<TModel>() where TModel : class
+    {
+        return Models.GetRequiredService<Model<TModel>>().Value;
+    }
+
     internal IEnumerable<TypeRelation> Relations()
     {
-        return AppModel.Get(new TypeUsesQuery()).ByOwner[NamedTypeSymbol].Select(typeUse => new TypeRelation(this, Other(typeUse.Type), typeUse.Locations, typeUse.IsExposed, typeUse.IsInherited));
+        return Get<TypeUses>().ByOwner[NamedTypeSymbol].Select(typeUse => new TypeRelation(this, Other(typeUse.Type), typeUse.Locations, typeUse.IsExposed, typeUse.IsInherited));
     }
 
     internal TypeContext Other(INamedTypeSymbol namedTypeSymbol)
     {
-        return new TypeContext(namedTypeSymbol, ConceptMap.Of(namedTypeSymbol) ?? ConceptMap.Root, ConceptMap, AppModel);
+        return new TypeContext(namedTypeSymbol, ConceptMap.Of(namedTypeSymbol) ?? ConceptMap.Root, ConceptMap, Models);
     }
 
     internal PlaceContext With(IEnumerable<TypeContext> types)
     {
-        return new PlaceContext(Place, Location, [Place.Name], types.Select(type => type.NamedTypeSymbol).ToArray(), [], AppModel);
+        return new PlaceContext(Place, Location, [Place.Name], types.Select(type => type.NamedTypeSymbol).ToArray(), [], Models);
     }
 
     bool IRuleContext.Replaces(Type near, Type far)

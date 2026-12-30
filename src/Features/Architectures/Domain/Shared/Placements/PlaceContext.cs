@@ -1,11 +1,12 @@
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ABox.Umpire.Architectures.Placements;
 
 public sealed record PlaceContext: IRuleContext
 {
-    internal PlaceContext(Place place, Location location, IReadOnlyList<string> places, IReadOnlyList<INamedTypeSymbol> types, IReadOnlyList<INamedTypeSymbol> unplacedTypes, AppModel appModel)
+    internal PlaceContext(Place place, Location location, IReadOnlyList<string> places, IReadOnlyList<INamedTypeSymbol> types, IReadOnlyList<INamedTypeSymbol> unplacedTypes, IServiceProvider models)
     {
         Placement = place.Placement;
         Name = place.Name;
@@ -13,7 +14,7 @@ public sealed record PlaceContext: IRuleContext
         Places = places;
         Types = types;
         UnplacedTypes = unplacedTypes;
-        AppModel = appModel;
+        Models = models;
     }
 
     public Type? Concept => Placement.Concept?.GetType();
@@ -45,7 +46,7 @@ public sealed record PlaceContext: IRuleContext
         get;
     }
 
-    public AppModel AppModel
+    internal IServiceProvider Models
     {
         get;
     }
@@ -56,6 +57,11 @@ public sealed record PlaceContext: IRuleContext
     }
 
     internal bool IsGroup => Placement.Group && !Places.Contains(Name);
+
+    public TModel Get<TModel>() where TModel : class
+    {
+        return Models.GetRequiredService<Model<TModel>>().Value;
+    }
 
     internal bool Contains(INamedTypeSymbol namedTypeSymbol)
     {

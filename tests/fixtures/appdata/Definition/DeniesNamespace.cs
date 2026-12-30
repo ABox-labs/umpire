@@ -17,10 +17,10 @@ public sealed record DeniesNamespace(string Name): Evaluator<TypeContext>
 
     protected override IEnumerable<Diagnostic> Check(TypeContext context)
     {
-        IEnumerable<Location> usingLines = context.AppModel.Get(new UsingLinesQuery()).ByOwner[context.NamedTypeSymbol]
+        IEnumerable<Location> usingLines = context.Get<UsingLines>().ByOwner[context.NamedTypeSymbol]
             .Where(usingLine => IsDenied(usingLine.Name))
             .Select(usingLine => usingLine.Location);
-        IEnumerable<Location> typeUses = context.AppModel.Get(new TypeUsesQuery()).ByOwner[context.NamedTypeSymbol]
+        IEnumerable<Location> typeUses = context.Get<TypeUses>().ByOwner[context.NamedTypeSymbol]
             .Where(typeUse => IsDenied(typeUse.Type.ContainingNamespace.ToDisplayString()))
             .SelectMany(typeUse => typeUse.Locations);
         return usingLines.Concat(typeUses)

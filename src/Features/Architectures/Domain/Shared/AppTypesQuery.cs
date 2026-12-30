@@ -2,17 +2,17 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures;
 
-public sealed record AppTypesQuery: IQuery<AppTypes>
+public sealed class AppTypesQuery(Solution solution): IQuery<AppTypes>
 {
-    public AppTypes Run(AppModel appModel)
+    public AppTypes Run()
     {
-        return new AppTypes(appModel.Solution.Projects
+        return new AppTypes(solution.Projects
             .Select(project => project.TryGetCompilation(out Compilation? compilation) ? compilation : null)
             .OfType<Compilation>()
             .SelectMany(compilation => compilation.GetSymbolsWithName(_ => true, SymbolFilter.Type))
             .OfType<INamedTypeSymbol>()
             .Where(namedTypeSymbol => namedTypeSymbol.ContainingType is null)
-            .Select(namedTypeSymbol => new { Symbol = namedTypeSymbol, File = File(appModel.Solution, namedTypeSymbol) })
+            .Select(namedTypeSymbol => new { Symbol = namedTypeSymbol, File = File(solution, namedTypeSymbol) })
             .Where(type => type.File is not null)
             .Select(type => new AppType(type.Symbol, type.File!))
             .ToArray());

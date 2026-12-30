@@ -20,8 +20,8 @@ internal sealed record Names(ConnectionKind ConnectionKind, Type Type, Trait<Pla
 
     private protected override IEnumerable<TypeContext> Connected(TypeContext context)
     {
-        return context.AppModel.Get(new TypeConnectionsQuery(ConnectionKind)).From[context.NamedTypeSymbol]
-            .Where(connection => connection.IsAt(Position))
+        return context.Get<TypeConnections>().From[context.NamedTypeSymbol]
+            .Where(connection => connection.Kind == ConnectionKind && connection.IsAt(Position))
             .Select(connection => context.Other(connection.Type))
             .Where(argument => new OfConcept(Type, null).Selects(argument, context))
             .Distinct();

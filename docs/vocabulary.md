@@ -13,9 +13,8 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Term | Meaning |
 |---|---|
 | App | A .NET application that Umpire checks |
-| App model | The code of one app and the models that queries read from it. `AppModel` runs each query one time |
 | Model | Data that rules share, with no logic, for example `TypeUses` |
-| Query | It fills one model from the app model, for example `TypeUsesQuery` |
+| Query | It fills one model, for example `TypeUsesQuery`. It gets its data in the constructor |
 | Architecture | The rules for the structure of an app, written in C# |
 | Root | The folder that holds the places of an app. `ArchitectureOptions.Root` gives the default, and `umpire.architecture.root` replaces it |
 | Pack | The projects of one architecture implementation, for example VSA, in its own repository |

@@ -4,11 +4,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AppData.Definition;
 
-public sealed record UsingLinesQuery: IQuery<UsingLines>
+public sealed class UsingLinesQuery(Model<AppTypes> appTypes): IQuery<UsingLines>
 {
-    public UsingLines Run(AppModel appModel)
+    public UsingLines Run()
     {
-        return new UsingLines(appModel.Get(new AppTypesQuery()).All
+        return new UsingLines(appTypes.Value.All
             .SelectMany(type => Lines(type.Symbol).Select(usingLine => new { type.Symbol, UsingLine = usingLine }))
             .ToLookup(line => line.Symbol, line => line.UsingLine, (IEqualityComparer<INamedTypeSymbol>)SymbolEqualityComparer.Default));
     }

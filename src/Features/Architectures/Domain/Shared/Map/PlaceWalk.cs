@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Map;
 
-internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string folder, AppModel appModel)
+internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string folder, AppTypes appTypes, IServiceProvider models)
 {
     private readonly Dictionary<INamedTypeSymbol, string> addresses = new(SymbolEqualityComparer.Default);
     private readonly Dictionary<INamedTypeSymbol, Place> places = new(SymbolEqualityComparer.Default);
@@ -11,7 +11,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
 
     public ConceptMap Map(Placement placement)
     {
-        foreach(AppType type in appModel.Get(new AppTypesQuery()).All)
+        foreach(AppType type in appTypes.All)
         {
             addresses[type.Symbol] = placementStrategy.Address(type.Symbol, type.File, folder);
         }
@@ -23,7 +23,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
 
     private PlaceContext Root(Place root)
     {
-        return new PlaceContext(root, placementStrategy.Locate(root.Name, folder), [], [], UnplacedTypes(), appModel);
+        return new PlaceContext(root, placementStrategy.Locate(root.Name, folder), [], [], UnplacedTypes(), models);
     }
 
     private INamedTypeSymbol[] UnplacedTypes()
@@ -56,7 +56,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
             return;
         }
         string[] names = Names(place.Name, namedTypeSymbols);
-        placeContexts.Add(new PlaceContext(place, placementStrategy.Locate(place.Name, folder), names, [], namedTypeSymbols.Where(namedTypeSymbol => addresses[namedTypeSymbol] == place.Name).ToArray(), appModel));
+        placeContexts.Add(new PlaceContext(place, placementStrategy.Locate(place.Name, folder), names, [], namedTypeSymbols.Where(namedTypeSymbol => addresses[namedTypeSymbol] == place.Name).ToArray(), models));
         foreach(string name in names)
         {
             Place member = place with { Name = name };
@@ -82,7 +82,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
 
     private PlaceContext Context(Place place, IEnumerable<INamedTypeSymbol> types, IEnumerable<INamedTypeSymbol> unplacedTypes)
     {
-        return new PlaceContext(place, placementStrategy.Locate(place.Name, folder), [place.Name], types.ToArray(), unplacedTypes.ToArray(), appModel);
+        return new PlaceContext(place, placementStrategy.Locate(place.Name, folder), [place.Name], types.ToArray(), unplacedTypes.ToArray(), models);
     }
 
     private void Put(Place place, INamedTypeSymbol[] namedTypeSymbols)
