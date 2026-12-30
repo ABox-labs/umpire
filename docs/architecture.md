@@ -74,8 +74,8 @@ The generator reads the library:
 
 | New class | Generated code |
 |---|---|
-| An evaluator | Its step in `For` or `placement.For`, with the parameters of the evaluator. A parameter `Type` gives two forms: `Has(typeof(X))` and `Has<X>()` |
-| An evaluator with `Type` and `Trait` | Also the chain: `And`, `Or` and `Nor` |
+| An evaluator | Its step in `For` or `placement.For`, with the parameters of the evaluator |
+| An evaluator with `Type` and `Trait` | The step in two forms, `Has(typeof(X))` and `Has<X>()`, and the chain: `And`, `Or` and `Nor` |
 | A selector | Its step after `For` and after a relation such as `Denies`. A `ConceptSelector` accepts only a `Concept` |
 | A `ConnectionKind`, for example `GenericArgument` | `IsGenericArgumentOf`, `HasGenericArgument`, `WithGenericArgument` and `ExceptGenericArgumentOf` |
 | A trait | A member of `Architecture`, so an architecture writes only `Sealed` |
