@@ -19,7 +19,7 @@ public sealed class TypeRule: ConceptRule<TypeContext>
 
     private protected override bool Selects(TypeContext context)
     {
-        return Selector.Selects(context, context);
+        return Selector.Selects(context, context) && (context.Place.Concept is not null || Selector.Names(context));
     }
 
     private protected override IEnumerable<Rule<TypeContext>> Parts(Evaluator<TypeContext> evaluator)

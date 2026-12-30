@@ -35,6 +35,7 @@ public sealed class ValidatorTests
     [TestCase("nesting")]
     [TestCase("inheritance")]
     [TestCase("messages")]
+    [TestCase("realtypes")]
     [TestCase("defaults")]
     [TestCase("counts")]
     [TestCase("exact")]
@@ -73,7 +74,7 @@ public sealed class ValidatorTests
     {
         Report report = await Validate(TestAppPath("denies"));
 
-        Assert.That(report.Summary, Is.EqualTo("Types checked: 2. Types with no concept: 3. Findings: 2."));
+        Assert.That(report.Summary, Is.EqualTo("Types checked: 2. Types not checked: 3. Findings: 2."));
     }
 
     [Test]

@@ -10,7 +10,7 @@ public sealed class Report
     {
         Diagnostics = validationResult.Diagnostics.Select(diagnostic => reportOptions.WarningsAsErrors && diagnostic.Severity == DiagnosticSeverity.Warning ? Error(diagnostic) : diagnostic).ToArray();
         ExitCode = Diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error) ? 1 : 0;
-        Summary = $"Types checked: {validationResult.TypesChecked}. Types with no concept: {validationResult.TypesWithNoConcept}. Findings: {validationResult.Diagnostics.Count}.";
+        Summary = $"Types checked: {validationResult.TypesChecked}. Types not checked: {validationResult.TypesNotChecked}. Findings: {validationResult.Diagnostics.Count}.";
     }
 
     internal Report(SettingsException settingsException)

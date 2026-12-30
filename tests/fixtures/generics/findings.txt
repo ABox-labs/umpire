@@ -16,3 +16,8 @@ Features/Orders/Slices/Pay(1,1): UMP017 Slice place 'Features/Orders/Slices/Pay'
 Features/Orders/Slices/Pay/PayOrder.cs(5,22): UMP018 Slice type 'PayOrder' is a generic argument of 2 IHandler<,>, and IHandler<,> must be One. Fix: change the number of IHandler<,> that have 'PayOrder' as a generic argument.
 Features/Orders/Slices/Refund/RefundOrderHandler.cs(5,21): GEN001 Handler 'RefundOrderHandler' and its command must name the same response. Fix: change the response of 'RefundOrderHandler'.
 Features/Orders/Slices/Ship/ShipOrder.cs(5,22): UMP019 Slice type 'ShipOrder' and Slice type 'ShipOrderHandler' must be in the same Slice, because one is a generic argument of the other. Fix: move 'ShipOrder' or 'ShipOrderHandler'.
+Kernel/IEntity.cs(3,18): UMP018 Unplaced type 'IEntity' is a generic argument of 0 Repository, and Repository must be One. Fix: change the number of Repository that have 'IEntity' as a generic argument.
+Kernel/IEntity.cs(3,18): UMP018 Unplaced type 'IEntity' is a generic argument of 0 Mapper<,>, and Mapper<,> must be One. Fix: change the number of Mapper<,> that have 'IEntity' as a generic argument.
+Kernel/IEvent.cs(3,18): UMP018 Unplaced type 'IEvent' is a generic argument of 0 IEventHandler<>, and IEventHandler<> must be Required. Fix: change the number of IEventHandler<> that have 'IEvent' as a generic argument.
+Kernel/IEvent.cs(3,18): UMP018 Unplaced type 'IEvent' is a generic argument of 0 IValidator, and IValidator must be Required. Fix: change the number of IValidator that have 'IEvent' as a generic argument.
+Kernel/IEvent.cs(3,18): UMP018 Unplaced type 'IEvent' is a generic argument of 0 Domain, and Domain must be Required. Fix: change the number of Domain that have 'IEvent' as a generic argument.

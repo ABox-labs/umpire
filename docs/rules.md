@@ -40,6 +40,9 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 - C# accepts an open generic type only in `typeof`. So each step that accepts a real type has a second form: `For(typeof(ICommand<>))`, `Has(typeof(ICommand<>))`, `Denies<Model>().And(typeof(ICommand<>))`.
 - `Denies` and `Uses` also find the types of a package, for example `Denies<PipelineBuilder>()`. A finding calls them `Package` types.
 - A real type can come from a shared framework, for example `Has<ComponentBase>()` of ASP.NET Core. Umpire loads it from the installed runtime, which must have the same .NET version as the runtime of the tool.
+- A rule checks each type that it names, also a type with no place: `For<Clock>().Are(Sealed)` finds `Clock` in the root folder of the app. A rule for `ClockConcept: Concept<Clock>` does the same. The type must be in the root of the architecture.
+- A type with no place has no rules of its own. `Nor` and `default_use` do not apply to it, because they do not name it.
+- `For<IMessage>()` also checks `IMessage`. To keep it out of a rule such as `Are(Sealed)`, write `For<IMessage>(!Abstract)`.
 - Umpire compares real types by full name. It ignores the type arguments of a generic type.
 - `Resolve` gets a Roslyn symbol. `type.Is<IRequest>()` compares it with a real type.
 - `Denies<Slice>().Except<PublicMessage>()` permits a part of the target. `For<Layer>().Except<Infra>()` keeps a part of the subject out of the rule. `And` after `Except` adds an exception.
@@ -137,7 +140,7 @@ An architecture package can write its own traits and evaluators:
 1. Derive a record from `Evaluator<TypeContext>` or `Evaluator<PlaceContext>`. Give it a code that is not a `UMP` code.
 2. To read data about the app, call `Get` of the context with the type of the model. To find the place of a type, use `ConceptMap` of the type context: `PlacedTypes` and `Of`.
 3. To read the generic arguments, call `context.Get<TypeConnections>()`. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.
-4. To read what a type uses, call `context.Get<TypeUses>()`. `ByOwner` gives one `TypeUse` for each type that it uses, with the lines. It has only the uses of types with a concept: for an unplaced type it is empty.
+4. To read what a type uses, call `context.Get<TypeUses>()`. `ByOwner` gives one `TypeUse` for each type that it uses, with the lines. It has the types in the root of the architecture. For a type outside the root it is empty.
 5. Write a step as an extension method of `TypeSubject` or `PlaceSubject`. It calls `Then` with the evaluator.
 
 The test apps in `tests/fixtures/` have examples: `AreHandledOnce` in `kinds` for types, and `SameResponse` in `generics` for places. `DeniesNamespace` in `appdata` uses data of its own package.
@@ -175,7 +178,7 @@ context.Get<UsingLines>().ByOwner[context.NamedTypeSymbol]
 
 Umpire checks the constructors of all queries before the first rule runs. A parameter with no service, or two models that need each other, stops the check with an error. A new query changes no context and no other class. Data that only one rule needs stays in that rule.
 
-`ConceptMap` says where each type is in the architecture: `PlacedTypes`, `UnplacedTypes` and `Of`. Data with a concept or a place goes there, and the models of the code do not know the architecture.
+`ConceptMap` says where each type is in the architecture: `PlacedTypes`, `UnplacedTypes`, `TypesInRoot` and `Of`. Data with a concept or a place goes there, and the models of the code do not know the architecture.
 
 ## Generated types
 

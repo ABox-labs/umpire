@@ -41,7 +41,7 @@ internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvalu
 
     private TypeContext[] Examples(TypeContext context)
     {
-        return context.ConceptMap.PlacedTypes
+        return context.ConceptMap.TypesInRoot
             .Select(context.Other)
             .DistinctBy(Kind)
             .ToArray();

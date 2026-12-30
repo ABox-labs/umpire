@@ -18,7 +18,7 @@ public sealed class MessagesArchitecture: Architecture
     protected override void DefineRules(RuleBook ruleBook)
     {
         ruleBook.For<Domain>().Are(Record);
-        ruleBook.For<MessageConcept>().Are(Sealed & Immutable);
+        ruleBook.For<MessageConcept>(!Abstract).Are(Sealed & Immutable);
         ruleBook.For<RequestConcept>().Are(!Sealed);
         ruleBook.For<AuditConcept>().Are(Abstract);
         ruleBook.For<Infra>().Denies<MessageConcept>().Except<RequestConcept>();

@@ -7,16 +7,22 @@ public sealed class ConceptMap
 {
     private readonly IReadOnlyDictionary<INamedTypeSymbol, Place> places;
 
-    internal ConceptMap(Place root, IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, IReadOnlyList<INamedTypeSymbol> unplacedTypes)
+    internal ConceptMap(Place root, IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, IReadOnlyList<INamedTypeSymbol> typesInRoot, IReadOnlyList<INamedTypeSymbol> unplacedTypes)
     {
         Root = root;
         this.places = places;
         PlaceContexts = placeContexts;
         PlacedTypes = places.Keys.ToArray();
+        TypesInRoot = typesInRoot;
         UnplacedTypes = unplacedTypes;
     }
 
     public IReadOnlyList<INamedTypeSymbol> PlacedTypes
+    {
+        get;
+    }
+
+    public IReadOnlyList<INamedTypeSymbol> TypesInRoot
     {
         get;
     }
@@ -34,6 +40,11 @@ public sealed class ConceptMap
     internal IReadOnlyList<PlaceContext> PlaceContexts
     {
         get;
+    }
+
+    internal Place PlaceOf(INamedTypeSymbol namedTypeSymbol)
+    {
+        return Of(namedTypeSymbol) ?? Root;
     }
 
     public Place? Of(INamedTypeSymbol namedTypeSymbol)

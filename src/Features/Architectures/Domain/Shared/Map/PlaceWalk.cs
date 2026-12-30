@@ -17,16 +17,12 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
         }
         Place root = new(placement, string.Empty, null);
         Walk(root, addresses.Keys.ToArray());
-        placeContexts.Add(Root(root));
-        return new ConceptMap(root, places, placeContexts, addresses.Keys.Where(namedTypeSymbol => !places.ContainsKey(namedTypeSymbol)).ToArray());
+        INamedTypeSymbol[] unplacedInRoot = UnplacedInRoot();
+        placeContexts.Add(new PlaceContext(root, placementStrategy.Locate(root.Name, folder), [], [], unplacedInRoot, models));
+        return new ConceptMap(root, places, placeContexts, [.. places.Keys, .. unplacedInRoot], addresses.Keys.Where(namedTypeSymbol => !places.ContainsKey(namedTypeSymbol)).ToArray());
     }
 
-    private PlaceContext Root(Place root)
-    {
-        return new PlaceContext(root, placementStrategy.Locate(root.Name, folder), [], [], UnplacedTypes(), models);
-    }
-
-    private INamedTypeSymbol[] UnplacedTypes()
+    private INamedTypeSymbol[] UnplacedInRoot()
     {
         return addresses.Keys
             .Where(namedTypeSymbol => !places.ContainsKey(namedTypeSymbol) && placementStrategy.IsInRoot(addresses[namedTypeSymbol]))

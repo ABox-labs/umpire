@@ -1,9 +1,9 @@
-Domain/GetOrder.cs(5,22): UMP010 Domain type 'GetOrder' must be Immutable, and MessageConcept requires Immutable. Fix: change 'GetOrder' to make it Immutable.
+Domain/GetOrder.cs(5,22): UMP010 Domain type 'GetOrder' must be Immutable, and MessageConcept(not Abstract) requires Immutable. Fix: change 'GetOrder' to make it Immutable.
 Domain/GetOrder.cs(5,22): UMP010 Domain type 'GetOrder' must be not Sealed, and RequestConcept requires not Sealed. Fix: change 'GetOrder' to make it not Sealed.
 Domain/OrderPlaced.cs(5,14): UMP010 Domain type 'OrderPlaced' must be Record, and Domain requires Record. Fix: change 'OrderPlaced' to make it Record.
-Domain/OrderPlaced.cs(5,14): UMP010 Domain type 'OrderPlaced' must be Sealed, and MessageConcept requires Sealed. Fix: change 'OrderPlaced' to make it Sealed.
+Domain/OrderPlaced.cs(5,14): UMP010 Domain type 'OrderPlaced' must be Sealed, and MessageConcept(not Abstract) requires Sealed. Fix: change 'OrderPlaced' to make it Sealed.
 Domain/PlaceOrder.cs(5,14): UMP010 Domain type 'PlaceOrder' must be Record, and Domain requires Record. Fix: change 'PlaceOrder' to make it Record.
-Domain/Shared/PriceChanged.cs(5,14): UMP010 Shared type 'PriceChanged' must be Sealed, and MessageConcept requires Sealed. Fix: change 'PriceChanged' to make it Sealed.
+Domain/Shared/PriceChanged.cs(5,14): UMP010 Shared type 'PriceChanged' must be Sealed, and MessageConcept(not Abstract) requires Sealed. Fix: change 'PriceChanged' to make it Sealed.
 Domain/Shared/PriceChanged.cs(5,14): UMP010 Shared type 'PriceChanged' must be Abstract, and AuditConcept requires Abstract. Fix: change 'PriceChanged' to make it Abstract.
 Infra/MailJob.cs(3,14): UMP010 Infra type 'MailJob' must be Sealed, and Job requires Sealed. Fix: change 'MailJob' to make it Sealed.
 Infra/ReportNightJob.cs(3,21): UMP010 Infra type 'ReportNightJob' must be not Sealed, and NightJob requires not Sealed. Fix: change 'ReportNightJob' to make it not Sealed.

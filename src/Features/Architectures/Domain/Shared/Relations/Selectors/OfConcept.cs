@@ -7,7 +7,7 @@ internal record OfConcept(Type Type, Trait<TypeContext>? Trait): ConceptSelector
 {
     protected override string Phrase => Type.Title();
 
-    private Member Member => new(Type, IsOwn);
+    private protected Member Member => new(Type, IsOwn);
 
     private bool IsOwn => Trait?.Includes<OwnType<TypeContext>>() == true;
 

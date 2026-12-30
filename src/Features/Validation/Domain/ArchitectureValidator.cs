@@ -20,8 +20,11 @@ internal sealed class ArchitectureValidator(Architecture architecture, Architect
         using OwnedScope scope = root.CreateChild();
         IServiceProvider models = scope.Services;
         ConceptMap conceptMap = models.GetRequiredService<Model<ConceptMap>>().Value;
-        TypeContext[] typeContexts = conceptMap.PlacedTypes.Select(namedTypeSymbol => new TypeContext(namedTypeSymbol, conceptMap.Of(namedTypeSymbol)!, conceptMap, models)).ToArray();
-        return new ValidationResult(Sort(ruleBook.Check(conceptMap.PlaceContexts).Concat(ruleBook.Check(typeContexts))), typeContexts.Length, conceptMap.UnplacedTypes.Count);
+        TypeContext[] typeContexts = conceptMap.TypesInRoot
+            .Select(namedTypeSymbol => new TypeContext(namedTypeSymbol, conceptMap.PlaceOf(namedTypeSymbol), conceptMap, models))
+            .Where(typeContext => typeContext.Place.Concept is not null || ruleBook.Of<TypeRule>().Any(typeRule => typeRule.Covers(typeContext)))
+            .ToArray();
+        return new ValidationResult(Sort(ruleBook.Check(conceptMap.PlaceContexts).Concat(ruleBook.Check(typeContexts))), typeContexts.Length, conceptMap.PlacedTypes.Count + conceptMap.UnplacedTypes.Count - typeContexts.Length);
     }
 
     private Diagnostic[] Sort(IEnumerable<Diagnostic> diagnostics)

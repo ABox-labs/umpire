@@ -7,7 +7,7 @@ public sealed class TypeUsesQuery(Solution solution, Model<ConceptMap> conceptMa
 {
     public TypeUses Run()
     {
-        return new TypeUses(conceptMap.Value.PlacedTypes
+        return new TypeUses(conceptMap.Value.TypesInRoot
             .SelectMany(type => new TypeWalk(solution, type).Read())
             .ToLookup(typeUse => typeUse.Owner, (IEqualityComparer<INamedTypeSymbol>)SymbolEqualityComparer.Default));
     }

@@ -63,7 +63,7 @@ public sealed record TypeContext: IRuleContext
 
     internal TypeContext Other(INamedTypeSymbol namedTypeSymbol)
     {
-        return new TypeContext(namedTypeSymbol, ConceptMap.Of(namedTypeSymbol) ?? ConceptMap.Root, ConceptMap, Models);
+        return new TypeContext(namedTypeSymbol, ConceptMap.PlaceOf(namedTypeSymbol), ConceptMap, Models);
     }
 
     internal PlaceContext With(IEnumerable<TypeContext> types)
