@@ -27,12 +27,21 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 
 ## Concepts and real types
 
-`For`, `Denies`, `Has`, `Except` and the chains accept a concept or a real type. `Add`, `placement.For`, `Under`, `InOther` and `InSame` accept only a `Concept`: the compiler refuses a real type and a `Concept<T>`.
+What a concept is and where it is are two questions:
+
+| Question | Steps | They accept |
+|---|---|---|
+| What is the type? | `For`, `Denies`, `Under`, `Except`, `Has` and the chains | A concept or a real type |
+| Where can it be? | `Add` | A concept or a real type |
+| Which place is it in? | `placement.For`, `InOther` and `InSame` | A `Concept`: the compiler refuses a real type and a `Concept<T>` |
+| Which folder has a place for each subfolder? | `AddGroup` | A `Concept` with a folder |
+
+`Add` never changes which types `For<Job>()` selects. `For<Job>()` selects each `Job` in the root, and `For<Job>().Under<Infra>()` selects only those of `Infra`.
 
 | Written type | It selects |
 |---|---|
 | A concept | The types in its folder, and in the folders of its child concepts |
-| A concept with `IConceptResolver` | The types in its parent places for which `Resolve` is true. They keep their place, so a type can be in two concepts |
+| A concept with `IConceptResolver` | The types in the root for which `Resolve` is true. They keep their place, so a type can be in two concepts |
 | A concept for a real type, for example `MessageConcept: Concept<IMessage>` | The same types as `IMessage`, in all places of the app |
 | A real type, for example `IRequest` | The type, and each type that derives from it or implements it |
 | An open generic type, for example `typeof(ICommand<>)` | Each type that derives from it or implements it, with all type arguments |
@@ -42,7 +51,8 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 - `Denies` and `Uses` also find the types of a package, for example `Denies<PipelineBuilder>()`. A finding calls them `Package` types.
 - A real type can come from a shared framework, for example `Has<ComponentBase>()` of ASP.NET Core. Umpire loads it from the installed runtime, which must have the same .NET version as the runtime of the tool.
 - A rule checks each type that it names, also a type with no place: `For<Clock>().Are(Sealed)` finds `Clock` in the root folder of the app. A rule for `ClockConcept: Concept<Clock>` does the same. The type must be in the root of the architecture.
-- A type with no place has no rules of its own. `Nor` and `default_use` do not apply to it, because they do not name it.
+- `Nor` and `default_use` also apply to a type with no place. To permit its uses, write a rule for it, for example `For<Startup>().Uses<Domain>()`.
+- Umpire does not check the classes of the architecture itself, if they have no place: `Architecture`, its concepts, traits, evaluators and queries.
 - `For<IMessage>()` also checks `IMessage`. To keep it out of a rule such as `Are(Sealed)`, write `For<IMessage>(!Abstract)`.
 - Umpire compares real types by full name. It ignores the type arguments of a generic type.
 - `Resolve` gets a Roslyn symbol. `type.Is<IRequest>()` compares it with a real type.
@@ -118,12 +128,13 @@ public sealed class MessageConcept: Concept<IMessage>;
 ruleBook.For<MessageConcept>().Are(Sealed);
 ```
 
-- `Concept<T>` gives a real type a concept, with a name and options. Umpire finds the class in the project of the architecture, so it takes no `Add`. To limit a rule to a folder, write `For<MessageConcept>().Under<Shared>()`.
+- `Concept<T>` gives a real type a concept, with a name and options. Umpire finds the class in the project of the architecture, so `Add` is not necessary. To limit a rule to a folder, write `For<MessageConcept>().Under<Shared>()`.
 - The rules of `MessageConcept` and the rules of the folder always apply together. To remove one, write `Except`, for example `For<Shared>().Except<MessageConcept>()`.
 - `RequestConcept: Concept<IRequest>` is a child of `MessageConcept` if `IRequest: IMessage`. `ParentRules` of `RequestConcept` controls the rules of `MessageConcept` for the requests.
 - For other concepts with `IConceptResolver`, the parent is the C# base class, and `ParentRules` works in the same way. `class Job: Layer, IConceptResolver` has the rules of `Layer`.
-- A concept with `IConceptResolver` can be in many places: `domain.Add<Job>()` and `infra.Add<Job>()`. `For<Job>().Under<Infra>()` selects one of them. With no `Add`, it finds its types in the full root.
-- It has no folder, so `AddGroup<Job>()`, `Under<Job>()`, `InOther<Job>()` and `InSame<Job>()` stop the check with an error.
+- A concept with `IConceptResolver` can be in many places: `domain.Add<Job>()` and `infra.Add<Job>()`. `InOther<Job>()` selects a `Job` of the other place, and `InSame<Job>()` one of the same place. Each `Job` outside these places is in one place: the root.
+- `Add` of a real type or a selecting concept says what can be in a `Closed` place. A count trait counts the types there: `Add<Domain>(Closed).Add<MessageConcept>(One)`. To require a type directly in the folder, write `Has`.
+- It has no folder, so `AddGroup<Job>()` and `Add<Job>().Add<Report>()` stop the check with an error. The same applies to `Add<IMessage>().Add<Report>()`.
 - `OuterRules` and `ApplyRulesToNested` have no effect on these concepts, because they have no folder.
 
 `Reach` gives the concepts whose rules reach a place, the nearest first. `TypeReach` adds the concepts that select the type itself. An evaluator has no logic for this.

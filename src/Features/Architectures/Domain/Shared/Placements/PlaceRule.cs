@@ -8,12 +8,12 @@ public sealed class PlaceRule: ConceptRule<PlaceContext>
     private readonly Type concept;
     private readonly Func<Placement, bool> selects;
 
-    internal PlaceRule(Type concept, Own? own) : this(concept, placement => own is null ? placement.Reach.Contains(concept) : placement.Concept?.GetType() == concept)
+    internal PlaceRule(Type concept, Own? own) : this(concept, placement => !placement.IsReplaced && (own is null ? placement.Reach.Contains(concept) : placement.Type == concept))
     {
         Subject = own is null ? concept.Name : $"{concept.Name}({nameof(Own)})";
     }
 
-    internal PlaceRule(Placement placement, Evaluator<PlaceContext> evaluator) : this(placement.Concept!.GetType(), other => other == placement)
+    internal PlaceRule(Placement placement, Evaluator<PlaceContext> evaluator) : this(placement.Type!, other => other == placement)
     {
         Evaluator = evaluator;
     }

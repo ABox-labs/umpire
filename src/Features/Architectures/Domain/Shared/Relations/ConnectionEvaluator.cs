@@ -42,6 +42,6 @@ internal abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type
 
     private bool IsInSame(TypeContext context, TypeContext other)
     {
-        return Same is null || (context.Place.Of(Same) is Place place && other.Place.Of(Same)?.Name == place.Name);
+        return Same is null || (context.PlaceOf(Same) is Place place && other.PlaceOf(Same)?.Name == place.Name);
     }
 }

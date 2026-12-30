@@ -19,7 +19,7 @@ public sealed class ConnectionTarget: Chain<ConnectionTarget, PlaceContext>
 
     public void InSame<T>() where T : Concept
     {
-        typeRule.Evaluator = evaluator(typeof(T).RequireFolder());
+        typeRule.Evaluator = evaluator(typeof(T));
     }
 
     private protected override ConnectionTarget Repeat(Operation operation, Type type, Trait<PlaceContext>? trait)

@@ -26,7 +26,7 @@ internal sealed class StepWriter
     {
         return word.BaseName switch
         {
-            "ConceptSelector" => [Folder(word, "TypeSubject"), Folder(word, "TypeTarget")],
+            "ConceptSelector" => [Limit(word, "TypeSubject"), Limit(word, "TypeTarget")],
             "TargetSelector" => [Folder(word, "TypeTarget")],
             "Selector" => [Limit(word, "TypeSubject"), Limit(word, "TypeTarget")],
             "ConnectionKind" => Connection(word),
@@ -37,7 +37,7 @@ internal sealed class StepWriter
 
     private string Folder(Word word, string owner)
     {
-        return new Step(owner, owner, word.Name).WriteFolder($"Limit(new {word.TypeName}(typeof(T).RequireFolder(), trait))");
+        return new Step(owner, owner, word.Name).WriteFolder($"Limit(new {word.TypeName}(typeof(T), trait))");
     }
 
     private string Limit(Word word, string owner)

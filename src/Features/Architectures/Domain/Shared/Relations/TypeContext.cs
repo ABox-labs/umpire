@@ -49,11 +49,19 @@ public sealed record TypeContext: IRuleContext
         get;
     }
 
-    internal TypeReach Reach => new(Place.Placement.Reach, Place.Path().SelectMany(outer => outer.Placement.Resolving(NamedTypeSymbol)));
+    internal TypeReach Reach => new(Place.Placement.Reach, Place.Placement.Resolving(NamedTypeSymbol));
 
     public TModel Get<TModel>() where TModel : class
     {
         return Models.GetRequiredService<Model<TModel>>().Value;
+    }
+
+    internal bool IsInRoot => ConceptMap.IsInRoot(NamedTypeSymbol);
+
+    internal Place? PlaceOf(Type concept)
+    {
+        return Place.Path().FirstOrDefault(place => place.Placement.Holds(concept, NamedTypeSymbol))
+            ?? (Place.Placement.Selects(concept, false, NamedTypeSymbol) ? ConceptMap.Root : null);
     }
 
     internal IEnumerable<TypeRelation> Relations()

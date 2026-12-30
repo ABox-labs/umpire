@@ -8,6 +8,6 @@ public sealed record UnderSelector(Type Type, Trait<TypeContext>? Trait): Concep
 
     protected override bool Matches(TypeContext type, TypeContext subject)
     {
-        return type.Place.Of(Type) is not null;
+        return new OfConceptSelector(Type, null).Selects(type, subject);
     }
 }

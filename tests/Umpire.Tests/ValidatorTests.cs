@@ -35,6 +35,7 @@ public sealed class ValidatorTests
     [TestCase("nesting")]
     [TestCase("inheritance")]
     [TestCase("messages")]
+    [TestCase("leaves")]
     [TestCase("realtypes")]
     [TestCase("defaults")]
     [TestCase("counts")]

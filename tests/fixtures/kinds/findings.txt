@@ -7,5 +7,5 @@ Features/Orders/Domain/Price.cs(9,12): UMP001 Domain type 'Price' uses Slice typ
 Features/Orders/Domain/Stock.cs(3,22): UMP010 Domain type 'Stock' must be Immutable, and Domain requires Immutable. Fix: change 'Stock' to make it Immutable.
 Features/Orders/Slices/Pay/PayOrder.cs(5,22): KIND001 Slice type 'PayOrder' has 2 handlers. Fix: give 'PayOrder' one handler.
 Features/Orders/Slices/Show(1,1): UMP010 PublicMessage place 'Features/Orders/Slices/Show' must be AtMostOne. Fix: change the contents of 'Features/Orders/Slices/Show' to make it AtMostOne.
-Features/Orders/Slices/Show/ShowOrders.cs(5,21): UMP010 Slice type 'ShowOrders' must be Record, and PublicMessage requires Record. Fix: change 'ShowOrders' to make it Record.
+Features/Orders/Slices/Show/ShowOrders.cs(5,21): UMP010 Slice type 'ShowOrders' must be Record, and PublicMessage(not Abstract) requires Record. Fix: change 'ShowOrders' to make it Record.
 Features/Orders/Slices/Show/ShowOrders.cs(5,21): KIND001 Slice type 'ShowOrders' has 0 handlers. Fix: give 'ShowOrders' one handler.

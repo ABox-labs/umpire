@@ -17,6 +17,10 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
         }
         Place root = new(placement, string.Empty, null);
         Walk(root, addresses.Keys.ToArray());
+        foreach(Placement resolver in placement.Resolvers)
+        {
+            placeContexts.Add(Resolved(root, resolver, addresses.Keys.ToArray()));
+        }
         INamedTypeSymbol[] unplacedInRoot = UnplacedInRoot();
         placeContexts.Add(new PlaceContext(root, placementStrategy.Locate(root.Name, folder), [], [], unplacedInRoot, models));
         return new ConceptMap(root, places, placeContexts, [.. places.Keys, .. unplacedInRoot], addresses.Keys.Where(namedTypeSymbol => !places.ContainsKey(namedTypeSymbol)).ToArray());
@@ -25,8 +29,13 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
     private INamedTypeSymbol[] UnplacedInRoot()
     {
         return addresses.Keys
-            .Where(namedTypeSymbol => !places.ContainsKey(namedTypeSymbol) && placementStrategy.IsInRoot(addresses[namedTypeSymbol]))
+            .Where(namedTypeSymbol => !places.ContainsKey(namedTypeSymbol) && IsUnplacedInRoot(namedTypeSymbol))
             .ToArray();
+    }
+
+    private bool IsUnplacedInRoot(INamedTypeSymbol namedTypeSymbol)
+    {
+        return placementStrategy.IsInRoot(addresses[namedTypeSymbol]) && !namedTypeSymbol.IsFrom(typeof(Architecture).Assembly);
     }
 
     private void Walk(Place parent, INamedTypeSymbol[] namedTypeSymbols)
@@ -73,7 +82,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
 
     private PlaceContext Resolved(Place parent, Placement placement, INamedTypeSymbol[] namedTypeSymbols)
     {
-        return Context(parent with { Placement = placement }, namedTypeSymbols.Where(namedTypeSymbol => (places.ContainsKey(namedTypeSymbol) || placementStrategy.IsInRoot(addresses[namedTypeSymbol])) && ((IConceptResolver)placement.Concept!).Resolve(namedTypeSymbol)), []);
+        return Context(parent with { Placement = placement }, namedTypeSymbols.Where(namedTypeSymbol => (places.ContainsKey(namedTypeSymbol) || IsUnplacedInRoot(namedTypeSymbol)) && ((IConceptResolver)placement.Concept!).Resolve(namedTypeSymbol)), []);
     }
 
     private PlaceContext Context(Place place, IEnumerable<INamedTypeSymbol> types, IEnumerable<INamedTypeSymbol> unplacedTypes)

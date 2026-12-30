@@ -6,6 +6,7 @@ namespace ABox.Umpire.Architectures.Map;
 public sealed class ConceptMap
 {
     private readonly IReadOnlyDictionary<INamedTypeSymbol, Place> places;
+    private readonly HashSet<INamedTypeSymbol> inRoot;
 
     internal ConceptMap(Place root, IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, IReadOnlyList<INamedTypeSymbol> typesInRoot, IReadOnlyList<INamedTypeSymbol> unplacedTypes)
     {
@@ -14,6 +15,7 @@ public sealed class ConceptMap
         PlaceContexts = placeContexts;
         PlacedTypes = places.Keys.ToArray();
         TypesInRoot = typesInRoot;
+        inRoot = new HashSet<INamedTypeSymbol>(typesInRoot, SymbolEqualityComparer.Default);
         UnplacedTypes = unplacedTypes;
     }
 
@@ -47,13 +49,18 @@ public sealed class ConceptMap
         return Of(namedTypeSymbol) ?? Root;
     }
 
+    internal bool IsInRoot(INamedTypeSymbol namedTypeSymbol)
+    {
+        return inRoot.Contains(Outer(namedTypeSymbol));
+    }
+
     public Place? Of(INamedTypeSymbol namedTypeSymbol)
     {
-        INamedTypeSymbol outer = namedTypeSymbol;
-        while(outer.ContainingType is not null)
-        {
-            outer = outer.ContainingType;
-        }
-        return places.GetValueOrDefault(outer);
+        return places.GetValueOrDefault(Outer(namedTypeSymbol));
+    }
+
+    private static INamedTypeSymbol Outer(INamedTypeSymbol namedTypeSymbol)
+    {
+        return namedTypeSymbol.ContainingType is INamedTypeSymbol outer ? Outer(outer) : namedTypeSymbol;
     }
 }

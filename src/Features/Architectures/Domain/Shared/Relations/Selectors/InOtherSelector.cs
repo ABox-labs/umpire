@@ -9,6 +9,6 @@ public sealed record InOtherSelector(Type Type, Trait<TypeContext>? Trait): Targ
 
     protected override bool Matches(TypeContext type, TypeContext subject)
     {
-        return type.Place.Of(Type) is Place to && subject.Place.Of(Type) is Place from && to.Name != from.Name;
+        return type.PlaceOf(Type) is Place to && subject.PlaceOf(Type) is Place from && to.Name != from.Name;
     }
 }

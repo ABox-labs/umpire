@@ -6,28 +6,34 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Placements;
 
-public sealed class Placement
+public sealed partial class Placement
 {
     private readonly List<Placement> children = new();
+    private readonly List<Placement> resolvers;
     private readonly Placement? parent;
     private readonly RuleBook ruleBook;
     private readonly ArchitectureOptions architectureOptions;
 
-    internal Placement(RuleBook ruleBook, ArchitectureOptions architectureOptions)
+    internal Placement(RuleBook ruleBook, ArchitectureOptions architectureOptions) : this(ruleBook, architectureOptions, new())
     {
+    }
+
+    private Placement(RuleBook ruleBook, ArchitectureOptions architectureOptions, List<Placement> resolvers)
+    {
+        this.resolvers = resolvers;
         this.ruleBook = ruleBook;
         this.architectureOptions = architectureOptions;
         Reach = new Reach(this, null);
     }
 
-    private Placement(Placement parent, ConceptBase concept, bool group, Trait<PlaceContext>? trait) : this(parent.ruleBook, parent.architectureOptions)
+    private Placement(Placement parent, ConceptBase concept, bool group, Trait<PlaceContext>? trait) : this(parent.ruleBook, parent.architectureOptions, parent.resolvers)
     {
         this.parent = parent;
         Concept = concept;
         Group = group;
         Trait = trait;
         Options = concept.Options(architectureOptions);
-        Concepts = Bases(concept.GetType()).ToArray();
+        Concepts = concept is NamedType namedType ? [namedType.Type] : Bases(concept.GetType()).ToArray();
         Reach = new Reach(this, parent);
     }
 
@@ -58,25 +64,32 @@ public sealed class Placement
         get;
     } = [];
 
+    internal Type? Type => Concepts.FirstOrDefault();
+
+    internal IReadOnlyList<Placement> Resolvers => resolvers;
+
+    private bool IsPart => Concept is IConceptResolver && !resolvers.Contains(this);
+
+    internal bool IsReplaced => resolvers.Contains(this) && parent!.Descendants().Any(placement => placement.Type == Type);
+
     internal Reach Reach
     {
         get;
     }
 
-    public Placement Add<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
+    public Placement Add(Type type, Trait<PlaceContext>? trait = null)
     {
-        return Child(new TConcept(), false, trait);
+        return Child(Create(type), false, trait);
     }
 
     public Placement AddGroup<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
     {
-        typeof(TConcept).RequireFolder();
-        return Child(new TConcept(), true, trait);
+        return Child(new TConcept().RequireFolder(), true, trait);
     }
 
-    public Placement And<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
+    public Placement And(Type type, Trait<PlaceContext>? trait = null)
     {
-        return parent!.Child(new TConcept(), false, trait);
+        return parent!.Add(type, trait);
     }
 
     public PlaceSubject For<TConcept>(Own? own = null) where TConcept : Concept
@@ -84,12 +97,14 @@ public sealed class Placement
         return new PlaceSubject(ruleBook.Add(new PlaceRule(typeof(TConcept), own)));
     }
 
-    internal void AddMissing(IEnumerable<ConceptBase> concepts)
+    internal void AddResolvers(IEnumerable<ConceptBase> concepts)
     {
-        Type[] placed = Descendants().Select(placement => placement.Concept!.GetType()).ToArray();
-        foreach(ConceptBase concept in concepts.Where(concept => !placed.Contains(concept.GetType())))
+        IEnumerable<ConceptBase> added = Descendants().Select(placement => placement.Concept!).Where(concept => concept is IConceptResolver and not NamedType);
+        foreach(ConceptBase concept in concepts.Concat(added).DistinctBy(concept => concept.GetType()).ToArray())
         {
-            Child(concept, false, null);
+            Placement resolver = new(this, concept, false, null);
+            resolvers.Add(resolver);
+            resolver.AddRules();
         }
     }
 
@@ -99,13 +114,18 @@ public sealed class Placement
         {
             return isOwn ? namedTypeSymbol.HasName(type) : namedTypeSymbol.Is(type);
         }
-        return Path().SelectMany(outer => outer.Resolving(namedTypeSymbol)).Any(placement => isOwn ? placement.Concept!.GetType() == type : placement.Concepts.Contains(type));
+        return Resolving(namedTypeSymbol).Any(placement => isOwn ? placement.Type == type : placement.Concepts.Contains(type));
+    }
+
+    internal bool Holds(Type concept, INamedTypeSymbol namedTypeSymbol)
+    {
+        return Concepts.Contains(concept) || Resolving(children, namedTypeSymbol).Any(child => child.Concepts.Contains(concept));
     }
 
     internal bool Accepts(INamedTypeSymbol namedTypeSymbol)
     {
         return !Is<Closed>()
-            || Resolving(namedTypeSymbol).Any()
+            || Resolving(children, namedTypeSymbol).Any()
             || Contents().Any(has => has.Selects(this, namedTypeSymbol));
     }
 
@@ -120,15 +140,12 @@ public sealed class Placement
 
     internal IEnumerable<Placement> Resolving(INamedTypeSymbol namedTypeSymbol)
     {
-        return children.Where(child => child.Concept is IConceptResolver conceptResolver && conceptResolver.Resolve(namedTypeSymbol));
+        return Resolving(resolvers, namedTypeSymbol);
     }
 
-    private IEnumerable<Placement> Path()
+    private static IEnumerable<Placement> Resolving(IEnumerable<Placement> placements, INamedTypeSymbol namedTypeSymbol)
     {
-        for(Placement? placement = this; placement is not null; placement = placement.parent)
-        {
-            yield return placement;
-        }
+        return placements.Where(placement => placement.Concept is IConceptResolver conceptResolver && conceptResolver.Resolve(namedTypeSymbol));
     }
 
     private IEnumerable<Placement> Descendants()
@@ -152,8 +169,20 @@ public sealed class Placement
         }
     }
 
+    private static ConceptBase Create(Type type)
+    {
+        if(!type.IsSubclassOf(typeof(ConceptBase)))
+        {
+            return new NamedType(type);
+        }
+        return type.IsAbstract
+            ? throw new ArgumentException($"{type.Name} is abstract. Add needs a concept that is not abstract.")
+            : (ConceptBase)Activator.CreateInstance(type)!;
+    }
+
     private Placement Child(ConceptBase concept, bool group, Trait<PlaceContext>? trait)
     {
+        Concept?.RequireFolder();
         Placement child = new(this, concept, group, trait);
         children.Add(child);
         child.AddRules();
@@ -166,7 +195,7 @@ public sealed class Placement
         {
             ruleBook.Add(new PlaceRule(this, new AreEvaluator<PlaceContext>(Trait)));
         }
-        if(Options!.NameEndsWith is string suffix)
+        if(Options!.NameEndsWith is string suffix && !IsPart)
         {
             ruleBook.Add(new PlaceRule(this, new NameEndsWithEvaluator(suffix)));
         }

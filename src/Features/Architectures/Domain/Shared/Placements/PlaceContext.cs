@@ -17,9 +17,9 @@ public sealed record PlaceContext: IRuleContext
         Models = models;
     }
 
-    public Type? Concept => Placement.Concept?.GetType();
+    public Type? Concept => Placement.Type;
 
-    public string ConceptName => Concept?.Name ?? string.Empty;
+    public string ConceptName => Concept?.Title() ?? string.Empty;
 
     public string Name
     {

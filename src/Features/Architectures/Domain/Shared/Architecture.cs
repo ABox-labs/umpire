@@ -23,7 +23,7 @@ public abstract partial class Architecture
         RuleBook written = new();
         Placement placement = new(written, architectureOptions);
         DefinePlacement(placement);
-        placement.AddMissing(new TypeConceptFinder(Assemblies()).Find());
+        placement.AddResolvers(new TypeConceptFinder(Assemblies()).Find());
         ruleBook.AddParts<PlaceContext>(written);
         return placement;
     }

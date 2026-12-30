@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures;
@@ -20,6 +21,11 @@ public static class TypeSymbols
         {
             yield return baseType;
         }
+    }
+
+    internal static bool IsFrom(this INamedTypeSymbol namedTypeSymbol, Assembly assembly)
+    {
+        return namedTypeSymbol.BaseTypes().Concat(namedTypeSymbol.AllInterfaces).Any(contract => contract.ContainingAssembly.Name == assembly.GetName().Name);
     }
 
     internal static bool HasName(this INamedTypeSymbol namedTypeSymbol, Type type)

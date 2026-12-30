@@ -22,7 +22,6 @@ internal sealed class ArchitectureValidator(Architecture architecture, Architect
         ConceptMap conceptMap = models.GetRequiredService<Model<ConceptMap>>().Value;
         TypeContext[] typeContexts = conceptMap.TypesInRoot
             .Select(namedTypeSymbol => new TypeContext(namedTypeSymbol, conceptMap.PlaceOf(namedTypeSymbol), conceptMap, models))
-            .Where(typeContext => typeContext.Place.Concept is not null || ruleBook.Of<TypeRule>().Any(typeRule => typeRule.Covers(typeContext)))
             .ToArray();
         return new ValidationResult(Sort(ruleBook.Check(conceptMap.PlaceContexts).Concat(ruleBook.Check(typeContexts))), typeContexts.Length, conceptMap.PlacedTypes.Count + conceptMap.UnplacedTypes.Count - typeContexts.Length);
     }
