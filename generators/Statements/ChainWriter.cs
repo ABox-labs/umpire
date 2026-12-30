@@ -6,6 +6,6 @@ internal sealed class ChainWriter(string owner, Signature signature)
 
     public string Write(Func<string, string> part)
     {
-        return string.Join("\n\n", operations.Select(operation => new Step(owner, operation, signature) { Receiver = "step" }.Write(arguments => $"step.Add(Operation.{operation}, {part(arguments)})")));
+        return string.Join("\n\n", operations.Select(operation => new Step(owner, operation, signature) { Receiver = "step" }.Write(arguments => $"step.Join(Operation.{operation}, {part(arguments)})")));
     }
 }

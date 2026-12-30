@@ -1,20 +1,15 @@
-using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Steps;
 
-public sealed class TypeTarget<TSelector>: TypeTarget where TSelector : Selector
+public sealed class TypeTarget<TValue>: TypeTarget, IChain<TypeTarget<TValue>, TValue>
 {
-    private readonly TypeRule typeRule;
+    private readonly Action<Operation, TValue> append;
 
-    internal TypeTarget(TypeRule typeRule, Action<Operation, Type, Trait<TypeContext>?> append) : base(typeRule, append)
+    internal TypeTarget(TypeRule typeRule, Action<Operation, Type, Trait<TypeContext>?> appendType, Action<Operation, TValue> append) : base(typeRule, appendType)
     {
-        this.typeRule = typeRule;
+        this.append = append;
     }
 
-    internal TypeTarget<TSelector> Add(Operation operation, TSelector selector)
-    {
-        typeRule.Limit = typeRule.Limit!.Add(operation, selector);
-        return this;
-    }
+    Action<Operation, TValue> IChain<TypeTarget<TValue>, TValue>.Append => append;
 }

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -22,7 +23,14 @@ internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
             baseType.TypeArguments.FirstOrDefault()?.ToDisplayString() ?? string.Empty,
             namedTypeSymbol.IsAbstract,
             Constructor().Parameters.Select(parameter => parameter.Type.Name).SequenceEqual(["Type", "Trait"]),
+            ValueType(),
             new Signature(Parameters()));
+    }
+
+    private string ValueType()
+    {
+        ImmutableArray<IParameterSymbol> parameters = Constructor().Parameters;
+        return parameters.Length == 1 && parameters[0].Type.Name != "Type" ? parameters[0].Type.ToDisplayString() : string.Empty;
     }
 
     private string Name()

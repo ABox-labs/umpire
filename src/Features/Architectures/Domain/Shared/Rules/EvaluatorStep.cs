@@ -11,7 +11,7 @@ public sealed class EvaluatorStep<TEvaluator, TContext> where TEvaluator : Evalu
 
     internal TEvaluator Last => (TEvaluator)rule.Evaluator!.Last;
 
-    internal EvaluatorStep<TEvaluator, TContext> Add(Operation operation, TEvaluator evaluator)
+    internal EvaluatorStep<TEvaluator, TContext> Join(Operation operation, TEvaluator evaluator)
     {
         rule.Evaluator = rule.Evaluator!.Join(operation, evaluator);
         return this;

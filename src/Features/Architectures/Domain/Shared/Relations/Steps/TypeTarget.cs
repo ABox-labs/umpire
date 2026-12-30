@@ -19,9 +19,12 @@ public partial class TypeTarget: Chain<TypeTarget, TypeContext>
         return this;
     }
 
-    internal TypeTarget<TSelector> Limit<TSelector>(TSelector selector) where TSelector : Selector
+    internal TypeTarget<TValue> Limit<TValue>(Func<TValue, Selector> create, TValue value)
     {
-        typeRule.Limit = selector.After(typeRule.Limit);
-        return new TypeTarget<TSelector>(typeRule, (operation, type, trait) => typeRule.Limit = typeRule.Limit.Add(operation, new OfConceptSelector(type, trait)));
+        typeRule.Limit = create(value).After(typeRule.Limit);
+        return new TypeTarget<TValue>(
+            typeRule,
+            (operation, type, trait) => typeRule.Limit = typeRule.Limit.Add(operation, new OfConceptSelector(type, trait)),
+            (operation, other) => typeRule.Limit = typeRule.Limit.Add(operation, create(other)));
     }
 }

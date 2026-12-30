@@ -71,7 +71,7 @@ internal sealed class StepWriter
         {
             "RelationEvaluator" => [],
             "ConnectionKind" => [new Step(Contents, $"With{word.Name}", new Signature(type)) { Receiver = "step" }.Write(arguments => $"step.Change(has => has.With({New(word)}, {arguments}))")],
-            _ when word.HasTypeAndTrait => [],
+            _ when word.HasTypeAndTrait || word.HasValue => [],
             "ConceptSelector" or "Selector" => [Chain(word, $"TypeSubject<{word.TypeName}>"), Chain(word, $"TypeTarget<{word.TypeName}>")],
             _ => [Chain(word, Evaluator(word))]
         };
@@ -79,7 +79,7 @@ internal sealed class StepWriter
 
     private string Limit(Word word, string owner)
     {
-        string returns = word.HasTypeAndTrait ? owner : $"{owner}<{word.TypeName}>";
+        string returns = word.HasTypeAndTrait ? owner : $"{owner}<{(word.HasValue ? word.ValueType : word.TypeName)}>";
         string constraint = word.BaseName == "TargetSelector" ? " where T : Concept" : string.Empty;
         return Class($"partial class {owner}", new Step(returns, word.Name, word.Signature) { Constraint = constraint }.Write(arguments => $"Limit({Part(word, arguments)})"));
     }
@@ -91,7 +91,15 @@ internal sealed class StepWriter
 
     private string Part(Word word, string arguments)
     {
-        return word.HasTypeAndTrait ? $"(other, limit) => new {word.TypeName}(other, limit), {arguments}" : New(word, arguments);
+        if(word.HasTypeAndTrait)
+        {
+            return $"(other, limit) => new {word.TypeName}(other, limit), {arguments}";
+        }
+        if(word.HasValue)
+        {
+            return $"value => new {word.TypeName}(value), {arguments}";
+        }
+        return word.IsSelector ? $"selector => selector, {New(word, arguments)}" : New(word, arguments);
     }
 
     private string Chain(Word word, string owner)
@@ -111,7 +119,9 @@ internal sealed class StepWriter
 
     private string Evaluator(Word word)
     {
-        return $"{(word.HasTypeAndTrait ? "Target" : "EvaluatorStep")}<{word.TypeName}, {word.ContextName}>";
+        return word.HasValue
+            ? $"ValueStep<{word.ValueType}, {word.ContextName}>"
+            : $"{(word.HasTypeAndTrait ? "Target" : "EvaluatorStep")}<{word.TypeName}, {word.ContextName}>";
     }
 
     private string Class(string name, string steps)

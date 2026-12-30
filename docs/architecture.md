@@ -77,10 +77,10 @@ The generator reads the library:
 | An evaluator | Its step in `For` or `placement.For` |
 | A selector | Its step after `For` and after a relation such as `Denies`. The step of a `TargetSelector` follows only a relation, and accepts only a `Concept` |
 | A `ConnectionKind`, for example `GenericArgument` | `IsGenericArgumentOf`, `HasGenericArgument`, `WithGenericArgument` and `ExceptGenericArgumentOf` |
-| A selector or an evaluator with other parameters than `Type` and `Trait` | Its own chain: `And`, `Or` and `Nor` with its parameters |
+| A selector or an evaluator with two or more parameters, other than `Type` and `Trait` | Its own chain: `And`, `Or` and `Nor` with its parameters. A class with only a `Type` also gets one |
 | A trait | A member of `Architecture`, so an architecture writes only `Sealed` |
 
-`Chain` in `Rules/` has the one chain for a type and a trait. The steps only write in the rule: `TypeRule` holds the selector, the evaluator and the limit of the target, and `RulePart` joins the parts.
+The library has two chains, and the parts share them. `Chain` in `Rules/` is for a type and a trait. `ValueChain` is for one parameter of any other type, such as the `string` of `NameEndsWith`. A step gives its chain the action that adds the next part. The steps only write in the rule: `TypeRule` holds the selector, the evaluator and the limit of the target, and `RulePart` joins the parts.
 
 A step has the parameters of the class. A `Type` parameter gives a second form: `Has(typeof(X))` and `Has<X>()`.
 

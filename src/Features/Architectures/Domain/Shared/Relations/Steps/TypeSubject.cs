@@ -18,6 +18,12 @@ public partial class TypeSubject: Chain<TypeSubject, TypeContext>
         return new EvaluatorStep<TEvaluator, TypeContext>(typeRule);
     }
 
+    internal ValueStep<TValue, TypeContext> Then<TValue>(Func<TValue, Evaluator<TypeContext>> create, TValue value)
+    {
+        typeRule.Evaluator = create(value);
+        return new ValueStep<TValue, TypeContext>(typeRule, create);
+    }
+
     internal Target<TEvaluator, TypeContext> Then<TEvaluator>(Func<Type, Trait<TypeContext>?, TEvaluator> create, Type type, Trait<TypeContext>? trait) where TEvaluator : Evaluator<TypeContext>
     {
         typeRule.Evaluator = create(type, trait);
@@ -42,9 +48,12 @@ public partial class TypeSubject: Chain<TypeSubject, TypeContext>
         return this;
     }
 
-    internal TypeSubject<TSelector> Limit<TSelector>(TSelector selector) where TSelector : Selector
+    internal TypeSubject<TValue> Limit<TValue>(Func<TValue, Selector> create, TValue value)
     {
-        typeRule.Selector = typeRule.Selector.Limit(selector);
-        return new TypeSubject<TSelector>(typeRule, Append);
+        typeRule.Selector = typeRule.Selector.Limit(create(value));
+        return new TypeSubject<TValue>(
+            typeRule,
+            Append,
+            (operation, other) => typeRule.Selector = typeRule.Selector.Add(operation, create(other)));
     }
 }
