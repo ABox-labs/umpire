@@ -11,14 +11,14 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
 
     public ConceptMap Map(Placement placement)
     {
-        foreach(INamedTypeSymbol namedTypeSymbol in appModel.Types)
+        foreach(AppType type in appModel.Get(new AppTypesQuery()).All)
         {
-            addresses[namedTypeSymbol] = placementStrategy.Address(namedTypeSymbol, appModel.SourceTypes.File(namedTypeSymbol)!, folder);
+            addresses[type.Symbol] = placementStrategy.Address(type.Symbol, type.File, folder);
         }
         Place root = new(placement, string.Empty, null);
         Walk(root, addresses.Keys.ToArray());
         placeContexts.Add(Root(root));
-        return new ConceptMap(root, places, placeContexts, appModel, addresses.Count - places.Count);
+        return new ConceptMap(root, places, placeContexts, addresses.Keys.Where(namedTypeSymbol => !places.ContainsKey(namedTypeSymbol)).ToArray());
     }
 
     private PlaceContext Root(Place root)

@@ -8,13 +8,14 @@ namespace ABox.Umpire.Validation;
 
 internal sealed class ArchitectureValidator(Architecture architecture, ArchitectureOptions architectureOptions, string folder)
 {
-    public ValidationResult Validate(Solution solution, IReadOnlyList<Compilation> compilations)
+    public ValidationResult Validate(Solution solution)
     {
         string root = Path.Combine(folder, architectureOptions.Root ?? string.Empty);
         RuleBook ruleBook = architecture.RuleBook(architectureOptions);
-        ConceptMap conceptMap = new PlaceWalk(architectureOptions.PlacementStrategy, root, new AppModel(solution, compilations)).Map(architecture.Placement(ruleBook, architectureOptions));
-        TypeContext[] typeContexts = conceptMap.PlacedTypes.Select(namedTypeSymbol => new TypeContext(namedTypeSymbol, conceptMap.Of(namedTypeSymbol)!, conceptMap)).ToArray();
-        return new ValidationResult(Sort(ruleBook.Check(conceptMap.PlaceContexts).Concat(ruleBook.Check(typeContexts))), typeContexts.Length, conceptMap.TypesWithNoConcept);
+        AppModel appModel = new(solution);
+        ConceptMap conceptMap = appModel.Get(new ConceptMapQuery(architecture.Placement(ruleBook, architectureOptions), architectureOptions.PlacementStrategy, root));
+        TypeContext[] typeContexts = conceptMap.PlacedTypes.Select(namedTypeSymbol => new TypeContext(namedTypeSymbol, conceptMap.Of(namedTypeSymbol)!, conceptMap, appModel)).ToArray();
+        return new ValidationResult(Sort(ruleBook.Check(conceptMap.PlaceContexts).Concat(ruleBook.Check(typeContexts))), typeContexts.Length, conceptMap.UnplacedTypes.Count);
     }
 
     private Diagnostic[] Sort(IEnumerable<Diagnostic> diagnostics)

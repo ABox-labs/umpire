@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Placements.Traits;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
@@ -47,7 +48,7 @@ public sealed record Has(Type Type, Trait<PlaceContext>? Trait): Evaluator<Place
     private IEnumerable<Diagnostic> Missing(PlaceContext context, INamedTypeSymbol owner)
     {
         return Named
-            .Where(named => !context.AppModel.TypeConnections.From(named.ConnectionKind, owner).Select(connection => connection.Type).Where(context.Contains).Any(type => new Has(named.Type, null).Selects(context.Placement, type)))
+            .Where(named => !context.AppModel.Get(new TypeConnectionsQuery(named.ConnectionKind)).From[owner].Select(connection => connection.Type).Where(context.Contains).Any(type => new Has(named.Type, null).Selects(context.Placement, type)))
             .Select(named => Diagnostic.Create(noConnection, owner.SourceLocation(), context.ConceptName, owner.Name, named.Type.Title(), context.Name, named.ConnectionKind.Name));
     }
 

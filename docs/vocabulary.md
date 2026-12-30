@@ -13,7 +13,9 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Term | Meaning |
 |---|---|
 | App | A .NET application that Umpire checks |
-| App model | The data of one app that all rules share, for example its types and connections. `AppModel` holds it, and it does not know the architecture |
+| App model | The code of one app and the models that queries read from it. `AppModel` runs each query one time |
+| Model | Data that rules share, with no logic, for example `TypeUses` |
+| Query | It fills one model from the app model, for example `TypeUsesQuery` |
 | Architecture | The rules for the structure of an app, written in C# |
 | Root | The folder that holds the places of an app. `ArchitectureOptions.Root` gives the default, and `umpire.architecture.root` replaces it |
 | Pack | The projects of one architecture implementation, for example VSA, in its own repository |
@@ -26,7 +28,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Propagation | What a concept does with the rules of its parent or outer concept: `Apply`, `Override` or `Ignore` |
 | Place | The position of a concept in an app. The placement strategy gives its name, for example from a folder |
 | Group | A concept with many places, one for each member, for example each feature |
-| Concept map | The place of each type of an app in the architecture. `ConceptMap` holds it, and reads the app model |
+| Concept map | The place of each type of an app in the architecture. `ConceptMap` is the model |
 | Reach | The concepts whose rules reach a place or a type |
 | Topic | What a rule is about: its trait, its target or its evaluator. `Override` replaces a rule with the same topic |
 | Real type | A type of the app or of a package, used in a rule in place of a concept |
@@ -41,7 +43,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Context | What a rule looks at: one place, or one type |
 | Step | A word of a rule statement, for example `For`, `Denies` or `Under` |
 | Relation | A use of one concept by another concept |
-| Type use | One use of a type by another type: its line, and if the use is exposed or inherited. `TypeUses` finds them in the code of a type |
+| Type use | The uses of one type by another type: their lines, and if they are exposed or inherited |
 | Type relation | A type use with the place of the two types |
 | Verdict | The answer to a case: allowed or denied |
 | Default | The verdict for a case that no rule decides. `umpire.architecture.default_use` is the default for a use |

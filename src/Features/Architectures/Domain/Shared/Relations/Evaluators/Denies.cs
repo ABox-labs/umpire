@@ -32,8 +32,9 @@ public sealed record Denies(Relation Relation): RelationEvaluator(Relation)
         return context.Relations().Where(typeRelation => Relation.Limits(typeRelation.Subject, typeRelation.Used));
     }
 
-    private Diagnostic Finding(TypeRelation typeRelation)
+    private Diagnostic Finding(RelationLine line)
     {
-        return Diagnostic.Create(diagnosticDescriptor, typeRelation.Location, typeRelation.Subject.ConceptName, typeRelation.Subject.Name, typeRelation.Used.ConceptName, typeRelation.Used.Name, Relation.Subject.Text, Relation.Target.Text);
+        TypeRelation typeRelation = line.Relation;
+        return Diagnostic.Create(diagnosticDescriptor, line.Location, typeRelation.Subject.ConceptName, typeRelation.Subject.Name, typeRelation.Used.ConceptName, typeRelation.Used.Name, Relation.Subject.Text, Relation.Target.Text);
     }
 }

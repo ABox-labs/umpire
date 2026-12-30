@@ -33,7 +33,7 @@ public sealed class Validator
         Compilation[] compilations = await CompileAsync(solution, cancellationToken);
         Architecture architecture = await new ArchitectureLoader(solution, compilations).LoadAsync(architectureName, cancellationToken);
         ArchitectureOptions architectureOptions = architecture.Options(umpireConfig.Get<ArchitectureOptions>());
-        ValidationResult validationResult = new ArchitectureValidator(architecture, architectureOptions, folder).Validate(solution, compilations);
+        ValidationResult validationResult = new ArchitectureValidator(architecture, architectureOptions, folder).Validate(solution);
         return new Report(validationResult, umpireConfig.Get<ReportOptions>());
     }
 

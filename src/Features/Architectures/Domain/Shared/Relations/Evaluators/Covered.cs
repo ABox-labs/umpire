@@ -52,9 +52,10 @@ internal sealed record Covered(IReadOnlyList<RelationEvaluator> RelationEvaluato
         return RelationEvaluators.Any(relationEvaluator => relationEvaluator.Relation.Limits(typeRelation.Subject, typeRelation.Used));
     }
 
-    private Diagnostic Finding(TypeRelation typeRelation)
+    private Diagnostic Finding(RelationLine line)
     {
+        TypeRelation typeRelation = line.Relation;
         DiagnosticDescriptor diagnosticDescriptor = permissions.Permits(typeRelation with { IsExposed = false }) ? onlyUses : IsCovered(typeRelation) ? onlyInherits : noRule;
-        return Diagnostic.Create(diagnosticDescriptor, typeRelation.Location, typeRelation.Subject.ConceptName, typeRelation.Subject.Name, typeRelation.Used.ConceptName, typeRelation.Used.Name);
+        return Diagnostic.Create(diagnosticDescriptor, line.Location, typeRelation.Subject.ConceptName, typeRelation.Subject.Name, typeRelation.Used.ConceptName, typeRelation.Used.Name);
     }
 }

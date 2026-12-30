@@ -1,16 +1,21 @@
+using Microsoft.CodeAnalysis;
+
 namespace ABox.Umpire.Architectures.Relations;
+
+internal sealed record RelationLine(TypeRelation Relation, Location Location);
 
 internal static class TypeRelationLines
 {
-    public static IEnumerable<TypeRelation> OnePerLine(this IEnumerable<TypeRelation> typeRelations)
+    public static IEnumerable<RelationLine> OnePerLine(this IEnumerable<TypeRelation> typeRelations)
     {
         return typeRelations
-            .GroupBy(typeRelation => new { typeRelation.Subject, typeRelation.Used, typeRelation.Location.GetLineSpan().Path })
-            .SelectMany(group => Innermost(group).DistinctBy(typeRelation => typeRelation.Location.GetLineSpan().StartLinePosition.Line));
+            .SelectMany(typeRelation => typeRelation.Locations.Select(location => new RelationLine(typeRelation, location)))
+            .GroupBy(line => new { line.Relation.Subject, line.Relation.Used, line.Location.GetLineSpan().Path })
+            .SelectMany(group => Innermost(group).DistinctBy(line => line.Location.GetLineSpan().StartLinePosition.Line));
     }
 
-    private static IEnumerable<TypeRelation> Innermost(IEnumerable<TypeRelation> typeRelations)
+    private static IEnumerable<RelationLine> Innermost(IEnumerable<RelationLine> lines)
     {
-        return typeRelations.Where(typeRelation => !typeRelations.Any(other => other.Location.SourceSpan.Length < typeRelation.Location.SourceSpan.Length && typeRelation.Location.SourceSpan.Contains(other.Location.SourceSpan)));
+        return lines.Where(line => !lines.Any(other => other.Location.SourceSpan.Length < line.Location.SourceSpan.Length && line.Location.SourceSpan.Contains(other.Location.SourceSpan)));
     }
 }

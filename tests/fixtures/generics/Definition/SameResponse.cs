@@ -25,7 +25,7 @@ public sealed record SameResponse: Evaluator<PlaceContext>
 
     private HashSet<INamedTypeSymbol> Arguments(PlaceContext context, INamedTypeSymbol owner, Type contract, int position)
     {
-        return context.AppModel.TypeConnections.From(new GenericArgument(), owner)
+        return context.AppModel.Get(new TypeConnectionsQuery(new GenericArgument())).From[owner]
             .Where(connection => connection.IsFrom(contract) && connection.Position == position)
             .Select(connection => connection.Type)
             .ToHashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);

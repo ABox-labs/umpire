@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Relations.Evaluators;
 using ABox.Umpire.Architectures.Rules;
 
@@ -29,7 +28,7 @@ internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvalu
         TypeKind subject = Kind(typeRelation.Subject);
         if(!passedOn.TryGetValue(subject, out HashSet<TypeKind>? reached))
         {
-            reached = Reached(typeRelation.Subject, examples ??= Examples(typeRelation.Subject.ConceptMap));
+            reached = Reached(typeRelation.Subject, examples ??= Examples(typeRelation.Subject));
             passedOn.Add(subject, reached);
         }
         return reached.Contains(Kind(typeRelation.Used));
@@ -40,10 +39,10 @@ internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvalu
         return new TypeKind(type.Place, type.Reach.Key + string.Concat(traits.Select(trait => trait.Matches(type) ? '1' : '0')));
     }
 
-    private TypeContext[] Examples(ConceptMap conceptMap)
+    private TypeContext[] Examples(TypeContext context)
     {
-        return conceptMap.PlacedTypes
-            .Select(namedTypeSymbol => new TypeContext(namedTypeSymbol, conceptMap.Of(namedTypeSymbol)!, conceptMap))
+        return context.ConceptMap.PlacedTypes
+            .Select(context.Other)
             .DistinctBy(Kind)
             .ToArray();
     }
