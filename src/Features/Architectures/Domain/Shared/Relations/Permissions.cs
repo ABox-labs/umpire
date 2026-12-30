@@ -16,7 +16,7 @@ internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvalu
 
     public bool IsDenied(TypeContext subject, TypeContext used)
     {
-        return relationEvaluators.Any(relationEvaluator => relationEvaluator is Denies && relationEvaluator.Relation.Limits(subject, used));
+        return relationEvaluators.Any(relationEvaluator => relationEvaluator is DeniesEvaluator && relationEvaluator.Relation.Limits(subject, used));
     }
 
     private bool IsPassedOn(TypeRelation typeRelation)
@@ -50,12 +50,12 @@ internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvalu
     private HashSet<TypeKind> Reached(TypeContext subject, IReadOnlyList<TypeContext> types)
     {
         HashSet<TypeKind> reached = new();
-        Queue<TypeContext> next = new(Targets(subject, types, relationEvaluator => relationEvaluator is Uses or Exposes));
+        Queue<TypeContext> next = new(Targets(subject, types, relationEvaluator => relationEvaluator is UsesEvaluator or ExposesEvaluator));
         while(next.TryDequeue(out TypeContext? type))
         {
             if(!IsDenied(subject, type) && reached.Add(Kind(type)))
             {
-                foreach(TypeContext exposed in Targets(type, types, relationEvaluator => relationEvaluator is Exposes))
+                foreach(TypeContext exposed in Targets(type, types, relationEvaluator => relationEvaluator is ExposesEvaluator))
                 {
                     next.Enqueue(exposed);
                 }

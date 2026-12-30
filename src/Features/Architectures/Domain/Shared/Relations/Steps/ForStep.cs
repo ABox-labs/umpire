@@ -7,6 +7,6 @@ public static partial class ForStep
 {
     public static TypeSubject For(this RuleBook ruleBook, Type type, Trait<TypeContext>? trait = null)
     {
-        return new TypeSubject(ruleBook.Add(new TypeRule(new OfSubject(type, trait))));
+        return new TypeSubject(ruleBook.Add(new TypeRule(new OfSubjectSelector(type, trait))));
     }
 }

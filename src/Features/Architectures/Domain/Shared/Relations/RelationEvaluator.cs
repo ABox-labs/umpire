@@ -5,7 +5,7 @@ namespace ABox.Umpire.Architectures.Relations;
 
 public abstract record RelationEvaluator(Relation Relation): Evaluator<TypeContext>
 {
-    protected override string Phrase => $"{GetType().Name} {Relation.Target.Text}";
+    protected override string Phrase => $"{Word} {Relation.Target.Text}";
 
     internal override object Topic => Relation.Target.Concepts[0];
 

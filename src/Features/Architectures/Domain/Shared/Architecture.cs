@@ -61,10 +61,10 @@ public abstract partial class Architecture
     private void AddDefaults(RuleBook ruleBook, ArchitectureOptions architectureOptions)
     {
         RelationEvaluator[] relationEvaluators = ruleBook.Of<TypeRule>().SelectMany(typeRule => typeRule.Evaluator?.Required() ?? []).OfType<RelationEvaluator>().ToArray();
-        ruleBook.Add(new DefaultRule<TypeContext>(new Covered(relationEvaluators, architectureOptions.DefaultUse, architectureOptions.DefaultPassedOnUse)));
+        ruleBook.Add(new DefaultRule<TypeContext>(new CoveredEvaluator(relationEvaluators, architectureOptions.DefaultUse, architectureOptions.DefaultPassedOnUse)));
         if(architectureOptions.DefaultUnplacedType == Verdict.Denied)
         {
-            ruleBook.Add(new DefaultRule<PlaceContext>(new Placed()));
+            ruleBook.Add(new DefaultRule<PlaceContext>(new PlacedEvaluator()));
         }
     }
 }

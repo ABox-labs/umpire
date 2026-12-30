@@ -114,7 +114,7 @@ public sealed class Placement
         return ruleBook.Of<PlaceRule>()
             .Where(placeRule => placeRule.Covers(this))
             .SelectMany(placeRule => placeRule.Evaluator?.Required() ?? [])
-            .OfType<Are<PlaceContext>>()
+            .OfType<AreEvaluator<PlaceContext>>()
             .Any(are => are.Trait.Includes<TTrait>());
     }
 
@@ -136,12 +136,12 @@ public sealed class Placement
         return children.SelectMany(child => child.Descendants().Prepend(child));
     }
 
-    private IEnumerable<Has> Contents()
+    private IEnumerable<HasEvaluator> Contents()
     {
         return ruleBook.Of<PlaceRule>()
             .Where(placeRule => placeRule.Selects(this))
             .SelectMany(placeRule => placeRule.Evaluator?.Required() ?? [])
-            .OfType<Has>();
+            .OfType<HasEvaluator>();
     }
 
     private static IEnumerable<Type> Bases(Type concept)
@@ -164,11 +164,11 @@ public sealed class Placement
     {
         if(Trait is not null)
         {
-            ruleBook.Add(new PlaceRule(this, new Are<PlaceContext>(Trait)));
+            ruleBook.Add(new PlaceRule(this, new AreEvaluator<PlaceContext>(Trait)));
         }
         if(Options!.NameEndsWith is string suffix)
         {
-            ruleBook.Add(new PlaceRule(this, new NameEndsWith(suffix)));
+            ruleBook.Add(new PlaceRule(this, new NameEndsWithEvaluator(suffix)));
         }
     }
 }

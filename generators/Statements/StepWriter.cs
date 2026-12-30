@@ -65,11 +65,11 @@ internal sealed class StepWriter
         string count = "Trait<PlaceContext>? trait = null, int? at = null";
         return
         [
-            new Step("TypeSubject", "ConnectionTarget", $"Is{word.Name}Of") { Parameters = count, Arguments = "trait, at" }.WriteBoth($"Then(new IsNamedBy({kind}, type, trait, at))"),
-            new Step("TypeSubject", "ConnectionTarget", $"Has{word.Name}") { Parameters = count, Arguments = "trait, at" }.WriteBoth($"Then(new Names({kind}, type, trait, at))"),
-            new Step("TypeSubject", "TypeSubject", $"Except{word.Name}Of").WriteBoth($"Limit(new ExceptNamedBy({kind}, type, trait))"),
-            new Step("TypeTarget", "TypeTarget", $"Except{word.Name}Of").WriteBoth($"Limit(new ExceptNamedBy({kind}, type, trait))"),
-            new Step("Target<Has, PlaceContext>", "Target<Has, PlaceContext>", $"With{word.Name}") { Parameters = string.Empty, Arguments = string.Empty }.WriteBoth($"step.With(has => has.With({kind}, type))")
+            new Step("TypeSubject", "ConnectionTarget", $"Is{word.Name}Of") { Parameters = count, Arguments = "trait, at" }.WriteBoth($"Then(new IsNamedByEvaluator({kind}, type, trait, at))"),
+            new Step("TypeSubject", "ConnectionTarget", $"Has{word.Name}") { Parameters = count, Arguments = "trait, at" }.WriteBoth($"Then(new NamesEvaluator({kind}, type, trait, at))"),
+            new Step("TypeSubject", "TypeSubject", $"Except{word.Name}Of").WriteBoth($"Limit(new ExceptNamedBySelector({kind}, type, trait))"),
+            new Step("TypeTarget", "TypeTarget", $"Except{word.Name}Of").WriteBoth($"Limit(new ExceptNamedBySelector({kind}, type, trait))"),
+            new Step("Target<HasEvaluator, PlaceContext>", "Target<HasEvaluator, PlaceContext>", $"With{word.Name}") { Parameters = string.Empty, Arguments = string.Empty }.WriteBoth($"step.With(has => has.With({kind}, type))")
         ];
     }
 }

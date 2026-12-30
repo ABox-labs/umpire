@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Generics.Definition;
 
-public sealed record SameResponse: Evaluator<PlaceContext>
+public sealed record SameResponseEvaluator: Evaluator<PlaceContext>
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "GEN001",

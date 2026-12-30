@@ -55,7 +55,7 @@ public sealed class PlaceRule: ConceptRule<PlaceContext>
 
     private bool IsAskedOf(PlaceContext context)
     {
-        if(Evaluator is Are<PlaceContext> { IsJoined: false } are)
+        if(Evaluator is AreEvaluator<PlaceContext> { IsJoined: false } are)
         {
             return !are.Trait.Includes<CountTrait>() || context.IsGroup == context.Placement.Group;
         }

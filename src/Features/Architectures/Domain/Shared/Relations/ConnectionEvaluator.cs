@@ -23,7 +23,7 @@ internal abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type
 
     internal override object Topic => this with { Trait = null, Same = null };
 
-    protected override string Phrase => $"{GetType().Name} {Type.Title()} as {ConnectionKind.Name}";
+    protected override string Phrase => $"{Word} {Type.Title()} as {ConnectionKind.Name}";
 
     private protected abstract DiagnosticDescriptor WrongNumber
     {

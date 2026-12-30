@@ -4,6 +4,8 @@ namespace ABox.Umpire.Architectures.Rules;
 
 public abstract record RulePart<TPart> where TPart : RulePart<TPart>
 {
+    private static readonly string[] suffixes = ["Evaluator", "Selector"];
+
     private protected RulePart()
     {
     }
@@ -18,7 +20,9 @@ public abstract record RulePart<TPart> where TPart : RulePart<TPart>
         get; private init;
     }
 
-    protected virtual string Phrase => GetType().Name;
+    protected virtual string Phrase => Word;
+
+    protected string Word => suffixes.Aggregate(GetType().Name, (name, suffix) => name.EndsWith(suffix, StringComparison.Ordinal) ? name[..^suffix.Length] : name);
 
     private protected TPart? Left
     {

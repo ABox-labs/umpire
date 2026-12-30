@@ -3,7 +3,7 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-internal record OfConcept(Type Type, Trait<TypeContext>? Trait): ConceptSelector(Type, Trait)
+internal record OfConceptSelector(Type Type, Trait<TypeContext>? Trait): ConceptSelector(Type, Trait)
 {
     protected override string Phrase => Type.Title();
 

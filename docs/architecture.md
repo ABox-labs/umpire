@@ -80,7 +80,7 @@ The generator reads the library:
 | A `ConnectionKind`, for example `GenericArgument` | `IsGenericArgumentOf`, `HasGenericArgument`, `WithGenericArgument` and `ExceptGenericArgumentOf` |
 | A trait | A member of `Architecture`, so an architecture writes only `Sealed` |
 
-To change the form of the steps, change `Step` in `generators/Statements/`. The steps that belong to no rule are in `src/`: `For`, `And`, `Or`, `Nor` and `InSame`. The generator adds their form with a type parameter.
+The name of an evaluator or a selector has the suffix `Evaluator` or `Selector`, and the generator removes it: `UnderSelector` gives `Under`. To change the form of the steps, change `Step` in `generators/Statements/`. The steps that belong to no rule are in `src/`: `For`, `And`, `Or`, `Nor` and `InSame`. The generator adds their form with a type parameter.
 
 ## References in `Architectures`
 

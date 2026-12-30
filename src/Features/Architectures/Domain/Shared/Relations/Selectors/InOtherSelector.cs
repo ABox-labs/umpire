@@ -3,7 +3,7 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public sealed record InOther(Type Type, Trait<TypeContext>? Trait): TargetSelector(Type, Trait)
+public sealed record InOtherSelector(Type Type, Trait<TypeContext>? Trait): TargetSelector(Type, Trait)
 {
     protected override string Phrase => $"in other {Type.Name}";
 

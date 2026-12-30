@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-internal sealed record IsNamedBy(ConnectionKind ConnectionKind, Type Type, Trait<PlaceContext>? Trait, int? Position): ConnectionEvaluator(ConnectionKind, Type, Trait, Position)
+internal sealed record IsNamedByEvaluator(ConnectionKind ConnectionKind, Type Type, Trait<PlaceContext>? Trait, int? Position): ConnectionEvaluator(ConnectionKind, Type, Trait, Position)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP018",

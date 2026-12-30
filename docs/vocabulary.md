@@ -33,7 +33,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Real type | A type of the app or of a package, used in a rule in place of a concept |
 | Generic argument | A type in the type arguments of a base type or interface of another type. `ICommand<Receipt>` gives `Receipt` |
 | Connection | One type names another type in a fixed position, for example as a generic argument. `ConnectionKind` is its kind |
-| Evaluator | The logic of a rule, with its finding code and message, for example `Are` or `Denies` |
+| Evaluator | The logic of a rule, with its finding code and message, for example `AreEvaluator` or `DeniesEvaluator` |
 | Rule part | A selector, an evaluator or a trait. It can hold two other parts of its kind, joined with an operation |
 | Operation | The logic that joins two rule parts: `And`, `Or` or `Nor` |
 | Trait | A yes or no question about one place or one type, for example `Required` or `Sealed`. `&`, `\|` and `!` combine traits |

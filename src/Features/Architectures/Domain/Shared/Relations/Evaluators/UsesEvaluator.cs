@@ -1,10 +1,10 @@
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-public sealed record Exposes(Relation Relation): RelationEvaluator(Relation)
+public sealed record UsesEvaluator(Relation Relation): RelationEvaluator(Relation)
 {
     internal override bool Permits(TypeRelation typeRelation)
     {
-        return true;
+        return !typeRelation.IsExposed;
     }
 }

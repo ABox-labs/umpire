@@ -33,7 +33,7 @@ public sealed class TypeRule: ConceptRule<TypeContext>
         part.Evaluator = evaluator switch
         {
             { IsJoined: true } => evaluator,
-            Are<TypeContext> are => are with { Subject = selector.Text },
+            AreEvaluator<TypeContext> are => are with { Subject = selector.Text },
             RelationEvaluator relationEvaluator => relationEvaluator with { Relation = new Relation(part, relationEvaluator.Relation.Target) },
             _ => evaluator
         };

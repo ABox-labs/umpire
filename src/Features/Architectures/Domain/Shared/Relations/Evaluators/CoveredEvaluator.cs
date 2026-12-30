@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-internal sealed record Covered(IReadOnlyList<RelationEvaluator> RelationEvaluators, Verdict DefaultUse, Verdict DefaultPassedOnUse): Evaluator<TypeContext>
+internal sealed record CoveredEvaluator(IReadOnlyList<RelationEvaluator> RelationEvaluators, Verdict DefaultUse, Verdict DefaultPassedOnUse): Evaluator<TypeContext>
 {
     private static readonly DiagnosticDescriptor noRule = new(
         "UMP004",

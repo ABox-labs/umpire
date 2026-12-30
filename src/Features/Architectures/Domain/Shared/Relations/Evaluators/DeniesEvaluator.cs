@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-public sealed record Denies(Relation Relation): RelationEvaluator(Relation)
+public sealed record DeniesEvaluator(Relation Relation): RelationEvaluator(Relation)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP001",

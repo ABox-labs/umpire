@@ -1,7 +1,7 @@
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-public sealed record Inherits(Relation Relation): RelationEvaluator(Relation)
+public sealed record InheritsEvaluator(Relation Relation): RelationEvaluator(Relation)
 {
     internal override bool Permits(TypeRelation typeRelation)
     {

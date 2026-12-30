@@ -6,6 +6,6 @@ public static class MessageStep
 {
     public static void AreHandledOnce(this TypeSubject typeSubject)
     {
-        typeSubject.Then(new HandledOnce());
+        typeSubject.Then(new HandledOnceEvaluator());
     }
 }

@@ -6,6 +6,6 @@ public static class NamespaceStep
 {
     public static void DeniesNamespace(this TypeSubject typeSubject, string name)
     {
-        typeSubject.Then(new DeniesNamespace(name));
+        typeSubject.Then(new DeniesNamespaceEvaluator(name));
     }
 }

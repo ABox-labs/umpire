@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 
 namespace AppData.Definition;
 
-public sealed record DeniesNamespace(string Name): Evaluator<TypeContext>
+public sealed record DeniesNamespaceEvaluator(string Name): Evaluator<TypeContext>
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "DATA001",

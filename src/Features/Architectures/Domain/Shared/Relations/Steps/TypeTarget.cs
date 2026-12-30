@@ -32,7 +32,7 @@ public sealed partial class TypeTarget: Chain<TypeTarget, TypeContext>
             return Update();
         }
         Func<Evaluator<TypeContext>> before = evaluator;
-        evaluator = () => before().Join(operation, Evaluator(new OfConcept(type, trait)));
+        evaluator = () => before().Join(operation, Evaluator(new OfConceptSelector(type, trait)));
         return Update();
     }
 

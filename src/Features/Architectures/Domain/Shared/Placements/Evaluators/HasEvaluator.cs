@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Placements.Evaluators;
 
-public sealed record Has(Type Type, Trait<PlaceContext>? Trait): Evaluator<PlaceContext>
+public sealed record HasEvaluator(Type Type, Trait<PlaceContext>? Trait): Evaluator<PlaceContext>
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP017",
@@ -40,7 +40,7 @@ public sealed record Has(Type Type, Trait<PlaceContext>? Trait): Evaluator<Place
             .Concat(contents.Types.Where(namedTypeSymbol => !namedTypeSymbol.IsAbstract).SelectMany(namedTypeSymbol => Missing(context, namedTypeSymbol)));
     }
 
-    internal Has With(ConnectionKind connectionKind, Type type)
+    internal HasEvaluator With(ConnectionKind connectionKind, Type type)
     {
         return this with { Named = [.. Named, new Named(connectionKind, type)] };
     }
@@ -53,7 +53,7 @@ public sealed record Has(Type Type, Trait<PlaceContext>? Trait): Evaluator<Place
     private IEnumerable<Diagnostic> Missing(PlaceContext context, INamedTypeSymbol owner)
     {
         return Named
-            .Where(named => !context.Get<TypeConnections>().From[owner].Where(connection => connection.Kind == named.ConnectionKind).Select(connection => connection.Type).Where(context.Contains).Any(type => new Has(named.Type, null).Selects(context.Placement, type)))
+            .Where(named => !context.Get<TypeConnections>().From[owner].Where(connection => connection.Kind == named.ConnectionKind).Select(connection => connection.Type).Where(context.Contains).Any(type => new HasEvaluator(named.Type, null).Selects(context.Placement, type)))
             .Select(named => Diagnostic.Create(noConnection, owner.SourceLocation(), context.ConceptName, owner.Name, named.Type.Title(), context.Name, named.ConnectionKind.Name));
     }
 }

@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Placements.Evaluators;
 
-public sealed record NameEndsWith(string Suffix): Evaluator<PlaceContext>
+public sealed record NameEndsWithEvaluator(string Suffix): Evaluator<PlaceContext>
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP002",

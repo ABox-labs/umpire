@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Rules;
 
-public sealed record Are<TContext>(Trait<TContext> Trait): Evaluator<TContext> where TContext : IRuleContext
+public sealed record AreEvaluator<TContext>(Trait<TContext> Trait): Evaluator<TContext> where TContext : IRuleContext
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP010",

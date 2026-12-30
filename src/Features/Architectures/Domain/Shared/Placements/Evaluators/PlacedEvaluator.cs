@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Placements.Evaluators;
 
-internal sealed record Placed(): Evaluator<PlaceContext>
+internal sealed record PlacedEvaluator(): Evaluator<PlaceContext>
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP015",

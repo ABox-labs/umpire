@@ -24,7 +24,7 @@ internal sealed record NamedBy(ConnectionKind ConnectionKind, Type Type, int? Po
     {
         Type named = Type.RealType() ?? Type;
         return named.IsSubclassOf(typeof(ConceptBase))
-            ? new OfConcept(named, null).Selects(context.Other(connection.Owner), context)
+            ? new OfConceptSelector(named, null).Selects(context.Other(connection.Owner), context)
             : connection.IsFrom(named);
     }
 }

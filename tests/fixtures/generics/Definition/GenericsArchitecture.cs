@@ -15,7 +15,7 @@ public sealed class GenericsArchitecture: Architecture
         feature.Add<Domain>();
         feature.Add<Repository>();
         placement.For<Slice>().Has(typeof(IHandler<,>), AtMostOne).WithGenericArgument(typeof(ICommand<>));
-        placement.For<Slice>().Then(new SameResponse());
+        placement.For<Slice>().Then(new SameResponseEvaluator());
     }
 
     protected override void DefineRules(RuleBook ruleBook)

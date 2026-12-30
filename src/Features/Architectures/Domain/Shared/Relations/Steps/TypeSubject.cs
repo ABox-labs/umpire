@@ -27,7 +27,7 @@ public sealed partial class TypeSubject: Chain<TypeSubject, TypeContext>
 
     internal TypeTarget Then(Func<Relation, RelationEvaluator> create, Type type, Trait<TypeContext>? trait)
     {
-        return new TypeTarget(typeRule, create, new OfConcept(type, trait));
+        return new TypeTarget(typeRule, create, new OfConceptSelector(type, trait));
     }
 
     internal ConnectionTarget Then(ConnectionEvaluator connectionEvaluator)
