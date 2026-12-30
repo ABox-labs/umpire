@@ -18,6 +18,6 @@ internal sealed record Member(Type Type, bool IsOwn): Trait<TypeContext>
 
     private IEnumerable<Placement> Resolving(TypeContext context)
     {
-        return context.Place.Placement.Resolving(context.NamedTypeSymbol);
+        return context.Place.Path().SelectMany(place => place.Placement.Resolving(context.NamedTypeSymbol));
     }
 }

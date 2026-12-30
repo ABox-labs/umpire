@@ -70,6 +70,7 @@ public sealed class Placement
 
     public Placement AddGroup<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
     {
+        typeof(TConcept).RequireFolder();
         return Child(new TConcept(), true, trait);
     }
 
@@ -83,11 +84,12 @@ public sealed class Placement
         return new PlaceSubject(ruleBook.Add(new PlaceRule(typeof(TConcept), own)));
     }
 
-    internal void AddTypeConcepts(IEnumerable<TypeConcept> typeConcepts)
+    internal void AddMissing(IEnumerable<ConceptBase> concepts)
     {
-        foreach(TypeConcept typeConcept in typeConcepts)
+        Type[] placed = Descendants().Select(placement => placement.Concept!.GetType()).ToArray();
+        foreach(ConceptBase concept in concepts.Where(concept => !placed.Contains(concept.GetType())))
         {
-            Child(typeConcept, false, null);
+            Child(concept, false, null);
         }
     }
 
@@ -99,6 +101,7 @@ public sealed class Placement
     internal bool Accepts(INamedTypeSymbol namedTypeSymbol)
     {
         return !Is<Closed>()
+            || Resolving(namedTypeSymbol).Any()
             || Contents().Any(has => has.Selects(this, namedTypeSymbol));
     }
 
@@ -113,9 +116,12 @@ public sealed class Placement
 
     internal IEnumerable<Placement> Resolving(INamedTypeSymbol namedTypeSymbol)
     {
-        return parent is not null
-            ? parent.Resolving(namedTypeSymbol)
-            : children.Where(child => child.Concept is TypeConcept typeConcept && typeConcept.Resolve(namedTypeSymbol));
+        return children.Where(child => child.Concept is IConceptResolver conceptResolver && conceptResolver.Resolve(namedTypeSymbol));
+    }
+
+    private IEnumerable<Placement> Descendants()
+    {
+        return children.SelectMany(child => child.Descendants().Prepend(child));
     }
 
     private IEnumerable<Has> Contents()
@@ -128,7 +134,7 @@ public sealed class Placement
 
     private static IEnumerable<Type> Bases(Type concept)
     {
-        for(Type type = concept; type != typeof(Concept) && type != typeof(TypeConcept); type = type.BaseType!)
+        for(Type type = concept; type != typeof(Concept) && type != typeof(ConceptBase); type = type.BaseType!)
         {
             yield return type;
         }

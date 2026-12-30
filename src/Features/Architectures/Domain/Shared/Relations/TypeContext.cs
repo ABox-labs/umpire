@@ -49,7 +49,7 @@ public sealed record TypeContext: IRuleContext
         get;
     }
 
-    internal TypeReach Reach => new(Place.Placement.Reach, Place.Placement.Resolving(NamedTypeSymbol));
+    internal TypeReach Reach => new(Place.Placement.Reach, Place.Path().SelectMany(outer => outer.Placement.Resolving(NamedTypeSymbol)));
 
     public TModel Get<TModel>() where TModel : class
     {

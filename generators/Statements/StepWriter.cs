@@ -3,7 +3,6 @@ namespace ABox.Umpire.Generators.Statements;
 internal sealed class StepWriter
 {
     private const string Trait = "Trait<TypeContext>? trait = null";
-    private const string OnlyConcept = " where T : Concept";
 
     public string Write(Word word)
     {
@@ -26,8 +25,8 @@ internal sealed class StepWriter
     {
         return word.BaseName switch
         {
-            "ConceptSelector" => Limit(word, "TypeSubject", OnlyConcept) + "\n\n" + Limit(word, "TypeTarget", OnlyConcept),
-            "TargetSelector" => Limit(word, "TypeTarget", OnlyConcept),
+            "ConceptSelector" => LimitFolder(word, "TypeSubject") + "\n\n" + LimitFolder(word, "TypeTarget"),
+            "TargetSelector" => LimitFolder(word, "TypeTarget"),
             "Selector" => string.Join("\n\n", Limit(word, "TypeSubject"), LimitType(word, "TypeSubject"), Limit(word, "TypeTarget"), LimitType(word, "TypeTarget")),
             "RelationEvaluator" => Relation(word),
             _ when word.HasOnlyTrait => Traits(word),
@@ -35,12 +34,22 @@ internal sealed class StepWriter
         };
     }
 
-    private string Limit(Word word, string step, string constraint = "")
+    private string Limit(Word word, string step)
     {
         return $$"""
-                public static {{step}} {{word.Name}}<T>(this {{step}} step, {{Trait}}){{constraint}}
+                public static {{step}} {{word.Name}}<T>(this {{step}} step, {{Trait}})
                 {
                     return step.Limit(new {{word.TypeName}}(typeof(T), trait));
+                }
+            """;
+    }
+
+    private string LimitFolder(Word word, string step)
+    {
+        return $$"""
+                public static {{step}} {{word.Name}}<T>(this {{step}} step, {{Trait}}) where T : Concept
+                {
+                    return step.Limit(new {{word.TypeName}}(typeof(T).RequireFolder(), trait));
                 }
             """;
     }

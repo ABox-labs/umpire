@@ -9,8 +9,12 @@ public sealed class MessagesArchitecture: Architecture
 {
     protected override void DefinePlacement(Placement placement)
     {
-        placement.Add<Domain>().Add<Shared>();
-        placement.Add<Infra>();
+        Placement domain = placement.Add<Domain>();
+        domain.Add<Shared>();
+        domain.Add<Job>();
+        Placement infra = placement.Add<Infra>();
+        infra.Add<Job>();
+        infra.Add<NightJob>();
     }
 
     protected override void DefineRules(RuleBook ruleBook)
@@ -20,7 +24,9 @@ public sealed class MessagesArchitecture: Architecture
         ruleBook.For<RequestConcept>().Are(!Sealed);
         ruleBook.For<AuditConcept>().Under<Shared>().Are(Abstract);
         ruleBook.For<Infra>().Denies<MessageConcept>().Except<RequestConcept>();
-        ruleBook.For<Job>().Under<Infra>().Are(Sealed);
-        ruleBook.For<NightJob>().Under<Infra>().Are(!Sealed);
+        ruleBook.For<Job>().Are(Sealed);
+        ruleBook.For<Job>().Under<Domain>().Are(Immutable);
+        ruleBook.For<Layer>().Are(Abstract);
+        ruleBook.For<NightJob>().Are(!Sealed);
     }
 }

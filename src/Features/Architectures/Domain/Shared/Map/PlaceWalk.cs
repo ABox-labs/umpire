@@ -19,9 +19,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
         Walk(root, addresses.Keys.ToArray());
         INamedTypeSymbol[] unplacedInRoot = UnplacedInRoot();
         placeContexts.Add(new PlaceContext(root, placementStrategy.Locate(root.Name, folder), [], [], unplacedInRoot, models));
-        INamedTypeSymbol[] typesInRoot = [.. places.Keys, .. unplacedInRoot];
-        placeContexts.AddRange(placement.Children.Where(child => child.Concept is TypeConcept).Select(child => Resolved(root, child, typesInRoot)));
-        return new ConceptMap(root, places, placeContexts, typesInRoot, addresses.Keys.Where(namedTypeSymbol => !places.ContainsKey(namedTypeSymbol)).ToArray());
+        return new ConceptMap(root, places, placeContexts, [.. places.Keys, .. unplacedInRoot], addresses.Keys.Where(namedTypeSymbol => !places.ContainsKey(namedTypeSymbol)).ToArray());
     }
 
     private INamedTypeSymbol[] UnplacedInRoot()
@@ -33,10 +31,15 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
 
     private void Walk(Place parent, INamedTypeSymbol[] namedTypeSymbols)
     {
-        Place[] siblings = parent.Placement.Children.Where(child => child.Concept is Concept).Select(child => new Place(child, Combine(parent.Name, placementStrategy.Segment(child.Options!)), parent)).ToArray();
+        ILookup<bool, Placement> children = parent.Placement.Children.ToLookup(child => child.Concept is IConceptResolver);
+        Place[] siblings = children[false].Select(child => new Place(child, Combine(parent.Name, placementStrategy.Segment(child.Options!)), parent)).ToArray();
         foreach(Place place in siblings)
         {
             Visit(place, Own(place, siblings, namedTypeSymbols));
+        }
+        foreach(Placement child in children[true])
+        {
+            placeContexts.Add(Resolved(parent, child, namedTypeSymbols));
         }
     }
 
@@ -70,7 +73,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
 
     private PlaceContext Resolved(Place parent, Placement placement, INamedTypeSymbol[] namedTypeSymbols)
     {
-        return Context(parent with { Placement = placement }, namedTypeSymbols.Where(namedTypeSymbol => ((TypeConcept)placement.Concept!).Resolve(namedTypeSymbol)), []);
+        return Context(parent with { Placement = placement }, namedTypeSymbols.Where(namedTypeSymbol => (places.ContainsKey(namedTypeSymbol) || placementStrategy.IsInRoot(addresses[namedTypeSymbol])) && parent.Placement.Resolves(placement.Concept!.GetType(), namedTypeSymbol)), []);
     }
 
     private PlaceContext Context(Place place, IEnumerable<INamedTypeSymbol> types, IEnumerable<INamedTypeSymbol> unplacedTypes)

@@ -6,7 +6,6 @@ Features/Orders/Domain/Counter.cs(3,21): UMP010 Domain type 'Counter' must be Im
 Features/Orders/Domain/Price.cs(9,12): UMP001 Domain type 'Price' uses Slice type 'ShowOrder', and Domain denies PublicMessage. Fix: remove the use of 'ShowOrder' from 'Price'.
 Features/Orders/Domain/Stock.cs(3,22): UMP010 Domain type 'Stock' must be Immutable, and Domain requires Immutable. Fix: change 'Stock' to make it Immutable.
 Features/Orders/Slices/Pay/PayOrder.cs(5,22): KIND001 Slice type 'PayOrder' has 2 handlers. Fix: give 'PayOrder' one handler.
-Features/Orders/Slices/Show(1,1): UMP017 Slice place 'Features/Orders/Slices/Show' has 2 PublicMessage, and PublicMessage must be AtMostOne. Fix: change the number of PublicMessage in 'Features/Orders/Slices/Show'.
+Features/Orders/Slices/Show(1,1): UMP010 PublicMessage place 'Features/Orders/Slices/Show' must be AtMostOne. Fix: change the contents of 'Features/Orders/Slices/Show' to make it AtMostOne.
 Features/Orders/Slices/Show/ShowOrders.cs(5,21): UMP010 Slice type 'ShowOrders' must be Record, and PublicMessage requires Record. Fix: change 'ShowOrders' to make it Record.
 Features/Orders/Slices/Show/ShowOrders.cs(5,21): KIND001 Slice type 'ShowOrders' has 0 handlers. Fix: give 'ShowOrders' one handler.
-Kernel/IRequest.cs(3,18): UMP010 Unplaced type 'IRequest' must be Record, and PublicMessage requires Record. Fix: change 'IRequest' to make it Record.

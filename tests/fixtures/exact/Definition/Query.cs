@@ -3,9 +3,9 @@ using Microsoft.CodeAnalysis;
 
 namespace Exact.Definition;
 
-public sealed class Query: TypeConcept
+public sealed class Query: Concept, IConceptResolver
 {
-    public override bool Resolve(INamedTypeSymbol namedTypeSymbol)
+    public bool Resolve(INamedTypeSymbol namedTypeSymbol)
     {
         return namedTypeSymbol.Name.StartsWith("Get", StringComparison.Ordinal);
     }

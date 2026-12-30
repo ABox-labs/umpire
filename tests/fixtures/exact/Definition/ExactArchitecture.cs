@@ -12,6 +12,7 @@ public sealed class ExactArchitecture: Architecture
     {
         Placement domain = placement.Add<Domain>();
         domain.Add<Shared>();
+        domain.Add<Query>();
         placement.Add<Contracts>();
     }
 
