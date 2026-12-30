@@ -70,12 +70,13 @@ The namespaces are the public API, so they do not have the folders `Features`, `
 
 ## Generated code
 
-The generator reads each public selector, evaluator and trait of the library:
+The generator reads the library:
 
 | New class | Generated code |
 |---|---|
 | A selector or an evaluator for types | Its step, for example `UnderStep`. The step of a class that derives directly from `Selector` accepts real types, also with `typeof` |
 | A trait | A member of `Architecture`, so an architecture writes only `Sealed` |
+| A public method with a parameter `Type`, in a `partial` class | The same method with a type parameter: `Has(Type type)` gives `Has<T>()` |
 
 ## References in `Architectures`
 

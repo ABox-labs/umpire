@@ -3,6 +3,7 @@ Features/Cart/Slices/Show/CartView.cs(15,12): UMP001 Slice type 'CartView' uses 
 Features/Cart/Slices/Show/CartView.cs(17,12): UMP001 Slice type 'CartView' uses Slice type 'Label', and Feature denies Slice in other Feature except ICommand<> except generic argument of ICommand<>. Fix: remove the use of 'Label' from 'CartView'.
 Features/Orders/Domain/Item.cs(5,21): UMP018 Domain type 'Item' is a generic argument of 0 Repository, and Repository must be One. Fix: change the number of Repository that have 'Item' as a generic argument.
 Features/Orders/Domain/Item.cs(5,21): UMP018 Domain type 'Item' is a generic argument of 0 Mapper<,>, and Mapper<,> must be One. Fix: change the number of Mapper<,> that have 'Item' as a generic argument.
+Features/Orders/Domain/Item.cs(5,21): UMP018 Domain type 'Item' is a generic argument of 0 MapperConcept, and MapperConcept must be One. Fix: change the number of MapperConcept that have 'Item' as a generic argument.
 Features/Orders/Domain/Order.cs(5,21): UMP018 Domain type 'Order' is a generic argument of 2 Mapper<,>, and Mapper<,> must be AtMostOne. Fix: change the number of Mapper<,> that have 'Order' as a generic argument.
 Features/Orders/Domain/OrderCheck.cs(7,12): UMP001 Domain type 'OrderCheck' uses Unplaced type 'ICommand', and Domain denies ICommand<>. Fix: remove the use of 'ICommand' from 'OrderCheck'.
 Features/Orders/Domain/OrderLost.cs(5,22): UMP018 Domain type 'OrderLost' is a generic argument of 0 IEventHandler<>, and IEventHandler<> must be Required. Fix: change the number of IEventHandler<> that have 'OrderLost' as a generic argument.
@@ -18,6 +19,7 @@ Features/Orders/Slices/Refund/RefundOrderHandler.cs(5,21): GEN001 Handler 'Refun
 Features/Orders/Slices/Ship/ShipOrder.cs(5,22): UMP019 Slice type 'ShipOrder' and Slice type 'ShipOrderHandler' must be in the same Slice, because one is a generic argument of the other. Fix: move 'ShipOrder' or 'ShipOrderHandler'.
 Kernel/IEntity.cs(3,18): UMP018 Unplaced type 'IEntity' is a generic argument of 0 Repository, and Repository must be One. Fix: change the number of Repository that have 'IEntity' as a generic argument.
 Kernel/IEntity.cs(3,18): UMP018 Unplaced type 'IEntity' is a generic argument of 0 Mapper<,>, and Mapper<,> must be One. Fix: change the number of Mapper<,> that have 'IEntity' as a generic argument.
+Kernel/IEntity.cs(3,18): UMP018 Unplaced type 'IEntity' is a generic argument of 0 MapperConcept, and MapperConcept must be One. Fix: change the number of MapperConcept that have 'IEntity' as a generic argument.
 Kernel/IEvent.cs(3,18): UMP018 Unplaced type 'IEvent' is a generic argument of 0 IEventHandler<>, and IEventHandler<> must be Required. Fix: change the number of IEventHandler<> that have 'IEvent' as a generic argument.
 Kernel/IEvent.cs(3,18): UMP018 Unplaced type 'IEvent' is a generic argument of 0 IValidator, and IValidator must be Required. Fix: change the number of IValidator that have 'IEvent' as a generic argument.
 Kernel/IEvent.cs(3,18): UMP018 Unplaced type 'IEvent' is a generic argument of 0 Domain, and Domain must be Required. Fix: change the number of Domain that have 'IEvent' as a generic argument.

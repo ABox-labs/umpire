@@ -73,7 +73,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
 
     private PlaceContext Resolved(Place parent, Placement placement, INamedTypeSymbol[] namedTypeSymbols)
     {
-        return Context(parent with { Placement = placement }, namedTypeSymbols.Where(namedTypeSymbol => (places.ContainsKey(namedTypeSymbol) || placementStrategy.IsInRoot(addresses[namedTypeSymbol])) && parent.Placement.Resolves(placement.Concept!.GetType(), namedTypeSymbol)), []);
+        return Context(parent with { Placement = placement }, namedTypeSymbols.Where(namedTypeSymbol => (places.ContainsKey(namedTypeSymbol) || placementStrategy.IsInRoot(addresses[namedTypeSymbol])) && ((IConceptResolver)placement.Concept!).Resolve(namedTypeSymbol)), []);
     }
 
     private PlaceContext Context(Place place, IEnumerable<INamedTypeSymbol> types, IEnumerable<INamedTypeSymbol> unplacedTypes)

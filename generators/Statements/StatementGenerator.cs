@@ -14,6 +14,10 @@ public sealed class StatementGenerator: IIncrementalGenerator
             (node, _) => node is RecordDeclarationSyntax { BaseList: not null },
             Read);
         context.RegisterSourceOutput(words, Write);
+        IncrementalValuesProvider<TypeMethod> typeMethods = context.SyntaxProvider.CreateSyntaxProvider(
+                (node, _) => node is MethodDeclarationSyntax { Parent: ClassDeclarationSyntax } method && new TypeMethod(method).IsStep,
+                (syntax, _) => new TypeMethod((MethodDeclarationSyntax)syntax.Node));
+        context.RegisterSourceOutput(typeMethods, (output, typeMethod) => output.AddSource(typeMethod.FileName, typeMethod.Write()));
     }
 
     private Word? Read(GeneratorSyntaxContext context, CancellationToken cancellationToken)

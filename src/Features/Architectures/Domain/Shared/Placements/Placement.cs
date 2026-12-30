@@ -93,9 +93,13 @@ public sealed class Placement
         }
     }
 
-    internal bool Resolves(Type concept, INamedTypeSymbol namedTypeSymbol)
+    internal bool Selects(Type type, bool isOwn, INamedTypeSymbol namedTypeSymbol)
     {
-        return Resolving(namedTypeSymbol).Any(child => child.Concept!.GetType() == concept);
+        if(!type.IsSubclassOf(typeof(ConceptBase)))
+        {
+            return isOwn ? namedTypeSymbol.HasName(type) : namedTypeSymbol.Is(type);
+        }
+        return Path().SelectMany(outer => outer.Resolving(namedTypeSymbol)).Any(placement => isOwn ? placement.Concept!.GetType() == type : placement.Concepts.Contains(type));
     }
 
     internal bool Accepts(INamedTypeSymbol namedTypeSymbol)
@@ -117,6 +121,14 @@ public sealed class Placement
     internal IEnumerable<Placement> Resolving(INamedTypeSymbol namedTypeSymbol)
     {
         return children.Where(child => child.Concept is IConceptResolver conceptResolver && conceptResolver.Resolve(namedTypeSymbol));
+    }
+
+    private IEnumerable<Placement> Path()
+    {
+        for(Placement? placement = this; placement is not null; placement = placement.parent)
+        {
+            yield return placement;
+        }
     }
 
     private IEnumerable<Placement> Descendants()

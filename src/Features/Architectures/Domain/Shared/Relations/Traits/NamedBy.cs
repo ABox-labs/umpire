@@ -1,4 +1,5 @@
 using ABox.Umpire.Architectures.Connections;
+using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
 
@@ -21,8 +22,9 @@ internal sealed record NamedBy(ConnectionKind ConnectionKind, Type Type, int? Po
 
     private bool IsOwned(Connection connection, TypeContext context)
     {
-        return Type.IsSubclassOf(typeof(ConceptBase))
-            ? new OfConcept(Type, null).Selects(context.Other(connection.Owner), context)
-            : connection.IsFrom(Type);
+        Type named = Type.RealType() ?? Type;
+        return named.IsSubclassOf(typeof(ConceptBase))
+            ? new OfConcept(named, null).Selects(context.Other(connection.Owner), context)
+            : connection.IsFrom(named);
     }
 }

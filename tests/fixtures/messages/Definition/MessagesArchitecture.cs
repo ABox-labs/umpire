@@ -2,6 +2,7 @@ using ABox.Umpire.Architectures;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Steps;
 using ABox.Umpire.Architectures.Rules;
+using Messages.Contracts;
 
 namespace Messages.Definition;
 
@@ -12,6 +13,7 @@ public sealed class MessagesArchitecture: Architecture
         Placement domain = placement.Add<Domain>();
         domain.Add<Shared>();
         domain.Add<Job>();
+        placement.For<Shared>().Has<IMessage>(!Required).And<MessageConcept>(!Required);
         Placement infra = placement.Add<Infra>();
         infra.Add<Job>();
         infra.Add<NightJob>();

@@ -42,7 +42,7 @@ public sealed record Has(Type Type, Trait<PlaceContext>? Trait): Evaluator<Place
 
     internal bool Selects(Placement placement, INamedTypeSymbol namedTypeSymbol)
     {
-        return IsType(namedTypeSymbol) || placement.Resolves(Type, namedTypeSymbol);
+        return placement.Selects(Type, Trait?.Includes<OwnType<PlaceContext>>() == true, namedTypeSymbol);
     }
 
     private IEnumerable<Diagnostic> Missing(PlaceContext context, INamedTypeSymbol owner)
@@ -50,14 +50,5 @@ public sealed record Has(Type Type, Trait<PlaceContext>? Trait): Evaluator<Place
         return Named
             .Where(named => !context.Get<TypeConnections>().From[owner].Where(connection => connection.Kind == named.ConnectionKind).Select(connection => connection.Type).Where(context.Contains).Any(type => new Has(named.Type, null).Selects(context.Placement, type)))
             .Select(named => Diagnostic.Create(noConnection, owner.SourceLocation(), context.ConceptName, owner.Name, named.Type.Title(), context.Name, named.ConnectionKind.Name));
-    }
-
-    private bool IsType(INamedTypeSymbol namedTypeSymbol)
-    {
-        if(Trait?.Includes<OwnType<PlaceContext>>() == true)
-        {
-            return namedTypeSymbol.HasName(Type);
-        }
-        return namedTypeSymbol.Is(Type);
     }
 }

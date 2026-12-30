@@ -37,6 +37,7 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 | A real type, for example `IRequest` | The type, and each type that derives from it or implements it |
 | An open generic type, for example `typeof(ICommand<>)` | Each type that derives from it or implements it, with all type arguments |
 
+- Each step gives the same findings for `IMessage` and for `MessageConcept: Concept<IMessage>`. Only `Own` differs: `For<IMessage>(Own)` selects `IMessage` alone, and `For<MessageConcept>(Own)` selects all its types, but not by a child concept.
 - C# accepts an open generic type only in `typeof`. So each step that accepts a real type has a second form: `For(typeof(ICommand<>))`, `Has(typeof(ICommand<>))`, `Denies<Model>().And(typeof(ICommand<>))`.
 - `Denies` and `Uses` also find the types of a package, for example `Denies<PipelineBuilder>()`. A finding calls them `Package` types.
 - A real type can come from a shared framework, for example `Has<ComponentBase>()` of ASP.NET Core. Umpire loads it from the installed runtime, which must have the same .NET version as the runtime of the tool.
@@ -68,7 +69,7 @@ A generic argument is one kind of connection. `ConnectionKind` says where a kind
 
 Umpire finds the connection in all base types and interfaces of a type, also in the inherited ones:
 
-- `typeof(IHandler<,>)` accepts only the arguments of `IHandler<,>`, not the other arguments of a class that implements it. A type with no type arguments, such as `IHandler`, accepts the arguments of each type that derives from it.
+- `typeof(IHandler<,>)` accepts only the arguments of `IHandler<,>`, not the other arguments of a class that implements it. A type with no type arguments, such as `IHandler`, accepts the arguments of each type that derives from it. An `IConceptResolver` accepts all arguments of the types that it resolves, because it names no type.
 - An array, or a generic type of a package, also gives its own arguments: `ICommand<IReadOnlyList<OrderRow>>` gives `OrderRow`. A generic type of the app gives only itself.
 - `IsGenericArgumentOf` does not count an abstract type, and `WithGenericArgument` does not check it. `Has` counts it. An open type, such as `AuditHandler<T>: IHandler<T, Receipt>`, gives no connection for `T`.
 - Rules check only outer types. A nested type counts as a handler, but no rule selects a nested command.

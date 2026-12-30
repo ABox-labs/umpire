@@ -3,18 +3,13 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Placements.Steps;
 
-public sealed class PlaceSubject
+public sealed partial class PlaceSubject
 {
     private readonly PlaceRule placeRule;
 
     internal PlaceSubject(PlaceRule placeRule)
     {
         this.placeRule = placeRule;
-    }
-
-    public PlaceTarget Has<T>(Trait<PlaceContext>? trait = null)
-    {
-        return Has(typeof(T), trait);
     }
 
     public PlaceTarget Has(Type type, Trait<PlaceContext>? trait = null)

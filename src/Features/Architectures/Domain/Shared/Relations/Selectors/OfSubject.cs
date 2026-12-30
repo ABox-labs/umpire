@@ -6,6 +6,6 @@ internal sealed record OfSubject(Type Type, Trait<TypeContext>? Trait): OfConcep
 {
     private protected override bool Contains(TypeContext type)
     {
-        return type.Reach.Contains(Type) || Member.IsRealType(type.NamedTypeSymbol);
+        return Type.IsSubclassOf(typeof(ConceptBase)) ? type.Reach.Contains(Type) : Member.Matches(type);
     }
 }
