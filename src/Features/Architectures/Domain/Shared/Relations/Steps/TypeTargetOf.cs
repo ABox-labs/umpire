@@ -5,13 +5,16 @@ namespace ABox.Umpire.Architectures.Relations.Steps;
 
 public sealed class TypeTarget<TSelector>: TypeTarget where TSelector : Selector
 {
-    internal TypeTarget(TypeRule typeRule, Func<Relation, RelationEvaluator> relate) : base(typeRule, relate)
+    private readonly TypeRule typeRule;
+
+    internal TypeTarget(TypeRule typeRule, Action<Operation, Type, Trait<TypeContext>?> append) : base(typeRule, append)
     {
+        this.typeRule = typeRule;
     }
 
     internal TypeTarget<TSelector> Add(Operation operation, TSelector selector)
     {
-        Join(operation, selector);
+        typeRule.Limit = typeRule.Limit!.Add(operation, selector);
         return this;
     }
 }

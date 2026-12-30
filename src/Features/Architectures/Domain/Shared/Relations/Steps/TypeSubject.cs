@@ -6,12 +6,10 @@ namespace ABox.Umpire.Architectures.Relations.Steps;
 public partial class TypeSubject: Chain<TypeSubject, TypeContext>
 {
     private readonly TypeRule typeRule;
-    private Func<Type, Trait<TypeContext>?, Selector> create;
 
-    internal TypeSubject(TypeRule typeRule, Func<Type, Trait<TypeContext>?, Selector> create)
+    internal TypeSubject(TypeRule typeRule, Action<Operation, Type, Trait<TypeContext>?> append) : base(append)
     {
         this.typeRule = typeRule;
-        this.create = create;
     }
 
     public EvaluatorStep<TEvaluator, TypeContext> Then<TEvaluator>(TEvaluator evaluator) where TEvaluator : Evaluator<TypeContext>
@@ -28,32 +26,25 @@ public partial class TypeSubject: Chain<TypeSubject, TypeContext>
 
     internal TypeTarget Then(Func<Relation, RelationEvaluator> relate, Type type, Trait<TypeContext>? trait)
     {
-        TypeTarget typeTarget = new(typeRule, relate);
-        typeRule.Evaluator = typeTarget.Evaluator(type, trait);
-        return typeTarget;
+        typeRule.Evaluator = Relate(type, trait);
+        return new TypeTarget(typeRule, (operation, other, limit) => typeRule.Evaluator = typeRule.Evaluator.Join(operation, Relate(other, limit)));
+
+        RelationEvaluator Relate(Type target, Trait<TypeContext>? limit)
+        {
+            return relate(new Relation(typeRule, new OfConceptSelector(target, limit)));
+        }
     }
 
     internal TypeSubject Limit(Func<Type, Trait<TypeContext>?, Selector> create, Type type, Trait<TypeContext>? trait)
     {
-        this.create = create;
         typeRule.Selector = typeRule.Selector.Limit(create(type, trait));
+        Append = (operation, other, limit) => typeRule.Selector = typeRule.Selector.Add(operation, create(other, limit));
         return this;
     }
 
     internal TypeSubject<TSelector> Limit<TSelector>(TSelector selector) where TSelector : Selector
     {
         typeRule.Selector = typeRule.Selector.Limit(selector);
-        return new TypeSubject<TSelector>(typeRule, create);
-    }
-
-    private protected void Join(Operation operation, Selector selector)
-    {
-        typeRule.Selector = typeRule.Selector.Add(operation, selector);
-    }
-
-    private protected override TypeSubject Add(Operation operation, Type type, Trait<TypeContext>? trait)
-    {
-        Join(operation, create(type, trait));
-        return this;
+        return new TypeSubject<TSelector>(typeRule, Append);
     }
 }
