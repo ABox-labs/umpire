@@ -21,7 +21,12 @@ public sealed record Relation
 
     internal Selector Target
     {
-        get; init;
+        get;
+    }
+
+    internal Relation For(TypeRule rule)
+    {
+        return new Relation(rule, Target.Limit(rule.Limit));
     }
 
     internal IEnumerable<Trait<TypeContext>> Traits()

@@ -5,24 +5,13 @@ namespace ABox.Umpire.Architectures.Relations.Steps;
 
 public sealed class TypeTarget<TSelector>: TypeTarget where TSelector : Selector
 {
-    internal TypeTarget(Chain<RelationEvaluator, TypeContext> chain) : base(chain)
+    internal TypeTarget(TypeRule typeRule, Func<Relation, RelationEvaluator> relate) : base(typeRule, relate)
     {
     }
 
-    internal TSelector Last => (TSelector)Target.Last;
-
-    private Selector Target => Chain.Last.Relation.Target;
-
-    internal TypeTarget<TSelector> Repeat(Operation operation, TSelector selector)
+    internal TypeTarget<TSelector> Add(Operation operation, TSelector selector)
     {
-        if(Target.IsLimited)
-        {
-            Chain.Change(evaluator => evaluator.With(evaluator.Relation.Target.Repeat(operation, selector)));
-        }
-        else
-        {
-            Chain.Repeat(operation, Chain.Last.With(selector));
-        }
+        Join(operation, selector);
         return this;
     }
 }

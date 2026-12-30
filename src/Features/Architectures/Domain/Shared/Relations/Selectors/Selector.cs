@@ -18,8 +18,6 @@ public abstract record Selector: RulePart<Selector>
 
     internal bool IsLimited => IsJoined && Operation == Operation.Limit;
 
-    internal Selector Last => IsLimited ? Right!.Last : Alone();
-
     private protected virtual IReadOnlyList<Type> OwnConcepts => [];
 
     internal bool Selects(TypeContext type, TypeContext subject)
@@ -58,9 +56,14 @@ public abstract record Selector: RulePart<Selector>
         return selector is null ? this : Join(Operation.Limit, selector);
     }
 
-    internal Selector Repeat(Operation operation, Selector selector)
+    internal Selector After(Selector? selector)
     {
-        return IsLimited ? this with { Right = Right!.Repeat(operation, selector) } : Join(operation, selector);
+        return selector is null ? this : selector.Limit(this);
+    }
+
+    internal Selector Add(Operation operation, Selector selector)
+    {
+        return IsLimited ? this with { Right = Right!.Add(operation, selector) } : Join(operation, selector);
     }
 
     private protected abstract bool Check(TypeContext type, TypeContext subject);

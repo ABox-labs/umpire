@@ -200,7 +200,7 @@ A generated type is in a place if its file names a source file with `#pragma che
 
 ## Chains
 
-`And`, `Or` and `Nor` repeat the last step with other values, and join the answers. They have the same parameters as the step: `NameEndsWith("View").Or("Page")`. The generator writes them for each selector and evaluator, and `RulePart` joins the parts.
+`And`, `Or` and `Nor` repeat the last step with other values, and join the answers. They have the same parameters as the step: `NameEndsWith("View").Or("Page")`. `Chain` in `Rules/` has them for a type and a trait, and the generator writes them for all other parameters. `RulePart` joins the parts.
 
 | Step | Answer of a selector | Answer of an evaluator |
 |---|---|---|

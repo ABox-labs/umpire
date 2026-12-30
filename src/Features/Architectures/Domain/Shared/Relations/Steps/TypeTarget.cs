@@ -3,20 +3,51 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Steps;
 
-public abstract partial class TypeTarget
+public partial class TypeTarget: Chain<TypeTarget, TypeContext>
 {
-    private protected TypeTarget(Chain<RelationEvaluator, TypeContext> chain)
+    private readonly TypeRule typeRule;
+    private readonly Func<Relation, RelationEvaluator> relate;
+    private Func<Type, Trait<TypeContext>?, Selector> create = (type, trait) => new OfConceptSelector(type, trait);
+
+    internal TypeTarget(TypeRule typeRule, Func<Relation, RelationEvaluator> relate)
     {
-        Chain = chain;
+        this.typeRule = typeRule;
+        this.relate = relate;
     }
 
-    private protected Chain<RelationEvaluator, TypeContext> Chain
+    internal TypeTarget Limit(Func<Type, Trait<TypeContext>?, Selector> create, Type type, Trait<TypeContext>? trait)
     {
-        get;
+        this.create = create;
+        typeRule.Limit = create(type, trait).After(typeRule.Limit);
+        return this;
     }
 
     internal TypeTarget<TSelector> Limit<TSelector>(TSelector selector) where TSelector : Selector
     {
-        return new TypeTarget<TSelector>(Chain.Change(evaluator => evaluator.With(evaluator.Relation.Target.Limit(selector))));
+        typeRule.Limit = selector.After(typeRule.Limit);
+        return new TypeTarget<TSelector>(typeRule, relate);
+    }
+
+    internal RelationEvaluator Evaluator(Type type, Trait<TypeContext>? trait)
+    {
+        return relate(new Relation(typeRule, new OfConceptSelector(type, trait)));
+    }
+
+    private protected void Join(Operation operation, Selector selector)
+    {
+        typeRule.Limit = typeRule.Limit!.Add(operation, selector);
+    }
+
+    private protected override TypeTarget Add(Operation operation, Type type, Trait<TypeContext>? trait)
+    {
+        if(typeRule.Limit is null)
+        {
+            typeRule.Evaluator = typeRule.Evaluator!.Join(operation, Evaluator(type, trait));
+        }
+        else
+        {
+            Join(operation, create(type, trait));
+        }
+        return this;
     }
 }

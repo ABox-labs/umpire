@@ -74,13 +74,15 @@ The generator reads the library:
 
 | New class | Generated code |
 |---|---|
-| An evaluator | Its step in `For` or `placement.For`, and its chain: `And`, `Or` and `Nor` |
-| A selector | Its step after `For` and after a relation such as `Denies`, and its chain. The step of a `TargetSelector` follows only a relation, and accepts only a `Concept` |
+| An evaluator | Its step in `For` or `placement.For` |
+| A selector | Its step after `For` and after a relation such as `Denies`. The step of a `TargetSelector` follows only a relation, and accepts only a `Concept` |
 | A `ConnectionKind`, for example `GenericArgument` | `IsGenericArgumentOf`, `HasGenericArgument`, `WithGenericArgument` and `ExceptGenericArgumentOf` |
-| An abstract selector or evaluator with a `Type` | The chain of the steps that share it, such as `For` and `Denies` with `ConceptSelector`. It copies the last part and changes its parameters |
+| A selector or an evaluator with other parameters than `Type` and `Trait` | Its own chain: `And`, `Or` and `Nor` with its parameters |
 | A trait | A member of `Architecture`, so an architecture writes only `Sealed` |
 
-A step and its chain have the parameters of the class: `NameEndsWith("View").Or("Page")`. A `Type` parameter gives a second form: `Has(typeof(X))` and `Has<X>()`.
+`Chain` in `Rules/` has the one chain for a type and a trait. The steps only write in the rule: `TypeRule` holds the selector, the evaluator and the limit of the target, and `RulePart` joins the parts.
+
+A step has the parameters of the class. A `Type` parameter gives a second form: `Has(typeof(X))` and `Has<X>()`.
 
 The name of an evaluator or a selector has the suffix `Evaluator` or `Selector`, and the generator removes it: `UnderSelector` gives `Under`. To change the form of the steps, change `Step` in `generators/Statements/`. The steps that belong to no rule are in `src/`: `For`, `Add` and `InSame` after a connection. The generator adds the `<T>` form of `For` and `Add`.
 

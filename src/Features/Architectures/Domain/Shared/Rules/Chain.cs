@@ -1,47 +1,21 @@
 namespace ABox.Umpire.Architectures.Rules;
 
-public sealed class Chain<TEvaluator, TContext> where TEvaluator : Evaluator<TContext> where TContext : IRuleContext
+public abstract partial class Chain<TStep, TContext> where TContext : IRuleContext
 {
-    private readonly Rule<TContext> rule;
-    private readonly List<(Operation Operation, TEvaluator Evaluator)> links = [];
-
-    internal Chain(Rule<TContext> rule, TEvaluator evaluator)
+    public TStep And(Type type, Trait<TContext>? trait = null)
     {
-        this.rule = rule;
-        Repeat(Operation.And, evaluator);
+        return Add(Operation.And, type, trait);
     }
 
-    internal TEvaluator Last => links[^1].Evaluator;
-
-    internal Chain<TEvaluator, TContext> Repeat(Operation operation, TEvaluator evaluator)
+    public TStep Or(Type type, Trait<TContext>? trait = null)
     {
-        links.Add((operation, evaluator));
-        return Update();
+        return Add(Operation.Or, type, trait);
     }
 
-    internal Chain<TEvaluator, TContext> Change(Func<TEvaluator, TEvaluator> change)
+    public TStep Nor(Type type, Trait<TContext>? trait = null)
     {
-        for(int index = 0; index < links.Count; index++)
-        {
-            links[index] = (links[index].Operation, change(links[index].Evaluator));
-        }
-        return Update();
+        return Add(Operation.Nor, type, trait);
     }
 
-    internal Chain<TEvaluator, TContext> ChangeLast(Func<TEvaluator, TEvaluator> change)
-    {
-        links[^1] = (links[^1].Operation, change(Last));
-        return Update();
-    }
-
-    private Chain<TEvaluator, TContext> Update()
-    {
-        rule.Evaluator = links.Skip(1).Aggregate(Part(links[0].Evaluator), (joined, link) => joined.Join(link.Operation, Part(link.Evaluator)));
-        return this;
-    }
-
-    private Evaluator<TContext> Part(TEvaluator evaluator)
-    {
-        return evaluator.For(rule.Subject);
-    }
+    private protected abstract TStep Add(Operation operation, Type type, Trait<TContext>? trait);
 }

@@ -2,13 +2,14 @@ namespace ABox.Umpire.Generators.Statements;
 
 internal sealed record Word
 {
-    public Word(string name, string typeName, string baseName, string contextName, bool isShared, Signature signature)
+    public Word(string name, string typeName, string baseName, string contextName, bool isShared, bool hasTypeAndTrait, Signature signature)
     {
         Name = name;
         TypeName = typeName;
         BaseName = baseName;
         ContextName = contextName;
         IsShared = isShared;
+        HasTypeAndTrait = hasTypeAndTrait;
         Signature = signature;
     }
 
@@ -21,6 +22,8 @@ internal sealed record Word
     public string ContextName { get; }
 
     public bool IsShared { get; }
+
+    public bool HasTypeAndTrait { get; }
 
     public Signature Signature { get; }
 

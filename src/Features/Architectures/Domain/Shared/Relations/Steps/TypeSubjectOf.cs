@@ -5,15 +5,13 @@ namespace ABox.Umpire.Architectures.Relations.Steps;
 
 public sealed class TypeSubject<TSelector>: TypeSubject where TSelector : Selector
 {
-    internal TypeSubject(TypeRule typeRule) : base(typeRule)
+    internal TypeSubject(TypeRule typeRule, Func<Type, Trait<TypeContext>?, Selector> create) : base(typeRule, create)
     {
     }
 
-    internal TSelector Last => (TSelector)TypeRule.Selector.Last;
-
-    internal TypeSubject<TSelector> Repeat(Operation operation, TSelector selector)
+    internal TypeSubject<TSelector> Add(Operation operation, TSelector selector)
     {
-        TypeRule.Selector = TypeRule.Selector.Repeat(operation, selector);
+        Join(operation, selector);
         return this;
     }
 }

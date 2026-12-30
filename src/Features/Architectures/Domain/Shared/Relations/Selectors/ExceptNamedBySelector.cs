@@ -4,7 +4,7 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-internal sealed record ExceptNamedBySelector(ConnectionKind ConnectionKind, Type Type, Trait<TypeContext>? Trait): ConnectionSelector(ConnectionKind, Type, Trait)
+internal sealed record ExceptNamedBySelector(ConnectionKind ConnectionKind, Type Type, Trait<TypeContext>? Trait): Selector
 {
     protected override string Phrase => $"except {ConnectionKind.Name} of {Type.Title()}";
 

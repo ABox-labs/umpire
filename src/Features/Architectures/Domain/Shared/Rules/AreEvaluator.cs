@@ -21,9 +21,9 @@ public sealed record AreEvaluator<TContext>(Trait<TContext> Trait): Evaluator<TC
 
     internal override object Topic => Trait.Topic;
 
-    internal override Evaluator<TContext> For(string? subject)
+    internal override Evaluator<TContext> For(Rule<TContext> rule)
     {
-        return this with { Subject = subject };
+        return this with { Subject = rule.Subject };
     }
 
     internal override IEnumerable<Evaluator<TContext>> Split()

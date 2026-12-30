@@ -21,6 +21,7 @@ internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
             baseType.Name,
             baseType.TypeArguments.FirstOrDefault()?.ToDisplayString() ?? string.Empty,
             namedTypeSymbol.IsAbstract,
+            Constructor().Parameters.Select(parameter => parameter.Type.Name).SequenceEqual(["Type", "Trait"]),
             new Signature(Parameters()));
     }
 
@@ -35,7 +36,7 @@ internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
 
     private bool IsShared(INamedTypeSymbol baseType)
     {
-        return baseType.Name is "Selector" or "Evaluator" && Constructor().Parameters.Any(parameter => parameter.Type.Name == "Type");
+        return baseType.Name == "Evaluator" && Constructor().Parameters.Any(parameter => parameter.Type.Name == "Type");
     }
 
     private IEnumerable<INamedTypeSymbol> BaseTypes()
