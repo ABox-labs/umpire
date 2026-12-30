@@ -4,7 +4,7 @@ namespace ABox.Umpire.Generators.Statements;
 
 internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
 {
-    private static readonly string[] baseNames = ["TargetSelector", "ConceptSelector", "RelationEvaluator", "Evaluator", "Trait", "Selector"];
+    private static readonly string[] baseNames = ["TargetSelector", "ConceptSelector", "RelationEvaluator", "Evaluator", "Trait", "Selector", "ConnectionKind"];
 
     public Word? Read()
     {
@@ -21,7 +21,7 @@ internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
             baseType.TypeArguments.FirstOrDefault()?.ToDisplayString() ?? string.Empty,
             string.Join(", ", parameters.Select(Declaration)),
             string.Join(", ", parameters.Select(Argument)),
-            parameters.Length == 1 && parameters[0].Type.Name == "Trait");
+            string.Join(",", parameters.Select(parameter => parameter.Type.Name)));
     }
 
     private IEnumerable<INamedTypeSymbol> BaseTypes()

@@ -4,7 +4,7 @@ namespace ABox.Umpire.Architectures.Placements.Steps;
 
 public sealed class PlaceTraits: TraitChain<PlaceTraits, PlaceContext>
 {
-    internal PlaceTraits(PlaceRule placeRule, Trait<PlaceContext> trait) : base(placeRule, part => new Are<PlaceContext>(part) { Subject = placeRule.Subject }, trait)
+    internal PlaceTraits(PlaceRule placeRule, Func<Trait<PlaceContext>, Evaluator<PlaceContext>> create, Trait<PlaceContext> trait) : base(placeRule, create, trait)
     {
     }
 }

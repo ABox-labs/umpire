@@ -3,7 +3,7 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Steps;
 
-public sealed class TypeTarget: Chain<TypeTarget, TypeContext>
+public sealed partial class TypeTarget: Chain<TypeTarget, TypeContext>
 {
     private readonly TypeRule typeRule;
     private readonly Func<Relation, RelationEvaluator> create;

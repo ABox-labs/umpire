@@ -2,7 +2,7 @@ namespace ABox.Umpire.Generators.Statements;
 
 internal sealed record Word
 {
-    public Word(string name, string typeName, string baseName, string contextName, string parameters, string arguments, bool hasOnlyTrait)
+    public Word(string name, string typeName, string baseName, string contextName, string parameters, string arguments, string parameterTypes)
     {
         Name = name;
         TypeName = typeName;
@@ -10,7 +10,7 @@ internal sealed record Word
         ContextName = contextName;
         Parameters = parameters;
         Arguments = arguments;
-        HasOnlyTrait = hasOnlyTrait;
+        ParameterTypes = parameterTypes;
     }
 
     public string Name { get; }
@@ -25,5 +25,11 @@ internal sealed record Word
 
     public string Arguments { get; }
 
-    public bool HasOnlyTrait { get; }
+    public string ParameterTypes { get; }
+
+    public bool IsForPlaces => ContextName.EndsWith(".PlaceContext", System.StringComparison.Ordinal);
+
+    public bool HasOnlyTrait => ParameterTypes == "Trait";
+
+    public bool HasTypeAndTrait => ParameterTypes == "Type,Trait";
 }

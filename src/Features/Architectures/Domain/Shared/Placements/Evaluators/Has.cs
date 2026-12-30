@@ -40,6 +40,11 @@ public sealed record Has(Type Type, Trait<PlaceContext>? Trait): Evaluator<Place
             .Concat(contents.Types.Where(namedTypeSymbol => !namedTypeSymbol.IsAbstract).SelectMany(namedTypeSymbol => Missing(context, namedTypeSymbol)));
     }
 
+    internal Has With(ConnectionKind connectionKind, Type type)
+    {
+        return this with { Named = [.. Named, new Named(connectionKind, type)] };
+    }
+
     internal bool Selects(Placement placement, INamedTypeSymbol namedTypeSymbol)
     {
         return placement.Selects(Type, Trait?.Includes<OwnType<PlaceContext>>() == true, namedTypeSymbol);

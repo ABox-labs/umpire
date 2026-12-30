@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -6,13 +7,13 @@ namespace ABox.Umpire.Generators.Statements;
 [Generator]
 public sealed class StatementGenerator: IIncrementalGenerator
 {
-    private const string TypeContext = "ABox.Umpire.Architectures.Relations.TypeContext";
+    private static readonly string[] contexts = ["ABox.Umpire.Architectures.Relations.TypeContext", "ABox.Umpire.Architectures.Placements.PlaceContext"];
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        IncrementalValuesProvider<Word?> words = context.SyntaxProvider.CreateSyntaxProvider(
+        IncrementalValuesProvider<Word> words = context.SyntaxProvider.CreateSyntaxProvider(
             (node, _) => node is RecordDeclarationSyntax { BaseList: not null },
-            Read);
+            Read).SelectMany((read, _) => read);
         context.RegisterSourceOutput(words, Write);
         IncrementalValuesProvider<TypeMethod> typeMethods = context.SyntaxProvider.CreateSyntaxProvider(
                 (node, _) => node is MethodDeclarationSyntax { Parent: ClassDeclarationSyntax } method && new TypeMethod(method).IsStep,
@@ -20,27 +21,22 @@ public sealed class StatementGenerator: IIncrementalGenerator
         context.RegisterSourceOutput(typeMethods, (output, typeMethod) => output.AddSource(typeMethod.FileName, typeMethod.Write()));
     }
 
-    private Word? Read(GeneratorSyntaxContext context, CancellationToken cancellationToken)
+    private ImmutableArray<Word> Read(GeneratorSyntaxContext context, CancellationToken cancellationToken)
     {
         INamedTypeSymbol namedTypeSymbol = (INamedTypeSymbol)context.SemanticModel.GetDeclaredSymbol(context.Node, cancellationToken)!;
-        INamedTypeSymbol typeContext = context.SemanticModel.Compilation.GetTypeByMetadataName(TypeContext)!;
-        return new WordReader(namedTypeSymbol.IsGenericType ? namedTypeSymbol.Construct(typeContext) : namedTypeSymbol).Read();
+        IEnumerable<INamedTypeSymbol> closed = namedTypeSymbol.IsGenericType
+            ? contexts.Select(name => namedTypeSymbol.Construct(context.SemanticModel.Compilation.GetTypeByMetadataName(name)!))
+            : [namedTypeSymbol];
+        return closed.Select(type => new WordReader(type).Read()).OfType<Word>().ToImmutableArray();
     }
 
-    private void Write(SourceProductionContext context, Word? word)
+    private void Write(SourceProductionContext context, Word word)
     {
-        if(word is null)
-        {
-            return;
-        }
         if(word.BaseName == "Trait")
         {
             context.AddSource($"Architecture.{word.Name}.g.cs", new TraitWriter().Write(word));
             return;
         }
-        if(word.ContextName is "" or TypeContext)
-        {
-            context.AddSource($"{word.Name}Step.g.cs", new StepWriter().Write(word));
-        }
+        context.AddSource($"{(word.IsForPlaces ? "Place" : "Type")}Step.{word.Name}.g.cs", new StepWriter().Write(word));
     }
 }

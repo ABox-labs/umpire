@@ -74,9 +74,13 @@ The generator reads the library:
 
 | New class | Generated code |
 |---|---|
-| A selector or an evaluator for types | Its step, for example `UnderStep`. The step of a class that derives directly from `Selector` accepts real types, also with `typeof` |
+| An evaluator | Its step in `For` or `placement.For`, with the parameters of the evaluator. A parameter `Type` gives two forms: `Has(typeof(X))` and `Has<X>()` |
+| An evaluator with `Type` and `Trait` | Also the chain: `And`, `Or` and `Nor` |
+| A selector | Its step after `For` and after a relation such as `Denies`. A `ConceptSelector` accepts only a `Concept` |
+| A `ConnectionKind`, for example `GenericArgument` | `IsGenericArgumentOf`, `HasGenericArgument`, `WithGenericArgument` and `ExceptGenericArgumentOf` |
 | A trait | A member of `Architecture`, so an architecture writes only `Sealed` |
-| A public method with a parameter `Type`, in a `partial` class | The same method with a type parameter: `Has(Type type)` gives `Has<T>()` |
+
+To change the form of the steps, change `Step` in `generators/Statements/`. `For`, `And`, `Or` and `Nor` are the only steps in `src/`, and the generator adds their form with a type parameter.
 
 ## References in `Architectures`
 
@@ -101,7 +105,7 @@ A project is one DLL and one package. Use the first row that fits the new code:
 | A rule for places | An evaluator in `src/Features/Architectures/Domain/Shared/Placements/Evaluators/` | One class for each rule |
 | A rule for types or uses | An evaluator in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
 | A yes or no question about one place or type | A trait in `Placements/Traits/` or `Relations/Traits/` | The generator adds it to `Architecture` |
-| A kind of connection between two types | A `ConnectionKind` in `Connections/`, its steps in `Relations/Steps/`, and its `Except` selector in `Relations/Selectors/` | The rules and the search are shared |
+| A kind of connection between two types | A `ConnectionKind` in `Connections/` | The rules and the search are shared, and the generator writes the steps |
 | Data about the code that many rules share | A model and its `IQuery<TModel>`, in the folder of its subject | Umpire finds and registers the query |
 | Data about places that many rules share | A property of `ConceptMap` | The models of the code do not know the architecture |
 | A way to select types | A selector in `src/Features/Architectures/Domain/Shared/Relations/Selectors/` | The generator writes its step |
