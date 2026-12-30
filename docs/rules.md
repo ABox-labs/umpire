@@ -137,7 +137,7 @@ An architecture package can write its own traits and evaluators:
 1. Derive a record from `Evaluator<TypeContext>` or `Evaluator<PlaceContext>`. Give it a code that is not a `UMP` code.
 2. To read data about the app, call `Get` of the context with the type of the model. To find the place of a type, use `ConceptMap` of the type context: `PlacedTypes` and `Of`.
 3. To read the generic arguments, call `context.Get<TypeConnections>()`. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.
-4. To read what a type uses, call `context.Get<TypeUses>()`. `ByOwner` gives one `TypeUse` for each type that it uses, with the lines.
+4. To read what a type uses, call `context.Get<TypeUses>()`. `ByOwner` gives one `TypeUse` for each type that it uses, with the lines. It has only the uses of types with a concept: for an unplaced type it is empty.
 5. Write a step as an extension method of `TypeSubject` or `PlaceSubject`. It calls `Then` with the evaluator.
 
 The test apps in `tests/fixtures/` have examples: `AreHandledOnce` in `kinds` for types, and `SameResponse` in `generics` for places. `DeniesNamespace` in `appdata` uses data of its own package.
