@@ -8,7 +8,7 @@ public sealed record ExceptSelector(Type Type, Trait<TypeContext>? Trait): Selec
 
     private OfConceptSelector Excluded => new(Type, Trait);
 
-    private protected override bool Check(TypeContext type, TypeContext subject)
+    protected override bool Check(TypeContext type, TypeContext subject)
     {
         return !Excluded.Selects(type, subject);
     }

@@ -11,13 +11,13 @@ public static class SubjectSteps
         return new EvaluatorStep<TEvaluator, TypeContext>(subject.TypeRule);
     }
 
-    internal static ValueStep<TValue, TypeContext> Then<TValue>(this ITypeSubject subject, Func<TValue, Evaluator<TypeContext>> create, TValue value)
+    public static ValueStep<TValue, TypeContext> Then<TValue>(this ITypeSubject subject, Func<TValue, Evaluator<TypeContext>> create, TValue value)
     {
         subject.TypeRule.Evaluator = create(value);
         return new ValueStep<TValue, TypeContext>(subject.TypeRule, create);
     }
 
-    internal static Target<TEvaluator, TypeContext> Then<TEvaluator>(this ITypeSubject subject, Func<Type, Trait<TypeContext>?, TEvaluator> create, Type type, Trait<TypeContext>? trait) where TEvaluator : Evaluator<TypeContext>
+    public static Target<TEvaluator, TypeContext> Then<TEvaluator>(this ITypeSubject subject, Func<Type, Trait<TypeContext>?, TEvaluator> create, Type type, Trait<TypeContext>? trait) where TEvaluator : Evaluator<TypeContext>
     {
         subject.TypeRule.Evaluator = create(type, trait);
         return new Target<TEvaluator, TypeContext>(subject.TypeRule, create);
@@ -35,14 +35,14 @@ public static class SubjectSteps
         }
     }
 
-    internal static TypeSubject Limit(this ITypeSubject subject, Func<Type, Trait<TypeContext>?, Selector> create, Type type, Trait<TypeContext>? trait)
+    public static TypeSubject Limit(this ITypeSubject subject, Func<Type, Trait<TypeContext>?, Selector> create, Type type, Trait<TypeContext>? trait)
     {
         TypeRule typeRule = subject.TypeRule;
         typeRule.Selector = typeRule.Selector.Limit(create(type, trait));
         return new TypeSubject(typeRule, (operation, other, limit) => typeRule.Selector = typeRule.Selector.Add(operation, create(other, limit)));
     }
 
-    internal static TypeSubject<TValue> Limit<TValue>(this ITypeSubject subject, Func<TValue, Selector> create, TValue value)
+    public static TypeSubject<TValue> Limit<TValue>(this ITypeSubject subject, Func<TValue, Selector> create, TValue value)
     {
         TypeRule typeRule = subject.TypeRule;
         typeRule.Selector = typeRule.Selector.Limit(create(value));

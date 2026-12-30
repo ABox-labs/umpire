@@ -66,7 +66,7 @@ public abstract record Selector: RulePart<Selector>
         return IsLimited ? this with { Right = Right!.Add(operation, selector) } : Join(operation, selector);
     }
 
-    private protected abstract bool Check(TypeContext type, TypeContext subject);
+    protected abstract bool Check(TypeContext type, TypeContext subject);
 
     private protected virtual IEnumerable<Trait<TypeContext>> OwnTraits()
     {

@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Kinds.Definition;
 
-public sealed record HandledOnceEvaluator: Evaluator<TypeContext>
+public sealed record AreHandledOnceEvaluator: Evaluator<TypeContext>
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "KIND001",

@@ -10,7 +10,7 @@ internal sealed record ExceptNamedBySelector(ConnectionKind ConnectionKind, Type
 
     private NamedBy NamedBy => new(ConnectionKind, Type, null);
 
-    private protected override bool Check(TypeContext type, TypeContext subject)
+    protected override bool Check(TypeContext type, TypeContext subject)
     {
         return !NamedBy.Matches(type) || Trait?.Matches(type) == false;
     }

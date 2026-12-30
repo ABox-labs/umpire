@@ -10,7 +10,7 @@ public static class TypeSymbols
         return namedTypeSymbol.Is(typeof(T));
     }
 
-    internal static bool Is(this INamedTypeSymbol namedTypeSymbol, Type type)
+    public static bool Is(this INamedTypeSymbol namedTypeSymbol, Type type)
     {
         return namedTypeSymbol.BaseTypes().Prepend(namedTypeSymbol).Concat(namedTypeSymbol.AllInterfaces).Any(contract => contract.HasName(type));
     }

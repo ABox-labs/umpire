@@ -30,6 +30,8 @@ internal sealed record Word
 
     public Signature Signature { get; }
 
+    public bool IsTrait => BaseName == "Trait";
+
     public bool HasValue => ValueType.Length > 0;
 
     public bool IsSelector => BaseName.EndsWith("Selector", System.StringComparison.Ordinal);

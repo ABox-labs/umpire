@@ -7,20 +7,21 @@ namespace ABox.Umpire.Generators.Statements;
 internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
 {
     private static readonly string[] baseNames = ["TargetSelector", "ConceptSelector", "RelationEvaluator", "Evaluator", "Trait", "Selector", "ConnectionKind"];
+    private static readonly SymbolDisplayFormat format = SymbolDisplayFormat.FullyQualifiedFormat.AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
     private static readonly string[] suffixes = ["Evaluator", "Selector"];
 
     public Word? Read()
     {
-        INamedTypeSymbol? baseType = BaseTypes().FirstOrDefault(type => baseNames.Contains(type.Name));
+        INamedTypeSymbol? baseType = BaseTypes().FirstOrDefault(type => baseNames.Contains(type.Name) && type.IsInEngine());
         if(namedTypeSymbol.DeclaredAccessibility != Accessibility.Public || baseType is null || (namedTypeSymbol.IsAbstract && !IsShared(baseType)))
         {
             return null;
         }
         return new Word(
             Name(),
-            namedTypeSymbol.ToDisplayString(),
+            namedTypeSymbol.ToDisplayString(format),
             baseType.Name,
-            baseType.TypeArguments.FirstOrDefault()?.ToDisplayString() ?? string.Empty,
+            baseType.TypeArguments.FirstOrDefault()?.ToDisplayString(format) ?? string.Empty,
             namedTypeSymbol.IsAbstract,
             Constructor().Parameters.Select(parameter => parameter.Type.Name).SequenceEqual(["Type", "Trait"]),
             ValueType(),
@@ -30,7 +31,7 @@ internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
     private string ValueType()
     {
         ImmutableArray<IParameterSymbol> parameters = Constructor().Parameters;
-        return parameters.Length == 1 && parameters[0].Type.Name != "Type" ? parameters[0].Type.ToDisplayString() : string.Empty;
+        return parameters.Length == 1 && parameters[0].Type.Name != "Type" ? parameters[0].Type.ToDisplayString(format) : string.Empty;
     }
 
     private string Name()
@@ -44,7 +45,7 @@ internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
 
     private bool IsShared(INamedTypeSymbol baseType)
     {
-        return baseType.Name == "Evaluator" && Constructor().Parameters.Any(parameter => parameter.Type.Name == "Type");
+        return baseType.Name == "Evaluator" && Constructor().Parameters.Any(parameter => parameter.Type.Name == "ConnectionKind");
     }
 
     private IEnumerable<INamedTypeSymbol> BaseTypes()
@@ -71,19 +72,20 @@ internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
     private string TypeOf(IParameterSymbol parameterSymbol)
     {
         string prefix = parameterSymbol.Type.Name == "IReadOnlyList" ? "params " : string.Empty;
-        return prefix + parameterSymbol.Type.ToDisplayString();
+        return prefix + parameterSymbol.Type.ToDisplayString(format);
     }
 
     private string Name(IParameterSymbol parameterSymbol)
     {
-        return char.ToLowerInvariant(parameterSymbol.Name[0]) + parameterSymbol.Name.Substring(1);
+        string name = char.ToLowerInvariant(parameterSymbol.Name[0]) + parameterSymbol.Name.Substring(1);
+        return SyntaxFacts.GetKeywordKind(name) == SyntaxKind.None ? name : $"@{name}";
     }
 
     private string Value(IParameterSymbol parameterSymbol)
     {
         if(parameterSymbol.HasExplicitDefaultValue && parameterSymbol.ExplicitDefaultValue is object value)
         {
-            return $"({parameterSymbol.Type.ToDisplayString()})({SymbolDisplay.FormatPrimitive(value, quoteStrings: true, useHexadecimalNumbers: false)})";
+            return $"({parameterSymbol.Type.ToDisplayString(format)})({SymbolDisplay.FormatPrimitive(value, quoteStrings: true, useHexadecimalNumbers: false)})";
         }
         return parameterSymbol.NullableAnnotation == NullableAnnotation.Annotated ? "null" : string.Empty;
     }

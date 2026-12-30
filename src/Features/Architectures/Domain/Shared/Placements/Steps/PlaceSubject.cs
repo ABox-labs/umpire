@@ -17,13 +17,13 @@ public sealed class PlaceSubject
         return new EvaluatorStep<TEvaluator, PlaceContext>(placeRule);
     }
 
-    internal ValueStep<TValue, PlaceContext> Then<TValue>(Func<TValue, Evaluator<PlaceContext>> create, TValue value)
+    public ValueStep<TValue, PlaceContext> Then<TValue>(Func<TValue, Evaluator<PlaceContext>> create, TValue value)
     {
         placeRule.Evaluator = create(value);
         return new ValueStep<TValue, PlaceContext>(placeRule, create);
     }
 
-    internal Target<TEvaluator, PlaceContext> Then<TEvaluator>(Func<Type, Trait<PlaceContext>?, TEvaluator> create, Type type, Trait<PlaceContext>? trait) where TEvaluator : Evaluator<PlaceContext>
+    public Target<TEvaluator, PlaceContext> Then<TEvaluator>(Func<Type, Trait<PlaceContext>?, TEvaluator> create, Type type, Trait<PlaceContext>? trait) where TEvaluator : Evaluator<PlaceContext>
     {
         placeRule.Evaluator = create(type, trait);
         return new Target<TEvaluator, PlaceContext>(placeRule, create);

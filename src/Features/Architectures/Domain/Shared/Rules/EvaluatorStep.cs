@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace ABox.Umpire.Architectures.Rules;
 
 public sealed class EvaluatorStep<TEvaluator, TContext> where TEvaluator : Evaluator<TContext> where TContext : IRuleContext
@@ -11,7 +13,8 @@ public sealed class EvaluatorStep<TEvaluator, TContext> where TEvaluator : Evalu
 
     internal TEvaluator Last => (TEvaluator)rule.Evaluator!.Last;
 
-    internal EvaluatorStep<TEvaluator, TContext> Join(Operation operation, TEvaluator evaluator)
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public EvaluatorStep<TEvaluator, TContext> Join(Operation operation, TEvaluator evaluator)
     {
         rule.Evaluator = rule.Evaluator!.Join(operation, evaluator);
         return this;

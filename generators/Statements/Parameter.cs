@@ -2,7 +2,7 @@ namespace ABox.Umpire.Generators.Statements;
 
 internal sealed class Parameter(string type, string name, string value = "", string property = "")
 {
-    public bool IsType => type is "System.Type" or "Type";
+    public bool IsType => type == "global::System.Type";
 
     public string Name => name;
 

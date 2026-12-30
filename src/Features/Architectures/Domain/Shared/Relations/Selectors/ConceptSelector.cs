@@ -8,7 +8,7 @@ public abstract record ConceptSelector(Type Type, Trait<TypeContext>? Trait): Se
 
     protected abstract bool Matches(TypeContext type, TypeContext subject);
 
-    private protected override bool Check(TypeContext type, TypeContext subject)
+    protected override bool Check(TypeContext type, TypeContext subject)
     {
         return Matches(type, subject) && (Trait is null || Trait.Matches(type));
     }

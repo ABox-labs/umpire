@@ -149,15 +149,15 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 
 ## Rules of another package
 
-An architecture package can write its own traits and evaluators:
+A project or an architecture package writes only its rule parts: selectors, evaluators, traits, and models with their queries. The generator of the `ABox.Umpire` package writes the steps and the chains, as it does for the engine. The project needs a direct reference to `ABox.Umpire`.
 
-1. Derive a record from `Evaluator<TypeContext>` or `Evaluator<PlaceContext>`. Its name has the suffix `Evaluator`, which the text of the rule does not show. Give it a code that is not a `UMP` code.
-2. To read data about the app, call `Get` of the context with the type of the model. To find the place of a type, use `ConceptMap` of the type context: `PlacedTypes` and `Of`.
-3. To read the generic arguments, call `context.Get<TypeConnections>()`. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.
-4. To read what a type uses, call `context.Get<TypeUses>()`. `ByOwner` gives one `TypeUse` for each type that it uses, with the lines. It has the types in the root of the architecture. For a type outside the root it is empty.
-5. Write a step as an extension method of `ITypeSubject` or `PlaceSubject`. It calls `Then` with the evaluator.
+1. Derive a `public` record from `Evaluator<TypeContext>`, `Evaluator<PlaceContext>`, `Selector` or `ConceptSelector`. Its name has the suffix `Evaluator` or `Selector`, which the step does not have: `DeniesNamespaceEvaluator(string Name)` gives `DeniesNamespace("System.Text")`. Give each finding a code that is not a `UMP` code.
+2. For a trait, derive a `public` record from `Trait<TypeContext>` or `Trait<PlaceContext>`, and make the architecture class `partial`. The trait is then a member of the architecture: `Are(Public)`, or `Are(InNamespace("Shop"))` if it has a parameter.
+3. To read data about the app, call `Get` of the context with the type of the model. To find the place of a type, use `ConceptMap` of the type context: `PlacedTypes` and `Of`.
+4. To read the generic arguments, call `context.Get<TypeConnections>()`. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.
+5. To read what a type uses, call `context.Get<TypeUses>()`. `ByOwner` gives one `TypeUse` for each type that it uses, with the lines. It has the types in the root of the architecture. For a type outside the root it is empty.
 
-The test apps in `tests/fixtures/` have examples: `AreHandledOnce` in `kinds` for types, and `SameResponseEvaluator` in `generics` for places. `DeniesNamespaceEvaluator` in `appdata` uses data of its own package.
+The test apps in `tests/fixtures/` have examples. `appdata` has one of each part. `AreHandledOnceEvaluator` in `kinds` is for types, and `SameResponseEvaluator` in `generics` is for places.
 
 ## New data for rules
 
