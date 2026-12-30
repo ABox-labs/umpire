@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations;
 
-public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type Type, Trait<PlaceContext>? Trait, int? Position): Evaluator<TypeContext>
+public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type Type, Trait<PlaceContext>? Trait, int? At): Evaluator<TypeContext>
 {
     private static readonly DiagnosticDescriptor otherPlace = new(
         "UMP019",

@@ -77,7 +77,7 @@ The generator reads the library:
 | An evaluator | Its step in `For` or `placement.For`, and its chain: `And`, `Or` and `Nor` |
 | A selector | Its step after `For` and after a relation such as `Denies`, and its chain. The step of a `TargetSelector` follows only a relation, and accepts only a `Concept` |
 | A `ConnectionKind`, for example `GenericArgument` | `IsGenericArgumentOf`, `HasGenericArgument`, `WithGenericArgument` and `ExceptGenericArgumentOf` |
-| A `Repeat` method with an `Operation` | `And`, `Or` and `Nor` for steps that share one class, such as the relations |
+| An abstract selector or evaluator with a `Type` | The chain of the steps that share it, such as `For` and `Denies` with `ConceptSelector`. It copies the last part and changes its parameters |
 | A trait | A member of `Architecture`, so an architecture writes only `Sealed` |
 
 A step and its chain have the parameters of the class: `NameEndsWith("View").Or("Page")`. A `Type` parameter gives a second form: `Has(typeof(X))` and `Has<X>()`.

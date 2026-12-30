@@ -11,7 +11,7 @@ internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
     public Word? Read()
     {
         INamedTypeSymbol? baseType = BaseTypes().FirstOrDefault(type => baseNames.Contains(type.Name));
-        if(namedTypeSymbol.IsAbstract || namedTypeSymbol.DeclaredAccessibility != Accessibility.Public || baseType is null)
+        if(namedTypeSymbol.DeclaredAccessibility != Accessibility.Public || baseType is null || (namedTypeSymbol.IsAbstract && !IsShared(baseType)))
         {
             return null;
         }
@@ -20,12 +20,22 @@ internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
             namedTypeSymbol.ToDisplayString(),
             baseType.Name,
             baseType.TypeArguments.FirstOrDefault()?.ToDisplayString() ?? string.Empty,
+            namedTypeSymbol.IsAbstract,
             new Signature(Parameters()));
     }
 
     private string Name()
     {
+        if(namedTypeSymbol.IsAbstract)
+        {
+            return namedTypeSymbol.Name;
+        }
         return suffixes.Aggregate(namedTypeSymbol.Name, (name, suffix) => name.EndsWith(suffix, StringComparison.Ordinal) ? name.Substring(0, name.Length - suffix.Length) : name);
+    }
+
+    private bool IsShared(INamedTypeSymbol baseType)
+    {
+        return baseType.Name is "Selector" or "Evaluator" && Constructor().Parameters.Any(parameter => parameter.Type.Name == "Type");
     }
 
     private IEnumerable<INamedTypeSymbol> BaseTypes()
@@ -38,11 +48,15 @@ internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
 
     private Parameter[] Parameters()
     {
-        return namedTypeSymbol.InstanceConstructors
-            .First(constructor => constructor.DeclaredAccessibility == Accessibility.Public)
-            .Parameters
-            .Select(parameter => new Parameter(TypeOf(parameter), Name(parameter), Value(parameter)))
+        return Constructor().Parameters
+            .Where(parameter => parameter.Type.Name != "ConnectionKind")
+            .Select(parameter => new Parameter(TypeOf(parameter), Name(parameter), Value(parameter), namedTypeSymbol.IsAbstract ? parameter.Name : string.Empty))
             .ToArray();
+    }
+
+    private IMethodSymbol Constructor()
+    {
+        return namedTypeSymbol.InstanceConstructors.OrderBy(constructor => constructor.DeclaredAccessibility == Accessibility.Public ? 0 : 1).First();
     }
 
     private string TypeOf(IParameterSymbol parameterSymbol)

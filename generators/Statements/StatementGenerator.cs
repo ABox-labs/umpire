@@ -19,10 +19,6 @@ public sealed class StatementGenerator: IIncrementalGenerator
                 (node, _) => node is MethodDeclarationSyntax { Parent: ClassDeclarationSyntax } method && new TypeMethod(method).IsStep,
                 (syntax, _) => new TypeMethod((MethodDeclarationSyntax)syntax.Node));
         context.RegisterSourceOutput(typeMethods, (output, typeMethod) => output.AddSource(typeMethod.FileName, typeMethod.Write()));
-        IncrementalValuesProvider<RepeatMethod> repeatMethods = context.SyntaxProvider.CreateSyntaxProvider(
-                (node, _) => node is MethodDeclarationSyntax { Parent: ClassDeclarationSyntax } method && new RepeatMethod(method).IsStep,
-                (syntax, _) => new RepeatMethod((MethodDeclarationSyntax)syntax.Node));
-        context.RegisterSourceOutput(repeatMethods, (output, repeatMethod) => output.AddSource(repeatMethod.FileName, repeatMethod.Write()));
     }
 
     private ImmutableArray<Word> Read(GeneratorSyntaxContext context, CancellationToken cancellationToken)

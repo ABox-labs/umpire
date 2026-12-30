@@ -40,6 +40,10 @@ internal sealed class StepWriter
 
     private IEnumerable<string> Steps(Word word)
     {
+        if(word.IsShared)
+        {
+            return [];
+        }
         return word.BaseName switch
         {
             "TargetSelector" => [Limit(word, "TypeTarget")],
@@ -75,7 +79,7 @@ internal sealed class StepWriter
 
     private string Repeat(Word word, string owner)
     {
-        return new ChainWriter(owner, word.Signature) { Constraint = Constraint(word) }.Write(arguments => New(word, arguments));
+        return new ChainWriter(owner, word.Signature) { Constraint = Constraint(word) }.Write(arguments => word.IsShared ? $"step.Last with {{ {arguments} }}" : New(word, arguments));
     }
 
     private string Connection(Word word, string name, string evaluator)
