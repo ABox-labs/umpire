@@ -12,10 +12,10 @@ public sealed class CountsArchitecture: Architecture
         domain.Add<Shared>();
         domain.Add<Legacy>(Closed);
         domain.Add<Plugin>(Closed);
-        domain.Add<Query>();
         placement.Add<Modules>(Closed).Add<Billing>();
         placement.Add<Infra>().Add<Adapter>(Closed);
         placement.For<Domain>().Has<IInstaller>();
+        placement.For<Domain>(Own).Has<Query>(Optional);
         placement.For<Legacy>().Has<IInstaller>(Optional);
         placement.For<Infra>(Own).Has<IInstaller>();
         placement.For<Adapter>().Has<Socket>(Own).And<Pipe>(Own & Optional);

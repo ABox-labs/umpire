@@ -21,7 +21,7 @@ internal sealed record NamedBy(ConnectionKind ConnectionKind, Type Type, int? Po
 
     private bool IsOwned(Connection connection, TypeContext context)
     {
-        return Type.IsSubclassOf(typeof(Concept))
+        return Type.IsSubclassOf(typeof(ConceptBase))
             ? new OfConcept(Type, null).Selects(context.Other(connection.Owner), context)
             : connection.IsFrom(Type);
     }

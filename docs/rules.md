@@ -27,12 +27,12 @@ A rule connects a selector to an evaluator. Places and types use the same parts:
 
 ## Concepts and real types
 
-`For`, `Denies`, `Has`, `Except` and the chains accept a concept or a real type. `Under`, `InOther`, `Add` and `placement.For` accept only a concept.
+`For`, `Denies`, `Has`, `Except` and the chains accept a concept or a real type. `Add`, `placement.For`, `Under`, `InOther` and `InSame` accept only a `Concept`, because they use its folder.
 
 | Written type | It selects |
 |---|---|
-| A concept | The types in its folder, and in the folders of its child concepts |
-| A concept with `IConceptResolver` | The types in its parent place for which `Resolve` is true. They keep their place, so a type can be in two concepts |
+| A `Concept` | The types in its folder, and in the folders of its child concepts |
+| A `TypeConcept` | The types in the root for which `Resolve` is true. They keep their place, so a type can be in two concepts |
 | A concept for a real type, for example `MessageConcept: Concept<IMessage>` | The same types as `IMessage`, in all places of the app |
 | A real type, for example `IRequest` | The type, and each type that derives from it or implements it |
 | An open generic type, for example `typeof(ICommand<>)` | Each type that derives from it or implements it, with all type arguments |
@@ -107,7 +107,7 @@ conceptOptions.ApplyRulesToNested = false;
 - `Open` and `Closed` have the same topic, and so do all count traits. With `Override`, `placement.For<Legacy>().Are(Open)` replaces the `Closed` of an outer concept.
 - `placement.For<Domain>().Has<Installer>()` also applies to the folder of `Shared`. To keep it in the folder of `Domain`, write `placement.For<Domain>(Own)`. To make it optional in `Shared`, set `Override` and write `placement.For<Shared>().Has<Installer>(Optional)`.
 - `ConceptRule` in `Rules/` splits a rule into its topics and finds the rule that replaces it. `TypeRule` and `PlaceRule` derive from it.
-- The options have no effect on real types. A `Has` rule of an outer concept does not go to a concept with `IConceptResolver`, because it has no folder.
+- The options have no effect on real types. A `Has` rule of an outer concept does not go to a `TypeConcept`, because it has no folder.
 
 ### Concepts for real types
 
@@ -117,10 +117,11 @@ public sealed class MessageConcept: Concept<IMessage>;
 ruleBook.For<MessageConcept>().Are(Sealed);
 ```
 
-- `Concept<T>` gives a real type a concept, with a name and options. Umpire finds the class in the project of the architecture, so it needs no `Add`. `Add<Shared>().Add<MessageConcept>()` limits it to the types in `Shared`.
+- `Concept<T>` gives a real type a concept, with a name and options. It has no folder, so `Add` refuses it: Umpire finds the class in the project of the architecture. To limit a rule to a folder, write `For<MessageConcept>().Under<Shared>()`. To count its types in a folder, write `placement.For<Shared>().Has<MessageConcept>(AtMostOne)`.
+- `Concept<T>` derives from `TypeConcept`, which selects types with its own `Resolve`. `Concept` and `TypeConcept` derive from `ConceptBase`, which holds the options.
 - The rules of `MessageConcept` and the rules of the folder always apply together. To remove one, write `Except`, for example `For<Shared>().Except<MessageConcept>()`.
 - `RequestConcept: Concept<IRequest>` is a child of `MessageConcept` if `IRequest: IMessage`. `ParentRules` of `RequestConcept` controls the rules of `MessageConcept` for the requests.
-- For other concepts with `IConceptResolver`, the parent is the C# base class, and `ParentRules` works in the same way.
+- For other `TypeConcept` classes, the parent is the C# base class, and `ParentRules` works in the same way.
 - `OuterRules` and `ApplyRulesToNested` have no effect on these concepts, because they have no folder.
 
 `Reach` gives the concepts whose rules reach a place, the nearest first. `TypeReach` adds the concepts that select the type itself. An evaluator has no logic for this.

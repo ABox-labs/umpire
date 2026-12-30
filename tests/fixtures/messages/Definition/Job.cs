@@ -3,9 +3,9 @@ using Microsoft.CodeAnalysis;
 
 namespace Messages.Definition;
 
-public class Job: Concept, IConceptResolver
+public class Job: TypeConcept
 {
-    public virtual bool Resolve(INamedTypeSymbol type)
+    public override bool Resolve(INamedTypeSymbol type)
     {
         return type.Name.EndsWith("Job", StringComparison.Ordinal);
     }

@@ -4,9 +4,9 @@ using Microsoft.CodeAnalysis;
 
 namespace Kinds.Definition;
 
-public sealed class PublicMessage: Concept, IConceptResolver
+public sealed class PublicMessage: TypeConcept
 {
-    public bool Resolve(INamedTypeSymbol type)
+    public override bool Resolve(INamedTypeSymbol type)
     {
         return type.Is<IRequest>();
     }

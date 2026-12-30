@@ -13,11 +13,11 @@ internal sealed record Member(Type Type, bool IsOwn): Trait<TypeContext>
 
     internal bool IsRealType(INamedTypeSymbol namedTypeSymbol)
     {
-        return !Type.IsSubclassOf(typeof(Concept)) && (IsOwn ? namedTypeSymbol.HasName(Type) : namedTypeSymbol.Is(Type));
+        return !Type.IsSubclassOf(typeof(ConceptBase)) && (IsOwn ? namedTypeSymbol.HasName(Type) : namedTypeSymbol.Is(Type));
     }
 
     private IEnumerable<Placement> Resolving(TypeContext context)
     {
-        return context.Place.Path().SelectMany(place => place.Placement.Resolving(context.NamedTypeSymbol));
+        return context.Place.Placement.Resolving(context.NamedTypeSymbol);
     }
 }

@@ -21,7 +21,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Rule book | The list of rules of one architecture |
 | Rule | A subject and an evaluator. A place rule has one place as its subject, a type rule has a selector |
 | Selector | It selects the subject or the target of a rule, by concept or real type |
-| Concept | A name for the types of one folder, for the types that its `IConceptResolver` selects, or for a real type with `Concept<T>` |
+| Concept | A name for the types of one folder, for the types that a `TypeConcept` selects, or for a real type with `Concept<T>` |
 | Parent, child | A concept or real type, and one that derives from it. Rules go down by inheritance |
 | Outer, nested | A concept, and one that is in its place. Rules go down by nesting |
 | Propagation | What a concept does with the rules of its parent or outer concept: `Apply`, `Override` or `Ignore` |

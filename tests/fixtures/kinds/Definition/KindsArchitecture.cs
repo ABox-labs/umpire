@@ -13,7 +13,8 @@ public sealed class KindsArchitecture: Architecture
     {
         Placement feature = placement.AddGroup<Feature>();
         feature.Add<Domain>();
-        feature.AddGroup<Slice>().Add<PublicMessage>(AtMostOne);
+        feature.AddGroup<Slice>();
+        placement.For<Slice>().Has<PublicMessage>(AtMostOne);
     }
 
     protected override void DefineRules(RuleBook ruleBook)
