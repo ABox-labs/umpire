@@ -12,16 +12,15 @@ internal sealed class ModelRoot: CompositionRoot
 {
     public ModelRoot(Solution solution, AppLayout appLayout, IEnumerable<Assembly> assemblies)
     {
-        TypeScope typeScope = new(assemblies, [], []);
+        TypesOf typesOf = new(new TypeScope(assemblies, [], []));
         Configure(context =>
         {
             context.Scoped(_ => solution);
             context.Scoped(_ => appLayout);
-            context.Scoped<ConnectionKind, GenericArgument>();
             context.Services.AddScoped(typeof(Model<>));
-            foreach(ServiceImplementation query in new TypesOf(typeScope).Of(typeof(IQuery<>)))
+            foreach(ServiceImplementation service in typesOf.Of(typeof(IQuery<>)).Concat(typesOf.Of(typeof(ConnectionKind))))
             {
-                context.Services.AddScoped(query.Service, query.Implementation);
+                context.Services.AddScoped(service.Service, service.Implementation);
             }
         });
     }
