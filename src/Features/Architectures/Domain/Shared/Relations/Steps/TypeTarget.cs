@@ -3,47 +3,20 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Steps;
 
-public sealed partial class TypeTarget: Chain<TypeTarget, TypeContext>
+public abstract partial class TypeTarget
 {
-    private readonly TypeRule typeRule;
-    private readonly Func<Relation, RelationEvaluator> create;
-    private Func<Evaluator<TypeContext>> evaluator;
-    private Selector? limit;
-
-    internal TypeTarget(TypeRule typeRule, Func<Relation, RelationEvaluator> create, Selector target)
+    private protected TypeTarget(Chain<RelationEvaluator, TypeContext> chain)
     {
-        this.typeRule = typeRule;
-        this.create = create;
-        evaluator = () => Evaluator(target);
-        typeRule.Evaluator = evaluator();
+        Chain = chain;
     }
 
-    internal TypeTarget Limit(Selector selector)
+    private protected Chain<RelationEvaluator, TypeContext> Chain
     {
-        limit = limit?.Limit(selector) ?? selector;
-        return Update();
+        get;
     }
 
-    private protected override TypeTarget Repeat(Operation operation, Type type, Trait<TypeContext>? trait)
+    internal TypeTarget<TSelector> Limit<TSelector>(TSelector selector) where TSelector : Selector
     {
-        if(limit is not null)
-        {
-            limit = limit.Repeat(operation, type, trait);
-            return Update();
-        }
-        Func<Evaluator<TypeContext>> before = evaluator;
-        evaluator = () => before().Join(operation, Evaluator(new OfConceptSelector(type, trait)));
-        return Update();
-    }
-
-    private TypeTarget Update()
-    {
-        typeRule.Evaluator = evaluator();
-        return this;
-    }
-
-    private RelationEvaluator Evaluator(Selector target)
-    {
-        return create(new Relation(typeRule, target.Limit(limit)));
+        return new TypeTarget<TSelector>(Chain.Change(evaluator => evaluator.With(evaluator.Relation.Target.Limit(selector))));
     }
 }

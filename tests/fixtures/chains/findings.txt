@@ -1,5 +1,11 @@
+Job/ModelJob.cs(5,15): UMP002 Job type 'ModelJob' has a name that does not end with 'Task'. Fix: rename 'ModelJob' to end with 'Task'.
+Job/ModelJob.cs(5,15): UMP002 Job type 'ModelJob' has a name that does not end with 'Work'. Fix: rename 'ModelJob' to end with 'Work'.
 Job/ModelJob.cs(5,24): UMP001 Job type 'ModelJob' uses Model type 'Order', and Job denies Model. Fix: remove the use of 'Order' from 'ModelJob'.
+Job/OpenJob.cs(3,14): UMP002 Job type 'OpenJob' has a name that does not end with 'Task'. Fix: rename 'OpenJob' to end with 'Task'.
+Job/OpenJob.cs(3,14): UMP002 Job type 'OpenJob' has a name that does not end with 'Work'. Fix: rename 'OpenJob' to end with 'Work'.
 Job/OpenJob.cs(3,14): UMP010 Job type 'OpenJob' must be (Record or Sealed), and Job requires (Record or Sealed). Fix: change 'OpenJob' to make it (Record or Sealed).
+Job/StoreJob.cs(5,21): UMP002 Job type 'StoreJob' has a name that does not end with 'Task'. Fix: rename 'StoreJob' to end with 'Task'.
+Job/StoreJob.cs(5,21): UMP002 Job type 'StoreJob' has a name that does not end with 'Work'. Fix: rename 'StoreJob' to end with 'Work'.
 Job/StoreJob.cs(5,53): UMP001 Job type 'StoreJob' uses Store type 'BaseStore', and Job denies Store(Abstract). Fix: remove the use of 'BaseStore' from 'StoreJob'.
 Job/StoreJob.cs(9,44): UMP001 Job type 'StoreJob' uses Store type 'BaseStore', and Job denies Store(Abstract). Fix: remove the use of 'BaseStore' from 'StoreJob'.
 Model(1,1): UMP010 Model place 'Model' must be not One. Fix: change the contents of 'Model' to make it not One.

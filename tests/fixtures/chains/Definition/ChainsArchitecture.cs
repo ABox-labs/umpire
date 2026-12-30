@@ -16,6 +16,8 @@ public sealed class ChainsArchitecture: Architecture
             .And<View>();
         placement.AddGroup<Module>().Add<Panel>();
         placement.AddGroup<Screen>().Add<Panel>();
+        placement.For<View>().NameEndsWith("View").Or("Page");
+        placement.For<Job>().NameEndsWith("Task").Or("Work");
     }
 
     protected override void DefineRules(RuleBook ruleBook)

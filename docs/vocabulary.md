@@ -37,7 +37,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Rule part | A selector, an evaluator or a trait. It can hold two other parts of its kind, joined with an operation |
 | Operation | The logic that joins two rule parts: `And`, `Or` or `Nor` |
 | Trait | A yes or no question about one place or one type, for example `Required` or `Sealed`. `&`, `\|` and `!` combine traits |
-| Chain | The steps `And`, `Or` and `Nor`, which repeat the last step with another concept, real type or trait |
+| Chain | The steps `And`, `Or` and `Nor`, which repeat the last step with other values of its parameters |
 | Relation evaluator | An evaluator for the uses of a type. Its relation has the subject and the target |
 | Context | What a rule looks at: one place, or one type |
 | Step | A word of a rule statement, for example `For`, `Denies` or `Under` |

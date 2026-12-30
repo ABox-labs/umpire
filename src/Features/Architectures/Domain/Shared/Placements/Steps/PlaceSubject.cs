@@ -11,20 +11,8 @@ public sealed partial class PlaceSubject
         this.placeRule = placeRule;
     }
 
-    internal string? Subject => placeRule.Subject;
-
-    public void Then(Evaluator<PlaceContext> evaluator)
+    public Chain<TEvaluator, PlaceContext> Then<TEvaluator>(TEvaluator evaluator) where TEvaluator : Evaluator<PlaceContext>
     {
-        placeRule.Evaluator = evaluator;
-    }
-
-    internal PlaceTraits Then(Func<Trait<PlaceContext>, Evaluator<PlaceContext>> create, Trait<PlaceContext> trait)
-    {
-        return new PlaceTraits(placeRule, create, trait);
-    }
-
-    internal Target<TEvaluator, PlaceContext> Then<TEvaluator>(Func<Type, Trait<PlaceContext>?, TEvaluator> create, Type type, Trait<PlaceContext>? trait) where TEvaluator : Evaluator<PlaceContext>
-    {
-        return new Target<TEvaluator, PlaceContext>(placeRule, create, type, trait);
+        return new Chain<TEvaluator, PlaceContext>(placeRule, evaluator);
     }
 }

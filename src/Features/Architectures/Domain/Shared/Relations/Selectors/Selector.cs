@@ -2,7 +2,7 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public abstract record Selector(Type Type, Trait<TypeContext>? Trait): RulePart<Selector>
+public abstract record Selector: RulePart<Selector>
 {
     internal IReadOnlyList<Type> Concepts
     {
@@ -10,11 +10,17 @@ public abstract record Selector(Type Type, Trait<TypeContext>? Trait): RulePart<
         {
             if(!IsJoined)
             {
-                return [Type];
+                return OwnConcepts;
             }
-            return Operation == Operation.Limit ? Left.Concepts : [.. Left.Concepts, .. Right.Concepts];
+            return IsLimited ? Left.Concepts : [.. Left.Concepts, .. Right.Concepts];
         }
     }
+
+    internal bool IsLimited => IsJoined && Operation == Operation.Limit;
+
+    internal Selector Last => IsLimited ? Right!.Last : Alone();
+
+    private protected virtual IReadOnlyList<Type> OwnConcepts => [];
 
     internal bool Selects(TypeContext type, TypeContext subject)
     {
@@ -31,9 +37,9 @@ public abstract record Selector(Type Type, Trait<TypeContext>? Trait): RulePart<
         {
             return Parts(Operation).SelectMany(selector => selector.Split());
         }
-        if(IsJoined && Operation == Operation.Limit)
+        if(IsLimited)
         {
-            return Left.Split().Select(selector => selector.Limit(Right));
+            return Left!.Split().Select(selector => selector.Limit(Right!));
         }
         return [this];
     }
@@ -52,19 +58,15 @@ public abstract record Selector(Type Type, Trait<TypeContext>? Trait): RulePart<
         return selector is null ? this : Join(Operation.Limit, selector);
     }
 
-    internal Selector Repeat(Operation operation, Type type, Trait<TypeContext>? trait)
+    internal Selector Repeat(Operation operation, Selector selector)
     {
-        if(IsJoined && Operation == Operation.Limit)
-        {
-            return this with { Right = Right.Repeat(operation, type, trait) };
-        }
-        return Join(operation, Alone() with { Type = type, Trait = trait });
+        return IsLimited ? this with { Right = Right!.Repeat(operation, selector) } : Join(operation, selector);
     }
 
     private protected abstract bool Check(TypeContext type, TypeContext subject);
 
     private protected virtual IEnumerable<Trait<TypeContext>> OwnTraits()
     {
-        return Trait is null ? [] : [Trait];
+        return [];
     }
 }

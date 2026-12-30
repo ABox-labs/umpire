@@ -24,7 +24,7 @@ public sealed class PlaceRule: ConceptRule<PlaceContext>
         this.selects = selects;
     }
 
-    internal string? Subject
+    internal override string? Subject
     {
         get;
     }

@@ -11,6 +11,8 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
         get; internal set;
     }
 
+    internal virtual string? Subject => null;
+
     internal IEnumerable<Diagnostic> Check(IEnumerable<TContext> contexts)
     {
         if(Evaluator is null)

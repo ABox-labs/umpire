@@ -21,7 +21,7 @@ public sealed record Relation
 
     internal Selector Target
     {
-        get;
+        get; init;
     }
 
     internal IEnumerable<Trait<TypeContext>> Traits()

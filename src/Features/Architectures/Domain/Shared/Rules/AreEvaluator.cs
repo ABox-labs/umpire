@@ -12,7 +12,7 @@ public sealed record AreEvaluator<TContext>(Trait<TContext> Trait): Evaluator<TC
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    internal string? Subject
+    private string? Subject
     {
         get; init;
     }
@@ -20,6 +20,11 @@ public sealed record AreEvaluator<TContext>(Trait<TContext> Trait): Evaluator<TC
     protected override string Phrase => $"Are {Trait}";
 
     internal override object Topic => Trait.Topic;
+
+    internal override Evaluator<TContext> For(string? subject)
+    {
+        return this with { Subject = subject };
+    }
 
     internal override IEnumerable<Evaluator<TContext>> Split()
     {

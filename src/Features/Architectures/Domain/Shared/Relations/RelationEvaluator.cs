@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
@@ -12,6 +13,11 @@ public abstract record RelationEvaluator(Relation Relation): Evaluator<TypeConte
     protected override IEnumerable<Diagnostic> Check(TypeContext context)
     {
         return [];
+    }
+
+    internal RelationEvaluator With(Selector target)
+    {
+        return this with { Relation = Relation with { Target = target } };
     }
 
     internal abstract bool Permits(TypeRelation typeRelation);

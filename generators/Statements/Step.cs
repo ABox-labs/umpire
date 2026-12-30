@@ -1,60 +1,37 @@
 namespace ABox.Umpire.Generators.Statements;
 
-internal sealed class Step(string owner, string returns, string name)
+internal sealed class Step(string returns, string name, Signature signature)
 {
-    private const string TypeForm = "typeof(T)";
-    private readonly bool isExtension = owner.Contains("<");
+    public string Receiver { get; set; } = string.Empty;
 
-    public string Parameters { get; set; } = "Trait<TypeContext>? trait = null";
+    public string Constraint { get; set; } = string.Empty;
 
-    public string Arguments { get; set; } = "trait";
-
-    public string WriteBoth(string body)
+    public string Write(Func<string, string> body)
     {
-        return Class($"{Method(name, "System.Type type", body)}\n\n{Method($"{name}<T>", string.Empty, $"{Receiver}.{name}({Join(TypeForm, Arguments)})")}");
+        return string.Join("\n\n", Forms(body));
     }
 
-    public string WriteFolder(string body)
+    private IEnumerable<string> Forms(Func<string, string> body)
     {
-        return Class(Method($"{name}<T>", string.Empty, body, " where T : Concept"));
+        if(Constraint.Length == 0)
+        {
+            yield return Method(name, signature.Parameters, body(signature.Arguments));
+        }
+        if(signature.TypeParameters.Length > 0)
+        {
+            yield return Method($"{name}<{signature.TypeParameters}>", signature.OtherParameters, body(signature.TypeArguments));
+        }
     }
 
-    public string WriteOne(string body)
+    private string Method(string step, string parameters, string body)
     {
-        return Class(Method(name, string.Empty, body));
-    }
-
-    private string Receiver => isExtension ? "step" : "this";
-
-    private string Class(string methods)
-    {
-        string kind = isExtension ? $"static class {name}Step" : $"sealed partial class {owner}";
+        string modifiers = Receiver.Length == 0 ? "public" : "public static";
+        string receiver = Receiver.Length == 0 ? string.Empty : $"this {returns} {Receiver}";
         return $$"""
-            namespace ABox.Umpire.Architectures.{{(owner.StartsWith("Place", StringComparison.Ordinal) ? "Placements" : "Relations")}}.Steps
-            {
-                public {{kind}}
-                {
-            {{methods}}
-                }
-            }
-            """;
-    }
-
-    private string Method(string signature, string type, string body, string constraint = "")
-    {
-        string modifiers = isExtension ? "public static" : "public";
-        string parameters = Join(isExtension ? $"this {owner} step" : string.Empty, type, Parameters);
-        string statement = returns == "void" ? body : $"return {body}";
-        return $$"""
-                    {{modifiers}} {{returns}} {{signature}}({{parameters}}){{constraint}}
+                    {{modifiers}} {{returns}} {{step}}({{string.Join(", ", new[] { receiver, parameters }.Where(part => part.Length > 0))}}){{Constraint}}
                     {
-                        {{statement}};
+                        return {{body}};
                     }
             """;
-    }
-
-    private string Join(params string[] parts)
-    {
-        return string.Join(", ", parts.Where(part => part.Length > 0));
     }
 }

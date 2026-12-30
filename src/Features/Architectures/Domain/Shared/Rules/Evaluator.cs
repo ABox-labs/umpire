@@ -31,6 +31,11 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         return Parts(Operation).SelectMany(evaluator => evaluator.Findings(context));
     }
 
+    internal virtual Evaluator<TContext> For(string? subject)
+    {
+        return this;
+    }
+
     internal virtual IEnumerable<Evaluator<TContext>> Split()
     {
         return [this];

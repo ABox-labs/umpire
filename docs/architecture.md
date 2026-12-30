@@ -74,13 +74,15 @@ The generator reads the library:
 
 | New class | Generated code |
 |---|---|
-| An evaluator | Its step in `For` or `placement.For`, with the parameters of the evaluator |
-| An evaluator with `Type` and `Trait` | The step in two forms, `Has(typeof(X))` and `Has<X>()`, and the chain: `And`, `Or` and `Nor` |
-| A selector | Its step after `For` and after a relation such as `Denies`. The step of a `TargetSelector` follows only a relation, and accepts only a `Concept` |
+| An evaluator | Its step in `For` or `placement.For`, and its chain: `And`, `Or` and `Nor` |
+| A selector | Its step after `For` and after a relation such as `Denies`, and its chain. The step of a `TargetSelector` follows only a relation, and accepts only a `Concept` |
 | A `ConnectionKind`, for example `GenericArgument` | `IsGenericArgumentOf`, `HasGenericArgument`, `WithGenericArgument` and `ExceptGenericArgumentOf` |
+| A `Repeat` method with an `Operation` | `And`, `Or` and `Nor` for steps that share one class, such as the relations |
 | A trait | A member of `Architecture`, so an architecture writes only `Sealed` |
 
-The name of an evaluator or a selector has the suffix `Evaluator` or `Selector`, and the generator removes it: `UnderSelector` gives `Under`. To change the form of the steps, change `Step` in `generators/Statements/`. The steps that belong to no rule are in `src/`: `For`, `And`, `Or`, `Nor` and `InSame`. The generator adds their form with a type parameter.
+A step and its chain have the parameters of the class: `NameEndsWith("View").Or("Page")`. A `Type` parameter gives a second form: `Has(typeof(X))` and `Has<X>()`.
+
+The name of an evaluator or a selector has the suffix `Evaluator` or `Selector`, and the generator removes it: `UnderSelector` gives `Under`. To change the form of the steps, change `Step` in `generators/Statements/`. The steps that belong to no rule are in `src/`: `For`, `Add` and `InSame` after a connection. The generator adds the `<T>` form of `For` and `Add`.
 
 ## References in `Architectures`
 

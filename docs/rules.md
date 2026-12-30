@@ -72,7 +72,7 @@ What a concept is and where it is are two questions:
 
 - The first two steps take a count trait, as `Has` does. With no count trait, they are `Required`.
 - `InSame<Slice>()` after them also requires that the two types are in the same place of `Slice`. It is the last step, and applies to each part of the chain.
-- `IsGenericArgumentOf(typeof(Mapper<,>), at: 0)` reads only the first type argument. `And`, `Or` and `Nor` read all of them.
+- `IsGenericArgumentOf(typeof(Mapper<,>), at: 0)` reads only the first type argument. `And`, `Or` and `Nor` have their own `at`, and read all arguments without it.
 - `WithGenericArgument` does not change the count of `Has`.
 
 A generic argument is one kind of connection. `ConnectionKind` says where a kind finds its types, and all rules for connections accept each kind.
@@ -200,7 +200,7 @@ A generated type is in a place if its file names a source file with `#pragma che
 
 ## Chains
 
-`And`, `Or` and `Nor` repeat the last step with another concept, and join the answers. `Chain` in `Rules/` has the three steps, and `RulePart` joins the parts. A new selector or evaluator needs no code for them.
+`And`, `Or` and `Nor` repeat the last step with other values, and join the answers. They have the same parameters as the step: `NameEndsWith("View").Or("Page")`. The generator writes them for each selector and evaluator, and `RulePart` joins the parts.
 
 | Step | Answer of a selector | Answer of an evaluator |
 |---|---|---|

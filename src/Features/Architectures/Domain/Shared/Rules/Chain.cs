@@ -1,21 +1,47 @@
 namespace ABox.Umpire.Architectures.Rules;
 
-public abstract partial class Chain<TChain, TContext> where TContext : IRuleContext
+public sealed class Chain<TEvaluator, TContext> where TEvaluator : Evaluator<TContext> where TContext : IRuleContext
 {
-    public TChain And(Type type, Trait<TContext>? trait = null)
+    private readonly Rule<TContext> rule;
+    private readonly List<(Operation Operation, TEvaluator Evaluator)> links = [];
+
+    internal Chain(Rule<TContext> rule, TEvaluator evaluator)
     {
-        return Repeat(Operation.And, type, trait);
+        this.rule = rule;
+        Repeat(Operation.And, evaluator);
     }
 
-    public TChain Or(Type type, Trait<TContext>? trait = null)
+    internal TEvaluator Last => links[^1].Evaluator;
+
+    internal Chain<TEvaluator, TContext> Repeat(Operation operation, TEvaluator evaluator)
     {
-        return Repeat(Operation.Or, type, trait);
+        links.Add((operation, evaluator));
+        return Update();
     }
 
-    public TChain Nor(Type type, Trait<TContext>? trait = null)
+    internal Chain<TEvaluator, TContext> Change(Func<TEvaluator, TEvaluator> change)
     {
-        return Repeat(Operation.Nor, type, trait);
+        for(int index = 0; index < links.Count; index++)
+        {
+            links[index] = (links[index].Operation, change(links[index].Evaluator));
+        }
+        return Update();
     }
 
-    private protected abstract TChain Repeat(Operation operation, Type type, Trait<TContext>? trait);
+    internal Chain<TEvaluator, TContext> ChangeLast(Func<TEvaluator, TEvaluator> change)
+    {
+        links[^1] = (links[^1].Operation, change(Last));
+        return Update();
+    }
+
+    private Chain<TEvaluator, TContext> Update()
+    {
+        rule.Evaluator = links.Skip(1).Aggregate(Part(links[0].Evaluator), (joined, link) => joined.Join(link.Operation, Part(link.Evaluator)));
+        return this;
+    }
+
+    private Evaluator<TContext> Part(TEvaluator evaluator)
+    {
+        return evaluator.For(rule.Subject);
+    }
 }

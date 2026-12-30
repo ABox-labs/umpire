@@ -15,6 +15,8 @@ public sealed class TypeRule: ConceptRule<TypeContext>
         get; internal set;
     }
 
+    internal override string Subject => Selector.Text;
+
     private protected override IReadOnlyList<Type> Concepts => Selector.Concepts;
 
     private protected override bool Selects(TypeContext context)
@@ -33,9 +35,8 @@ public sealed class TypeRule: ConceptRule<TypeContext>
         part.Evaluator = evaluator switch
         {
             { IsJoined: true } => evaluator,
-            AreEvaluator<TypeContext> are => are with { Subject = selector.Text },
             RelationEvaluator relationEvaluator => relationEvaluator with { Relation = new Relation(part, relationEvaluator.Relation.Target) },
-            _ => evaluator
+            _ => evaluator.For(selector.Text)
         };
         return part;
     }

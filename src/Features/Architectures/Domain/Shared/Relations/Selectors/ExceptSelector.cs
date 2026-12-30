@@ -2,7 +2,7 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public sealed record ExceptSelector(Type Type, Trait<TypeContext>? Trait): Selector(Type, Trait)
+public sealed record ExceptSelector(Type Type, Trait<TypeContext>? Trait): Selector
 {
     protected override string Phrase => $"except {Excluded.Text}";
 
