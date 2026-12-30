@@ -8,7 +8,7 @@ This repository holds two projects: the library and its generators. The build of
 
 | Folder | Reason | References | Package |
 |---|---|---|---|
-| `generators/` | Different load place: the compiler loads it | None | None |
+| `generators/` | Different load place: the compiler loads it | None | Inside `ABox.Umpire` |
 | `src/` | Installed separately | `ABox.Umpire.Generators`, as an analyzer | `ABox.Umpire`, and `ABox.Umpire.Host` for the `umpire` tool |
 | `tests/Umpire.Tests/` | Tests of `ABox.Umpire` | `ABox.Umpire` | None |
 
