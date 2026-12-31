@@ -1,6 +1,6 @@
 Domain/Closed/Gate.cs(3,14): UMP010 Closed type 'Gate' must be Sealed, and Domain requires Sealed. Fix: change 'Gate' to make it Sealed.
 Domain/Closed/Gate.cs(3,14): UMP010 Closed type 'Gate' must be Record, and Domain requires Record. Fix: change 'Gate' to make it Record.
-Domain/Legacy/OldOrder.cs(5,14): UMP010 Legacy type 'OldOrder' must be Record, and Domain requires Record. Fix: change 'OldOrder' to make it Record.
+Domain/Drafts/DraftOrder.cs(5,14): UMP010 Drafts type 'DraftOrder' must be Record, and Domain requires Record. Fix: change 'DraftOrder' to make it Record.
 Domain/Order.cs(5,14): UMP010 Domain type 'Order' must be Sealed, and Domain requires Sealed. Fix: change 'Order' to make it Sealed.
 Domain/Order.cs(5,14): UMP010 Domain type 'Order' must be Record, and Domain requires Record. Fix: change 'Order' to make it Record.
 Domain/Order.cs(7,12): UMP001 Domain type 'Order' uses Storage type 'Table', and Domain denies Storage. Fix: remove the use of 'Table' from 'Order'.

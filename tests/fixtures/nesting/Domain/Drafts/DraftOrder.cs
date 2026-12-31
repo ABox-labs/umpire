@@ -1,8 +1,8 @@
 using Nesting.Storage;
 
-namespace Nesting.Domain.Legacy;
+namespace Nesting.Domain.Drafts;
 
-public class OldOrder
+public class DraftOrder
 {
     public Table? Table
     {

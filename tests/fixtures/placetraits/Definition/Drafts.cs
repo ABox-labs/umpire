@@ -3,7 +3,7 @@ using ABox.Umpire.Architectures.Placements;
 
 namespace PlaceTraits.Definition;
 
-public sealed class Legacy: Concept
+public sealed class Drafts: Concept
 {
     protected override void Configure(ConceptOptions conceptOptions)
     {

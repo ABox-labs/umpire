@@ -14,7 +14,7 @@ public sealed class PlaceTraitsArchitecture: Architecture
     {
         Placement domain = placement.Add<Domain>();
         domain.Add<Shared>();
-        domain.Add<Legacy>();
+        domain.Add<Drafts>();
         placement.Add<Storage>(Open);
         placement.AddGroup<Feature>(Closed, AtMostOne).Add<Handler>(One);
     }

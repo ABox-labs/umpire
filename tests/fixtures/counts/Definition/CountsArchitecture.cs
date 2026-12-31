@@ -12,7 +12,7 @@ public sealed class CountsArchitecture: Architecture
     {
         Placement domain = placement.Add<Domain>(Closed);
         domain.Add<Shared>();
-        domain.Add<Legacy>(Closed);
+        domain.Add<Drafts>(Closed);
         domain.Add<Plugin>(Closed);
         domain.Add<Query>();
         placement.Add<Modules>(Closed).Add<Billing>();
@@ -22,7 +22,7 @@ public sealed class CountsArchitecture: Architecture
     protected override void DefineRules(RuleBook ruleBook)
     {
         ruleBook.For<Domain>().Has<IInstaller>();
-        ruleBook.For<Legacy>().Has<IInstaller>(Optional);
+        ruleBook.For<Drafts>().Has<IInstaller>(Optional);
         ruleBook.For<Infra>(Own).Has<IInstaller>();
         ruleBook.For<Adapter>().Has<Socket>(Own).And<Pipe>(Optional, Own);
     }

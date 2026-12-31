@@ -1,8 +1,8 @@
 using ABox.Umpire.Architectures;
 
-namespace Counts.Definition;
+namespace Nesting.Definition;
 
-public sealed class Legacy: Concept
+public sealed class Drafts: Concept
 {
     protected override void Configure(ConceptOptions conceptOptions)
     {
