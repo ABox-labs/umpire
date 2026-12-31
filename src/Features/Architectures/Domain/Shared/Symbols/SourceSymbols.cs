@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.FindSymbols;
 
-namespace ABox.Umpire.Architectures;
+namespace ABox.Umpire.Architectures.Symbols;
 
 public static class SourceSymbols
 {

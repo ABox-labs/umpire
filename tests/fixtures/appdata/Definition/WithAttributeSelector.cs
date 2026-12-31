@@ -1,6 +1,5 @@
-using ABox.Umpire.Architectures;
 using ABox.Umpire.Architectures.Relations;
-using ABox.Umpire.Architectures.Relations.Selectors;
+using ABox.Umpire.Architectures.Symbols;
 
 namespace AppData.Definition;
 

@@ -4,6 +4,7 @@ using ABox.Types.Scan;
 using ABox.Types.Scan.Implementations;
 using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Engine;
+using ABox.Umpire.Architectures.Models;
 using Microsoft.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 

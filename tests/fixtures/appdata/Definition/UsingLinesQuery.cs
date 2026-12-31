@@ -1,4 +1,4 @@
-using ABox.Umpire.Architectures;
+using ABox.Umpire.Architectures.Models;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 

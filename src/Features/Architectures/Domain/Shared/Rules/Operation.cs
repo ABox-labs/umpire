@@ -1,3 +1,4 @@
+
 namespace ABox.Umpire.Architectures.Rules;
 
 public sealed record Operation(string Name, Func<IEnumerable<bool>, bool> Holds)

@@ -1,5 +1,4 @@
 using ABox.Umpire.Architectures.Placements;
-using ABox.Umpire.Architectures.Relations.Selectors;
 
 namespace ABox.Umpire.Architectures.Relations;
 

@@ -1,6 +1,7 @@
+using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
 
-namespace ABox.Umpire.Architectures;
+namespace ABox.Umpire.Architectures.Models;
 
 public sealed class AppTypesQuery(Solution solution): IQuery<AppTypes>
 {

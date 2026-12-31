@@ -1,3 +1,4 @@
+
 namespace ABox.Umpire.Architectures.Placements;
 
 internal sealed class Reach

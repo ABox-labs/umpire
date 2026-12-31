@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using ABox.Umpire.Architectures.Rules;
 
-namespace ABox.Umpire.Architectures;
+namespace ABox.Umpire.Architectures.Relations.Steps;
 
 public static class ValueChain
 {

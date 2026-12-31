@@ -41,6 +41,8 @@ src/
   Features/
     Architectures/
       Domain/Shared/            what an architecture is, and how to write one
+        Models/                 the base of the models and queries, and the types of the app
+        Symbols/                the names, files and tests for the symbols of Roslyn
         Rules/                  what each rule shares: rule, rule book, evaluator
         Connections/            the kinds of connection between two types, and their search
         Walk/                   the uses in the code of a type
@@ -83,6 +85,8 @@ The generator reads the library when it builds. The package also contains the ge
 
 The library has two chains, and the parts share them. `Chain` in `Relations/Steps/` is for a type and a trait. `ValueChain` is for one parameter of any other type, such as the `string` of `NameEndsWith`. A step gives its chain the action that adds the next part. After a step, only the chain of its own parameters is available.
 
+The base class of a part is in the folder of its subject, and the parts are in a subfolder. For example, `TypeSelector` is in `Relations/`, and each selector is in `Relations/Selectors/`.
+
 Each generated step is an extension method. The steps for the checked types extend `ITypeSubject`, and the steps for the targets of a relation extend `ITypeTarget`. The steps only write in the rule: `TypeRule` holds the selector, the evaluator and the limit of the target, and `RulePart` joins the parts.
 
 A step has the parameters of the class. A `Type` parameter gives a second form: `Has(typeof(X))` and `Has<X>()`.
@@ -96,7 +100,9 @@ Rules ← Connections, Walk ← Placements ← Map ← Relations
 ```
 
 - Each folder uses only the folders on its left. `Map/` is not in `Placements/`, because only the rules for types and `Validation` use the map.
-- `Architecture`, `ArchitectureOptions`, `IQuery`, `Model` and `Own` connect the folders.
+- `Engine/` is on the right of all of them, because its rules read the other rules.
+- `Models/` and `Symbols/` have no rules, and each folder can use them.
+- `Architecture`, `ArchitectureOptions` and `Own` connect the folders.
 
 ## Domain and infrastructure
 

@@ -1,4 +1,6 @@
-namespace ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Rules;
+
+namespace ABox.Umpire.Architectures.Relations.Steps;
 
 public sealed class ValueStep<TValue, TContext>: IChain<ValueStep<TValue, TContext>, TValue> where TContext : IRuleContext
 {

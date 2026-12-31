@@ -1,3 +1,4 @@
+
 namespace ABox.Umpire.Architectures.Rules;
 
 public abstract class ConceptRule<TContext>: Rule<TContext> where TContext : IRuleContext

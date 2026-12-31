@@ -3,6 +3,7 @@ using ABox.Composition.Scopes;
 using ABox.Umpire.Architectures;
 using ABox.Umpire.Architectures.Engine;
 using ABox.Umpire.Architectures.Map;
+using ABox.Umpire.Architectures.Models;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules;

@@ -1,7 +1,7 @@
 using System.Reflection;
 using Microsoft.CodeAnalysis;
 
-namespace ABox.Umpire.Architectures;
+namespace ABox.Umpire.Architectures.Symbols;
 
 public static class TypeSymbols
 {

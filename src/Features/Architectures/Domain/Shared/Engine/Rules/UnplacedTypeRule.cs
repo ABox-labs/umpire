@@ -1,4 +1,5 @@
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Engine.Rules;

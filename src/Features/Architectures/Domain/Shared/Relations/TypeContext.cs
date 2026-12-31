@@ -1,6 +1,8 @@
 using ABox.Umpire.Architectures.Map;
+using ABox.Umpire.Architectures.Models;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Symbols;
 using ABox.Umpire.Architectures.Walk;
 using Microsoft.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;

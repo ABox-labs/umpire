@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Models;
 using ABox.Umpire.Architectures.Walk;
 using Microsoft.CodeAnalysis;
 

@@ -1,5 +1,6 @@
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Traits;
+using ABox.Umpire.Architectures.Symbols;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 

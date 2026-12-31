@@ -1,5 +1,4 @@
 using ABox.Umpire.Architectures.Relations;
-using ABox.Umpire.Architectures.Relations.Selectors;
 
 namespace AppData.Definition;
 

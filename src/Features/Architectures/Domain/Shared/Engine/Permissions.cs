@@ -1,7 +1,8 @@
+using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Relations.Evaluators;
 using ABox.Umpire.Architectures.Rules;
 
-namespace ABox.Umpire.Architectures.Relations;
+namespace ABox.Umpire.Architectures.Engine;
 
 internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvaluators, Verdict defaultPassedOnUse)
 {

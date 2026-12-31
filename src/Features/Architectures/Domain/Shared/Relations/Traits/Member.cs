@@ -1,3 +1,4 @@
+
 namespace ABox.Umpire.Architectures.Relations.Traits;
 
 internal sealed record Member(Type Type): Trait

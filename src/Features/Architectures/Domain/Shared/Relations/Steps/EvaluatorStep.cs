@@ -1,6 +1,7 @@
 using System.ComponentModel;
+using ABox.Umpire.Architectures.Rules;
 
-namespace ABox.Umpire.Architectures.Rules;
+namespace ABox.Umpire.Architectures.Relations.Steps;
 
 public sealed class EvaluatorStep<TEvaluator, TContext> where TEvaluator : Evaluator<TContext> where TContext : IRuleContext
 {

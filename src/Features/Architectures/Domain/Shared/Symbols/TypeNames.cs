@@ -1,4 +1,4 @@
-namespace ABox.Umpire.Architectures;
+namespace ABox.Umpire.Architectures.Symbols;
 
 internal static class TypeNames
 {

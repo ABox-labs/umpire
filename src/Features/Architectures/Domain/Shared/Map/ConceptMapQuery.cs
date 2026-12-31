@@ -1,3 +1,5 @@
+using ABox.Umpire.Architectures.Models;
+
 namespace ABox.Umpire.Architectures.Map;
 
 internal sealed class ConceptMapQuery(AppLayout appLayout, Model<AppTypes> appTypes, IServiceProvider models): IQuery<ConceptMap>

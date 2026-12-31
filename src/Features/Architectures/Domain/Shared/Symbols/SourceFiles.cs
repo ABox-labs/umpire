@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace ABox.Umpire.Architectures;
+namespace ABox.Umpire.Architectures.Symbols;
 
 internal static class SourceFiles
 {

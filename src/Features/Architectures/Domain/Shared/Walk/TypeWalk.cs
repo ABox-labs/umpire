@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
