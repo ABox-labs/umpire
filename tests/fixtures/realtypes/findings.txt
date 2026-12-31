@@ -1,7 +1,7 @@
 Clock.cs(3,14): UMP010 Unplaced type 'Clock' must be Sealed, and ClockConcept requires Sealed. Fix: change 'Clock' to make it Sealed.
 Domain/Order.cs(5,12): UMP001 Domain type 'Order' uses Unplaced type 'Clock', and Domain denies Clock. Fix: remove the use of 'Clock' from 'Order'.
 Hosting/Importer.cs(5,14): UMP010 Unplaced type 'Importer' must be Sealed, and Importer requires Sealed. Fix: change 'Importer' to make it Sealed.
-Hosting/Importer.cs(7,12): UMP004 Unplaced type 'Importer' uses Domain type 'Order', and no rule covers it, and the default use is Denied. Fix: add a Uses or Exposes rule for Importer, or remove the use.
+Hosting/Importer.cs(7,12): UMP004 Unplaced type 'Importer' uses Domain type 'Order', and no rule and no default permits it. Fix: add a Uses or Exposes rule for Importer, or remove the use.
 Hosting/Importer.cs(12,12): UMP013 Unplaced type 'Importer' exposes Domain type 'Price', and Unplaced can only use it. Fix: make the member less visible, or add an Exposes rule for Importer.
 Hosting/Worker.cs(7,12): UMP001 Unplaced type 'Worker' uses Domain type 'Order', and Worker denies Domain. Fix: remove the use of 'Order' from 'Worker'.
-Startup.cs(7,12): UMP004 Unplaced type 'Startup' uses Domain type 'Order', and no rule covers it, and the default use is Denied. Fix: add a Uses or Exposes rule for Startup, or remove the use.
+Startup.cs(7,12): UMP004 Unplaced type 'Startup' uses Domain type 'Order', and no rule and no default permits it. Fix: add a Uses or Exposes rule for Startup, or remove the use.

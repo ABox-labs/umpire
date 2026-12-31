@@ -78,9 +78,10 @@ ruleBook.For<Slice>().Uses<Storage>(Required);  // must use
 ruleBook.For<Slice>().Uses<Storage>(Never);     // must not use
 ```
 
-- `Denies<Storage>()` is the short form of `Uses<Storage>(Never)`. It takes no result trait. It says nothing about the contents of a place: for that, write `Has<Storage>(Never)`.
+- Each relation has one method, `Match`: `Uses` matches a use that is not exposed, `Exposes` matches each use, and `Inherits` matches an inherited use. A statement about two concepts closes that pair: only the matches of a permission are permitted. So `Exposes` is "expose or less", and "use, but do not expose" is `Uses<Storage>()`.
+- `Denies<Storage>()` is the short form of `Exposes<Storage>(Never)`: nothing is permitted. It takes no result trait. It says nothing about the contents of a place: for that, write `Has<Storage>(Never)`.
 - With no result trait, the statement has `DefaultResultTrait` of the architecture, which starts as `Optional`. `IsGenericArgumentOf` and `HasGenericArgument` are `Required` with no result trait, because no default denies a generic argument.
-- The matches of `Uses` are the different types, not the lines. `Exposes` counts the exposed types, and `Inherits` the inherited ones. `Exposes<Model>(Never)` permits a use that is not exposed.
+- The result trait gets the different types, not the lines. For "must not inherit, but can use", write `Inherits<Model>(Never)` and `Uses<Model>()`.
 - `Denies` and `Uses` also find the types of a package, for example `Denies<PipelineBuilder>()`. A finding calls them `Package` types.
 - A real type can come from a shared framework, for example `Has<ComponentBase>()` of ASP.NET Core. Umpire loads it from the installed runtime, which must have the same .NET version as the runtime of the tool.
 - A rule checks each type that it names, also a type with no place: `For<Clock>().Are(Sealed)` finds `Clock` in the root folder of the app. A rule for `ClockConcept: Concept<Clock>` does the same. The type must be in the root of the architecture.

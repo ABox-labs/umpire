@@ -20,9 +20,9 @@ internal sealed class Permissions(IReadOnlyList<TypeRule> rules, ArchitectureOpt
         return IsPermittedByDefault(typeRelation) || IsPermittedByRule(typeRelation);
     }
 
-    public bool Covers(TypeRelation typeRelation)
+    private bool Covers(TypeRelation typeRelation)
     {
-        return relationEvaluators.Any(relationEvaluator => !relationEvaluator.IsDenial && relationEvaluator.Relation.Limits(typeRelation.Subject, typeRelation.Used));
+        return relationEvaluators.Any(relationEvaluator => relationEvaluator.Relation.Limits(typeRelation.Subject, typeRelation.Used));
     }
 
     private bool IsPermittedByDefault(TypeRelation typeRelation)

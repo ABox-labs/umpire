@@ -19,21 +19,19 @@ public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result 
 
     internal bool IsDenial => Result is { AcceptsMatches: false };
 
-    internal virtual string Verb => Word.ToLowerInvariant();
-
     protected override ResultTrait? Expected => IsDenial ? null : Result;
 
     protected override IEnumerable<IRuleContext> Matches(TypeContext context)
     {
         return context.Relations()
-            .Where(typeRelation => Counts(typeRelation) && Relation.Covers(typeRelation.Subject, typeRelation.Used))
+            .Where(typeRelation => Match(typeRelation) && Relation.Covers(typeRelation.Subject, typeRelation.Used))
             .Select(typeRelation => typeRelation.Used)
             .DistinctBy(used => used.NamedTypeSymbol, SymbolEqualityComparer.Default);
     }
 
     protected override IEnumerable<Diagnostic> Report(TypeContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected)
     {
-        return [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, Verb, matches.Count, Relation.Target.Text, expected)];
+        return [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, Word.ToLowerInvariant(), matches.Count, Relation.Target.Text, expected)];
     }
 
     internal override Evaluator<TypeContext> For(Rule<TypeContext> rule)
@@ -48,27 +46,18 @@ public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result 
 
     internal bool Permits(TypeRelation typeRelation)
     {
-        return !IsDenial && Includes(typeRelation);
+        return !IsDenial && Match(typeRelation);
     }
 
     internal bool Denies(TypeRelation typeRelation)
     {
-        return IsDenial && Counts(typeRelation) && Relation.Limits(typeRelation.Subject, typeRelation.Used);
+        return IsDenial && Match(typeRelation) && Relation.Limits(typeRelation.Subject, typeRelation.Used);
     }
 
-    private protected abstract bool Includes(TypeRelation typeRelation);
-
-    private protected virtual bool Counts(TypeRelation typeRelation)
-    {
-        return true;
-    }
+    private protected abstract bool Match(TypeRelation typeRelation);
 
     private protected override bool Meets(TypeContext context)
     {
-        if(IsDenial)
-        {
-            return !context.Relations().Any(Denies);
-        }
-        return context.Relations().Any(typeRelation => Permits(typeRelation) && Relation.Covers(typeRelation.Subject, typeRelation.Used));
+        return IsDenial ? !context.Relations().Any(Denies) : Matches(context).Any();
     }
 }

@@ -8,7 +8,7 @@ internal sealed class UseRule: AccessRule
     private static readonly DiagnosticDescriptor noRule = new(
         "UMP004",
         "Use with no rule",
-        "{0} type '{1}' uses {2} type '{3}', and no rule covers it, and the default use is Denied. Fix: add a Uses or Exposes rule for {4}, or remove the use.",
+        "{0} type '{1}' uses {2} type '{3}', and no rule and no default permits it. Fix: add a Uses or Exposes rule for {4}, or remove the use.",
         "Rules",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -43,6 +43,6 @@ internal sealed class UseRule: AccessRule
         {
             return onlyUses;
         }
-        return permissions.Covers(use) ? onlyInherits : noRule;
+        return permissions.Permits(use with { IsExposed = false, IsInherited = true }) ? onlyInherits : noRule;
     }
 }

@@ -23,6 +23,7 @@ public sealed class NegativesArchitecture: Architecture
     {
         ruleBook.For<Contract>().Exposes<Model>(Never);
         ruleBook.For<Handler>().Inherits<Model>(Never);
+        ruleBook.For<Handler>().Uses<Model>();
         ruleBook.For<Reader>().Uses<Model>(Never);
         ruleBook.For<Worker>().Denies<Model>();
         ruleBook.For<Model>().Has<IJob>();
