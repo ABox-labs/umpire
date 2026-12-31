@@ -43,7 +43,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Operation | The logic that joins two rule parts: `And`, `Or` or `Nor` |
 | Trait | A named value that a statement takes, for example `Sealed` or `Closed`. The generator makes it a member of the architecture |
 | Filter trait | A trait that answers yes or no about one type, for example `Sealed` or `Own`. `&`, `\|` and `!` combine filter traits |
-| Placement trait | A trait that configures a place: `Open`, `Closed` or a count |
+| Placement trait | A trait that configures a place: `Open` or `Closed` |
 | Chain | The steps `And`, `Or` and `Nor`, which repeat the last step with other values of its parameters |
 | Relation evaluator | An evaluator for the uses of a type. Its relation has the subject and the target |
 | Context | What a rule looks at: one place, or one type |

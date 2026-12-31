@@ -47,7 +47,7 @@ src/
         Connections/            the kinds of connection between two types, and their search
         Walk/                   the uses in the code of a type
         Engine/                 the base of the engine rules, and one class for each rule in `Rules/`
-        Placements/             the places and their traits, with the counts
+        Placements/             the places and their traits
         Map/                    the map from type to place
         Relations/              the rules for types and their uses
       Slices/LoadArchitecture/  finds and loads the architecture of an app
