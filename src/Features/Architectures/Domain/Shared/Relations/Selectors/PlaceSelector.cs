@@ -1,3 +1,3 @@
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public abstract record PlaceSelector(Type Type, Trait? Trait): ConceptSelector(Type, Trait);
+public abstract record PlaceSelector(Type Type, Trait? Trait): TypeSelector(Type, Trait);

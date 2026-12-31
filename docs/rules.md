@@ -154,7 +154,7 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 
 A project or an architecture package writes only its rule parts: selectors, evaluators, traits, and models with their queries. The generator of the `ABox.Umpire` package writes the steps and the chains, as it does for the engine. The project needs a direct reference to `ABox.Umpire`.
 
-1. Derive a `public` record from `Evaluator<TypeContext>`, `Evaluator<PlaceContext>`, `Selector` or `ConceptSelector`. Its name has the suffix `Evaluator` or `Selector`, which the step does not have: `DeniesNamespaceEvaluator(string Name)` gives `DeniesNamespace("System.Text")`. Give each finding a code that is not a `UMP` code.
+1. Derive a `public` record from `Evaluator<TypeContext>`, `Evaluator<PlaceContext>`, `Selector` or `TypeSelector`. Its name has the suffix `Evaluator` or `Selector`, which the step does not have: `DeniesNamespaceEvaluator(string Name)` gives `DeniesNamespace("System.Text")`. Give each finding a code that is not a `UMP` code.
 2. For a trait, derive a `public` record from `Trait`, and make the architecture class `partial`. The trait is then a member of the architecture: `Are(Public)`, or `Are(InNamespace("Shop"))` if it has a parameter. A record from `Count` works in the same way.
 3. To read data about the app, call `Get` of the context with the type of the model. To find the place of a type, use `ConceptMap` of the type context: `PlacedTypes` and `Of`.
 4. To read the generic arguments, call `context.Get<TypeConnections>()`. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.

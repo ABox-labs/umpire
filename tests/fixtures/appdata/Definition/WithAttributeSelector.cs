@@ -4,7 +4,7 @@ using ABox.Umpire.Architectures.Relations.Selectors;
 
 namespace AppData.Definition;
 
-public sealed record WithAttributeSelector(Type Type, Trait? Trait): ConceptSelector(Type, Trait)
+public sealed record WithAttributeSelector(Type Type, Trait? Trait): TypeSelector(Type, Trait)
 {
     protected override bool Matches(TypeContext type, TypeContext subject)
     {

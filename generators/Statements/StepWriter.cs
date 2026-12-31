@@ -42,7 +42,7 @@ internal sealed class StepWriter
         return word.BaseName switch
         {
             "TargetSelector" => [Limit(word, "TypeTarget")],
-            "PlaceSelector" or "ConceptSelector" or "Selector" => [Limit(word, "TypeSubject"), Limit(word, "TypeTarget")],
+            "PlaceSelector" or "TypeSelector" or "Selector" => [Limit(word, "TypeSubject"), Limit(word, "TypeTarget")],
             "RelationEvaluator" => [new Step(Subject, "TypeTarget", word.Name, selected).Write(arguments => $"Then(relation => new {word.TypeName}(relation), {arguments})")],
             "ConnectionKind" =>
             [
@@ -63,7 +63,7 @@ internal sealed class StepWriter
             "RelationEvaluator" or "ConnectionKind" => [],
             _ when word.HasTypeAndTrait || word.HasValue || word.Signature.Parameters.Length == 0 => [],
             "TargetSelector" => [Chain(word, $"TypeTarget<{word.TypeName}>")],
-            "PlaceSelector" or "ConceptSelector" or "Selector" => [Chain(word, $"TypeSubject<{word.TypeName}>"), Chain(word, $"TypeTarget<{word.TypeName}>")],
+            "PlaceSelector" or "TypeSelector" or "Selector" => [Chain(word, $"TypeSubject<{word.TypeName}>"), Chain(word, $"TypeTarget<{word.TypeName}>")],
             _ => [Chain(word, Evaluator(word))]
         };
     }

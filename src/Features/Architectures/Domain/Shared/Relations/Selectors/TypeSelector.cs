@@ -4,7 +4,7 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public abstract record ConceptSelector(Type Type, Trait? Trait): Selector
+public abstract record TypeSelector(Type Type, Trait? Trait): Selector
 {
     private protected override IReadOnlyList<Type> OwnConcepts => [Type];
 
