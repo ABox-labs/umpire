@@ -42,7 +42,7 @@ internal sealed class StepWriter
         return word.BaseName switch
         {
             "TargetSelector" => [Limit(word, "TypeTarget")],
-            "ConceptSelector" or "Selector" => [Limit(word, "TypeSubject"), Limit(word, "TypeTarget")],
+            "PlaceSelector" or "ConceptSelector" or "Selector" => [Limit(word, "TypeSubject"), Limit(word, "TypeTarget")],
             "RelationEvaluator" => [new Step(Subject, "TypeTarget", word.Name, selected).Write(arguments => $"Then(relation => new {word.TypeName}(relation), {arguments})")],
             "ConnectionKind" =>
             [
@@ -62,7 +62,8 @@ internal sealed class StepWriter
         {
             "RelationEvaluator" or "ConnectionKind" => [],
             _ when word.HasTypeAndTrait || word.HasValue || word.Signature.Parameters.Length == 0 => [],
-            "ConceptSelector" or "Selector" => [Chain(word, $"TypeSubject<{word.TypeName}>"), Chain(word, $"TypeTarget<{word.TypeName}>")],
+            "TargetSelector" => [Chain(word, $"TypeTarget<{word.TypeName}>")],
+            "PlaceSelector" or "ConceptSelector" or "Selector" => [Chain(word, $"TypeSubject<{word.TypeName}>"), Chain(word, $"TypeTarget<{word.TypeName}>")],
             _ => [Chain(word, Evaluator(word))]
         };
     }
@@ -70,8 +71,7 @@ internal sealed class StepWriter
     private string Limit(Word word, string owner)
     {
         string returns = word.HasTypeAndTrait ? owner : $"{owner}<{(word.HasValue ? word.ValueType : word.TypeName)}>";
-        string constraint = word.BaseName == "TargetSelector" ? " where T : Concept" : string.Empty;
-        return new Step($"I{owner}", returns, word.Name, word.Signature) { Constraint = constraint }.Write(arguments => $"Limit({Part(word, arguments)})");
+        return new Step($"I{owner}", returns, word.Name, word.Signature, word.Constraint).Write(arguments => $"Limit({Part(word, arguments)})");
     }
 
     private string Except(Word word, string owner)
@@ -94,7 +94,7 @@ internal sealed class StepWriter
 
     private string Chain(Word word, string owner)
     {
-        return new ChainWriter(owner, word.Signature).Write(arguments => word.IsShared ? $"step.Last with {{ {arguments} }}" : New(word, arguments));
+        return new ChainWriter(owner, word.Signature, word.Constraint).Write(arguments => word.IsShared ? $"step.Last with {{ {arguments} }}" : New(word, arguments));
     }
 
     private string Connection(Word word, string name, string evaluator)

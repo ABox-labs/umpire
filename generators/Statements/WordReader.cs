@@ -6,7 +6,7 @@ namespace ABox.Umpire.Generators.Statements;
 
 internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
 {
-    private static readonly string[] baseNames = ["TargetSelector", "ConceptSelector", "RelationEvaluator", "Evaluator", "Trait", "Count", "Selector", "ConnectionKind"];
+    private static readonly string[] baseNames = ["TargetSelector", "PlaceSelector", "ConceptSelector", "RelationEvaluator", "Evaluator", "Trait", "Count", "Selector", "ConnectionKind"];
     private static readonly SymbolDisplayFormat format = SymbolDisplayFormat.FullyQualifiedFormat.AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
     private static readonly string[] suffixes = ["Evaluator", "Selector"];
 
@@ -30,9 +30,15 @@ internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
             baseType.TypeArguments.FirstOrDefault()?.ToDisplayString(format) ?? string.Empty,
             index,
             namedTypeSymbol.IsAbstract,
-            isOnly && constructor.Parameters.Select(parameter => parameter.Type.Name).SequenceEqual(["Type", "Trait"]),
+            isOnly && constructor.Parameters.Select(parameter => parameter.Type.Name).SequenceEqual(["Type", "Trait"]) && !IsPlace(baseType),
             isOnly ? ValueType(constructor) : string.Empty,
+            IsPlace(baseType) ? " where T : Concept" : string.Empty,
             new Signature(Parameters(constructor)));
+    }
+
+    private static bool IsPlace(INamedTypeSymbol baseType)
+    {
+        return baseType.Name is "TargetSelector" or "PlaceSelector";
     }
 
     private string ValueType(IMethodSymbol constructor)

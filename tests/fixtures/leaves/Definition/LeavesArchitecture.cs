@@ -17,7 +17,7 @@ public sealed class LeavesArchitecture: Architecture
     protected override void DefineRules(RuleBook ruleBook)
     {
         ruleBook.For<MessageConcept>(!Abstract).Are(Sealed);
-        ruleBook.For<Job>().Under<IMessage>().Are(Record);
+        ruleBook.For<Job>().And<IMessage>().Are(Record);
         ruleBook.For<Job>().Denies<Job>().InOther<Job>();
         ruleBook.For<Job>().Denies<Job>().InSame<Job>();
         ruleBook.For<Domain>().Nor<Infra>().Are(Immutable);

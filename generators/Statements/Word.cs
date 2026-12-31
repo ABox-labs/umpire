@@ -2,7 +2,7 @@ namespace ABox.Umpire.Generators.Statements;
 
 internal sealed record Word
 {
-    public Word(string name, string typeName, string baseName, string contextName, int index, bool isShared, bool hasTypeAndTrait, string valueType, Signature signature)
+    public Word(string name, string typeName, string baseName, string contextName, int index, bool isShared, bool hasTypeAndTrait, string valueType, string constraint, Signature signature)
     {
         Name = name;
         TypeName = typeName;
@@ -12,6 +12,7 @@ internal sealed record Word
         IsShared = isShared;
         HasTypeAndTrait = hasTypeAndTrait;
         ValueType = valueType;
+        Constraint = constraint;
         Signature = signature;
     }
 
@@ -30,6 +31,8 @@ internal sealed record Word
     public bool HasTypeAndTrait { get; }
 
     public string ValueType { get; }
+
+    public string Constraint { get; }
 
     public Signature Signature { get; }
 

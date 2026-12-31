@@ -16,7 +16,6 @@ This document says how the rules of an architecture work: statements, selectors,
 
 - `RuleBook` holds all rules and runs them. Only an evaluator makes findings, with its code and message.
 - A trait is a filter: it answers yes or no about one type. It has no code or message. After a selector or a relation it drops the types with a no. `Are` gives a finding for each of them.
-- A trait describes the type next to it. Write `For<Slice>().Has<Handler>(Sealed)`, not `For<Slice>(Sealed).Has<Handler>()`: `Has` checks a place, and a place cannot be sealed. If a part of `For` cannot answer about a place, Umpire stops with an error. This is one check for all parts, and a new trait or selector needs no code for it.
 - No other class knows which trait it has. The context gives a trait all that it needs.
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
 - A step with a type takes one trait as an optional parameter, for example `Denies<Storage>(Abstract)`. Operators combine traits into one: `Are(Record & Sealed)`.
@@ -33,12 +32,12 @@ What a concept is and where it is are two questions:
 
 | Question | Steps | They accept |
 |---|---|---|
-| What is the type? | `For`, `Denies`, `Under`, `Except`, `Has` and the chains | A concept or a real type |
+| What is the type? | `For`, `Denies`, `Except`, `Has` and their chains | A concept or a real type |
 | Where can it be? | `Add` | A concept or a real type |
-| Which place is it in? | `InOther` and `InSame` | A `Concept`: the compiler refuses a real type and a `Concept<T>` |
+| Which place is it in? | `Under`, `InOther`, `InSame` and their chains | A `Concept`: the compiler refuses a real type and a `Concept<T>` |
 | Which folder has a place for each subfolder? | `AddGroup` | A `Concept` with a folder |
 
-`Add` never changes which types `For<Job>()` selects. `For<Job>()` selects each `Job` in the root, and `For<Job>().Under<Infra>()` selects only those of `Infra`.
+`Add` never changes which types `For<Job>()` selects. `For<Job>()` selects each `Job` in the root, and `For<Job>().Under<Infra>()` selects only those of `Infra`. To select the types of two kinds, use the chain: `For<Job>().And<IMessage>()`.
 
 | Written type | It selects |
 |---|---|
@@ -143,6 +142,7 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 ## Contents of a place
 
 - `For<Feature>().Has<Installer>()` checks that each feature has an installer directly in its folder. With no count, `Has` is `Required`. `Has<Installer>(One, Sealed)` also takes a trait for the installer. `Has<Installer>(Own)` does not count a type that derives from `Installer`.
+- `For` and its selectors give the types, and `Has` looks among them, place by place. `For<Slice>(Sealed).Has<Handler>()` and `For<Slice>().Has<Handler>(Sealed)` are the same check: each slice has a sealed handler. A slice with no sealed type also gets a finding.
 - `For<ICommand>().Has<PayOrder>()` looks in one place with all commands of the app.
 - `Has` only requires its types. All other types in the folder are permitted.
 - `Add<Feature>(Closed)` permits only what the architecture defines: the nested concepts, and the types that a `Has` rule names. `ClosedEvaluator` gives a finding for each other type directly in the folder. `Has<Installer>(Optional)` names a type and does not count it.

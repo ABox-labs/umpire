@@ -85,12 +85,6 @@ public sealed class ValidatorTests
     }
 
     [Test]
-    public void Validate_refuses_a_type_filter_before_a_place_evaluator()
-    {
-        Assert.That(async () => await Validate(TestAppPath("refused")), Throws.ArgumentException.With.Message.StartsWith("Slices(Own or Sealed) selects types, but Has Handler checks a place."));
-    }
-
-    [Test]
     public async Task Validate_stops_without_umpireconfig()
     {
         Report report = await Validate(TemporaryFolder());

@@ -12,7 +12,8 @@ public sealed record Operation(string Name, Func<IEnumerable<bool>, bool> Holds)
 
     internal bool? HoldsIfKnown(IReadOnlyList<bool?> answers)
     {
-        return answers.Contains(null) ? null : Holds(answers.Select(answer => answer == true));
+        bool holds = Holds(answers.Select(answer => answer ?? true));
+        return holds == Holds(answers.Select(answer => answer ?? false)) ? holds : null;
     }
 
     internal string Describe(IEnumerable<string> texts)

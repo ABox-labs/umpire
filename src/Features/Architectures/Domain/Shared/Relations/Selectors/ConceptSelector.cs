@@ -14,7 +14,7 @@ public abstract record ConceptSelector(Type Type, Trait? Trait): Selector
 
     private protected override bool? Includes(Place place)
     {
-        return Trait is null ? Holds(place) : Operation.And.HoldsIfKnown([Holds(place), Trait.Reaches(place, Type)]);
+        return Operation.And.HoldsIfKnown([Holds(place), Trait?.Reaches(place, Type)]);
     }
 
     private protected virtual bool? Holds(Place place)

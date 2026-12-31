@@ -75,9 +75,9 @@ The generator reads the library when it builds. The package also contains the ge
 | New class | Generated code |
 |---|---|
 | An evaluator | Its step after `For` |
-| A selector | Its step after `For` and after a relation such as `Denies`. The step of a `TargetSelector` follows only a relation, and accepts only a `Concept` |
+| A selector | Its step after `For` and after a relation such as `Denies`. The step of a `PlaceSelector` accepts only a `Concept`. The step of a `TargetSelector` does too, and it follows only a relation |
 | A `ConnectionKind`, for example `GenericArgument` | `IsGenericArgumentOf`, `HasGenericArgument`, `WithGenericArgument` and `ExceptGenericArgumentOf` |
-| A selector or an evaluator with two or more parameters, other than `Type` and `Trait` | Its own chain: `And`, `Or` and `Nor` with its parameters. A class with only a `Type`, or an evaluator with two or more public constructors, also gets one |
+| A selector or an evaluator with two or more parameters, other than `Type` and `Trait` | Its own chain: `And`, `Or` and `Nor` with its parameters. A class with only a `Type`, or an evaluator with two or more public constructors, and a `PlaceSelector`, also get one |
 | A trait or a count | A member of `Architecture`, so an architecture writes only `Sealed`. In a project, a member of each `partial` architecture class |
 
 The library has two chains, and the parts share them. `Chain` in `Relations/Steps/` is for a type and a trait. `ValueChain` is for one parameter of any other type, such as the `string` of `NameEndsWith`. A step gives its chain the action that adds the next part. After a step, only the chain of its own parameters is available.

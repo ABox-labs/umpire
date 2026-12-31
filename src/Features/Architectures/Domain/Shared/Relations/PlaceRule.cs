@@ -17,12 +17,17 @@ public sealed class PlaceRule: ConceptRule<PlaceContext>
 
     internal bool Selects(Place place)
     {
-        return !place.Placement.IsReplaced && (selector.Reaches(place) ?? throw new ArgumentException($"{selector.Text} selects types, but {Evaluator} checks a place. Select a place before {Evaluator}, or write the trait in it."));
+        return !place.Placement.IsReplaced && selector.Reaches(place) != false;
     }
 
     private protected override bool Selects(PlaceContext context)
     {
         return !context.IsGroup && Selects(context.Place);
+    }
+
+    private protected override PlaceContext Narrow(PlaceContext context)
+    {
+        return context with { Types = context.Types.Where(type => selector.Selects(context.TypeOf(type), context.TypeOf(type))).ToArray() };
     }
 
     private protected override IEnumerable<Rule<PlaceContext>> Parts(Evaluator<PlaceContext> evaluator)
