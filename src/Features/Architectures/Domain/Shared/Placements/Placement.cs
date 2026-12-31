@@ -9,6 +9,7 @@ public sealed partial class Placement
     private readonly List<Placement> resolvers;
     private readonly Placement? parent;
     private readonly ArchitectureOptions architectureOptions;
+    private readonly PlacementTrait[] traits;
 
     internal Placement(ArchitectureOptions architectureOptions) : this(architectureOptions, new())
     {
@@ -18,17 +19,17 @@ public sealed partial class Placement
     {
         this.resolvers = resolvers;
         this.architectureOptions = architectureOptions;
+        traits = [.. architectureOptions.DefaultTraits];
         Reach = new Reach(this, null);
     }
 
-    private Placement(Placement parent, ConceptBase concept, bool group, Contents? contents, Count? count) : this(parent.architectureOptions, parent.resolvers)
+    private Placement(Placement parent, ConceptBase concept, bool group, IReadOnlyList<PlacementTrait> traits) : this(parent.architectureOptions, parent.resolvers)
     {
         this.parent = parent;
         Concept = concept;
         Group = group;
-        Count = count;
         Options = concept.Options(architectureOptions);
-        Contents = contents ?? Options.Contents;
+        this.traits = [.. architectureOptions.DefaultTraits, .. Options.Traits, .. traits];
         Concepts = concept is NamedType namedType ? [namedType.Type] : Bases(concept.GetType()).ToArray();
         Reach = new Reach(this, parent);
     }
@@ -39,16 +40,6 @@ public sealed partial class Placement
     }
 
     public bool Group
-    {
-        get;
-    }
-
-    public Contents? Contents
-    {
-        get;
-    }
-
-    public Count? Count
     {
         get;
     }
@@ -76,34 +67,24 @@ public sealed partial class Placement
         get;
     }
 
-    public Placement Add(Type type, Count? count = null)
+    public Placement Add(Type type, params IReadOnlyList<PlacementTrait> traits)
     {
-        return Child(Create(type), false, null, count);
+        return Child(Create(type), false, traits);
     }
 
-    public Placement Add(Type type, Contents contents, Count? count = null)
+    public Placement AddGroup<TConcept>(params IReadOnlyList<PlacementTrait> traits) where TConcept : Concept, new()
     {
-        return Child(Create(type), false, contents, count);
+        return Child(new TConcept().RequireFolder(), true, traits);
     }
 
-    public Placement AddGroup<TConcept>(Count? count = null) where TConcept : Concept, new()
+    public Placement And(Type type, params IReadOnlyList<PlacementTrait> traits)
     {
-        return Child(new TConcept().RequireFolder(), true, null, count);
+        return parent!.Add(type, traits);
     }
 
-    public Placement AddGroup<TConcept>(Contents contents, Count? count = null) where TConcept : Concept, new()
+    public TTrait? Get<TTrait>() where TTrait : PlacementTrait
     {
-        return Child(new TConcept().RequireFolder(), true, contents, count);
-    }
-
-    public Placement And(Type type, Count? count = null)
-    {
-        return parent!.Add(type, count);
-    }
-
-    public Placement And(Type type, Contents contents, Count? count = null)
-    {
-        return parent!.Add(type, contents, count);
+        return traits.OfType<TTrait>().LastOrDefault();
     }
 
     internal void AddResolvers(IEnumerable<ConceptBase> concepts)
@@ -111,7 +92,7 @@ public sealed partial class Placement
         IEnumerable<ConceptBase> added = Descendants().Select(placement => placement.Concept!).Where(concept => concept is IConceptResolver and not NamedType);
         resolvers.AddRange(concepts.Concat(added)
             .DistinctBy(concept => concept is NamedType namedType ? namedType.Type : concept.GetType())
-            .Select(concept => new Placement(this, concept, false, null, null)));
+            .Select(concept => new Placement(this, concept, false, [])));
     }
 
     internal IEnumerable<Placement> Defined()
@@ -121,7 +102,7 @@ public sealed partial class Placement
 
     internal IEnumerable<Placement> Counted()
     {
-        return Descendants().Where(placement => placement.Count is not null);
+        return Descendants().Where(placement => placement.Get<Count>() is not null);
     }
 
     internal bool Selects(Type type, bool isOwn, INamedTypeSymbol namedTypeSymbol)
@@ -177,10 +158,10 @@ public sealed partial class Placement
             : (ConceptBase)Activator.CreateInstance(type)!;
     }
 
-    private Placement Child(ConceptBase concept, bool group, Contents? contents, Count? count)
+    private Placement Child(ConceptBase concept, bool group, IReadOnlyList<PlacementTrait> traits)
     {
         Concept?.RequireFolder();
-        Placement child = new(this, concept, group, contents, count);
+        Placement child = new(this, concept, group, traits);
         children.Add(child);
         return child;
     }

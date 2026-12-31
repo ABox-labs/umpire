@@ -10,10 +10,6 @@ namespace ABox.Umpire.Architectures;
 
 public abstract partial class Architecture
 {
-    protected static Contents Open => Contents.Open;
-
-    protected static Contents Closed => Contents.Closed;
-
     internal ArchitectureOptions Options(ArchitectureOptions architectureOptions)
     {
         Configure(architectureOptions);
@@ -73,7 +69,7 @@ public abstract partial class Architecture
     {
         foreach(Placement counted in placement.Counted())
         {
-            written.Add(new PlacementRule(counted)).Evaluator = new PlaceCountEvaluator(counted.Count!);
+            written.Add(new PlacementRule(counted)).Evaluator = new PlaceCountEvaluator(counted.Get<Count>()!);
         }
     }
 

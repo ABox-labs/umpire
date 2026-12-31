@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-public sealed record HasEvaluator(Type Type, Count? Count = null, Trait? Trait = null): CountedEvaluator<PlaceContext, INamedTypeSymbol>(Count)
+public sealed record HasEvaluator(Type Type, Count? Count = null, FilterTrait? Trait = null): CountedEvaluator<PlaceContext, INamedTypeSymbol>(Count)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP017",
@@ -25,7 +25,7 @@ public sealed record HasEvaluator(Type Type, Count? Count = null, Trait? Trait =
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    public HasEvaluator(Type type, Trait trait) : this(type, null, trait)
+    public HasEvaluator(Type type, FilterTrait trait) : this(type, null, trait)
     {
     }
 

@@ -4,7 +4,7 @@ using ABox.Umpire.Architectures.Symbols;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-internal sealed record ExceptGenericArgumentOfSelector(ConnectionKind ConnectionKind, Type Type, Trait? Trait): Selector
+internal sealed record ExceptGenericArgumentOfSelector(ConnectionKind ConnectionKind, Type Type, FilterTrait? Trait): Selector
 {
     protected override string Phrase => $"except {ConnectionKind.Name} of {Type.Title()}";
 

@@ -1,5 +1,5 @@
 using ABox.Umpire.Architectures;
-using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Placements.Traits;
 
 namespace PlaceTraits.Definition;
 
@@ -7,6 +7,6 @@ public sealed class Drafts: Concept
 {
     protected override void Configure(ConceptOptions conceptOptions)
     {
-        conceptOptions.Contents = Contents.Open;
+        conceptOptions.Traits = [new Open()];
     }
 }

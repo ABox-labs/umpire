@@ -4,29 +4,29 @@ namespace ABox.Umpire.Architectures.Relations.Steps;
 
 public abstract partial class Chain<TStep> where TStep : Chain<TStep>
 {
-    private readonly Action<Operation, Type, Trait?> append;
+    private readonly Action<Operation, Type, FilterTrait?> append;
 
-    private protected Chain(Action<Operation, Type, Trait?> append)
+    private protected Chain(Action<Operation, Type, FilterTrait?> append)
     {
         this.append = append;
     }
 
-    public TStep And(Type type, Trait? trait = null)
+    public TStep And(Type type, FilterTrait? trait = null)
     {
         return Join(Operation.And, type, trait);
     }
 
-    public TStep Or(Type type, Trait? trait = null)
+    public TStep Or(Type type, FilterTrait? trait = null)
     {
         return Join(Operation.Or, type, trait);
     }
 
-    public TStep Nor(Type type, Trait? trait = null)
+    public TStep Nor(Type type, FilterTrait? trait = null)
     {
         return Join(Operation.Nor, type, trait);
     }
 
-    private TStep Join(Operation operation, Type type, Trait? trait)
+    private TStep Join(Operation operation, Type type, FilterTrait? trait)
     {
         append(operation, type, trait);
         return (TStep)this;

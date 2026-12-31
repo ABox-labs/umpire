@@ -3,13 +3,13 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations;
 
-public abstract record Trait: RulePart<Trait>, ITypeFilter
+public abstract record FilterTrait: Trait<FilterTrait>, ITypeFilter
 {
-    public static Trait operator &(Trait left, Trait right) => left.Join(Operation.And, right);
+    public static FilterTrait operator &(FilterTrait left, FilterTrait right) => left.Join(Operation.And, right);
 
-    public static Trait operator |(Trait left, Trait right) => left.Join(Operation.Or, right);
+    public static FilterTrait operator |(FilterTrait left, FilterTrait right) => left.Join(Operation.Or, right);
 
-    public static Trait operator !(Trait trait) => trait.Operation == Operation.Not ? trait.Left! : trait.Join(Operation.Not, trait);
+    public static FilterTrait operator !(FilterTrait trait) => trait.Operation == Operation.Not ? trait.Left! : trait.Join(Operation.Not, trait);
 
     internal object Topic => Operation == Operation.Not ? Left! : this;
 

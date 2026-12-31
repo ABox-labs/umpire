@@ -1,5 +1,6 @@
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Placements.Strategies;
+using ABox.Umpire.Architectures.Placements.Traits;
 using ABox.Umpire.Architectures.Rules;
 using ABox.Umpire.Plugins.Settings;
 
@@ -25,4 +26,6 @@ public sealed class ArchitectureOptions: UmpireOptions
     public Propagation DefaultOuterRules { get; set; } = Propagation.Apply;
 
     public bool DefaultApplyRulesToNested { get; set; } = true;
+
+    internal IReadOnlyList<PlacementTrait> DefaultTraits => DefaultUnplacedType == Verdict.Allowed ? [new Open()] : [];
 }

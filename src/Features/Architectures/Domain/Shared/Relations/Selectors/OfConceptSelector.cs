@@ -2,7 +2,7 @@ using ABox.Umpire.Architectures.Placements;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-internal record OfConceptSelector(Type Type, Trait? Trait): MemberSelector(Type, Trait)
+internal record OfConceptSelector(Type Type, FilterTrait? Trait): MemberSelector(Type, Trait)
 {
     protected override bool Matches(TypeContext type, TypeContext subject)
     {

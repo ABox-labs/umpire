@@ -3,7 +3,7 @@ namespace ABox.Umpire.Architectures.Relations.Steps;
 
 public static class TargetSteps
 {
-    public static TypeTarget Limit(this ITypeTarget target, Func<Type, Trait?, Selector> create, Type type, Trait? trait)
+    public static TypeTarget Limit(this ITypeTarget target, Func<Type, FilterTrait?, Selector> create, Type type, FilterTrait? trait)
     {
         TypeRule typeRule = target.TypeRule;
         typeRule.Limit = create(type, trait).After(typeRule.Limit);

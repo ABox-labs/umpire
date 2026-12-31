@@ -3,7 +3,7 @@ using ABox.Umpire.Architectures.Symbols;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-internal record MemberSelector(Type Type, Trait? Trait): TypeSelector(Type, Trait)
+internal record MemberSelector(Type Type, FilterTrait? Trait): TypeSelector(Type, Trait)
 {
     protected override string Phrase => Type.Title();
 

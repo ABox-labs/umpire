@@ -2,7 +2,7 @@ using ABox.Umpire.Architectures.Placements;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public sealed record UnderSelector(Type Type, Trait? Trait): PlaceSelector(Type, Trait)
+public sealed record UnderSelector(Type Type, FilterTrait? Trait): PlaceSelector(Type, Trait)
 {
     protected override string Phrase => $"under {Type.Name}";
 

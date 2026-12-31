@@ -11,10 +11,7 @@ public sealed class ConceptOptions(string folder)
         get; set;
     }
 
-    public Contents? Contents
-    {
-        get; set;
-    }
+    public IReadOnlyList<PlacementTrait> Traits { get; set; } = [];
 
     public Propagation ParentRules
     {

@@ -2,7 +2,7 @@ using ABox.Umpire.Architectures.Placements;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public sealed record InSameSelector(Type Type, Trait? Trait): TargetSelector(Type, Trait)
+public sealed record InSameSelector(Type Type, FilterTrait? Trait): TargetSelector(Type, Trait)
 {
     protected override string Phrase => $"in same {Type.Name}";
 

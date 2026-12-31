@@ -30,7 +30,7 @@ internal sealed class ArchitectureValidator(Architecture architecture, Architect
             .Select(namedTypeSymbol => new TypeContext(namedTypeSymbol, conceptMap.PlaceOf(namedTypeSymbol), conceptMap, appModel))
             .ToArray();
         EngineContext engineContext = new(appModel, ruleBook, architectureOptions, placeContexts, typeContexts);
-        IEnumerable<Diagnostic> engineFindings = scope.Services.GetServices<EngineRule>().Where(rule => rule.Runs(architectureOptions)).SelectMany(rule => rule.Check(engineContext));
+        IEnumerable<Diagnostic> engineFindings = scope.Services.GetServices<EngineRule>().SelectMany(rule => rule.Check(engineContext));
         return new ValidationResult(Sort(ruleBook.Check(placeContexts).Concat(ruleBook.Check(typeContexts)).Concat(engineFindings)), typeContexts.Length, conceptMap.PlacedTypes.Count + conceptMap.UnplacedTypes.Count - typeContexts.Length);
     }
 

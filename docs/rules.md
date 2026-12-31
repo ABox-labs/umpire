@@ -4,7 +4,7 @@ This document says how the rules of an architecture work: statements, selectors,
 
 ## Parts of a rule
 
-`DefinePlacement` says where things are: `Add`, `AddGroup`, and the settings of a place. `DefineRules` says what must be true. A rule connects a selector to an evaluator. The evaluator says if the rule asks each place or each type:
+`DefinePlacement` says where things are: `Add`, `AddGroup`, and the traits of a placement. `DefineRules` says what must be true. A rule connects a selector to an evaluator. The evaluator says if the rule asks each place or each type:
 
 | Part | Places | Types |
 |---|---|---|
@@ -14,11 +14,11 @@ This document says how the rules of an architecture work: statements, selectors,
 | Evaluator | `HasEvaluator` | `AreEvaluator`, `NameEndsWithEvaluator`, `DeniesEvaluator` |
 
 - `RuleBook` holds all rules and runs them. An evaluator makes the findings of a rule, with their code and message. `Denies`, `Uses`, `Exposes` and `Inherits` only give their answer about a use: the engine rules `DenyRule` and `UseRule` make the findings.
-- A trait is a filter: it answers yes or no about one type. It has no code or message. After a selector or a relation it drops the types with a no. `Are` gives a finding for each of them.
+- A `FilterTrait`, such as `Sealed`, answers yes or no about one type. It has no code or message. After a selector or a relation it drops the types with a no. `Are` gives a finding for each of them.
 - No other class knows which trait it has. The context gives a trait all that it needs.
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
-- A step with a type takes one trait as an optional parameter, for example `Denies<Storage>(Abstract)`. Operators combine traits into one: `Are(Record & Sealed)`.
-- A `Count` is not a trait. It says how many types a step must find: `Required`, `One`, `AtMostOne`, `Optional` or `None`. `Has`, `Uses`, `Exposes`, `Inherits`, `IsGenericArgumentOf`, `HasGenericArgument`, `Add` and `AddGroup` take one. An evaluator with a count derives from `CountedEvaluator`: it only finds the matches, and the base class checks the number.
+- A step with a type takes one filter trait as an optional parameter, for example `Denies<Storage>(Abstract)`. Operators combine traits into one: `Are(Record & Sealed)`.
+- A `PlacementTrait` configures a place: `Open`, `Closed`, or a `Count`. A `Count` is also a parameter of a rule statement. It says how many types a step must find: `Required`, `One`, `AtMostOne`, `Optional` or `None`. `Has`, `Uses`, `Exposes`, `Inherits`, `IsGenericArgumentOf`, `HasGenericArgument`, `Add` and `AddGroup` take one. An evaluator with a count derives from `CountedEvaluator`: it only finds the matches, and the base class checks the number.
 - A selector, an evaluator and a trait are each a `RulePart`. Its own logic is in `Check`. A part can hold two others, joined with an `Operation`, so a rule has one selector and one evaluator.
 - A rule knows a place by its concept and its name. The placement strategy decides what a place is: `PathStrategy` makes it from a folder.
 - A context holds only general data: a place context has its concept, its name, its places, its types and its unplaced types. An evaluator reads what it needs, for example `Denies` reads the uses of the type.
@@ -27,19 +27,19 @@ This document says how the rules of an architecture work: statements, selectors,
 
 ## Engine rules
 
-Four rules are part of the engine. No architecture writes them. Each one checks the options, the settings of the places, or all written rules together:
+Four rules are part of the engine. No architecture writes them. Each one checks the options, the traits of the placements, or all written rules together:
 
-| Engine rule | Checks | Runs |
-|---|---|---|
-| `DenyRule` | The uses that a `Denies` rule names | Always |
-| `UseRule` | The uses that no rule and no default permits | Always |
-| `DefaultUnplacedTypeRule` | The types with no place | If `DefaultUnplacedType` is `Denied` |
-| `ClosedRule` | The places that are `Closed` | Always |
+| Engine rule | Checks |
+|---|---|
+| `DenyRule` | The uses that a `Denies` rule names |
+| `UseRule` | The uses that no rule and no default permits |
+| `UnplacedTypeRule` | The types with no place, if the place around them is not `Open` or `Closed` |
+| `ClosedRule` | The places that are `Closed` |
 
 - An engine rule is one class: it selects its places or types and makes its findings in `Check`. Umpire finds the class.
 - `DenyRule` and `UseRule` are the two sides of one question: is this use permitted? They share the base class `AccessRule`, and `Permissions` has the answers of all `Denies`, `Uses`, `Exposes` and `Inherits` rules. A deny wins, then a rule that permits the use, then the default.
 - A `Count` in `Add` or `AddGroup` is not an engine rule. It becomes a normal rule of the architecture, with `PlaceCountEvaluator`.
-- `Runs` says if an option starts the rule. An option does not change the middle of `Check`. `DefaultUse` and `DefaultPassedOnUse` are the exceptions: `Permissions` reads them to decide if a use is permitted.
+- An engine rule always runs. A default is data: each placement gets it as a trait, and a rule reads only the placement. `DefaultUse` and `DefaultPassedOnUse` are the exceptions: `Permissions` reads them to decide if a use is permitted.
 - `EngineContext` has all places, all types, the options and the rules. Selectors, evaluators and traits do not have it, so they cannot read other rules.
 - `EngineContext.Get` reads all models. The other contexts read only an `IRuleModel`. A model that only engine rules can read implements `IModel`.
 - To read other rules, call `context.Rules.Stated<PlaceRule, HasEvaluator>()`. It gives each evaluator of that type with its rule.
@@ -166,7 +166,8 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 - `Has` only requires its types. All other types in the folder are permitted.
 - `Add<Feature>(Closed)` permits only what the architecture defines: the nested concepts, and the types that a `Has` rule names. `ClosedRule` gives a finding for each other type directly in the folder. `Has<Installer>(Optional)` names a type and does not count it.
 - `Add<Modules>(Closed).Add<Billing>()` makes `Modules` a place only for organization: it can have the folder of `Billing` and files with no code.
-- `Open` and `Closed` are settings of a place, and no rule sets them. `Add<Domain>(Closed)` sets one place, and `conceptOptions.Contents = Contents.Closed` sets all places of a concept. `Add` wins.
+- `Open` and `Closed` are placement traits, and no rule sets them. `Add<Domain>(Closed)` sets one place, and `conceptOptions.Traits = [new Closed()]` sets all places of a concept.
+- A placement has one list of traits: first the defaults of the architecture, then the traits of the concept, then the traits of `Add`. `placement.Get<Contents>()` gives the last one, so `Add` wins. If `DefaultUnplacedType` is `Allowed`, the default is `Open`.
 - `Closed` also denies each type in a subfolder that is not a place. `Open` is its match: it accepts all unplaced types, also if the default denies them.
 
 ## Rules of another package
@@ -174,7 +175,7 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 A project or an architecture package writes only its rule parts: selectors, evaluators, traits, and models with their queries. The generator of the `ABox.Umpire` package writes the steps and the chains, as it does for the engine. The project needs a direct reference to `ABox.Umpire`.
 
 1. Derive a `public` record from `Evaluator<TypeContext>`, `Evaluator<PlaceContext>`, `Selector` or `TypeSelector`. Its name has the suffix `Evaluator` or `Selector`, which the step does not have: `DeniesNamespaceEvaluator(string Name)` gives `DeniesNamespace("System.Text")`. Give each finding a code that is not a `UMP` code.
-2. For a trait, derive a `public` record from `Trait`, and make the architecture class `partial`. The trait is then a member of the architecture: `Are(Public)`, or `Are(InNamespace("Shop"))` if it has a parameter. A record from `Count` works in the same way.
+2. For a trait, derive a `public` record from `FilterTrait`, and make the architecture class `partial`. The trait is then a member of the architecture: `Are(Public)`, or `Are(InNamespace("Shop"))` if it has a parameter. A record from `Count` works in the same way.
 3. To read data about the app, call `Get` of the context with the type of the model. To find the place of a type, use `ConceptMap` of the type context: `PlacedTypes` and `Of`.
 4. To read the generic arguments, call `context.Get<TypeConnections>()`. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.
 5. To read what a type uses, call `context.Get<TypeUses>()`. `ByOwner` gives one `TypeUse` for each type that it uses, with the lines. It has the types in the root of the architecture. For a type outside the root it is empty.

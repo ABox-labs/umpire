@@ -20,43 +20,43 @@ public static class SubjectSteps
         return new ValueStep<TValue, TContext>(rule, create);
     }
 
-    public static Target<TEvaluator, TContext> Then<TEvaluator, TContext>(this ITypeSubject subject, Func<Type, Trait?, TEvaluator> create, Type type, Trait? trait) where TEvaluator : Evaluator<TContext> where TContext : IRuleContext
+    public static Target<TEvaluator, TContext> Then<TEvaluator, TContext>(this ITypeSubject subject, Func<Type, FilterTrait?, TEvaluator> create, Type type, FilterTrait? trait) where TEvaluator : Evaluator<TContext> where TContext : IRuleContext
     {
         Rule<TContext> rule = subject.TypeRule.For<TContext>();
         rule.Evaluator = create(type, trait);
         return new Target<TEvaluator, TContext>(rule, create);
     }
 
-    internal static TypeTarget Then(this ITypeSubject subject, Func<Relation, RelationEvaluator> relate, Type type, Trait? trait)
+    internal static TypeTarget Then(this ITypeSubject subject, Func<Relation, RelationEvaluator> relate, Type type, FilterTrait? trait)
     {
         TypeRule typeRule = subject.TypeRule;
         typeRule.Evaluator = Relate(type, trait);
         return new TypeTarget(typeRule, (operation, other, limit) => typeRule.Evaluator = typeRule.Evaluator.Join(operation, Relate(other, limit)));
 
-        RelationEvaluator Relate(Type target, Trait? limit)
+        RelationEvaluator Relate(Type target, FilterTrait? limit)
         {
             return relate(new Relation(typeRule, new OfConceptSelector(target, limit)));
         }
     }
 
-    internal static CountedTarget Then(this ITypeSubject subject, Func<Relation, Count?, RelationEvaluator> relate, Type type, Trait? trait)
+    internal static CountedTarget Then(this ITypeSubject subject, Func<Relation, Count?, RelationEvaluator> relate, Type type, FilterTrait? trait)
     {
         return subject.Then(relate, type, null, trait);
     }
 
-    internal static CountedTarget Then(this ITypeSubject subject, Func<Relation, Count?, RelationEvaluator> relate, Type type, Count? count, Trait? trait)
+    internal static CountedTarget Then(this ITypeSubject subject, Func<Relation, Count?, RelationEvaluator> relate, Type type, Count? count, FilterTrait? trait)
     {
         TypeRule typeRule = subject.TypeRule;
         typeRule.Evaluator = Relate(type, count, trait);
         return new CountedTarget(typeRule, (operation, other, number, limit) => typeRule.Evaluator = typeRule.Evaluator.Join(operation, Relate(other, number, limit)));
 
-        RelationEvaluator Relate(Type target, Count? expected, Trait? limit)
+        RelationEvaluator Relate(Type target, Count? expected, FilterTrait? limit)
         {
             return relate(new Relation(typeRule, new OfConceptSelector(target, limit)), expected);
         }
     }
 
-    public static TypeSubject Limit(this ITypeSubject subject, Func<Type, Trait?, Selector> create, Type type, Trait? trait)
+    public static TypeSubject Limit(this ITypeSubject subject, Func<Type, FilterTrait?, Selector> create, Type type, FilterTrait? trait)
     {
         TypeRule typeRule = subject.TypeRule;
         typeRule.Selector = typeRule.Selector.Limit(create(type, trait));

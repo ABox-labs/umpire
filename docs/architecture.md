@@ -47,7 +47,7 @@ src/
         Connections/            the kinds of connection between two types, and their search
         Walk/                   the uses in the code of a type
         Engine/                 the base of the engine rules, and one class for each rule in `Rules/`
-        Placements/             the places, their settings and the counts
+        Placements/             the places and their traits, with the counts
         Map/                    the map from type to place
         Relations/              the rules for types and their uses
       Slices/LoadArchitecture/  finds and loads the architecture of an app
@@ -80,8 +80,8 @@ The generator reads the library when it builds. The package also contains the ge
 | An evaluator | Its step after `For` |
 | A selector | Its step after `For` and after a relation such as `Denies`. The step of a `PlaceSelector` accepts only a `Concept`. The step of a `TargetSelector` does too, and it follows only a relation |
 | A `ConnectionKind`, for example `GenericArgument` | `IsGenericArgumentOf`, `HasGenericArgument`, `WithGenericArgument` and `ExceptGenericArgumentOf` |
-| A selector or an evaluator with two or more parameters, other than `Type` and `Trait` | Its own chain: `And`, `Or` and `Nor` with its parameters. A class with only a `Type`, or an evaluator with two or more public constructors, and a `PlaceSelector`, also get one |
-| A trait or a count | A member of `Architecture`, so an architecture writes only `Sealed`. In a project, a member of each `partial` architecture class |
+| A selector or an evaluator with two or more parameters, other than `Type` and `FilterTrait` | Its own chain: `And`, `Or` and `Nor` with its parameters. A class with only a `Type`, or an evaluator with two or more public constructors, and a `PlaceSelector`, also get one |
+| A trait | A member of `Architecture`, so an architecture writes only `Sealed`. In a project, a member of each `partial` architecture class |
 
 The library has two chains, and the parts share them. `Chain` in `Relations/Steps/` is for a type and a trait. `ValueChain` is for one parameter of any other type, such as the `string` of `NameEndsWith`. A step gives its chain the action that adds the next part. After a step, only the chain of its own parameters is available.
 
@@ -116,9 +116,10 @@ A project is one DLL and one package. Use the first row that fits the new code:
 |---|---|---|
 | Code that one project uses | A folder in that project | No new project |
 | A rule for places | An evaluator of `PlaceContext` in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
-| A rule that checks an option, a place setting or other rules | An `EngineRule` in `src/Features/Architectures/Domain/Shared/Engine/Rules/` | One class for each rule |
+| A rule that checks an option, a placement trait or other rules | An `EngineRule` in `src/Features/Architectures/Domain/Shared/Engine/Rules/` | One class for each rule |
 | A rule for types or uses | An evaluator of `TypeContext` in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
-| A filter on one type | A trait in `Relations/Traits/` | The generator adds it to `Architecture` |
+| A filter on one type | A `FilterTrait` in `Relations/Traits/` | The generator adds it to `Architecture` |
+| A setting of a place | A `PlacementTrait` in `Placements/Traits/`, and the `EngineRule` that reads it | `Placement` does not change |
 | An internal filter on one type, which no rule names | An `ITypeFilter` in `Relations/Filters/` | `Permissions` groups the types by the answers of all filters |
 | A kind of connection between two types | A `ConnectionKind` in `Connections/` | The rules and the search are shared, and the generator writes the steps |
 | Data about the code that many rules share | A model and its `IQuery<TModel>`, in the folder of its subject | Umpire finds and registers the query |

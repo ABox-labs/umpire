@@ -3,7 +3,7 @@ using ABox.Umpire.Architectures.Symbols;
 
 namespace AppData.Definition;
 
-public sealed record WithAttributeSelector(Type Type, Trait? Trait): TypeSelector(Type, Trait)
+public sealed record WithAttributeSelector(Type Type, FilterTrait? Trait): TypeSelector(Type, Trait)
 {
     protected override bool Matches(TypeContext type, TypeContext subject)
     {

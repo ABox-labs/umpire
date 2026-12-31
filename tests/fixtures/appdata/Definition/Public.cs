@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 
 namespace AppData.Definition;
 
-public sealed record Public: Trait
+public sealed record Public: FilterTrait
 {
     protected override bool Check(TypeContext context)
     {

@@ -6,8 +6,8 @@ internal sealed class StepWriter
     private const string Subject = "ITypeSubject";
     private const string Contents = "EvaluatorStep<HasEvaluator, PlaceContext>";
     private static readonly Parameter type = new("global::System.Type", "type");
-    private static readonly Signature selected = new(type, new Parameter("Trait?", "trait", "null"));
-    private static readonly Signature countedTarget = new(type, new Parameter("Count", "count"), new Parameter("Trait?", "trait", "null"));
+    private static readonly Signature selected = new(type, new Parameter("FilterTrait?", "trait", "null"));
+    private static readonly Signature countedTarget = new(type, new Parameter("Count", "count"), new Parameter("FilterTrait?", "trait", "null"));
     private static readonly Signature counted = new(type, new Parameter("Count?", "count", "null"), new Parameter("int?", "at", "null"));
 
     public string Write(Word word)

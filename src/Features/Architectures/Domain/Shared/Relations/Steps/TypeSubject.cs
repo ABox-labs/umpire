@@ -6,7 +6,7 @@ public sealed class TypeSubject: Chain<TypeSubject>, ITypeSubject
 {
     private readonly TypeRule typeRule;
 
-    internal TypeSubject(TypeRule typeRule, Action<Operation, Type, Trait?> append) : base(append)
+    internal TypeSubject(TypeRule typeRule, Action<Operation, Type, FilterTrait?> append) : base(append)
     {
         this.typeRule = typeRule;
     }

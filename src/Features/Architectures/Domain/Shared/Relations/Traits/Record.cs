@@ -1,6 +1,6 @@
 namespace ABox.Umpire.Architectures.Relations.Traits;
 
-public sealed record Record: Trait
+public sealed record Record: FilterTrait
 {
     protected override bool Check(TypeContext context)
     {

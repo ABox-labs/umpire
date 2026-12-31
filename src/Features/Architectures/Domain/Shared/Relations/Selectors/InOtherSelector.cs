@@ -2,7 +2,7 @@ using ABox.Umpire.Architectures.Placements;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public sealed record InOtherSelector(Type Type, Trait? Trait): TargetSelector(Type, Trait)
+public sealed record InOtherSelector(Type Type, FilterTrait? Trait): TargetSelector(Type, Trait)
 {
     protected override string Phrase => $"in other {Type.Name}";
 

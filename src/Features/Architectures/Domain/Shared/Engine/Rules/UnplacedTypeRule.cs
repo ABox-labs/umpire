@@ -1,10 +1,10 @@
-using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Engine.Rules;
 
-internal sealed class DefaultUnplacedTypeRule: EngineRule
+internal sealed class UnplacedTypeRule: EngineRule
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP015",
@@ -14,15 +14,10 @@ internal sealed class DefaultUnplacedTypeRule: EngineRule
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    public override bool Runs(ArchitectureOptions architectureOptions)
-    {
-        return architectureOptions.DefaultUnplacedType == Verdict.Denied;
-    }
-
     public override IEnumerable<Diagnostic> Check(EngineContext context)
     {
         return context.Places
-            .Where(place => place.Placement.Contents is null)
+            .Where(place => place.Placement.Get<Contents>() is null)
             .SelectMany(place => place.UnplacedTypes)
             .Select(type => Diagnostic.Create(diagnosticDescriptor, type.SourceLocation(), type.Name));
     }
