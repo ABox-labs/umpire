@@ -1,7 +1,7 @@
 using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Placements.Counts;
-using ABox.Umpire.Architectures.Relations.Traits;
+using ABox.Umpire.Architectures.Relations.Filters;
 using ABox.Umpire.Architectures.Rules;
 using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;

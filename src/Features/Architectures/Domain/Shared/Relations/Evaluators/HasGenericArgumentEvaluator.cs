@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-internal sealed record NamesEvaluator(ConnectionKind ConnectionKind, Type Type, Count? Count, int? At): ConnectionEvaluator(ConnectionKind, Type, Count, At)
+internal sealed record HasGenericArgumentEvaluator(ConnectionKind ConnectionKind, Type Type, Count? Count, int? At): ConnectionEvaluator(ConnectionKind, Type, Count, At)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP020",

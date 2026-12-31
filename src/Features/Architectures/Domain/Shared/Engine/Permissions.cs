@@ -6,7 +6,7 @@ namespace ABox.Umpire.Architectures.Engine;
 
 internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvaluators, Verdict defaultPassedOnUse)
 {
-    private readonly Trait[] traits = relationEvaluators.SelectMany(relationEvaluator => relationEvaluator.Relation.Traits()).Distinct().ToArray();
+    private readonly ITypeFilter[] filters = relationEvaluators.SelectMany(relationEvaluator => relationEvaluator.Relation.Filters()).Distinct().ToArray();
     private readonly Dictionary<TypeKind, HashSet<TypeKind>> passedOn = new();
     private TypeContext[]? examples;
 
@@ -37,7 +37,7 @@ internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvalu
 
     private TypeKind Kind(TypeContext type)
     {
-        return new TypeKind(type.Place, type.Reach.Key + string.Concat(traits.Select(trait => trait.Matches(type) ? '1' : '0')));
+        return new TypeKind(type.Place, type.Reach.Key + string.Concat(filters.Select(filter => filter.Matches(type) ? '1' : '0')));
     }
 
     private TypeContext[] Examples(TypeContext context)

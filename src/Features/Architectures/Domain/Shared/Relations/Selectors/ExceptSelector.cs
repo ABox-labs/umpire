@@ -18,8 +18,8 @@ public sealed record ExceptSelector(Type Type, Trait? Trait): Selector
         return !Excluded.Reaches(place);
     }
 
-    private protected override IEnumerable<Trait> OwnTraits()
+    private protected override IEnumerable<ITypeFilter> OwnFilters()
     {
-        return Excluded.Traits();
+        return Excluded.Filters();
     }
 }

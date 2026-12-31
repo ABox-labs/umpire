@@ -27,9 +27,9 @@ public sealed record Relation
         return new Relation(rule, Target.Limit(rule.Limit));
     }
 
-    internal IEnumerable<Trait> Traits()
+    internal IEnumerable<ITypeFilter> Filters()
     {
-        return Subject.Traits().Concat(Target.Traits());
+        return Subject.Filters().Concat(Target.Filters());
     }
 
     internal bool Covers(TypeContext subject, TypeContext used)

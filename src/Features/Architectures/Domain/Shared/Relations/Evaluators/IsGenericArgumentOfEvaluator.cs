@@ -1,11 +1,11 @@
 using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Placements;
-using ABox.Umpire.Architectures.Relations.Traits;
+using ABox.Umpire.Architectures.Relations.Filters;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-internal sealed record IsNamedByEvaluator(ConnectionKind ConnectionKind, Type Type, Count? Count, int? At): ConnectionEvaluator(ConnectionKind, Type, Count, At)
+internal sealed record IsGenericArgumentOfEvaluator(ConnectionKind ConnectionKind, Type Type, Count? Count, int? At): ConnectionEvaluator(ConnectionKind, Type, Count, At)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP018",
@@ -19,6 +19,6 @@ internal sealed record IsNamedByEvaluator(ConnectionKind ConnectionKind, Type Ty
 
     private protected override IEnumerable<TypeContext> Connected(TypeContext context)
     {
-        return new NamedBy(ConnectionKind, Type, At).Owners(context).Where(owner => !owner.NamedTypeSymbol.IsAbstract);
+        return new GenericArgumentOf(ConnectionKind, Type, At).Owners(context).Where(owner => !owner.NamedTypeSymbol.IsAbstract);
     }
 }

@@ -1,5 +1,5 @@
 using ABox.Umpire.Architectures.Placements;
-using ABox.Umpire.Architectures.Relations.Traits;
+using ABox.Umpire.Architectures.Relations.Filters;
 using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations;
@@ -27,7 +27,7 @@ public abstract record TypeSelector(Type Type, Trait? Trait): Selector
         return Matches(type, subject) && Filter?.Matches(type) != false;
     }
 
-    private protected override IEnumerable<Trait> OwnTraits()
+    private protected override IEnumerable<ITypeFilter> OwnFilters()
     {
         return Filter is null ? [] : [Filter];
     }

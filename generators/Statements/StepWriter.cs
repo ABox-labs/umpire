@@ -46,8 +46,8 @@ internal sealed class StepWriter
             "RelationEvaluator" => [new Step(Subject, "TypeTarget", word.Name, selected).Write(arguments => $"Then(relation => new {word.TypeName}(relation), {arguments})")],
             "ConnectionKind" =>
             [
-                Connection(word, $"Is{word.Name}Of", "IsNamedByEvaluator"),
-                Connection(word, $"Has{word.Name}", "NamesEvaluator"),
+                Connection(word, $"Is{word.Name}Of", "IsGenericArgumentOfEvaluator"),
+                Connection(word, $"Has{word.Name}", "HasGenericArgumentEvaluator"),
                 Except(word, "TypeSubject"),
                 Except(word, "TypeTarget"),
                 new Step(Contents, Contents, $"With{word.Name}", new Signature(type)).Write(arguments => $"ChangeLast(has => has.With({New(word)}, {arguments}))")
@@ -76,7 +76,7 @@ internal sealed class StepWriter
 
     private string Except(Word word, string owner)
     {
-        return new Step($"I{owner}", owner, $"Except{word.Name}Of", selected).Write(arguments => $"Limit((other, limit) => new ExceptNamedBySelector({New(word)}, other, limit), {arguments})");
+        return new Step($"I{owner}", owner, $"Except{word.Name}Of", selected).Write(arguments => $"Limit((other, limit) => new ExceptGenericArgumentOfSelector({New(word)}, other, limit), {arguments})");
     }
 
     private string Part(Word word, string arguments)

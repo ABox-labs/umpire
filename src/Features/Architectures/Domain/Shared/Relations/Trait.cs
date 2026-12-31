@@ -3,7 +3,7 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations;
 
-public abstract record Trait: RulePart<Trait>
+public abstract record Trait: RulePart<Trait>, ITypeFilter
 {
     public static Trait operator &(Trait left, Trait right) => left.Join(Operation.And, right);
 

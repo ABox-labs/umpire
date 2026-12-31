@@ -2,9 +2,9 @@ using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Relations.Selectors;
 
-namespace ABox.Umpire.Architectures.Relations.Traits;
+namespace ABox.Umpire.Architectures.Relations.Filters;
 
-internal sealed record NamedBy(ConnectionKind ConnectionKind, Type Type, int? Position): Trait
+internal sealed record GenericArgumentOf(ConnectionKind ConnectionKind, Type Type, int? Position): ITypeFilter
 {
     public IEnumerable<TypeContext> Owners(TypeContext context)
     {
@@ -14,7 +14,7 @@ internal sealed record NamedBy(ConnectionKind ConnectionKind, Type Type, int? Po
             .Distinct();
     }
 
-    protected override bool Check(TypeContext context)
+    public bool Matches(TypeContext context)
     {
         return Owners(context).Any();
     }

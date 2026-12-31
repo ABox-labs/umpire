@@ -119,6 +119,7 @@ A project is one DLL and one package. Use the first row that fits the new code:
 | A rule that checks an option, a place setting or other rules | An `EngineRule` in `src/Features/Architectures/Domain/Shared/Engine/Rules/` | One class for each rule |
 | A rule for types or uses | An evaluator of `TypeContext` in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
 | A filter on one type | A trait in `Relations/Traits/` | The generator adds it to `Architecture` |
+| An internal filter on one type, which no rule names | An `ITypeFilter` in `Relations/Filters/` | `Permissions` groups the types by the answers of all filters |
 | A kind of connection between two types | A `ConnectionKind` in `Connections/` | The rules and the search are shared, and the generator writes the steps |
 | Data about the code that many rules share | A model and its `IQuery<TModel>`, in the folder of its subject | Umpire finds and registers the query |
 | Data about places that many rules share | A property of `ConceptMap` | The models of the code do not know the architecture |

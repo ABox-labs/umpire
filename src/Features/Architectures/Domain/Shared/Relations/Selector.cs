@@ -52,13 +52,13 @@ public abstract record Selector: RulePart<Selector>
         return [this];
     }
 
-    internal IEnumerable<Trait> Traits()
+    internal IEnumerable<ITypeFilter> Filters()
     {
         if(!IsJoined)
         {
-            return OwnTraits();
+            return OwnFilters();
         }
-        return Parts(Operation).SelectMany(selector => selector.Traits());
+        return Parts(Operation).SelectMany(selector => selector.Filters());
     }
 
     internal Selector Limit(Selector? selector)
@@ -83,7 +83,7 @@ public abstract record Selector: RulePart<Selector>
         return null;
     }
 
-    private protected virtual IEnumerable<Trait> OwnTraits()
+    private protected virtual IEnumerable<ITypeFilter> OwnFilters()
     {
         return [];
     }

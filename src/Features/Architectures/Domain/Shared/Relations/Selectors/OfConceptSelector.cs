@@ -1,5 +1,5 @@
 using ABox.Umpire.Architectures.Placements;
-using ABox.Umpire.Architectures.Relations.Traits;
+using ABox.Umpire.Architectures.Relations.Filters;
 using ABox.Umpire.Architectures.Symbols;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
@@ -20,8 +20,8 @@ internal record OfConceptSelector(Type Type, Trait? Trait): TypeSelector(Type, T
         return Type.IsSubclassOf(typeof(Concept)) && !Type.IsAssignableTo(typeof(IConceptResolver)) ? place.Of(Type) is not null : null;
     }
 
-    private protected override IEnumerable<Trait> OwnTraits()
+    private protected override IEnumerable<ITypeFilter> OwnFilters()
     {
-        return base.OwnTraits().Prepend(Member);
+        return base.OwnFilters().Prepend(Member);
     }
 }
