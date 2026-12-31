@@ -9,9 +9,9 @@ public abstract record Trait: RulePart<Trait>, ITypeFilter
 
     public static Trait operator |(Trait left, Trait right) => left.Join(Operation.Or, right);
 
-    public static Trait operator !(Trait trait) => new NotTrait(trait);
+    public static Trait operator !(Trait trait) => trait.Operation == Operation.Not ? trait.Left! : trait.Join(Operation.Not, trait);
 
-    internal virtual object Topic => this;
+    internal object Topic => Operation == Operation.Not ? Left! : this;
 
     public bool Matches(TypeContext context)
     {

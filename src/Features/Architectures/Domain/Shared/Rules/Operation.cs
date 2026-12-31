@@ -9,6 +9,8 @@ public sealed record Operation(string Name, Func<IEnumerable<bool>, bool> Holds)
 
     public static Operation Nor { get; } = new("nor", answers => !answers.Any(answer => answer));
 
+    internal static Operation Not { get; } = new("not", answers => !answers.First());
+
     internal static Operation Limit { get; } = new("limit", answers => answers.All(answer => answer));
 
     internal bool? HoldsIfKnown(IReadOnlyList<bool?> answers)
@@ -19,6 +21,10 @@ public sealed record Operation(string Name, Func<IEnumerable<bool>, bool> Holds)
 
     internal string Describe(IEnumerable<string> texts)
     {
+        if(this == Not)
+        {
+            return $"{Name} {texts.First()}";
+        }
         return this == Limit ? string.Join(" ", texts) : $"({string.Join($" {Name} ", texts)})";
     }
 }

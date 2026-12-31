@@ -38,6 +38,6 @@ public abstract record TypeSelector(Type Type, Trait? Trait): Selector
         {
             return Phrase;
         }
-        return Trait.IsJoined ? $"{Phrase}{Trait}" : $"{Phrase}({Trait})";
+        return Trait.IsJoined && Trait.Operation != Operation.Not ? $"{Phrase}{Trait}" : $"{Phrase}({Trait})";
     }
 }
