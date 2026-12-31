@@ -20,7 +20,7 @@ public sealed class GenericsArchitecture: Architecture
     {
         ruleBook.For<Slice>().Has(typeof(IHandler<,>), AtMostOne).WithGenericArgument(typeof(ICommand<>));
         ruleBook.For<Slice>().SameResponse();
-        ruleBook.For<Feature>().Denies<Slice>().InOther<Feature>().Except(typeof(ICommand<>)).ExceptGenericArgumentOf(typeof(ICommand<>));
+        ruleBook.For<Feature>().Denies<Slice>().InOther<Feature>().Except(typeof(ICommand<>)).ExceptGenericArgumentOf(typeof(ICommand<>), Sealed);
         ruleBook.For<Domain>().Denies(typeof(ICommand<>)).And(typeof(IHandler<,>));
         ruleBook.For(typeof(ICommand<>), !Abstract).IsGenericArgumentOf(typeof(IHandler<,>), One).InSame<Slice>();
         ruleBook.For(typeof(ICommand<>), !Abstract).IsGenericArgumentOf(typeof(IValidator<>), AtMostOne);

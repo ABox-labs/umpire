@@ -8,15 +8,15 @@ internal sealed record ExceptGenericArgumentOfSelector(ConnectionKind Connection
 {
     protected override string Phrase => $"except {ConnectionKind.Name} of {Type.Title()}";
 
-    private GenericArgumentOf GenericArgumentOf => new(ConnectionKind, Type, null);
+    private GenericArgumentOf GenericArgumentOf => new(ConnectionKind, Type, Trait, null);
 
     protected override bool Check(TypeContext type, TypeContext subject)
     {
-        return !GenericArgumentOf.Matches(type) || Trait?.Matches(type) == false;
+        return !GenericArgumentOf.Matches(type);
     }
 
     private protected override IEnumerable<ITypeFilter> OwnFilters()
     {
-        return Trait is null ? [GenericArgumentOf] : [GenericArgumentOf, Trait];
+        return [GenericArgumentOf];
     }
 }

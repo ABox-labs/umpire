@@ -24,7 +24,7 @@ internal sealed class TraitWriter(ArchitectureClass architecture)
     {
         return word.BaseName switch
         {
-            "FilterTrait" => "Relations",
+            "TypeTrait" or "FilterTrait" => "Relations",
             "ResultTrait" => "Rules",
             _ => "Placements",
         };

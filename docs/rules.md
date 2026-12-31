@@ -16,10 +16,10 @@ This document says how the rules of an architecture work: statements, selectors,
 - `RuleBook` holds all rules and runs them. Each evaluator has the same shape: `Matches` takes a context and gives contexts, `Expected` is the trait that checks them, and `Report` makes the findings if the trait says no. `Expected` is `Required` if the evaluator does not change it.
 - For a yes or no about the subject, `Matches` gives the subject itself or nothing, as in `NameEndsWithEvaluator`.
 - `Denies`, `Uses`, `Exposes` and `Inherits` only give their answer about a use: the engine rules `DenyRule` and `UseRule` make the findings.
-- A `FilterTrait`, such as `Sealed`, answers yes or no about one type. It has no code or message. After a selector or a relation it drops the types with a no. `Are` gives a finding for each of them.
+- A `FilterTrait` answers yes or no about one type. A `TypeTrait`, such as `Sealed`, is a filter trait that needs only the type. `Own` also needs the concept that it stands next to. It has no code or message. After a selector or a relation it drops the types with a no. `Are` gives a finding for each of them, and accepts only a `TypeTrait`.
 - No other class knows which trait it has. The context gives a trait all that it needs.
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
-- A step with a type takes one filter trait as an optional parameter, for example `Denies<Storage>(Abstract)`. Operators combine traits into one: `Are(Record & Sealed)`.
+- A step with a type takes one filter trait as an optional parameter, for example `Denies<Storage>(Abstract)`. The trait is always about the type that it stands next to. Operators combine traits into one: `Are(Record & Sealed)`.
 - A `PlacementTrait` configures a place: `Open` or `Closed`.
 - A `ResultTrait` checks what a statement found: `Required`, `One`, `AtMostOne`, `Optional` or `None`. Its `Check` gets the matches and answers yes or no. `Has`, `Uses`, `Exposes`, `Inherits`, `IsGenericArgumentOf`, `HasGenericArgument`, `Add` and `AddGroup` take one.
 - A selector, an evaluator and a trait are each a `RulePart`. A part can hold two others, joined with an `Operation`, so a rule has one selector and one evaluator.
@@ -81,7 +81,7 @@ What a concept is and where it is are two questions:
 - Umpire compares real types by full name. It ignores the type arguments of a generic type.
 - `Resolve` gets a Roslyn symbol. `type.Is<IRequest>()` compares it with a real type.
 - `Denies<Slice>().Except<PublicMessage>()` permits a part of the target. `For<Layer>().Except<Infra>()` keeps a part of the subject out of the rule. `And` after `Except` adds an exception.
-- The trait `Own` limits the concept or type that has it to itself: `For<Domain>(Own)`, `Denies<Domain>(Own)`, `Has<Installer>(Own)`. It has no use in `Are`.
+- The trait `Own` limits the concept or type that has it to itself: `For<Domain>(Own)`, `Denies<Domain>(Own)`, `Has<Installer>(Own)`. `Are(Own)` does not compile, because `Are` has no concept.
 
 ## Generic arguments
 
@@ -178,7 +178,7 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 A project or an architecture package writes only its rule parts: selectors, evaluators, traits, and models with their queries. The generator of the `ABox.Umpire` package writes the steps and the chains, as it does for the engine. The project needs a direct reference to `ABox.Umpire`.
 
 1. Derive a `public` record from `Evaluator<TypeContext>`, `Evaluator<PlaceContext>`, `Selector` or `TypeSelector`. Its name has the suffix `Evaluator` or `Selector`, which the step does not have: `DeniesNamespaceEvaluator(string Name)` gives `DeniesNamespace("System.Text")`. Give each finding a code that is not a `UMP` code.
-2. For a trait, derive a `public` record from `FilterTrait`, and make the architecture class `partial`. The trait is then a member of the architecture: `Are(Public)`, or `Are(InNamespace("Shop"))` if it has a parameter. A record from `ResultTrait` works in the same way: its `Check` gets the matches of the statement.
+2. For a trait, derive a `public` record from `TypeTrait`, and make the architecture class `partial`. The trait is then a member of the architecture: `Are(Public)`, or `Are(InNamespace("Shop"))` if it has a parameter. A record from `ResultTrait` works in the same way: its `Check` gets the matches of the statement.
 3. To read data about the app, call `Get` of the context with the type of the model. To find the place of a type, use `ConceptMap` of the type context: `PlacedTypes` and `Of`.
 4. To read the generic arguments, call `context.Get<TypeConnections>()`. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.
 5. To read what a type uses, call `context.Get<TypeUses>()`. `ByOwner` gives one `TypeUse` for each type that it uses, with the lines. It has the types in the root of the architecture. For a type outside the root it is empty.

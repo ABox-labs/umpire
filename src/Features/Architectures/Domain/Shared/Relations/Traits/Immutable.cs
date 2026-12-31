@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations.Traits;
 
-public sealed record Immutable: FilterTrait
+public sealed record Immutable: TypeTrait
 {
     protected override bool Check(TypeContext context)
     {

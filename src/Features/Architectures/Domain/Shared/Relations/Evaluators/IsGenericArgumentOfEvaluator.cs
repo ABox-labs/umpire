@@ -19,6 +19,6 @@ internal sealed record IsGenericArgumentOfEvaluator(ConnectionKind ConnectionKin
 
     protected override IEnumerable<IRuleContext> Matches(TypeContext context)
     {
-        return new GenericArgumentOf(ConnectionKind, Type, At).Owners(context).Where(owner => !owner.NamedTypeSymbol.IsAbstract);
+        return new GenericArgumentOf(ConnectionKind, Type, null, At).Owners(context).Where(owner => !owner.NamedTypeSymbol.IsAbstract);
     }
 }

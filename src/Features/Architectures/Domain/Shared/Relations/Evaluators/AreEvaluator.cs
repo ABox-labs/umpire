@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-public sealed record AreEvaluator(FilterTrait Trait): Evaluator<TypeContext>
+public sealed record AreEvaluator(TypeTrait Trait): Evaluator<TypeContext>
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP010",
@@ -33,7 +33,7 @@ public sealed record AreEvaluator(FilterTrait Trait): Evaluator<TypeContext>
         {
             return [this];
         }
-        return Trait.Parts(Operation.And).Select(trait => this with { Trait = trait });
+        return Trait.Parts(Operation.And).Select(trait => this with { Trait = (TypeTrait)trait });
     }
 
     protected override IEnumerable<IRuleContext> Matches(TypeContext context)
