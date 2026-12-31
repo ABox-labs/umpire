@@ -1,0 +1,8 @@
+Features/Raw/RawInstaller.cs(9,9): SHAPE002 'RawInstaller' calls 'File.Delete', and it can call only InstallContext, IServiceCollection. Fix: remove the call.
+Features/Raw/RawInstaller.cs(12,9): SHAPE003 'RawInstaller' calls 'AddSingleton'. Fix: use 'AddScoped', or say why 'AddSingleton' is necessary.
+Features/State/StateInstaller.cs(4,21): SHAPE001 'StateInstaller' declares '.ctor', and it can declare only Install. Fix: remove '.ctor'.
+Features/State/StateInstaller.cs(6,26): SHAPE001 'StateInstaller' declares 'size', and it can declare only Install. Fix: remove 'size'.
+Features/State/StateInstaller.cs(7,19): SHAPE001 'StateInstaller' declares 'Path', and it can declare only Install. Fix: remove 'Path'.
+Features/State/StateInstaller.cs(8,63): SHAPE002 'StateInstaller' calls 'StateInstaller.Add', and it can call only InstallContext, IServiceCollection. Fix: remove the call.
+Features/State/StateInstaller.cs(9,18): SHAPE001 'StateInstaller' declares 'Add', and it can declare only Install. Fix: remove 'Add'.
+Features/State/StateInstaller.cs(9,48): SHAPE003 'StateInstaller' calls 'Single'. Fix: use 'Scoped', or say why 'Single' is necessary.

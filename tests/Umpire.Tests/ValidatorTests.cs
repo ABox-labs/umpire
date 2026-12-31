@@ -45,6 +45,7 @@ public sealed class ValidatorTests
     [TestCase("kinds")]
     [TestCase("generics")]
     [TestCase("appdata")]
+    [TestCase("shapes")]
     [TestCase("contents")]
     [TestCase("placetraits")]
     [TestCase("razor")]
