@@ -1,2 +1,2 @@
-Domain/GetOrder.cs(3,14): UMP010 Domain type 'GetOrder' must be Sealed, and Query(Own) requires Sealed. Fix: change 'GetOrder' to make it Sealed.
+Domain/GetOrder.cs(3,14): UMP010 Domain type 'GetOrder' must be Sealed, and Query(Direct) requires Sealed. Fix: change 'GetOrder' to make it Sealed.
 Domain/Order.cs(18,12): UMP004 Domain type 'Order' uses Contracts type 'IRequest', and no rule covers it, and the default use is Denied. Fix: add a Uses or Exposes rule for Domain, or remove the use.

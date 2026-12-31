@@ -26,6 +26,6 @@ public sealed class NestingArchitecture: Architecture
         ruleBook.For<Drafts>().Are(!Sealed);
         ruleBook.For<Drafts>().Are(!Record | Abstract);
         ruleBook.For<Drafts>().Exposes<Storage>();
-        ruleBook.For<Storage>().Denies<Domain>(Own);
+        ruleBook.For<Storage>().Denies<Domain>(Direct);
     }
 }

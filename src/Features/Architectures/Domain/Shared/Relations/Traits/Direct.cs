@@ -2,7 +2,7 @@ using ABox.Umpire.Architectures.Placements;
 
 namespace ABox.Umpire.Architectures.Relations.Traits;
 
-public sealed record Own: FilterTrait
+public sealed record Direct: FilterTrait
 {
     internal override bool? Includes(Place place, Type asked)
     {

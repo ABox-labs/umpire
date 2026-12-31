@@ -102,7 +102,7 @@ Rules ← Connections, Walk ← Placements ← Map ← Relations
 - Each folder uses only the folders on its left. `Map/` is not in `Placements/`, because only the rules for types and `Validation` use the map.
 - `Engine/` is on the right of all of them, because its rules read the other rules.
 - `Models/` and `Symbols/` have no rules, and each folder can use them.
-- `Architecture`, `ArchitectureOptions` and `Own` connect the folders.
+- `Architecture`, `ArchitectureOptions` and `Direct` connect the folders.
 
 ## Domain and infrastructure
 

@@ -10,6 +10,6 @@ Domain/Shared/Rate.cs(3,15): UMP010 Shared type 'Rate' must be Sealed, and Domai
 Domain/Shared/Rate.cs(3,20): UMP001 Shared type 'Rate' uses Domain type 'Order', and Shared denies Domain. Fix: remove the use of 'Order' from 'Rate'.
 Storage/OrderStore.cs(6,14): UMP010 Storage type 'OrderStore' must be Sealed, and Storage requires Sealed. Fix: change 'OrderStore' to make it Sealed.
 Storage/OrderStore.cs(6,14): UMP010 Storage type 'OrderStore' must be Record, and Storage requires Record. Fix: change 'OrderStore' to make it Record.
-Storage/OrderStore.cs(8,12): UMP001 Storage type 'OrderStore' uses Domain type 'Order', and Storage denies Domain(Own). Fix: remove the use of 'Order' from 'OrderStore'.
+Storage/OrderStore.cs(8,12): UMP001 Storage type 'OrderStore' uses Domain type 'Order', and Storage denies Domain(Direct). Fix: remove the use of 'Order' from 'OrderStore'.
 Storage/Table.cs(3,14): UMP010 Storage type 'Table' must be Sealed, and Storage requires Sealed. Fix: change 'Table' to make it Sealed.
 Storage/Table.cs(3,14): UMP010 Storage type 'Table' must be Record, and Storage requires Record. Fix: change 'Table' to make it Record.

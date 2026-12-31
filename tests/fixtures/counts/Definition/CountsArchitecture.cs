@@ -23,7 +23,7 @@ public sealed class CountsArchitecture: Architecture
     {
         ruleBook.For<Domain>().Has<IInstaller>();
         ruleBook.For<Drafts>().Has<IInstaller>(Optional);
-        ruleBook.For<Infra>(Own).Has<IInstaller>();
-        ruleBook.For<Adapter>().Has<Socket>(Own).And<Pipe>(Optional, Own);
+        ruleBook.For<Infra>(Direct).Has<IInstaller>();
+        ruleBook.For<Adapter>().Has<Socket>(Direct).And<Pipe>(Optional, Direct);
     }
 }

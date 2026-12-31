@@ -16,7 +16,7 @@ This document says how the rules of an architecture work: statements, selectors,
 - `RuleBook` holds all rules and runs them. Each evaluator has the same shape: `Matches` takes a context and gives contexts, `Expected` is the trait that checks them, and `Report` makes the findings if the trait says no. `Expected` is `Required` if the evaluator does not change it.
 - For a yes or no about the subject, `Matches` gives the subject itself or nothing, as in `NameEndsWithEvaluator`.
 - `Denies`, `Uses`, `Exposes` and `Inherits` only give their answer about a use: the engine rules `DenyRule` and `UseRule` make the findings.
-- A `FilterTrait` answers yes or no about one type. A `TypeTrait`, such as `Sealed`, is a filter trait that needs only the type. `Own` also needs the concept that it stands next to. It has no code or message. After a selector or a relation it drops the types with a no. `Are` gives a finding for each of them, and accepts only a `TypeTrait`.
+- A `FilterTrait` answers yes or no about one type. A `TypeTrait`, such as `Sealed`, is a filter trait that needs only the type. `Direct` also needs the concept that it stands next to. It has no code or message. After a selector or a relation it drops the types with a no. `Are` gives a finding for each of them, and accepts only a `TypeTrait`.
 - No other class knows which trait it has. The context gives a trait all that it needs.
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
 - A step with a type takes one filter trait as an optional parameter, for example `Denies<Storage>(Abstract)`. The trait is always about the type that it stands next to. Operators combine traits into one: `Are(Record & Sealed)`.
@@ -68,7 +68,7 @@ What a concept is and where it is are two questions:
 | A real type, for example `IRequest` | The type, and each type that derives from it or implements it |
 | An open generic type, for example `typeof(ICommand<>)` | Each type that derives from it or implements it, with all type arguments |
 
-- Each step gives the same findings for `IMessage` and for `MessageConcept: Concept<IMessage>`. Only `Own` differs: `For<IMessage>(Own)` selects `IMessage` alone, and `For<MessageConcept>(Own)` selects all its types, but not by a child concept.
+- Each step gives the same findings for `IMessage` and for `MessageConcept: Concept<IMessage>`. Only `Direct` differs: `For<IMessage>(Direct)` selects `IMessage` alone, and `For<MessageConcept>(Direct)` selects all its types, but not by a child concept.
 - C# accepts an open generic type only in `typeof`. So each step that accepts a real type has a second form: `For(typeof(ICommand<>))`, `Has(typeof(ICommand<>))`, `Denies<Model>().And(typeof(ICommand<>))`.
 - `For<IMessage>()` makes a concept for `IMessage`, in the same way as `Concept<IMessage>`. It then has no special path.
 - With no result trait, `Uses<Storage>()` only permits. `Uses<Storage>(Required)` also requires it: each type must use one or more storage types. The matches are different types, not of lines. `Exposes` counts the exposed types, and `Inherits` the inherited ones. `Denies` takes no result trait.
@@ -81,7 +81,7 @@ What a concept is and where it is are two questions:
 - Umpire compares real types by full name. It ignores the type arguments of a generic type.
 - `Resolve` gets a Roslyn symbol. `type.Is<IRequest>()` compares it with a real type.
 - `Denies<Slice>().Except<PublicMessage>()` permits a part of the target. `For<Layer>().Except<Infra>()` keeps a part of the subject out of the rule. `And` after `Except` adds an exception.
-- The trait `Own` limits the concept or type that has it to itself: `For<Domain>(Own)`, `Denies<Domain>(Own)`, `Has<Installer>(Own)`. `Are(Own)` does not compile, because `Are` has no concept.
+- The trait `Direct` limits the concept or type that has it to itself: `For<Domain>(Direct)`, `Denies<Domain>(Direct)`, `Has<Installer>(Direct)`. `Are(Direct)` does not compile, because `Are` has no concept.
 
 ## Generic arguments
 
@@ -138,7 +138,7 @@ conceptOptions.ApplyRulesToNested = false;
 - The options change only the subject of a rule. A target always includes the child and nested concepts.
 - `For<Shared>().Denies<Domain>()` permits the uses between the types of `Shared`.
 - `Under` and `InOther` use the nearest place of the concept. `InOther<Layer>()` accepts a parent concept.
-- `For<Domain>().Has<Installer>()` also applies to the folder of `Shared`. To keep it in the folder of `Domain`, write `For<Domain>(Own)`. To make it optional in `Shared`, set `Override` and write `For<Shared>().Has<Installer>(Optional)`.
+- `For<Domain>().Has<Installer>()` also applies to the folder of `Shared`. To keep it in the folder of `Domain`, write `For<Domain>(Direct)`. To make it optional in `Shared`, set `Override` and write `For<Shared>().Has<Installer>(Optional)`.
 - `ConceptRule` in `Rules/` splits a rule into its topics and finds the rule that replaces it. `TypeRule` and `PlaceRule` derive from it.
 - A real type has the defaults of `ArchitectureOptions`. With `DefaultParentRules = Propagation.Ignore`, `For<IMessage>()` selects `IMessage` alone. A `Has` rule of an outer concept does not go to a concept with `IConceptResolver`, because it has no folder.
 
@@ -163,7 +163,7 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 
 ## Contents of a place
 
-- `For<Feature>().Has<Installer>()` checks that each feature has an installer directly in its folder. With no result trait, `Has` is `Required`. `Has<Installer>(One, Sealed)` also takes a trait for the installer. `Has<Installer>(Own)` does not count a type that derives from `Installer`.
+- `For<Feature>().Has<Installer>()` checks that each feature has an installer directly in its folder. With no result trait, `Has` is `Required`. `Has<Installer>(One, Sealed)` also takes a trait for the installer. `Has<Installer>(Direct)` does not count a type that derives from `Installer`.
 - `For` and its selectors give the types, and `Has` looks among them, place by place. `For<Slice>(Sealed).Has<Handler>()` and `For<Slice>().Has<Handler>(Sealed)` are the same check: each slice has a sealed handler. A slice with no sealed type also gets a finding.
 - `For<ICommand>().Has<PayOrder>()` looks in one place with all commands of the app.
 - `Has` only requires its types. All other types in the folder are permitted.
