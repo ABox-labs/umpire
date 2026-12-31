@@ -17,10 +17,13 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | App model | All models of an app. `AppModel` has the queries, and runs each one at the first use of its model |
 | Query | It fills one model, for example `TypeUsesQuery`. It gets its data in the constructor |
 | Architecture | The rules for the structure of an app, written in C# |
+| Statement | One line of the definition of an architecture |
+| Placement statement, or placement | One line in `DefinePlacement`, for example `placement.Add<Storage>(Open)`. It says where the types of a concept are |
+| Rule statement, or rule | One line in `DefineRules`, for example `ruleBook.For<Handler>().Are(Sealed)`. It says what must be true |
 | Root | The folder that holds the places of an app. `ArchitectureOptions.Root` gives the default, and `umpire.architecture.root` replaces it |
 | Pack | The projects of one architecture implementation, for example VSA, in its own repository |
 | Rule book | The list of rules of one architecture |
-| Rule | A subject and an evaluator. A place rule has one place as its subject, a type rule has a selector |
+| Rule | What a rule statement makes: a subject and an evaluator. A place rule has one place as its subject, a type rule has a selector |
 | Selector | It selects the subject or the target of a rule, by concept or real type |
 | Concept | A name for the types of one folder, for the types that its `IConceptResolver` selects, or for a real type with `Concept<T>` |
 | Parent, child | A concept or real type, and one that derives from it. Rules go down by inheritance |
