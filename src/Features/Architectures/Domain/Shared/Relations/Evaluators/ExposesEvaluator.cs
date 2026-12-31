@@ -1,8 +1,8 @@
-using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-public sealed record ExposesEvaluator(Relation Relation, Count? Count = null): RelationEvaluator(Relation, Count)
+public sealed record ExposesEvaluator(Relation Relation, ResultTrait? Result = null): RelationEvaluator(Relation, Result)
 {
     internal override bool Permits(TypeRelation typeRelation)
     {

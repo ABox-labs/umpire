@@ -20,9 +20,19 @@ internal sealed class TraitWriter(ArchitectureClass architecture)
             """;
     }
 
+    private static string Folder(Word word)
+    {
+        return word.BaseName switch
+        {
+            "FilterTrait" => "Relations",
+            "ResultTrait" => "Rules",
+            _ => "Placements",
+        };
+    }
+
     private IEnumerable<string> Members(Word word)
     {
-        string returns = $"global::ABox.Umpire.Architectures.{(word.BaseName == "FilterTrait" ? "Relations" : "Placements")}.{word.BaseName}";
+        string returns = $"global::ABox.Umpire.Architectures.{Folder(word)}.{word.BaseName}";
         Signature signature = word.Signature;
         if(signature.Parameters.Length == 0)
         {

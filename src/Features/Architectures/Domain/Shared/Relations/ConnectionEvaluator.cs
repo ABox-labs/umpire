@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations;
 
-public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type Type, Count? Count, int? At): CountedEvaluator<TypeContext, TypeContext>(Count)
+public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type Type, ResultTrait? Result, int? At): ResultEvaluator<TypeContext, TypeContext>(Result)
 {
     private static readonly DiagnosticDescriptor otherPlace = new(
         "UMP019",
@@ -21,7 +21,7 @@ public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type T
         get; init;
     }
 
-    internal override object Topic => this with { Count = null, Same = null };
+    internal override object Topic => this with { Result = null, Same = null };
 
     protected override string Phrase => $"{Word} {Type.Title()} as {ConnectionKind.Name}";
 
@@ -30,9 +30,9 @@ public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type T
         get;
     }
 
-    protected override Diagnostic WrongNumber(TypeContext context, int found, Count expected)
+    protected override Diagnostic WrongResult(TypeContext context, IReadOnlyList<TypeContext> matches, ResultTrait expected)
     {
-        return Diagnostic.Create(NumberDescriptor, context.Location, context.ConceptName, context.Name, found, Type.Title(), expected, ConnectionKind.Name);
+        return Diagnostic.Create(NumberDescriptor, context.Location, context.ConceptName, context.Name, matches.Count, Type.Title(), expected, ConnectionKind.Name);
     }
 
     private protected override IEnumerable<Diagnostic> Findings(TypeContext context, IReadOnlyList<TypeContext> matches)

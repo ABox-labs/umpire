@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Rules;
 using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
 
@@ -9,7 +10,7 @@ public sealed partial class Placement
     private readonly List<Placement> resolvers;
     private readonly Placement? parent;
     private readonly ArchitectureOptions architectureOptions;
-    private readonly PlacementTrait[] traits;
+    private readonly IPlacementTrait[] traits;
 
     internal Placement(ArchitectureOptions architectureOptions) : this(architectureOptions, new())
     {
@@ -23,7 +24,7 @@ public sealed partial class Placement
         Reach = new Reach(this, null);
     }
 
-    private Placement(Placement parent, ConceptBase concept, bool group, IReadOnlyList<PlacementTrait> traits) : this(parent.architectureOptions, parent.resolvers)
+    private Placement(Placement parent, ConceptBase concept, bool group, IReadOnlyList<IPlacementTrait> traits) : this(parent.architectureOptions, parent.resolvers)
     {
         this.parent = parent;
         Concept = concept;
@@ -67,22 +68,22 @@ public sealed partial class Placement
         get;
     }
 
-    public Placement Add(Type type, params IReadOnlyList<PlacementTrait> traits)
+    public Placement Add(Type type, params IReadOnlyList<IPlacementTrait> traits)
     {
         return Child(Create(type), false, traits);
     }
 
-    public Placement AddGroup<TConcept>(params IReadOnlyList<PlacementTrait> traits) where TConcept : Concept, new()
+    public Placement AddGroup<TConcept>(params IReadOnlyList<IPlacementTrait> traits) where TConcept : Concept, new()
     {
         return Child(new TConcept().RequireFolder(), true, traits);
     }
 
-    public Placement And(Type type, params IReadOnlyList<PlacementTrait> traits)
+    public Placement And(Type type, params IReadOnlyList<IPlacementTrait> traits)
     {
         return parent!.Add(type, traits);
     }
 
-    public TTrait? Get<TTrait>() where TTrait : PlacementTrait
+    public TTrait? Get<TTrait>() where TTrait : class, IPlacementTrait
     {
         return traits.OfType<TTrait>().LastOrDefault();
     }
@@ -100,9 +101,9 @@ public sealed partial class Placement
         return Descendants().Where(placement => placement.Concept is not IConceptResolver).Concat(resolvers);
     }
 
-    internal IEnumerable<Placement> Counted()
+    internal IEnumerable<Placement> WithResult()
     {
-        return Descendants().Where(placement => placement.Get<Count>() is not null);
+        return Descendants().Where(placement => placement.Get<ResultTrait>() is not null);
     }
 
     internal bool Selects(Type type, bool isOwn, INamedTypeSymbol namedTypeSymbol)
@@ -158,7 +159,7 @@ public sealed partial class Placement
             : (ConceptBase)Activator.CreateInstance(type)!;
     }
 
-    private Placement Child(ConceptBase concept, bool group, IReadOnlyList<PlacementTrait> traits)
+    private Placement Child(ConceptBase concept, bool group, IReadOnlyList<IPlacementTrait> traits)
     {
         Concept?.RequireFolder();
         Placement child = new(this, concept, group, traits);

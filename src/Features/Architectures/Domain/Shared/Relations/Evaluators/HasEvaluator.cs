@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-public sealed record HasEvaluator(Type Type, Count? Count = null, FilterTrait? Trait = null): CountedEvaluator<PlaceContext, INamedTypeSymbol>(Count)
+public sealed record HasEvaluator(Type Type, ResultTrait? Result = null, FilterTrait? Trait = null): ResultEvaluator<PlaceContext, TypeContext>(Result)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP017",
@@ -40,19 +40,19 @@ public sealed record HasEvaluator(Type Type, Count? Count = null, FilterTrait? T
 
     private MemberSelector Target => new(Type, Trait);
 
-    protected override IEnumerable<INamedTypeSymbol> Matches(PlaceContext context)
+    protected override IEnumerable<TypeContext> Matches(PlaceContext context)
     {
-        return context.Types.Where(type => Selects(context.TypeOf(type)));
+        return context.Types.Select(context.TypeOf).Where(Selects);
     }
 
-    protected override Diagnostic WrongNumber(PlaceContext context, int found, Count expected)
+    protected override Diagnostic WrongResult(PlaceContext context, IReadOnlyList<TypeContext> matches, ResultTrait expected)
     {
-        return Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, found, Type.Title(), expected);
+        return Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, matches.Count, Type.Title(), expected);
     }
 
-    private protected override IEnumerable<Diagnostic> Findings(PlaceContext context, IReadOnlyList<INamedTypeSymbol> matches)
+    private protected override IEnumerable<Diagnostic> Findings(PlaceContext context, IReadOnlyList<TypeContext> matches)
     {
-        return matches.Where(type => !type.IsAbstract).SelectMany(type => Missing(context, type));
+        return matches.Select(type => type.NamedTypeSymbol).Where(type => !type.IsAbstract).SelectMany(type => Missing(context, type));
     }
 
     internal HasEvaluator With(ConnectionKind connectionKind, Type type)

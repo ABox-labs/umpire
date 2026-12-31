@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Models;
 using ABox.Umpire.Architectures.Rules;
 using ABox.Umpire.Architectures.Symbols;
@@ -60,6 +61,13 @@ public sealed record PlaceContext: IRuleContext
     public TModel Get<TModel>() where TModel : class, IRuleModel
     {
         return AppModel.Get<TModel>();
+    }
+
+    internal IEnumerable<PlaceContext> Members()
+    {
+        return Get<ConceptMap>().PlaceContents
+            .Where(content => content.Place.Placement == Placement && Places.Contains(content.Place.Name) && content.Place != Place)
+            .Select(content => new PlaceContext(content, AppModel));
     }
 
     internal bool Contains(INamedTypeSymbol namedTypeSymbol)

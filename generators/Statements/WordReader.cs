@@ -6,7 +6,7 @@ namespace ABox.Umpire.Generators.Statements;
 
 internal sealed class WordReader(INamedTypeSymbol namedTypeSymbol)
 {
-    private static readonly string[] baseNames = ["TargetSelector", "PlaceSelector", "TypeSelector", "RelationEvaluator", "Evaluator", "FilterTrait", "Count", "Contents", "PlacementTrait", "Selector", "ConnectionKind"];
+    private static readonly string[] baseNames = ["TargetSelector", "PlaceSelector", "TypeSelector", "RelationEvaluator", "Evaluator", "FilterTrait", "ResultTrait", "Contents", "PlacementTrait", "Selector", "ConnectionKind"];
     private static readonly SymbolDisplayFormat format = SymbolDisplayFormat.FullyQualifiedFormat.AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
     private static readonly string[] suffixes = ["Evaluator", "Selector"];
 

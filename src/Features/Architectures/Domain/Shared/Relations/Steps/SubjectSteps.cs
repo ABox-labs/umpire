@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
 
@@ -39,18 +38,18 @@ public static class SubjectSteps
         }
     }
 
-    internal static CountedTarget Then(this ITypeSubject subject, Func<Relation, Count?, RelationEvaluator> relate, Type type, FilterTrait? trait)
+    internal static ResultTarget Then(this ITypeSubject subject, Func<Relation, ResultTrait?, RelationEvaluator> relate, Type type, FilterTrait? trait)
     {
         return subject.Then(relate, type, null, trait);
     }
 
-    internal static CountedTarget Then(this ITypeSubject subject, Func<Relation, Count?, RelationEvaluator> relate, Type type, Count? count, FilterTrait? trait)
+    internal static ResultTarget Then(this ITypeSubject subject, Func<Relation, ResultTrait?, RelationEvaluator> relate, Type type, ResultTrait? result, FilterTrait? trait)
     {
         TypeRule typeRule = subject.TypeRule;
-        typeRule.Evaluator = Relate(type, count, trait);
-        return new CountedTarget(typeRule, (operation, other, number, limit) => typeRule.Evaluator = typeRule.Evaluator.Join(operation, Relate(other, number, limit)));
+        typeRule.Evaluator = Relate(type, result, trait);
+        return new ResultTarget(typeRule, (operation, other, expected, limit) => typeRule.Evaluator = typeRule.Evaluator.Join(operation, Relate(other, expected, limit)));
 
-        RelationEvaluator Relate(Type target, Count? expected, FilterTrait? limit)
+        RelationEvaluator Relate(Type target, ResultTrait? expected, FilterTrait? limit)
         {
             return relate(new Relation(typeRule, new OfConceptSelector(target, limit)), expected);
         }

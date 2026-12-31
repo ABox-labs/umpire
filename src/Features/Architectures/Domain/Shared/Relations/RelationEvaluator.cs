@@ -1,10 +1,9 @@
-using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations;
 
-public abstract record RelationEvaluator(Relation Relation, Count? Count = null): CountedEvaluator<TypeContext, INamedTypeSymbol>(Count)
+public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result = null): ResultEvaluator<TypeContext, TypeContext>(Result)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP023",
@@ -18,19 +17,19 @@ public abstract record RelationEvaluator(Relation Relation, Count? Count = null)
 
     internal override object Topic => Relation.Target.Concepts[0];
 
-    private protected override Count? Expected => Count;
+    private protected override ResultTrait? Expected => Result;
 
-    protected override IEnumerable<INamedTypeSymbol> Matches(TypeContext context)
+    protected override IEnumerable<TypeContext> Matches(TypeContext context)
     {
         return context.Relations()
             .Where(typeRelation => Counts(typeRelation) && Relation.Covers(typeRelation.Subject, typeRelation.Used))
-            .Select(typeRelation => typeRelation.Used.NamedTypeSymbol)
-            .Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default);
+            .Select(typeRelation => typeRelation.Used)
+            .DistinctBy(used => used.NamedTypeSymbol, SymbolEqualityComparer.Default);
     }
 
-    protected override Diagnostic WrongNumber(TypeContext context, int found, Count expected)
+    protected override Diagnostic WrongResult(TypeContext context, IReadOnlyList<TypeContext> matches, ResultTrait expected)
     {
-        return Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, Word.ToLowerInvariant(), found, Relation.Target.Text, expected);
+        return Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, Word.ToLowerInvariant(), matches.Count, Relation.Target.Text, expected);
     }
 
     internal override Evaluator<TypeContext> For(Rule<TypeContext> rule)
