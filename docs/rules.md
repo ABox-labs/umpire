@@ -12,9 +12,8 @@ This document says how the rules of an architecture work: statements, selectors,
 | Rule | `PlaceRule` | `TypeRule` |
 | Context | `PlaceContext`: one place | `TypeContext`: one type |
 | Evaluator | `HasEvaluator` | `AreEvaluator`, `NameEndsWithEvaluator`, `DeniesEvaluator` |
-| Default | `PlacedEvaluator`, `CountEvaluator`, `ClosedEvaluator` | `CoveredEvaluator` |
 
-- `RuleBook` holds all rules and runs them. Only an evaluator makes findings, with its code and message.
+- `RuleBook` holds all rules and runs them. An evaluator makes the findings of a rule, with their code and message.
 - A trait is a filter: it answers yes or no about one type. It has no code or message. After a selector or a relation it drops the types with a no. `Are` gives a finding for each of them.
 - No other class knows which trait it has. The context gives a trait all that it needs.
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
@@ -25,6 +24,23 @@ This document says how the rules of an architecture work: statements, selectors,
 - A context holds only general data: a place context has its concept, its name, its places, its types and its unplaced types. An evaluator reads what it needs, for example `Denies` reads the uses of the type.
 - If the folder of a place is inside the folder of a sibling place, only the inner place has its types. For example, `Add<SharedSlice>()` with the folder `Slices/Shared` is not a slice of `AddGroup<Slice>()`. The order of the statements has no effect.
 - A group has one context for itself, and one for each place in it. The count of `AddGroup` counts the places of the group. `Closed` applies to each context, so its finding shows the place with the problem. No rule asks the context of the group itself.
+
+## Engine rules
+
+Five rules are part of the engine. No architecture writes them. Each one checks the options, the settings of the places, or all written rules together:
+
+| Engine rule | Checks | Runs |
+|---|---|---|
+| `AccessRule` | The uses that a `Uses`, `Exposes` or `Inherits` rule covers | Always |
+| `UncoveredUseRule` | The uses that no rule covers | If `DefaultUse` is `Denied` |
+| `UnplacedTypeRule` | The types with no place | If `DefaultUnplacedType` is `Denied` |
+| `ClosedRule` | The places that are `Closed` | Always |
+| `CountRule` | The places with a `Count` in `Add` or `AddGroup` | Always |
+
+- An engine rule is one class: it selects its places or types and makes its findings in `Check`. Umpire finds the class.
+- `Runs` says if an option starts the rule. An option does not change the middle of `Check`. `DefaultPassedOnUse` is the exception: `Permissions` reads it to decide if a use is permitted.
+- `EngineContext` has all places, all types, the options and the rules. Selectors, evaluators and traits do not have it, so they cannot read other rules.
+- To read other rules, call `context.Rules.Stated<PlaceRule, HasEvaluator>()`. It gives each evaluator of that type with its rule.
 
 ## Concepts and real types
 
@@ -145,7 +161,7 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 - `For` and its selectors give the types, and `Has` looks among them, place by place. `For<Slice>(Sealed).Has<Handler>()` and `For<Slice>().Has<Handler>(Sealed)` are the same check: each slice has a sealed handler. A slice with no sealed type also gets a finding.
 - `For<ICommand>().Has<PayOrder>()` looks in one place with all commands of the app.
 - `Has` only requires its types. All other types in the folder are permitted.
-- `Add<Feature>(Closed)` permits only what the architecture defines: the nested concepts, and the types that a `Has` rule names. `ClosedEvaluator` gives a finding for each other type directly in the folder. `Has<Installer>(Optional)` names a type and does not count it.
+- `Add<Feature>(Closed)` permits only what the architecture defines: the nested concepts, and the types that a `Has` rule names. `ClosedRule` gives a finding for each other type directly in the folder. `Has<Installer>(Optional)` names a type and does not count it.
 - `Add<Modules>(Closed).Add<Billing>()` makes `Modules` a place only for organization: it can have the folder of `Billing` and files with no code.
 - `Open` and `Closed` are settings of a place, and no rule sets them. `Add<Domain>(Closed)` sets one place, and `conceptOptions.Contents = Contents.Closed` sets all places of a concept. `Add` wins.
 - `Closed` also denies each type in a subfolder that is not a place. `Open` is its match: it accepts all unplaced types, also if the default denies them.

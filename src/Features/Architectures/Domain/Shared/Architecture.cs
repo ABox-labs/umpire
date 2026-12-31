@@ -39,13 +39,12 @@ public abstract partial class Architecture
         return placement;
     }
 
-    internal RuleBook RuleBook(RuleBook written, Placement placement, ArchitectureOptions architectureOptions)
+    internal RuleBook RuleBook(RuleBook written, Placement placement)
     {
         AddNames(written, placement);
         RuleBook ruleBook = new();
         ruleBook.AddParts<PlaceContext>(written);
         ruleBook.AddParts<TypeContext>(written);
-        AddDefaults(ruleBook, architectureOptions);
         return ruleBook;
     }
 
@@ -77,18 +76,6 @@ public abstract partial class Architecture
             {
                 written.Add(new TypeRule(written, new PlacementSelector(defined))).Evaluator = new NameEndsWithEvaluator(suffix);
             }
-        }
-    }
-
-    private void AddDefaults(RuleBook ruleBook, ArchitectureOptions architectureOptions)
-    {
-        RelationEvaluator[] relationEvaluators = ruleBook.Of<TypeRule>().SelectMany(typeRule => typeRule.Evaluator?.Required() ?? []).OfType<RelationEvaluator>().ToArray();
-        ruleBook.Add(new DefaultRule<TypeContext>(new CoveredEvaluator(relationEvaluators, architectureOptions.DefaultUse, architectureOptions.DefaultPassedOnUse)));
-        ruleBook.Add(new DefaultRule<PlaceContext>(new CountEvaluator()));
-        ruleBook.Add(new DefaultRule<PlaceContext>(new ClosedEvaluator(ruleBook.Of<PlaceRule>().ToArray())));
-        if(architectureOptions.DefaultUnplacedType == Verdict.Denied)
-        {
-            ruleBook.Add(new DefaultRule<PlaceContext>(new PlacedEvaluator()));
         }
     }
 }

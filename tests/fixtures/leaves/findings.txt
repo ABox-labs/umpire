@@ -1,5 +1,5 @@
-Domain(1,1): UMP022 MessageConcept place 'Domain' must be One. Fix: change the contents of 'Domain' to make it One.
 Domain(1,1): UMP022 Domain place 'Domain' with unplaced types OrderHelper must be Closed. Fix: change the contents of 'Domain' to make it Closed.
+Domain(1,1): UMP022 MessageConcept place 'Domain' must be One. Fix: change the contents of 'Domain' to make it One.
 Domain/CloseJob.cs(10,12): UMP001 Domain type 'CloseJob' uses Domain type 'OpenJob', and Job denies Job in same Job. Fix: remove the use of 'OpenJob' from 'CloseJob'.
 Infra/SendJob.cs(6,14): UMP010 Infra type 'SendJob' must be Sealed, and MessageConcept(not Abstract) requires Sealed. Fix: change 'SendJob' to make it Sealed.
 Infra/SendJob.cs(6,14): UMP010 Infra type 'SendJob' must be Record, and (Job and IMessage) requires Record. Fix: change 'SendJob' to make it Record.

@@ -1,6 +1,7 @@
 using ABox.Composition.Microsoft;
 using ABox.Composition.Scopes;
 using ABox.Umpire.Architectures;
+using ABox.Umpire.Architectures.Engine;
 using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations;
@@ -17,7 +18,7 @@ internal sealed class ArchitectureValidator(Architecture architecture, Architect
         string placesFolder = Path.Combine(folder, architectureOptions.Root ?? string.Empty);
         RuleBook written = architecture.Written();
         Placement placement = architecture.Placement(written, architectureOptions);
-        RuleBook ruleBook = architecture.RuleBook(written, placement, architectureOptions);
+        RuleBook ruleBook = architecture.RuleBook(written, placement);
         AppLayout appLayout = new(placement, architectureOptions.PlacementStrategy, placesFolder);
         using OwnedScope root = new ModelRoot(solution, appLayout, architecture.Assemblies()).Build(new MicrosoftBridge(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }));
         using OwnedScope scope = root.CreateChild();
@@ -26,7 +27,9 @@ internal sealed class ArchitectureValidator(Architecture architecture, Architect
         TypeContext[] typeContexts = conceptMap.TypesInRoot
             .Select(namedTypeSymbol => new TypeContext(namedTypeSymbol, conceptMap.PlaceOf(namedTypeSymbol), conceptMap, models))
             .ToArray();
-        return new ValidationResult(Sort(ruleBook.Check(conceptMap.PlaceContexts).Concat(ruleBook.Check(typeContexts))), typeContexts.Length, conceptMap.PlacedTypes.Count + conceptMap.UnplacedTypes.Count - typeContexts.Length);
+        EngineContext engineContext = new(ruleBook, architectureOptions, conceptMap.PlaceContexts, typeContexts);
+        IEnumerable<Diagnostic> engineFindings = models.GetServices<EngineRule>().Where(rule => rule.Runs(architectureOptions)).SelectMany(rule => rule.Check(engineContext));
+        return new ValidationResult(Sort(ruleBook.Check(conceptMap.PlaceContexts).Concat(ruleBook.Check(typeContexts)).Concat(engineFindings)), typeContexts.Length, conceptMap.PlacedTypes.Count + conceptMap.UnplacedTypes.Count - typeContexts.Length);
     }
 
     private Diagnostic[] Sort(IEnumerable<Diagnostic> diagnostics)

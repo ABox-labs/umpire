@@ -32,6 +32,11 @@ public sealed class RuleBook
         return rules.OfType<TRule>();
     }
 
+    internal IEnumerable<(TRule Rule, TEvaluator Evaluator)> Stated<TRule, TEvaluator>() where TRule : Rule
+    {
+        return Of<TRule>().SelectMany(rule => rule.Stated.OfType<TEvaluator>().Select(evaluator => (rule, evaluator)));
+    }
+
     internal IEnumerable<Diagnostic> Check<TContext>(IReadOnlyList<TContext> contexts) where TContext : IRuleContext
     {
         return Of<Rule<TContext>>().SelectMany(rule => rule.Check(contexts));
