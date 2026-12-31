@@ -1,13 +1,14 @@
+using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
-namespace ABox.Umpire.Architectures.Rules;
+namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-public sealed record AreEvaluator<TContext>(Trait<TContext> Trait): Evaluator<TContext> where TContext : IRuleContext
+public sealed record AreEvaluator(Trait Trait): Evaluator<TypeContext>
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP010",
         "Trait does not match",
-        "{0} {1} must be {2}{4}. Fix: change {3} to make it {2}.",
+        "{0} type '{1}' must be {2}{3}. Fix: change '{1}' to make it {2}.",
         "Rules",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -21,12 +22,12 @@ public sealed record AreEvaluator<TContext>(Trait<TContext> Trait): Evaluator<TC
 
     internal override object Topic => Trait.Topic;
 
-    internal override Evaluator<TContext> For(Rule<TContext> rule)
+    internal override Evaluator<TypeContext> For(Rule<TypeContext> rule)
     {
         return this with { Subject = rule.Subject };
     }
 
-    internal override IEnumerable<Evaluator<TContext>> Split()
+    internal override IEnumerable<Evaluator<TypeContext>> Split()
     {
         if(IsJoined)
         {
@@ -35,10 +36,10 @@ public sealed record AreEvaluator<TContext>(Trait<TContext> Trait): Evaluator<TC
         return Trait.Parts(Operation.And).Select(trait => this with { Trait = trait });
     }
 
-    protected override IEnumerable<Diagnostic> Check(TContext context)
+    protected override IEnumerable<Diagnostic> Check(TypeContext context)
     {
         return Trait.Parts(Operation.And)
             .Where(trait => !trait.Matches(context))
-            .Select(trait => Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Description, trait, context.FixTarget, Subject is null ? string.Empty : $", and {Subject} requires {trait}"));
+            .Select(trait => Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, trait, Subject is null ? string.Empty : $", and {Subject} requires {trait}"));
     }
 }

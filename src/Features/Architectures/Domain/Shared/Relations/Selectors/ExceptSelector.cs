@@ -1,8 +1,8 @@
-using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Placements;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public sealed record ExceptSelector(Type Type, Trait<TypeContext>? Trait): Selector
+public sealed record ExceptSelector(Type Type, Trait? Trait): Selector
 {
     protected override string Phrase => $"except {Excluded.Text}";
 
@@ -13,7 +13,12 @@ public sealed record ExceptSelector(Type Type, Trait<TypeContext>? Trait): Selec
         return !Excluded.Selects(type, subject);
     }
 
-    private protected override IEnumerable<Trait<TypeContext>> OwnTraits()
+    private protected override bool? Includes(Place place)
+    {
+        return !Excluded.Reaches(place);
+    }
+
+    private protected override IEnumerable<Trait> OwnTraits()
     {
         return Excluded.Traits();
     }

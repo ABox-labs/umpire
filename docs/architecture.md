@@ -41,10 +41,10 @@ src/
   Features/
     Architectures/
       Domain/Shared/            what an architecture is, and how to write one
-        Rules/                  what each rule shares: rule, rule book, evaluator, trait, chain
+        Rules/                  what each rule shares: rule, rule book, evaluator
         Connections/            the kinds of connection between two types, and their search
         Walk/                   the uses in the code of a type
-        Placements/             the places, and the rules for them
+        Placements/             the places, their settings and the counts
         Map/                    the map from type to place
         Relations/              the rules for types and their uses
       Slices/LoadArchitecture/  finds and loads the architecture of an app
@@ -74,13 +74,13 @@ The generator reads the library when it builds. The package also contains the ge
 
 | New class | Generated code |
 |---|---|
-| An evaluator | Its step in `For` or `placement.For` |
+| An evaluator | Its step after `For` |
 | A selector | Its step after `For` and after a relation such as `Denies`. The step of a `TargetSelector` follows only a relation, and accepts only a `Concept` |
 | A `ConnectionKind`, for example `GenericArgument` | `IsGenericArgumentOf`, `HasGenericArgument`, `WithGenericArgument` and `ExceptGenericArgumentOf` |
-| A selector or an evaluator with two or more parameters, other than `Type` and `Trait` | Its own chain: `And`, `Or` and `Nor` with its parameters. A class with only a `Type` also gets one |
-| A trait | A member of `Architecture`, so an architecture writes only `Sealed`. In a project, a member of each `partial` architecture class |
+| A selector or an evaluator with two or more parameters, other than `Type` and `Trait` | Its own chain: `And`, `Or` and `Nor` with its parameters. A class with only a `Type`, or an evaluator with two or more public constructors, also gets one |
+| A trait or a count | A member of `Architecture`, so an architecture writes only `Sealed`. In a project, a member of each `partial` architecture class |
 
-The library has two chains, and the parts share them. `Chain` in `Rules/` is for a type and a trait. `ValueChain` is for one parameter of any other type, such as the `string` of `NameEndsWith`. A step gives its chain the action that adds the next part. After a step, only the chain of its own parameters is available.
+The library has two chains, and the parts share them. `Chain` in `Relations/Steps/` is for a type and a trait. `ValueChain` is for one parameter of any other type, such as the `string` of `NameEndsWith`. A step gives its chain the action that adds the next part. After a step, only the chain of its own parameters is available.
 
 Each generated step is an extension method. The steps for the checked types extend `ITypeSubject`, and the steps for the targets of a relation extend `ITypeTarget`. The steps only write in the rule: `TypeRule` holds the selector, the evaluator and the limit of the target, and `RulePart` joins the parts.
 
@@ -108,9 +108,9 @@ A project is one DLL and one package. Use the first row that fits the new code:
 | New code | Place | Reason |
 |---|---|---|
 | Code that one project uses | A folder in that project | No new project |
-| A rule for places | An evaluator in `src/Features/Architectures/Domain/Shared/Placements/Evaluators/` | One class for each rule |
-| A rule for types or uses | An evaluator in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
-| A yes or no question about one place or type | A trait in `Placements/Traits/` or `Relations/Traits/` | The generator adds it to `Architecture` |
+| A rule for places | An evaluator of `PlaceContext` in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
+| A rule for types or uses | An evaluator of `TypeContext` in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
+| A filter on one type | A trait in `Relations/Traits/` | The generator adds it to `Architecture` |
 | A kind of connection between two types | A `ConnectionKind` in `Connections/` | The rules and the search are shared, and the generator writes the steps |
 | Data about the code that many rules share | A model and its `IQuery<TModel>`, in the folder of its subject | Umpire finds and registers the query |
 | Data about places that many rules share | A property of `ConceptMap` | The models of the code do not know the architecture |

@@ -4,10 +4,10 @@ internal sealed class StepWriter
 {
     private const string Connections = "EvaluatorStep<ConnectionEvaluator, TypeContext>";
     private const string Subject = "ITypeSubject";
-    private const string Contents = "Target<HasEvaluator, PlaceContext>";
+    private const string Contents = "EvaluatorStep<HasEvaluator, PlaceContext>";
     private static readonly Parameter type = new("global::System.Type", "type");
-    private static readonly Signature selected = new(type, new Parameter("Trait<TypeContext>?", "trait", "null"));
-    private static readonly Signature counted = new(type, new Parameter("Trait<PlaceContext>?", "trait", "null"), new Parameter("int?", "at", "null"));
+    private static readonly Signature selected = new(type, new Parameter("Trait?", "trait", "null"));
+    private static readonly Signature counted = new(type, new Parameter("Count?", "count", "null"), new Parameter("int?", "at", "null"));
 
     public string Write(Word word)
     {
@@ -16,8 +16,6 @@ internal sealed class StepWriter
             #nullable enable
             #pragma warning disable
             using ABox.Umpire.Architectures.Placements;
-            using ABox.Umpire.Architectures.Placements.Evaluators;
-            using ABox.Umpire.Architectures.Placements.Steps;
             using ABox.Umpire.Architectures.Relations;
             using ABox.Umpire.Architectures.Relations.Evaluators;
             using ABox.Umpire.Architectures.Relations.Selectors;
@@ -26,7 +24,7 @@ internal sealed class StepWriter
 
             namespace ABox.Umpire.Architectures
             {
-                public static class {{(word.IsForPlaces ? "Place" : "Type")}}{{word.Name}}Step
+                public static partial class Type{{word.Name}}Step
                 {
             {{string.Join("\n\n", Steps(word).Concat(Chains(word)))}}
                 }
@@ -52,9 +50,9 @@ internal sealed class StepWriter
                 Connection(word, $"Has{word.Name}", "NamesEvaluator"),
                 Except(word, "TypeSubject"),
                 Except(word, "TypeTarget"),
-                new Step(Contents, Contents, $"With{word.Name}", new Signature(type)).Write(arguments => $"Change(has => has.With({New(word)}, {arguments}))")
+                new Step(Contents, Contents, $"With{word.Name}", new Signature(type)).Write(arguments => $"ChangeLast(has => has.With({New(word)}, {arguments}))")
             ],
-            _ => [new Step(word.IsForPlaces ? "PlaceSubject" : Subject, Evaluator(word), word.Name, word.Signature).Write(arguments => $"Then({Part(word, arguments)})")]
+            _ => [new Step(Subject, Evaluator(word), word.Name, word.Signature).Write(arguments => $"Then{Types(word)}({Part(word, arguments)})")]
         };
     }
 
@@ -101,7 +99,12 @@ internal sealed class StepWriter
 
     private string Connection(Word word, string name, string evaluator)
     {
-        return new Step(Subject, Connections, name, counted).Write(arguments => $"Then<ConnectionEvaluator>(new {evaluator}({New(word)}, {arguments}))");
+        return new Step(Subject, Connections, name, counted).Write(arguments => $"Then<ConnectionEvaluator, TypeContext>(new {evaluator}({New(word)}, {arguments}))");
+    }
+
+    private string Types(Word word)
+    {
+        return word.HasValue ? $"<{word.ValueType}, {word.ContextName}>" : $"<{word.TypeName}, {word.ContextName}>";
     }
 
     private string New(Word word, string arguments = "")

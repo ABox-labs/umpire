@@ -5,8 +5,11 @@ namespace ABox.Umpire.Architectures.Relations;
 
 public sealed class TypeRule: ConceptRule<TypeContext>
 {
-    internal TypeRule(Selector selector)
+    private readonly RuleBook ruleBook;
+
+    internal TypeRule(RuleBook ruleBook, Selector selector)
     {
+        this.ruleBook = ruleBook;
         Selector = selector;
     }
 
@@ -24,6 +27,11 @@ public sealed class TypeRule: ConceptRule<TypeContext>
 
     private protected override IReadOnlyList<Type> Concepts => Selector.Concepts;
 
+    internal Rule<TContext> For<TContext>() where TContext : IRuleContext
+    {
+        return (Rule)this as Rule<TContext> ?? (Rule<TContext>)(Rule)ruleBook.Add(new PlaceRule(Selector));
+    }
+
     private protected override bool Selects(TypeContext context)
     {
         return Selector.Selects(context, context);
@@ -36,7 +44,7 @@ public sealed class TypeRule: ConceptRule<TypeContext>
 
     private TypeRule Part(Selector selector, Evaluator<TypeContext> evaluator)
     {
-        TypeRule part = new(selector);
+        TypeRule part = new(ruleBook, selector);
         part.Evaluator = evaluator.IsJoined ? evaluator : evaluator.For(part);
         return part;
     }

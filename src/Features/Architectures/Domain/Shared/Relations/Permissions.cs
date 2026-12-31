@@ -5,7 +5,7 @@ namespace ABox.Umpire.Architectures.Relations;
 
 internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvaluators, Verdict defaultPassedOnUse)
 {
-    private readonly Trait<TypeContext>[] traits = relationEvaluators.SelectMany(relationEvaluator => relationEvaluator.Relation.Traits()).Distinct().ToArray();
+    private readonly Trait[] traits = relationEvaluators.SelectMany(relationEvaluator => relationEvaluator.Relation.Traits()).Distinct().ToArray();
     private readonly Dictionary<TypeKind, HashSet<TypeKind>> passedOn = new();
     private TypeContext[]? examples;
 

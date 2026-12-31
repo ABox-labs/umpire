@@ -1,8 +1,8 @@
-using ABox.Umpire.Architectures.Placements.Traits;
+using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
-namespace ABox.Umpire.Architectures.Placements.Evaluators;
+namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
 internal sealed record PlacedEvaluator(): Evaluator<PlaceContext>
 {
@@ -16,7 +16,7 @@ internal sealed record PlacedEvaluator(): Evaluator<PlaceContext>
 
     protected override IEnumerable<Diagnostic> Check(PlaceContext context)
     {
-        if(context.Placement.Is<Closed>() || context.Placement.Is<Open>())
+        if(context.Placement.Contents is not null)
         {
             return [];
         }

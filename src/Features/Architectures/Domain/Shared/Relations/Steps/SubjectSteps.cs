@@ -5,37 +5,40 @@ namespace ABox.Umpire.Architectures.Relations.Steps;
 
 public static class SubjectSteps
 {
-    public static EvaluatorStep<TEvaluator, TypeContext> Then<TEvaluator>(this ITypeSubject subject, TEvaluator evaluator) where TEvaluator : Evaluator<TypeContext>
+    public static EvaluatorStep<TEvaluator, TContext> Then<TEvaluator, TContext>(this ITypeSubject subject, TEvaluator evaluator) where TEvaluator : Evaluator<TContext> where TContext : IRuleContext
     {
-        subject.TypeRule.Evaluator = evaluator;
-        return new EvaluatorStep<TEvaluator, TypeContext>(subject.TypeRule);
+        Rule<TContext> rule = subject.TypeRule.For<TContext>();
+        rule.Evaluator = evaluator;
+        return new EvaluatorStep<TEvaluator, TContext>(rule);
     }
 
-    public static ValueStep<TValue, TypeContext> Then<TValue>(this ITypeSubject subject, Func<TValue, Evaluator<TypeContext>> create, TValue value)
+    public static ValueStep<TValue, TContext> Then<TValue, TContext>(this ITypeSubject subject, Func<TValue, Evaluator<TContext>> create, TValue value) where TContext : IRuleContext
     {
-        subject.TypeRule.Evaluator = create(value);
-        return new ValueStep<TValue, TypeContext>(subject.TypeRule, create);
+        Rule<TContext> rule = subject.TypeRule.For<TContext>();
+        rule.Evaluator = create(value);
+        return new ValueStep<TValue, TContext>(rule, create);
     }
 
-    public static Target<TEvaluator, TypeContext> Then<TEvaluator>(this ITypeSubject subject, Func<Type, Trait<TypeContext>?, TEvaluator> create, Type type, Trait<TypeContext>? trait) where TEvaluator : Evaluator<TypeContext>
+    public static Target<TEvaluator, TContext> Then<TEvaluator, TContext>(this ITypeSubject subject, Func<Type, Trait?, TEvaluator> create, Type type, Trait? trait) where TEvaluator : Evaluator<TContext> where TContext : IRuleContext
     {
-        subject.TypeRule.Evaluator = create(type, trait);
-        return new Target<TEvaluator, TypeContext>(subject.TypeRule, create);
+        Rule<TContext> rule = subject.TypeRule.For<TContext>();
+        rule.Evaluator = create(type, trait);
+        return new Target<TEvaluator, TContext>(rule, create);
     }
 
-    internal static TypeTarget Then(this ITypeSubject subject, Func<Relation, RelationEvaluator> relate, Type type, Trait<TypeContext>? trait)
+    internal static TypeTarget Then(this ITypeSubject subject, Func<Relation, RelationEvaluator> relate, Type type, Trait? trait)
     {
         TypeRule typeRule = subject.TypeRule;
         typeRule.Evaluator = Relate(type, trait);
         return new TypeTarget(typeRule, (operation, other, limit) => typeRule.Evaluator = typeRule.Evaluator.Join(operation, Relate(other, limit)));
 
-        RelationEvaluator Relate(Type target, Trait<TypeContext>? limit)
+        RelationEvaluator Relate(Type target, Trait? limit)
         {
             return relate(new Relation(typeRule, new OfConceptSelector(target, limit)));
         }
     }
 
-    public static TypeSubject Limit(this ITypeSubject subject, Func<Type, Trait<TypeContext>?, Selector> create, Type type, Trait<TypeContext>? trait)
+    public static TypeSubject Limit(this ITypeSubject subject, Func<Type, Trait?, Selector> create, Type type, Trait? trait)
     {
         TypeRule typeRule = subject.TypeRule;
         typeRule.Selector = typeRule.Selector.Limit(create(type, trait));

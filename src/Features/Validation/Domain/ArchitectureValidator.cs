@@ -2,6 +2,7 @@ using ABox.Composition.Microsoft;
 using ABox.Composition.Scopes;
 using ABox.Umpire.Architectures;
 using ABox.Umpire.Architectures.Map;
+using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
@@ -14,8 +15,10 @@ internal sealed class ArchitectureValidator(Architecture architecture, Architect
     public ValidationResult Validate(Solution solution)
     {
         string placesFolder = Path.Combine(folder, architectureOptions.Root ?? string.Empty);
-        RuleBook ruleBook = architecture.RuleBook(architectureOptions);
-        AppLayout appLayout = new(architecture.Placement(ruleBook, architectureOptions), architectureOptions.PlacementStrategy, placesFolder);
+        RuleBook written = architecture.Written();
+        Placement placement = architecture.Placement(written, architectureOptions);
+        RuleBook ruleBook = architecture.RuleBook(written, placement, architectureOptions);
+        AppLayout appLayout = new(placement, architectureOptions.PlacementStrategy, placesFolder);
         using OwnedScope root = new ModelRoot(solution, appLayout, architecture.Assemblies()).Build(new MicrosoftBridge(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }));
         using OwnedScope scope = root.CreateChild();
         IServiceProvider models = scope.Services;

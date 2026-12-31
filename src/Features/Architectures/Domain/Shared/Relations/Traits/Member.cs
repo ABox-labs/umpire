@@ -1,11 +1,9 @@
-using ABox.Umpire.Architectures.Rules;
-
 namespace ABox.Umpire.Architectures.Relations.Traits;
 
-internal sealed record Member(Type Type, bool IsOwn): Trait<TypeContext>
+internal sealed record Member(Type Type): Trait
 {
     protected override bool Check(TypeContext context)
     {
-        return context.Place.Placement.Selects(Type, IsOwn, context.NamedTypeSymbol);
+        return context.Place.Placement.Selects(Type, false, context.NamedTypeSymbol);
     }
 }

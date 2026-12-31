@@ -5,9 +5,9 @@ namespace ABox.Umpire.Architectures.Relations.Steps;
 
 public static partial class ForStep
 {
-    public static TypeSubject For(this RuleBook ruleBook, Type type, Trait<TypeContext>? trait = null)
+    public static TypeSubject For(this RuleBook ruleBook, Type type, Trait? trait = null)
     {
-        TypeRule typeRule = ruleBook.Add(new TypeRule(new OfSubjectSelector(type, trait)));
+        TypeRule typeRule = ruleBook.Add(new TypeRule(ruleBook, new OfSubjectSelector(type, trait)));
         return new TypeSubject(typeRule, (operation, other, limit) => typeRule.Selector = typeRule.Selector.Add(operation, new OfSubjectSelector(other, limit)));
     }
 }

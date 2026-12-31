@@ -1,7 +1,3 @@
-using ABox.Umpire.Architectures.Placements.Evaluators;
-using ABox.Umpire.Architectures.Placements.Steps;
-using ABox.Umpire.Architectures.Placements.Traits;
-using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Placements;
@@ -11,28 +7,27 @@ public sealed partial class Placement
     private readonly List<Placement> children = new();
     private readonly List<Placement> resolvers;
     private readonly Placement? parent;
-    private readonly RuleBook ruleBook;
     private readonly ArchitectureOptions architectureOptions;
 
-    internal Placement(RuleBook ruleBook, ArchitectureOptions architectureOptions) : this(ruleBook, architectureOptions, new())
+    internal Placement(ArchitectureOptions architectureOptions) : this(architectureOptions, new())
     {
     }
 
-    private Placement(RuleBook ruleBook, ArchitectureOptions architectureOptions, List<Placement> resolvers)
+    private Placement(ArchitectureOptions architectureOptions, List<Placement> resolvers)
     {
         this.resolvers = resolvers;
-        this.ruleBook = ruleBook;
         this.architectureOptions = architectureOptions;
         Reach = new Reach(this, null);
     }
 
-    private Placement(Placement parent, ConceptBase concept, bool group, Trait<PlaceContext>? trait) : this(parent.ruleBook, parent.architectureOptions, parent.resolvers)
+    private Placement(Placement parent, ConceptBase concept, bool group, Contents? contents, Count? count) : this(parent.architectureOptions, parent.resolvers)
     {
         this.parent = parent;
         Concept = concept;
         Group = group;
-        Trait = trait;
+        Count = count;
         Options = concept.Options(architectureOptions);
+        Contents = contents ?? Options.Contents;
         Concepts = concept is NamedType namedType ? [namedType.Type] : Bases(concept.GetType()).ToArray();
         Reach = new Reach(this, parent);
     }
@@ -47,7 +42,12 @@ public sealed partial class Placement
         get;
     }
 
-    public Trait<PlaceContext>? Trait
+    public Contents? Contents
+    {
+        get;
+    }
+
+    public Count? Count
     {
         get;
     }
@@ -68,8 +68,6 @@ public sealed partial class Placement
 
     internal IReadOnlyList<Placement> Resolvers => resolvers;
 
-    private bool IsPart => Concept is IConceptResolver && !resolvers.Contains(this);
-
     internal bool IsReplaced => resolvers.Contains(this) && parent!.Descendants().Any(placement => placement.Type == Type);
 
     internal Reach Reach
@@ -77,35 +75,47 @@ public sealed partial class Placement
         get;
     }
 
-    public Placement Add(Type type, Trait<PlaceContext>? trait = null)
+    public Placement Add(Type type, Count? count = null)
     {
-        return Child(Create(type), false, trait);
+        return Child(Create(type), false, null, count);
     }
 
-    public Placement AddGroup<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
+    public Placement Add(Type type, Contents contents, Count? count = null)
     {
-        return Child(new TConcept().RequireFolder(), true, trait);
+        return Child(Create(type), false, contents, count);
     }
 
-    public Placement And(Type type, Trait<PlaceContext>? trait = null)
+    public Placement AddGroup<TConcept>(Count? count = null) where TConcept : Concept, new()
     {
-        return parent!.Add(type, trait);
+        return Child(new TConcept().RequireFolder(), true, null, count);
     }
 
-    public PlaceSubject For<TConcept>(Own? own = null) where TConcept : Concept
+    public Placement AddGroup<TConcept>(Contents contents, Count? count = null) where TConcept : Concept, new()
     {
-        return new PlaceSubject(ruleBook.Add(new PlaceRule(typeof(TConcept), own)));
+        return Child(new TConcept().RequireFolder(), true, contents, count);
+    }
+
+    public Placement And(Type type, Count? count = null)
+    {
+        return parent!.Add(type, count);
+    }
+
+    public Placement And(Type type, Contents contents, Count? count = null)
+    {
+        return parent!.Add(type, contents, count);
     }
 
     internal void AddResolvers(IEnumerable<ConceptBase> concepts)
     {
         IEnumerable<ConceptBase> added = Descendants().Select(placement => placement.Concept!).Where(concept => concept is IConceptResolver and not NamedType);
-        foreach(ConceptBase concept in concepts.Concat(added).DistinctBy(concept => concept.GetType()).ToArray())
-        {
-            Placement resolver = new(this, concept, false, null);
-            resolvers.Add(resolver);
-            resolver.AddRules();
-        }
+        resolvers.AddRange(concepts.Concat(added)
+            .DistinctBy(concept => concept is NamedType namedType ? namedType.Type : concept.GetType())
+            .Select(concept => new Placement(this, concept, false, null, null)));
+    }
+
+    internal IEnumerable<Placement> Defined()
+    {
+        return Descendants().Where(placement => placement.Concept is not IConceptResolver).Concat(resolvers);
     }
 
     internal bool Selects(Type type, bool isOwn, INamedTypeSymbol namedTypeSymbol)
@@ -122,20 +132,9 @@ public sealed partial class Placement
         return Concepts.Contains(concept) || Resolving(children, namedTypeSymbol).Any(child => child.Concepts.Contains(concept));
     }
 
-    internal bool Accepts(INamedTypeSymbol namedTypeSymbol)
+    internal bool Names(INamedTypeSymbol namedTypeSymbol)
     {
-        return !Is<Closed>()
-            || Resolving(children, namedTypeSymbol).Any()
-            || Contents().Any(has => has.Selects(this, namedTypeSymbol));
-    }
-
-    internal bool Is<TTrait>() where TTrait : Trait<PlaceContext>
-    {
-        return ruleBook.Of<PlaceRule>()
-            .Where(placeRule => placeRule.Covers(this))
-            .SelectMany(placeRule => placeRule.Evaluator?.Required() ?? [])
-            .OfType<AreEvaluator<PlaceContext>>()
-            .Any(are => are.Trait.Includes<TTrait>());
+        return Resolving(children, namedTypeSymbol).Any();
     }
 
     internal IEnumerable<Placement> Resolving(INamedTypeSymbol namedTypeSymbol)
@@ -151,14 +150,6 @@ public sealed partial class Placement
     private IEnumerable<Placement> Descendants()
     {
         return children.SelectMany(child => child.Descendants().Prepend(child));
-    }
-
-    private IEnumerable<HasEvaluator> Contents()
-    {
-        return ruleBook.Of<PlaceRule>()
-            .Where(placeRule => placeRule.Selects(this))
-            .SelectMany(placeRule => placeRule.Evaluator?.Required() ?? [])
-            .OfType<HasEvaluator>();
     }
 
     private static IEnumerable<Type> Bases(Type concept)
@@ -180,24 +171,11 @@ public sealed partial class Placement
             : (ConceptBase)Activator.CreateInstance(type)!;
     }
 
-    private Placement Child(ConceptBase concept, bool group, Trait<PlaceContext>? trait)
+    private Placement Child(ConceptBase concept, bool group, Contents? contents, Count? count)
     {
         Concept?.RequireFolder();
-        Placement child = new(this, concept, group, trait);
+        Placement child = new(this, concept, group, contents, count);
         children.Add(child);
-        child.AddRules();
         return child;
-    }
-
-    private void AddRules()
-    {
-        if(Trait is not null)
-        {
-            ruleBook.Add(new PlaceRule(this, new AreEvaluator<PlaceContext>(Trait)));
-        }
-        if(Options!.NameEndsWith is string suffix && !IsPart)
-        {
-            ruleBook.Add(new PlaceRule(this, new NameEndsWithEvaluator(suffix)));
-        }
     }
 }

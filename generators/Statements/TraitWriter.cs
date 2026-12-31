@@ -22,7 +22,7 @@ internal sealed class TraitWriter(ArchitectureClass architecture)
 
     private IEnumerable<string> Members(Word word)
     {
-        string returns = $"global::ABox.Umpire.Architectures.Rules.Trait<{word.ContextName}>";
+        string returns = $"global::ABox.Umpire.Architectures.{(word.BaseName == "Trait" ? "Relations" : "Placements")}.{word.BaseName}";
         Signature signature = word.Signature;
         if(signature.Parameters.Length == 0)
         {

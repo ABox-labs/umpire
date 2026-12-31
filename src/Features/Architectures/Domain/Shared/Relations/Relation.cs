@@ -1,6 +1,5 @@
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Selectors;
-using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations;
 
@@ -29,7 +28,7 @@ public sealed record Relation
         return new Relation(rule, Target.Limit(rule.Limit));
     }
 
-    internal IEnumerable<Trait<TypeContext>> Traits()
+    internal IEnumerable<Trait> Traits()
     {
         return Subject.Traits().Concat(Target.Traits());
     }

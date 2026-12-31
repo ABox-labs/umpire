@@ -8,18 +8,16 @@ namespace ABox.Umpire.Generators.Statements;
 [Generator]
 public sealed class StatementGenerator: IIncrementalGenerator
 {
-    private static readonly string[] contexts = ["ABox.Umpire.Architectures.Relations.TypeContext", "ABox.Umpire.Architectures.Placements.PlaceContext"];
-
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         IncrementalValuesProvider<Word> words = context.SyntaxProvider.CreateSyntaxProvider(
             (node, _) => node is RecordDeclarationSyntax { BaseList: not null },
             Read).SelectMany((read, _) => read);
-        context.RegisterSourceOutput(words.Where(word => !word.IsTrait), WriteStep);
+        context.RegisterSourceOutput(words.Where(word => !word.IsMember), WriteStep);
         IncrementalValuesProvider<ArchitectureClass> architectures = context.SyntaxProvider.CreateSyntaxProvider(
             (node, _) => node is ClassDeclarationSyntax type && type.Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.PartialKeyword)),
             ReadArchitecture).SelectMany((read, _) => read);
-        context.RegisterSourceOutput(architectures.Collect().Combine(words.Where(word => word.IsTrait).Collect()), (output, read) => WriteTraits(output, read.Left, read.Right));
+        context.RegisterSourceOutput(architectures.Collect().Combine(words.Where(word => word.IsMember).Collect()), (output, read) => WriteTraits(output, read.Left, read.Right));
         IncrementalValuesProvider<TypeMethod> typeMethods = context.SyntaxProvider.CreateSyntaxProvider(
                 (node, _) => node is MethodDeclarationSyntax { Parent: ClassDeclarationSyntax } method && new TypeMethod(method).IsStep,
                 (syntax, _) => new TypeMethod((MethodDeclarationSyntax)syntax.Node));
@@ -29,17 +27,7 @@ public sealed class StatementGenerator: IIncrementalGenerator
     private ImmutableArray<Word> Read(GeneratorSyntaxContext context, CancellationToken cancellationToken)
     {
         INamedTypeSymbol namedTypeSymbol = (INamedTypeSymbol)context.SemanticModel.GetDeclaredSymbol(context.Node, cancellationToken)!;
-        return Closed(namedTypeSymbol, context.SemanticModel.Compilation).Select(type => new WordReader(type).Read()).OfType<Word>().ToImmutableArray();
-    }
-
-    private IEnumerable<INamedTypeSymbol> Closed(INamedTypeSymbol namedTypeSymbol, Compilation compilation)
-    {
-        if(!namedTypeSymbol.IsGenericType)
-        {
-            return [namedTypeSymbol];
-        }
-        bool isForEachContext = namedTypeSymbol.TypeParameters.Length == 1 && namedTypeSymbol.BaseType!.TypeArguments.Contains(namedTypeSymbol.TypeParameters[0], SymbolEqualityComparer.Default);
-        return isForEachContext ? contexts.Select(name => compilation.GetTypeByMetadataName(name)).OfType<INamedTypeSymbol>().Select(context => namedTypeSymbol.Construct(context)) : [];
+        return namedTypeSymbol.IsGenericType ? [] : new WordReader(namedTypeSymbol).Read().ToImmutableArray();
     }
 
     private ImmutableArray<ArchitectureClass> ReadArchitecture(GeneratorSyntaxContext context, CancellationToken cancellationToken)
@@ -60,7 +48,7 @@ public sealed class StatementGenerator: IIncrementalGenerator
 
     private void WriteStep(SourceProductionContext context, Word word)
     {
-        context.AddSource($"{(word.IsForPlaces ? "Place" : "Type")}Step.{word.Name}.g.cs", new StepWriter().Write(word));
+        context.AddSource($"TypeStep.{word.Name}{(word.Index == 0 ? string.Empty : $".{word.Index}")}.g.cs", new StepWriter().Write(word));
     }
 
     private void WriteTraits(SourceProductionContext context, ImmutableArray<ArchitectureClass> architectures, ImmutableArray<Word> traits)

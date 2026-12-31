@@ -20,6 +20,12 @@ public sealed class EvaluatorStep<TEvaluator, TContext> where TEvaluator : Evalu
         return this;
     }
 
+    internal EvaluatorStep<TEvaluator, TContext> ChangeLast(Func<TEvaluator, TEvaluator> change)
+    {
+        rule.Evaluator = rule.Evaluator!.ChangeLast(evaluator => change((TEvaluator)evaluator));
+        return this;
+    }
+
     internal void Change(Func<TEvaluator, TEvaluator> change)
     {
         rule.Evaluator = rule.Evaluator!.Change(evaluator => change((TEvaluator)evaluator));

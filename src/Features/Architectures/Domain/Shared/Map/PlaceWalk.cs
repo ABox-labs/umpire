@@ -76,7 +76,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
         Walk(place, namedTypeSymbols);
         ILookup<bool, INamedTypeSymbol> own = namedTypeSymbols
             .Where(namedTypeSymbol => places[namedTypeSymbol] == place)
-            .ToLookup(namedTypeSymbol => addresses[namedTypeSymbol] == place.Name && place.Placement.Accepts(namedTypeSymbol));
+            .ToLookup(namedTypeSymbol => addresses[namedTypeSymbol] == place.Name);
         placeContexts.Add(Context(place, own[true], own[false]));
     }
 

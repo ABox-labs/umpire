@@ -1,11 +1,16 @@
-using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Placements;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-internal sealed record OfSubjectSelector(Type Type, Trait<TypeContext>? Trait): OfConceptSelector(Type, Trait)
+internal sealed record OfSubjectSelector(Type Type, Trait? Trait): OfConceptSelector(Type, Trait)
 {
-    private protected override bool Contains(TypeContext type)
+    protected override bool Matches(TypeContext type, TypeContext subject)
     {
-        return Type.IsSubclassOf(typeof(ConceptBase)) ? type.Reach.Contains(Type) : Member.Matches(type);
+        return type.Reach.Contains(Type);
+    }
+
+    private protected override bool? Holds(Place place)
+    {
+        return place.Placement.Reach.Contains(Type);
     }
 }

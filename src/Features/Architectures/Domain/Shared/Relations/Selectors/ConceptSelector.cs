@@ -1,21 +1,35 @@
+using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Relations.Traits;
 using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public abstract record ConceptSelector(Type Type, Trait<TypeContext>? Trait): Selector
+public abstract record ConceptSelector(Type Type, Trait? Trait): Selector
 {
     private protected override IReadOnlyList<Type> OwnConcepts => [Type];
 
+    private Asked? Filter => Trait is null ? null : new Asked(Type, Trait);
+
     protected abstract bool Matches(TypeContext type, TypeContext subject);
+
+    private protected override bool? Includes(Place place)
+    {
+        return Operation.And.HoldsIfKnown([Holds(place), Trait?.Reaches(place, Type)]);
+    }
+
+    private protected virtual bool? Holds(Place place)
+    {
+        return null;
+    }
 
     protected override bool Check(TypeContext type, TypeContext subject)
     {
-        return Matches(type, subject) && (Trait is null || Trait.Matches(type));
+        return Matches(type, subject) && Filter?.Matches(type) != false;
     }
 
-    private protected override IEnumerable<Trait<TypeContext>> OwnTraits()
+    private protected override IEnumerable<Trait> OwnTraits()
     {
-        return Trait is null ? [] : [Trait];
+        return Filter is null ? [] : [Filter];
     }
 
     private protected override string Describe()

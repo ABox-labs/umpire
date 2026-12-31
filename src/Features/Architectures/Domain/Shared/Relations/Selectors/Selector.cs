@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
@@ -29,6 +30,15 @@ public abstract record Selector: RulePart<Selector>
         return Operation.Holds(Parts(Operation).Select(selector => selector.Selects(type, subject)));
     }
 
+    internal bool? Reaches(Place place)
+    {
+        if(!IsJoined)
+        {
+            return Includes(place);
+        }
+        return Operation.HoldsIfKnown(Parts(Operation).Select(selector => selector.Reaches(place)).ToArray());
+    }
+
     internal IEnumerable<Selector> Split()
     {
         if(Operation == Operation.Or)
@@ -42,7 +52,7 @@ public abstract record Selector: RulePart<Selector>
         return [this];
     }
 
-    internal IEnumerable<Trait<TypeContext>> Traits()
+    internal IEnumerable<Trait> Traits()
     {
         if(!IsJoined)
         {
@@ -68,7 +78,12 @@ public abstract record Selector: RulePart<Selector>
 
     protected abstract bool Check(TypeContext type, TypeContext subject);
 
-    private protected virtual IEnumerable<Trait<TypeContext>> OwnTraits()
+    private protected virtual bool? Includes(Place place)
+    {
+        return null;
+    }
+
+    private protected virtual IEnumerable<Trait> OwnTraits()
     {
         return [];
     }

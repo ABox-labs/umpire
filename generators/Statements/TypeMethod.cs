@@ -8,7 +8,7 @@ internal sealed class TypeMethod(MethodDeclarationSyntax method)
 {
     public bool IsStep => method.Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.PublicKeyword)) && Selected() is not null && IsInEngine() && Owner().Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.PartialKeyword));
 
-    public string FileName => $"{Owner().Identifier}.{method.Identifier}.g.cs";
+    public string FileName => $"{Owner().Identifier}.{method.Identifier}{string.Concat(method.ParameterList.Parameters.Skip(2).Select(parameter => $".{parameter.Identifier}"))}.g.cs";
 
     public string Write()
     {

@@ -1,8 +1,6 @@
-using ABox.Umpire.Architectures.Rules;
-
 namespace ABox.Umpire.Architectures.Relations.Traits;
 
-public sealed record Abstract: Trait<TypeContext>
+public sealed record Abstract: Trait
 {
     protected override bool Check(TypeContext context)
     {

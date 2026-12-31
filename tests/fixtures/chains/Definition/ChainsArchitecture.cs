@@ -9,19 +9,19 @@ public sealed class ChainsArchitecture: Architecture
 {
     protected override void DefinePlacement(Placement placement)
     {
-        placement.Add<Model>(Required & !One)
+        placement.Add<Model>(Required)
             .And<Store>()
             .And<Job>()
             .And<Report>()
             .And<View>();
         placement.AddGroup<Module>().Add<Panel>();
         placement.AddGroup<Screen>().Add<Panel>();
-        placement.For<View>().NameEndsWith("View").Or("Page");
-        placement.For<Job>().NameEndsWith("Task").Or("Work");
     }
 
     protected override void DefineRules(RuleBook ruleBook)
     {
+        ruleBook.For<View>().NameEndsWith("View").Or("Page");
+        ruleBook.For<Job>().NameEndsWith("Task").Or("Work");
         ruleBook.For<Job>().Or<Report>().Are(Record | Sealed);
         ruleBook.For<View>().Are(Record).Or(Sealed);
         ruleBook.For<Report>().Are((Record | Sealed) & !Abstract);

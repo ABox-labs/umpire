@@ -1,13 +1,20 @@
-using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Placements;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public sealed record UnderSelector(Type Type, Trait<TypeContext>? Trait): ConceptSelector(Type, Trait)
+public sealed record UnderSelector(Type Type, Trait? Trait): ConceptSelector(Type, Trait)
 {
     protected override string Phrase => $"under {Type.Name}";
 
+    private OfConceptSelector Outer => new(Type, null);
+
     protected override bool Matches(TypeContext type, TypeContext subject)
     {
-        return new OfConceptSelector(Type, null).Selects(type, subject);
+        return Outer.Selects(type, subject);
+    }
+
+    private protected override bool? Holds(Place place)
+    {
+        return Outer.Reaches(place);
     }
 }

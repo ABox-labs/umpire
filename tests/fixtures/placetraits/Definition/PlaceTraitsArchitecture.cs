@@ -16,10 +16,6 @@ public sealed class PlaceTraitsArchitecture: Architecture
         domain.Add<Shared>();
         domain.Add<Legacy>();
         placement.Add<Storage>(Open);
-        placement.AddGroup<Feature>().Add<Handler>();
-        placement.For<Layer>().Are(Closed);
-        placement.For<Legacy>().Are(Open);
-        placement.For<Feature>(Own).Are(Closed).And(AtMostOne);
-        placement.For<Handler>().Are(One);
+        placement.AddGroup<Feature>(Closed, AtMostOne).Add<Handler>(One);
     }
 }

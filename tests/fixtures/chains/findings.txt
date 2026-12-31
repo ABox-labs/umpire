@@ -8,7 +8,6 @@ Job/StoreJob.cs(5,21): UMP002 Job type 'StoreJob' has a name that does not end w
 Job/StoreJob.cs(5,21): UMP002 Job type 'StoreJob' has a name that does not end with 'Work'. Fix: rename 'StoreJob' to end with 'Work'.
 Job/StoreJob.cs(5,53): UMP001 Job type 'StoreJob' uses Store type 'BaseStore', and Job denies Store(Abstract). Fix: remove the use of 'BaseStore' from 'StoreJob'.
 Job/StoreJob.cs(9,44): UMP001 Job type 'StoreJob' uses Store type 'BaseStore', and Job denies Store(Abstract). Fix: remove the use of 'BaseStore' from 'StoreJob'.
-Model(1,1): UMP010 Model place 'Model' must be not One. Fix: change the contents of 'Model' to make it not One.
 Module/Cart/Panel/CartPanel.cs(5,32): UMP001 Panel type 'CartPanel' uses Panel type 'ShopPanel', and Panel denies Panel in other Module. Fix: remove the use of 'ShopPanel' from 'CartPanel'.
 Module/Cart/Panel/CartPanel.cs(5,32): UMP001 Panel type 'CartPanel' uses Panel type 'ShopPanel', and Panel denies Module in other Module. Fix: remove the use of 'ShopPanel' from 'CartPanel'.
 Module/Shop/Panel/ShopPanel.cs(5,31): UMP001 Panel type 'ShopPanel' uses Store type 'OrderStore', and Panel (under Module or under Screen) denies Store. Fix: remove the use of 'OrderStore' from 'ShopPanel'.

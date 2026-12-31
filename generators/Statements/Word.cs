@@ -2,12 +2,13 @@ namespace ABox.Umpire.Generators.Statements;
 
 internal sealed record Word
 {
-    public Word(string name, string typeName, string baseName, string contextName, bool isShared, bool hasTypeAndTrait, string valueType, Signature signature)
+    public Word(string name, string typeName, string baseName, string contextName, int index, bool isShared, bool hasTypeAndTrait, string valueType, Signature signature)
     {
         Name = name;
         TypeName = typeName;
         BaseName = baseName;
         ContextName = contextName;
+        Index = index;
         IsShared = isShared;
         HasTypeAndTrait = hasTypeAndTrait;
         ValueType = valueType;
@@ -22,6 +23,8 @@ internal sealed record Word
 
     public string ContextName { get; }
 
+    public int Index { get; }
+
     public bool IsShared { get; }
 
     public bool HasTypeAndTrait { get; }
@@ -30,11 +33,10 @@ internal sealed record Word
 
     public Signature Signature { get; }
 
-    public bool IsTrait => BaseName == "Trait";
+    public bool IsMember => BaseName is "Trait" or "Count";
 
     public bool HasValue => ValueType.Length > 0;
 
     public bool IsSelector => BaseName.EndsWith("Selector", System.StringComparison.Ordinal);
 
-    public bool IsForPlaces => ContextName.EndsWith(".PlaceContext", System.StringComparison.Ordinal);
 }

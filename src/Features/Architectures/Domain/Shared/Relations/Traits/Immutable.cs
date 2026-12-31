@@ -1,9 +1,8 @@
-using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations.Traits;
 
-public sealed record Immutable: Trait<TypeContext>
+public sealed record Immutable: Trait
 {
     protected override bool Check(TypeContext context)
     {

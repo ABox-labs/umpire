@@ -19,15 +19,5 @@ public interface IRuleContext
         get;
     }
 
-    internal string Description
-    {
-        get;
-    }
-
-    internal string FixTarget
-    {
-        get;
-    }
-
     internal bool Replaces(Type near, Type far);
 }

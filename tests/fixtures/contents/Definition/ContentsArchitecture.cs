@@ -15,14 +15,18 @@ public sealed class ContentsArchitecture: Architecture
         feature.Add<SharedSlice>();
         feature.AddGroup<Slice>();
         app.AddGroup<Plugin>();
-        placement.For<App>().Has<Installer>(Optional);
-        placement.For<Feature>().Has<Installer>(AtMostOne);
-        placement.For<Plugin>().Has<Installer>(One);
-        placement.For<Slice>().Has<IHandler>().And<ICommand>(AtMostOne);
     }
 
     protected override void DefineRules(RuleBook ruleBook)
     {
+        ruleBook.For<App>().Has<Installer>(Optional);
+        ruleBook.For<Feature>().Has<Installer>(AtMostOne);
+        ruleBook.For<Plugin>().Has<Installer>(One);
+        ruleBook.For<Slice>().Has<IHandler>().And<ICommand>(AtMostOne);
+        ruleBook.For<Slice>().Has<IHandler>(None, Sealed);
+        ruleBook.For<Plugin>().Has<Installer>(Sealed);
+        ruleBook.For<Installer>(Own | Sealed).Are(Record);
+        ruleBook.For<ICommand>().Has<IHandler>();
         ruleBook.For<SharedSlice>().Are(Sealed);
     }
 }

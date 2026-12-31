@@ -24,8 +24,6 @@ public sealed class RuleBook
         {
             rule.SameTopic = topics[rule.Topic];
         }
-        written.rules.Clear();
-        written.rules.AddRange(parts);
         rules.AddRange(parts);
     }
 

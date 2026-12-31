@@ -8,8 +8,7 @@ public sealed record PlaceContext: IRuleContext
 {
     internal PlaceContext(Place place, Location location, IReadOnlyList<string> places, IReadOnlyList<INamedTypeSymbol> types, IReadOnlyList<INamedTypeSymbol> unplacedTypes, IServiceProvider models)
     {
-        Placement = place.Placement;
-        Name = place.Name;
+        Place = place;
         Location = location;
         Places = places;
         Types = types;
@@ -21,10 +20,7 @@ public sealed record PlaceContext: IRuleContext
 
     public string ConceptName => Concept?.Title() ?? string.Empty;
 
-    public string Name
-    {
-        get;
-    }
+    public string Name => Place.Name.Length == 0 ? "." : Place.Name;
 
     public Location Location
     {
@@ -51,12 +47,14 @@ public sealed record PlaceContext: IRuleContext
         get;
     }
 
-    internal Placement Placement
+    internal Place Place
     {
         get;
     }
 
-    internal bool IsGroup => Placement.Group && !Places.Contains(Name);
+    internal Placement Placement => Place.Placement;
+
+    internal bool IsGroup => Placement.Group && !Places.Contains(Place.Name);
 
     public TModel Get<TModel>() where TModel : class
     {
@@ -67,10 +65,6 @@ public sealed record PlaceContext: IRuleContext
     {
         return namedTypeSymbol.ContainingType is INamedTypeSymbol outer ? Contains(outer) : Types.Contains<INamedTypeSymbol>(namedTypeSymbol, SymbolEqualityComparer.Default);
     }
-
-    string IRuleContext.Description => UnplacedTypes.Count == 0 ? $"place '{Name}'" : $"place '{Name}' with unplaced types {string.Join(", ", UnplacedTypes.Select(namedTypeSymbol => namedTypeSymbol.Name).Order(StringComparer.Ordinal))}";
-
-    string IRuleContext.FixTarget => $"the contents of '{Name}'";
 
     bool IRuleContext.Replaces(Type near, Type far)
     {

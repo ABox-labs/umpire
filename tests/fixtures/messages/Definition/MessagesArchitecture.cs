@@ -13,7 +13,6 @@ public sealed class MessagesArchitecture: Architecture
         Placement domain = placement.Add<Domain>();
         domain.Add<Shared>();
         domain.Add<Job>();
-        placement.For<Shared>().Has<IMessage>(!Required).And<MessageConcept>(!Required);
         Placement infra = placement.Add<Infra>();
         infra.Add<Job>();
         infra.Add<NightJob>();
@@ -21,6 +20,7 @@ public sealed class MessagesArchitecture: Architecture
 
     protected override void DefineRules(RuleBook ruleBook)
     {
+        ruleBook.For<Shared>().Has<IMessage>(None).And<MessageConcept>(None);
         ruleBook.For<Domain>().Are(Record);
         ruleBook.For<MessageConcept>(!Abstract).Are(Sealed & Immutable);
         ruleBook.For<RequestConcept>().Are(!Sealed);

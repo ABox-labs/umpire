@@ -1,6 +1,4 @@
-App/Domain(1,1): UMP010 Domain place 'Domain' with unplaced types Order, Rate must be Closed, and Layer requires Closed. Fix: change the contents of 'Domain' to make it Closed.
-App/Domain/Shared(1,1): UMP010 Shared place 'Domain/Shared' with unplaced types Price must be Closed, and Layer requires Closed. Fix: change the contents of 'Domain/Shared' to make it Closed.
-App/Features(1,1): UMP010 Feature place 'Features' with unplaced types FeatureNames must be Closed, and Feature(Own) requires Closed. Fix: change the contents of 'Features' to make it Closed.
-App/Features/Cart(1,1): UMP010 Feature place 'Features/Cart' with unplaced types CartNames must be Closed, and Feature(Own) requires Closed. Fix: change the contents of 'Features/Cart' to make it Closed.
-App/Features/Cart/Handlers(1,1): UMP010 Handler place 'Features/Cart/Handlers' must be One, and Handler requires One. Fix: change the contents of 'Features/Cart/Handlers' to make it One.
-App/Storage(1,1): UMP010 Storage place 'Storage' with unplaced types Table must be Closed, and Layer requires Closed. Fix: change the contents of 'Storage' to make it Closed.
+App/Domain(1,1): UMP022 Domain place 'Domain' with unplaced types Order, Rate must be Closed. Fix: change the contents of 'Domain' to make it Closed.
+App/Features(1,1): UMP022 Feature place 'Features' with unplaced types FeatureNames must be Closed. Fix: change the contents of 'Features' to make it Closed.
+App/Features/Cart(1,1): UMP022 Feature place 'Features/Cart' with unplaced types CartNames must be Closed. Fix: change the contents of 'Features/Cart' to make it Closed.
+App/Features/Cart/Handlers(1,1): UMP022 Handler place 'Features/Cart/Handlers' must be One. Fix: change the contents of 'Features/Cart/Handlers' to make it One.

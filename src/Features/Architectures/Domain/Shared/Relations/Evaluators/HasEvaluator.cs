@@ -1,11 +1,13 @@
 using ABox.Umpire.Architectures.Connections;
-using ABox.Umpire.Architectures.Placements.Traits;
+using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Placements.Counts;
+using ABox.Umpire.Architectures.Relations.Traits;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
-namespace ABox.Umpire.Architectures.Placements.Evaluators;
+namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-public sealed record HasEvaluator(Type Type, Trait<PlaceContext>? Trait): Evaluator<PlaceContext>
+public sealed record HasEvaluator(Type Type, Count? Count = null, Trait? Trait = null): Evaluator<PlaceContext>
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP017",
@@ -23,6 +25,10 @@ public sealed record HasEvaluator(Type Type, Trait<PlaceContext>? Trait): Evalua
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
+    public HasEvaluator(Type type, Trait trait) : this(type, null, trait)
+    {
+    }
+
     internal IReadOnlyList<Named> Named
     {
         get; init;
@@ -34,10 +40,12 @@ public sealed record HasEvaluator(Type Type, Trait<PlaceContext>? Trait): Evalua
 
     protected override IEnumerable<Diagnostic> Check(PlaceContext context)
     {
-        PlaceContext contents = context with { Types = context.Types.Where(namedTypeSymbol => Selects(context.Placement, namedTypeSymbol)).ToArray() };
-        return new Count(Trait).Unmet(contents)
-            .Select(trait => Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, contents.Types.Count, Type.Title(), trait))
-            .Concat(contents.Types.Where(namedTypeSymbol => !namedTypeSymbol.IsAbstract).SelectMany(namedTypeSymbol => Missing(context, namedTypeSymbol)));
+        INamedTypeSymbol[] found = context.Types.Where(type => Selects(context.TypeOf(type))).ToArray();
+        Count count = Count ?? new Required();
+        IEnumerable<Diagnostic> missing = found.Where(type => !type.IsAbstract).SelectMany(type => Missing(context, type));
+        return count.Accepts(found.Length)
+            ? missing
+            : missing.Prepend(Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, found.Length, Type.Title(), count));
     }
 
     internal HasEvaluator With(ConnectionKind connectionKind, Type type)
@@ -45,15 +53,15 @@ public sealed record HasEvaluator(Type Type, Trait<PlaceContext>? Trait): Evalua
         return this with { Named = [.. Named, new Named(connectionKind, type)] };
     }
 
-    internal bool Selects(Placement placement, INamedTypeSymbol namedTypeSymbol)
+    internal bool Selects(TypeContext type)
     {
-        return placement.Selects(Type, Trait?.Includes<OwnType<PlaceContext>>() == true, namedTypeSymbol);
+        return new Member(Type).Matches(type) && (Trait is null || new Asked(Type, Trait).Matches(type));
     }
 
     private IEnumerable<Diagnostic> Missing(PlaceContext context, INamedTypeSymbol owner)
     {
         return Named
-            .Where(named => !context.Get<TypeConnections>().From[owner].Where(connection => connection.Kind == named.ConnectionKind).Select(connection => connection.Type).Where(context.Contains).Any(type => new HasEvaluator(named.Type, null).Selects(context.Placement, type)))
+            .Where(named => !context.Get<TypeConnections>().From[owner].Where(connection => connection.Kind == named.ConnectionKind).Select(connection => connection.Type).Where(context.Contains).Any(type => new HasEvaluator(named.Type).Selects(context.TypeOf(type))))
             .Select(named => Diagnostic.Create(noConnection, owner.SourceLocation(), context.ConceptName, owner.Name, named.Type.Title(), context.Name, named.ConnectionKind.Name));
     }
 }

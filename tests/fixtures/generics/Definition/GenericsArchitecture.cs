@@ -14,12 +14,12 @@ public sealed class GenericsArchitecture: Architecture
         feature.AddGroup<Slice>();
         feature.Add<Domain>();
         feature.Add<Repository>();
-        placement.For<Slice>().Has(typeof(IHandler<,>), AtMostOne).WithGenericArgument(typeof(ICommand<>));
-        placement.For<Slice>().SameResponse();
     }
 
     protected override void DefineRules(RuleBook ruleBook)
     {
+        ruleBook.For<Slice>().Has(typeof(IHandler<,>), AtMostOne).WithGenericArgument(typeof(ICommand<>));
+        ruleBook.For<Slice>().SameResponse();
         ruleBook.For<Feature>().Denies<Slice>().InOther<Feature>().Except(typeof(ICommand<>)).ExceptGenericArgumentOf(typeof(ICommand<>));
         ruleBook.For<Domain>().Denies(typeof(ICommand<>)).And(typeof(IHandler<,>));
         ruleBook.For(typeof(ICommand<>), !Abstract).IsGenericArgumentOf(typeof(IHandler<,>), One).InSame<Slice>();

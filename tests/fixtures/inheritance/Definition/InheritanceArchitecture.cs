@@ -13,11 +13,11 @@ public sealed class InheritanceArchitecture: Architecture
         placement.Add<Infra>();
         placement.Add<Host>();
         placement.Add<Storage>();
-        placement.For<Layer>().Has<IManifest>();
     }
 
     protected override void DefineRules(RuleBook ruleBook)
     {
+        ruleBook.For<Layer>().Has<IManifest>();
         ruleBook.For<Layer>().Are(Sealed & Record);
         ruleBook.For<Infra>().Are(!Sealed);
         ruleBook.For<Layer>().Denies<Layer>().InOther<Layer>();

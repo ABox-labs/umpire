@@ -1,5 +1,3 @@
-using ABox.Umpire.Architectures.Rules;
-
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-public abstract record TargetSelector(Type Type, Trait<TypeContext>? Trait): ConceptSelector(Type, Trait);
+public abstract record TargetSelector(Type Type, Trait? Trait): ConceptSelector(Type, Trait);

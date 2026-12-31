@@ -1,12 +1,11 @@
 using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Traits;
-using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-internal sealed record IsNamedByEvaluator(ConnectionKind ConnectionKind, Type Type, Trait<PlaceContext>? Trait, int? At): ConnectionEvaluator(ConnectionKind, Type, Trait, At)
+internal sealed record IsNamedByEvaluator(ConnectionKind ConnectionKind, Type Type, Count? Count, int? At): ConnectionEvaluator(ConnectionKind, Type, Count, At)
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP018",

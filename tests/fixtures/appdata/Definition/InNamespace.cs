@@ -1,9 +1,8 @@
 using ABox.Umpire.Architectures.Relations;
-using ABox.Umpire.Architectures.Rules;
 
 namespace AppData.Definition;
 
-public sealed record InNamespace(string Name): Trait<TypeContext>
+public sealed record InNamespace(string Name): Trait
 {
     protected override bool Check(TypeContext context)
     {

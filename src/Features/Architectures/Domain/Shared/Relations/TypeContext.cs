@@ -40,13 +40,14 @@ public sealed record TypeContext: IRuleContext
         get;
     }
 
-    string IRuleContext.Description => $"type '{Name}'";
-
-    string IRuleContext.FixTarget => $"'{Name}'";
-
     public ConceptMap ConceptMap
     {
         get;
+    }
+
+    internal Type? Asked
+    {
+        get; init;
     }
 
     internal TypeReach Reach => new(Place.Placement.Reach, Place.Placement.Resolving(NamedTypeSymbol));
@@ -72,11 +73,6 @@ public sealed record TypeContext: IRuleContext
     internal TypeContext Other(INamedTypeSymbol namedTypeSymbol)
     {
         return new TypeContext(namedTypeSymbol, ConceptMap.PlaceOf(namedTypeSymbol), ConceptMap, Models);
-    }
-
-    internal PlaceContext With(IEnumerable<TypeContext> types)
-    {
-        return new PlaceContext(Place, Location, [Place.Name], types.Select(type => type.NamedTypeSymbol).ToArray(), [], Models);
     }
 
     bool IRuleContext.Replaces(Type near, Type far)

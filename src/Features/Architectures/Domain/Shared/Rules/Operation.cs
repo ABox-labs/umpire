@@ -10,6 +10,12 @@ public sealed record Operation(string Name, Func<IEnumerable<bool>, bool> Holds)
 
     internal static Operation Limit { get; } = new("limit", answers => answers.All(answer => answer));
 
+    internal bool? HoldsIfKnown(IReadOnlyList<bool?> answers)
+    {
+        bool holds = Holds(answers.Select(answer => answer ?? true));
+        return holds == Holds(answers.Select(answer => answer ?? false)) ? holds : null;
+    }
+
     internal string Describe(IEnumerable<string> texts)
     {
         return this == Limit ? string.Join(" ", texts) : $"({string.Join($" {Name} ", texts)})";

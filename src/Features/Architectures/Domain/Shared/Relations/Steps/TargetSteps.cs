@@ -1,11 +1,10 @@
 using ABox.Umpire.Architectures.Relations.Selectors;
-using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Steps;
 
 public static class TargetSteps
 {
-    public static TypeTarget Limit(this ITypeTarget target, Func<Type, Trait<TypeContext>?, Selector> create, Type type, Trait<TypeContext>? trait)
+    public static TypeTarget Limit(this ITypeTarget target, Func<Type, Trait?, Selector> create, Type type, Trait? trait)
     {
         TypeRule typeRule = target.TypeRule;
         typeRule.Limit = create(type, trait).After(typeRule.Limit);

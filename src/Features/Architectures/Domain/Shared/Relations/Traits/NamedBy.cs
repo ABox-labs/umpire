@@ -1,11 +1,10 @@
 using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Relations.Selectors;
-using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations.Traits;
 
-internal sealed record NamedBy(ConnectionKind ConnectionKind, Type Type, int? Position): Trait<TypeContext>
+internal sealed record NamedBy(ConnectionKind ConnectionKind, Type Type, int? Position): Trait
 {
     public IEnumerable<TypeContext> Owners(TypeContext context)
     {
