@@ -17,7 +17,7 @@ public sealed class StatementGenerator: IIncrementalGenerator
         IncrementalValuesProvider<ArchitectureClass> architectures = context.SyntaxProvider.CreateSyntaxProvider(
             (node, _) => node is ClassDeclarationSyntax type && type.Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.PartialKeyword)),
             ReadArchitecture).SelectMany((read, _) => read);
-        context.RegisterSourceOutput(architectures.Collect().Combine(words.Where(word => word.IsMember).Collect()), (output, read) => WriteTraits(output, read.Left, read.Right));
+        context.RegisterSourceOutput(architectures.Collect().Combine(words.Where(word => word.IsMember && !word.HasParameters).Collect()), (output, read) => WriteTraits(output, read.Left, read.Right));
         IncrementalValuesProvider<TypeMethod> typeMethods = context.SyntaxProvider.CreateSyntaxProvider(
                 (node, _) => node is MethodDeclarationSyntax { Parent: ClassDeclarationSyntax } method && new TypeMethod(method).IsStep,
                 (syntax, _) => new TypeMethod((MethodDeclarationSyntax)syntax.Node));

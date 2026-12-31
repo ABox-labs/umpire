@@ -38,6 +38,8 @@ internal sealed record Word
 
     public bool IsMember => BaseName is "TypeTrait" or "FilterTrait" or "PlacementTrait" or "ResultTrait";
 
+    public bool HasParameters => Signature.Parameters.Length > 0;
+
     public bool HasResult => Signature.Parameters.Contains("ResultTrait?");
 
     public bool HasValue => ValueType.Length > 0;
