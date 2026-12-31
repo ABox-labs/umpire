@@ -21,16 +21,16 @@ internal sealed class TypeReach
         get;
     }
 
-    public bool Contains(Type concept)
+    public bool Contains(Type concept, bool includesNested)
     {
-        return concepts.Contains(concept) || place.Contains(concept);
+        return concepts.Contains(concept) || place.Contains(concept, includesNested);
     }
 
     public bool Replaces(Type near, Type far)
     {
-        return Contains(far)
-            && (!place.Contains(far) || place.Replaces(near, far))
-            && (!concepts.Contains(far) || HasReplaced(near, far));
+        bool isSelected = concepts.Contains(far);
+        return (!isSelected || HasReplaced(near, far))
+            && ((isSelected && !place.Contains(far, false)) || place.Replaces(near, far));
     }
 
     private bool IsIgnored(Type concept)

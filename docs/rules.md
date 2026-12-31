@@ -82,6 +82,7 @@ What a concept is and where it is are two questions:
 - `Resolve` gets a Roslyn symbol. `type.Is<IRequest>()` compares it with a real type.
 - `Denies<Slice>().Except<PublicMessage>()` permits a part of the target. `For<Layer>().Except<Infra>()` keeps a part of the subject out of the rule. `And` after `Except` adds an exception.
 - The trait `Direct` limits the concept or type that has it to itself: `For<Domain>(Direct)`, `Denies<Domain>(Direct)`, `Has<Installer>(Direct)`. `Are(Direct)` does not compile, because `Are` has no concept.
+- The trait `WithNested` is the opposite. `For<Domain>(WithNested)` selects all nested places, also if `ApplyRulesToNested` or `OuterRules` stops the rules. `Override` still replaces a rule with the same topic. It has an effect only in `For`, because a target always includes the nested concepts.
 
 ## Generic arguments
 
@@ -131,7 +132,7 @@ conceptOptions.ApplyRulesToNested = false;
 | `Override` | A rule of this concept replaces the one with the same topic. The others apply |
 | `Ignore` | None applies |
 
-- `ApplyRulesToNested = false` is a stopping point: no rule of this concept, or from above it, goes to its nested concepts.
+- `ApplyRulesToNested = false` is a stopping point: no rule of this concept, or from above it, goes to its nested concepts. A statement with `WithNested` does not stop there.
 - `ArchitectureOptions` has the defaults: `DefaultParentRules`, `DefaultOuterRules` and `DefaultApplyRulesToNested`. A child concept inherits `Configure` of its parent, as in C#.
 - Two rules have the same topic if they have the same trait (`Sealed` and `!Sealed`), the same target (`Denies<Storage>` and `Uses<Storage>`), or the same other evaluator. `Override` can replace one part of `Are(Sealed & Record)`, and `For<A>().Or<B>()` for `A` only. It never replaces an evaluator with `Or` or `Nor`.
 - A type has the rules of its parent concept on two ways if its outer concept has the same parent. To refuse them, set the two options.
@@ -159,7 +160,7 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 - It has no folder, so `AddGroup<Job>()` and `Add<Job>().Add<Report>()` stop the check with an error. The same applies to `Add<IMessage>().Add<Report>()`.
 - `OuterRules` and `ApplyRulesToNested` have no effect on these concepts, because they have no folder.
 
-`Reach` gives the concepts whose rules reach a place, the nearest first. `TypeReach` adds the concepts that select the type itself. An evaluator has no logic for this.
+`Reach` gives the concepts whose rules reach a place, the nearest first. It keeps all outer concepts, and those that the options permit. `WithNested` uses the first list. `TypeReach` adds the concepts that select the type itself. An evaluator has no logic for this.
 
 ## Contents of a place
 

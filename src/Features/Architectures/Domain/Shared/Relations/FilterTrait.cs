@@ -11,6 +11,10 @@ public abstract record FilterTrait: Trait<FilterTrait>, ITypeFilter
 
     public static FilterTrait operator !(FilterTrait trait) => trait.Operation == Operation.Not ? trait.Left! : trait.Join(Operation.Not, trait);
 
+    internal bool IncludesNested => IsJoined ? Parts(Operation).Any(trait => trait.IncludesNested) : ReplacesSettings;
+
+    private protected virtual bool ReplacesSettings => false;
+
     internal object Topic => Operation == Operation.Not ? Left! : this;
 
     public bool Matches(TypeContext context)
