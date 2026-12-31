@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations;
 
-public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result = null): ResultEvaluator<TypeContext, TypeContext>(Result)
+public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result = null): Evaluator<TypeContext>
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP023",
@@ -17,9 +17,9 @@ public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result 
 
     internal override object Topic => Relation.Target.Concepts[0];
 
-    private protected override ResultTrait? Expected => Result;
+    protected override ResultTrait? Expected => Result;
 
-    protected override IEnumerable<TypeContext> Matches(TypeContext context)
+    protected override IEnumerable<IRuleContext> Matches(TypeContext context)
     {
         return context.Relations()
             .Where(typeRelation => Counts(typeRelation) && Relation.Covers(typeRelation.Subject, typeRelation.Used))
@@ -27,9 +27,9 @@ public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result 
             .DistinctBy(used => used.NamedTypeSymbol, SymbolEqualityComparer.Default);
     }
 
-    protected override Diagnostic WrongResult(TypeContext context, IReadOnlyList<TypeContext> matches, ResultTrait expected)
+    protected override IEnumerable<Diagnostic> Report(TypeContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected)
     {
-        return Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, Word.ToLowerInvariant(), matches.Count, Relation.Target.Text, expected);
+        return [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, Word.ToLowerInvariant(), matches.Count, Relation.Target.Text, expected)];
     }
 
     internal override Evaluator<TypeContext> For(Rule<TypeContext> rule)

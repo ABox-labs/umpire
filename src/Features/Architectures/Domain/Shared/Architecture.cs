@@ -69,7 +69,7 @@ public abstract partial class Architecture
     {
         foreach(Placement expecting in placement.WithResult())
         {
-            written.Add(new PlacementRule(expecting)).Evaluator = new PlaceResultEvaluator(expecting.Get<ResultTrait>()!);
+            written.Add(new PlacementRule(expecting)).Evaluator = new MembersEvaluator(expecting.Get<ResultTrait>()!);
         }
     }
 

@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
-public sealed record HasEvaluator(Type Type, ResultTrait? Result = null, FilterTrait? Trait = null): ResultEvaluator<PlaceContext, TypeContext>(Result)
+public sealed record HasEvaluator(Type Type, ResultTrait? Result = null, FilterTrait? Trait = null): Evaluator<PlaceContext>
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP017",
@@ -34,25 +34,27 @@ public sealed record HasEvaluator(Type Type, ResultTrait? Result = null, FilterT
         get; init;
     } = [];
 
+    protected override ResultTrait? Expected => Result ?? base.Expected;
+
     protected override string Phrase => $"Has {Type.Title()}{string.Concat(Named.Select(named => $" with {named.ConnectionKind.Name} {named.Type.Title()}"))}";
 
     internal override object Topic => Type;
 
     private MemberSelector Target => new(Type, Trait);
 
-    protected override IEnumerable<TypeContext> Matches(PlaceContext context)
+    protected override IEnumerable<IRuleContext> Matches(PlaceContext context)
     {
         return context.Types.Select(context.TypeOf).Where(Selects);
     }
 
-    protected override Diagnostic WrongResult(PlaceContext context, IReadOnlyList<TypeContext> matches, ResultTrait expected)
+    protected override IEnumerable<Diagnostic> Report(PlaceContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected)
     {
-        return Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, matches.Count, Type.Title(), expected);
+        return [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, matches.Count, Type.Title(), expected)];
     }
 
-    private protected override IEnumerable<Diagnostic> Findings(PlaceContext context, IReadOnlyList<TypeContext> matches)
+    private protected override IEnumerable<Diagnostic> CheckMatches(PlaceContext context, IReadOnlyList<IRuleContext> matches)
     {
-        return matches.Select(type => type.NamedTypeSymbol).Where(type => !type.IsAbstract).SelectMany(type => Missing(context, type));
+        return matches.OfType<TypeContext>().Select(type => type.NamedTypeSymbol).Where(type => !type.IsAbstract).SelectMany(type => Missing(context, type));
     }
 
     internal HasEvaluator With(ConnectionKind connectionKind, Type type)

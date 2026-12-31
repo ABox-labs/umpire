@@ -1,6 +1,8 @@
 using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Rules.Traits;
 using Generics.Kernel;
 using Microsoft.CodeAnalysis;
 
@@ -16,11 +18,18 @@ public sealed record SameResponseEvaluator: Evaluator<PlaceContext>
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    protected override IEnumerable<Diagnostic> Check(PlaceContext context)
+    protected override ResultTrait? Expected => new None();
+
+    protected override IEnumerable<IRuleContext> Matches(PlaceContext context)
     {
         return context.Types
             .Where(handler => Arguments(context, handler, typeof(IHandler<,>), 0).Any(command => !Arguments(context, command, typeof(ICommand<>), 0).SetEquals(Arguments(context, handler, typeof(IHandler<,>), 1))))
-            .Select(handler => Diagnostic.Create(diagnosticDescriptor, handler.Locations[0], handler.Name));
+            .Select(context.TypeOf);
+    }
+
+    protected override IEnumerable<Diagnostic> Report(PlaceContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected)
+    {
+        return matches.Select(handler => Diagnostic.Create(diagnosticDescriptor, handler.Location, handler.Name));
     }
 
     private HashSet<INamedTypeSymbol> Arguments(PlaceContext context, INamedTypeSymbol owner, Type contract, int position)

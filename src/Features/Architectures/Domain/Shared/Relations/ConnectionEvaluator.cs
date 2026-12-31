@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations;
 
-public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type Type, ResultTrait? Result, int? At): ResultEvaluator<TypeContext, TypeContext>(Result)
+public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type Type, ResultTrait? Result, int? At): Evaluator<TypeContext>
 {
     private static readonly DiagnosticDescriptor otherPlace = new(
         "UMP019",
@@ -23,6 +23,8 @@ public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type T
 
     internal override object Topic => this with { Result = null, Same = null };
 
+    protected override ResultTrait? Expected => Result ?? base.Expected;
+
     protected override string Phrase => $"{Word} {Type.Title()} as {ConnectionKind.Name}";
 
     private protected abstract DiagnosticDescriptor NumberDescriptor
@@ -30,14 +32,14 @@ public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type T
         get;
     }
 
-    protected override Diagnostic WrongResult(TypeContext context, IReadOnlyList<TypeContext> matches, ResultTrait expected)
+    protected override IEnumerable<Diagnostic> Report(TypeContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected)
     {
-        return Diagnostic.Create(NumberDescriptor, context.Location, context.ConceptName, context.Name, matches.Count, Type.Title(), expected, ConnectionKind.Name);
+        return [Diagnostic.Create(NumberDescriptor, context.Location, context.ConceptName, context.Name, matches.Count, Type.Title(), expected, ConnectionKind.Name)];
     }
 
-    private protected override IEnumerable<Diagnostic> Findings(TypeContext context, IReadOnlyList<TypeContext> matches)
+    private protected override IEnumerable<Diagnostic> CheckMatches(TypeContext context, IReadOnlyList<IRuleContext> matches)
     {
-        return matches
+        return matches.OfType<TypeContext>()
             .Where(other => !IsInSame(context, other))
             .Select(other => Diagnostic.Create(otherPlace, context.Location, context.ConceptName, context.Name, other.ConceptName, other.Name, Same!.Name, ConnectionKind.Name));
     }

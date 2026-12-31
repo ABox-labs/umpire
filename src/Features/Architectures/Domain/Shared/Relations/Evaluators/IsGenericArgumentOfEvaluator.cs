@@ -17,7 +17,7 @@ internal sealed record IsGenericArgumentOfEvaluator(ConnectionKind ConnectionKin
 
     private protected override DiagnosticDescriptor NumberDescriptor => diagnosticDescriptor;
 
-    protected override IEnumerable<TypeContext> Matches(TypeContext context)
+    protected override IEnumerable<IRuleContext> Matches(TypeContext context)
     {
         return new GenericArgumentOf(ConnectionKind, Type, At).Owners(context).Where(owner => !owner.NamedTypeSymbol.IsAbstract);
     }

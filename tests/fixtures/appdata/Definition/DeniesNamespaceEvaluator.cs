@@ -15,7 +15,19 @@ public sealed record DeniesNamespaceEvaluator(string Name): Evaluator<TypeContex
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    protected override IEnumerable<Diagnostic> Check(TypeContext context)
+    protected override IEnumerable<IRuleContext> Matches(TypeContext context)
+    {
+        return Uses(context).Any() ? [] : [context];
+    }
+
+    protected override IEnumerable<Diagnostic> Report(TypeContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected)
+    {
+        return Uses(context)
+            .DistinctBy(location => location.GetLineSpan().StartLinePosition.Line)
+            .Select(location => Diagnostic.Create(diagnosticDescriptor, location, context.Name, Name));
+    }
+
+    private IEnumerable<Location> Uses(TypeContext context)
     {
         IEnumerable<Location> usingLines = context.Get<UsingLines>().ByOwner[context.NamedTypeSymbol]
             .Where(usingLine => IsDenied(usingLine.Name))
@@ -23,9 +35,7 @@ public sealed record DeniesNamespaceEvaluator(string Name): Evaluator<TypeContex
         IEnumerable<Location> typeUses = context.Get<TypeUses>().ByOwner[context.NamedTypeSymbol]
             .Where(typeUse => IsDenied(typeUse.Type.ContainingNamespace.ToDisplayString()))
             .SelectMany(typeUse => typeUse.Locations);
-        return usingLines.Concat(typeUses)
-            .DistinctBy(location => location.GetLineSpan().StartLinePosition.Line)
-            .Select(location => Diagnostic.Create(diagnosticDescriptor, location, context.Name, Name));
+        return usingLines.Concat(typeUses);
     }
 
     private bool IsDenied(string name)

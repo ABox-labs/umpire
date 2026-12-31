@@ -14,13 +14,19 @@ public sealed record HasMembersEvaluator(int Min, int Max): Evaluator<TypeContex
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    protected override IEnumerable<Diagnostic> Check(TypeContext context)
+    protected override IEnumerable<IRuleContext> Matches(TypeContext context)
     {
-        int count = context.NamedTypeSymbol.GetMembers().Count(member => member.CanBeReferencedByName && !member.IsImplicitlyDeclared);
-        if(count >= Min && count <= Max)
-        {
-            return [];
-        }
-        return [Diagnostic.Create(diagnosticDescriptor, context.Location, context.Name, count, Min, Max)];
+        int count = Count(context);
+        return count >= Min && count <= Max ? [context] : [];
+    }
+
+    protected override IEnumerable<Diagnostic> Report(TypeContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected)
+    {
+        return [Diagnostic.Create(diagnosticDescriptor, context.Location, context.Name, Count(context), Min, Max)];
+    }
+
+    private int Count(TypeContext context)
+    {
+        return context.NamedTypeSymbol.GetMembers().Count(member => member.CanBeReferencedByName && !member.IsImplicitlyDeclared);
     }
 }

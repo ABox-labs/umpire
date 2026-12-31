@@ -10,7 +10,7 @@ internal sealed record GenericArgumentOf(ConnectionKind ConnectionKind, Type Typ
     {
         return context.Get<TypeConnections>().To[context.NamedTypeSymbol]
             .Where(connection => connection.Kind == ConnectionKind && connection.IsAt(Position) && IsOwned(connection, context))
-            .Select(connection => context.Other(connection.Owner))
+            .Select(connection => context.TypeOf(connection.Owner))
             .Distinct();
     }
 
@@ -23,7 +23,7 @@ internal sealed record GenericArgumentOf(ConnectionKind ConnectionKind, Type Typ
     {
         Type named = Type.RealType() ?? Type;
         return named.IsSubclassOf(typeof(ConceptBase))
-            ? new OfConceptSelector(named, null).Selects(context.Other(connection.Owner), context)
+            ? new OfConceptSelector(named, null).Selects(context.TypeOf(connection.Owner), context)
             : connection.IsFrom(named);
     }
 }

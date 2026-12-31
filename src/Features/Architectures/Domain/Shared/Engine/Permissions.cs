@@ -72,7 +72,7 @@ internal sealed class Permissions(IReadOnlyList<TypeRule> rules, ArchitectureOpt
     private TypeContext[] Examples(TypeContext context)
     {
         return context.ConceptMap.TypesInRoot
-            .Select(context.Other)
+            .Select(context.TypeOf)
             .DistinctBy(Kind)
             .ToArray();
     }

@@ -68,10 +68,10 @@ public sealed record TypeContext: IRuleContext
 
     internal IEnumerable<TypeRelation> Relations()
     {
-        return Get<TypeUses>().ByOwner[NamedTypeSymbol].Select(typeUse => new TypeRelation(this, Other(typeUse.Type), typeUse.Locations, typeUse.IsExposed, typeUse.IsInherited));
+        return Get<TypeUses>().ByOwner[NamedTypeSymbol].Select(typeUse => new TypeRelation(this, TypeOf(typeUse.Type), typeUse.Locations, typeUse.IsExposed, typeUse.IsInherited));
     }
 
-    internal TypeContext Other(INamedTypeSymbol namedTypeSymbol)
+    public TypeContext TypeOf(INamedTypeSymbol namedTypeSymbol)
     {
         return new TypeContext(namedTypeSymbol, ConceptMap.PlaceOf(namedTypeSymbol), ConceptMap, AppModel);
     }

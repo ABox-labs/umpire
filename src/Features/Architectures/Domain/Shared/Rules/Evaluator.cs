@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Rules.Traits;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Rules;
@@ -11,6 +12,8 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         "Rules",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
+
+    protected virtual ResultTrait? Expected => new Required();
 
     internal virtual object Topic => GetType();
 
@@ -67,11 +70,29 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         return Parts(Operation).SelectMany(evaluator => evaluator.Binding(context));
     }
 
-    protected abstract IEnumerable<Diagnostic> Check(TContext context);
+    protected abstract IEnumerable<IRuleContext> Matches(TContext context);
+
+    protected abstract IEnumerable<Diagnostic> Report(TContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected);
+
+    private protected virtual IEnumerable<Diagnostic> CheckMatches(TContext context, IReadOnlyList<IRuleContext> matches)
+    {
+        return [];
+    }
 
     private protected virtual bool Meets(TContext context)
     {
         return !Check(context).Any();
+    }
+
+    private IEnumerable<Diagnostic> Check(TContext context)
+    {
+        if(Expected is not ResultTrait expected)
+        {
+            return [];
+        }
+        IRuleContext[] matches = Matches(context).ToArray();
+        IEnumerable<Diagnostic> findings = CheckMatches(context, matches);
+        return expected.Check(matches) ? findings : findings.Concat(Report(context, matches, expected));
     }
 
     private bool IsMet(TContext context)

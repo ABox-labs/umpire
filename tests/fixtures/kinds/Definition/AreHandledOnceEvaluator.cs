@@ -1,6 +1,7 @@
 using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Rules.Traits;
 using Kinds.Kernel;
 using Microsoft.CodeAnalysis;
 
@@ -16,13 +17,15 @@ public sealed record AreHandledOnceEvaluator: Evaluator<TypeContext>
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    protected override IEnumerable<Diagnostic> Check(TypeContext context)
+    protected override ResultTrait? Expected => new One();
+
+    protected override IEnumerable<IRuleContext> Matches(TypeContext context)
     {
-        int count = context.Get<TypeConnections>().To[context.NamedTypeSymbol].Count(connection => connection.IsFrom(typeof(IHandler<>)));
-        if(count == 1)
-        {
-            return [];
-        }
-        return [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, count)];
+        return context.Get<TypeConnections>().To[context.NamedTypeSymbol].Where(connection => connection.IsFrom(typeof(IHandler<>))).Select(connection => context.TypeOf(connection.Owner));
+    }
+
+    protected override IEnumerable<Diagnostic> Report(TypeContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected)
+    {
+        return [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, matches.Count)];
     }
 }

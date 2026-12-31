@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations;
 
-internal static class PlaceTypes
+public static class PlaceTypes
 {
     public static TypeContext TypeOf(this PlaceContext context, INamedTypeSymbol namedTypeSymbol)
     {

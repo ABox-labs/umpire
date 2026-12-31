@@ -36,7 +36,12 @@ public sealed record AreEvaluator(FilterTrait Trait): Evaluator<TypeContext>
         return Trait.Parts(Operation.And).Select(trait => this with { Trait = trait });
     }
 
-    protected override IEnumerable<Diagnostic> Check(TypeContext context)
+    protected override IEnumerable<IRuleContext> Matches(TypeContext context)
+    {
+        return Trait.Matches(context) ? [context] : [];
+    }
+
+    protected override IEnumerable<Diagnostic> Report(TypeContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected)
     {
         return Trait.Parts(Operation.And)
             .Where(trait => !trait.Matches(context))

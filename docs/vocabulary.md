@@ -58,7 +58,8 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Pass on | If X can use Y, and Y exposes Z, X can use Z. `umpire.architecture.default_passed_on_use` is the default for this use |
 | Unplaced type | A type in the root that is outside all places, in a subfolder of a place that is not a place, or directly in a `Closed` place, if no `Has` rule or nested concept selects it. `umpire.architecture.default_unplaced_type` is the default for it |
 | Contents | The placement trait `Open` or `Closed`. An `Open` place accepts unplaced types, and a `Closed` place denies them |
-| Count | A placement trait that a rule statement can take too: the number of types that a step must find, for example `One` or `None` |
+| Match | A context that an evaluator found, for example an installer of the place |
+| Result trait | A trait that checks the matches of a statement, for example `One` or `None` |
 | Finding | One broken rule: the rule, the type, the file and the line |
 | Validation | One run of all rules of an architecture on an app |
 | Tool | The `umpire` command-line tool: the one entry for each command |

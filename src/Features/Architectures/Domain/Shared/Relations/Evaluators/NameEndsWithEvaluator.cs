@@ -13,8 +13,13 @@ public sealed record NameEndsWithEvaluator(string Suffix): Evaluator<TypeContext
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    protected override IEnumerable<Diagnostic> Check(TypeContext context)
+    protected override IEnumerable<IRuleContext> Matches(TypeContext context)
     {
-        return context.Name.EndsWith(Suffix, StringComparison.Ordinal) ? [] : [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, Suffix)];
+        return context.Name.EndsWith(Suffix, StringComparison.Ordinal) ? [context] : [];
+    }
+
+    protected override IEnumerable<Diagnostic> Report(TypeContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected)
+    {
+        return [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, Suffix)];
     }
 }

@@ -17,11 +17,11 @@ internal sealed record HasGenericArgumentEvaluator(ConnectionKind ConnectionKind
 
     private protected override DiagnosticDescriptor NumberDescriptor => diagnosticDescriptor;
 
-    protected override IEnumerable<TypeContext> Matches(TypeContext context)
+    protected override IEnumerable<IRuleContext> Matches(TypeContext context)
     {
         return context.Get<TypeConnections>().From[context.NamedTypeSymbol]
             .Where(connection => connection.Kind == ConnectionKind && connection.IsAt(At))
-            .Select(connection => context.Other(connection.Type))
+            .Select(connection => context.TypeOf(connection.Type))
             .Where(argument => new OfConceptSelector(Type, null).Selects(argument, context))
             .Distinct();
     }

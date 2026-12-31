@@ -13,17 +13,20 @@ This document says how the rules of an architecture work: statements, selectors,
 | Context | `PlaceContext`: one place | `TypeContext`: one type |
 | Evaluator | `HasEvaluator` | `AreEvaluator`, `NameEndsWithEvaluator`, `DeniesEvaluator` |
 
-- `RuleBook` holds all rules and runs them. An evaluator makes the findings of a rule, with their code and message. `Denies`, `Uses`, `Exposes` and `Inherits` only give their answer about a use: the engine rules `DenyRule` and `UseRule` make the findings.
+- `RuleBook` holds all rules and runs them. Each evaluator has the same shape: `Matches` takes a context and gives contexts, `Expected` is the trait that checks them, and `Report` makes the findings if the trait says no. `Expected` is `Required` if the evaluator does not change it.
+- For a yes or no about the subject, `Matches` gives the subject itself or nothing, as in `NameEndsWithEvaluator`.
+- `Denies`, `Uses`, `Exposes` and `Inherits` only give their answer about a use: the engine rules `DenyRule` and `UseRule` make the findings.
 - A `FilterTrait`, such as `Sealed`, answers yes or no about one type. It has no code or message. After a selector or a relation it drops the types with a no. `Are` gives a finding for each of them.
 - No other class knows which trait it has. The context gives a trait all that it needs.
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
 - A step with a type takes one filter trait as an optional parameter, for example `Denies<Storage>(Abstract)`. Operators combine traits into one: `Are(Record & Sealed)`.
-- A `PlacementTrait` configures a place: `Open`, `Closed`, or a `Count`. A `Count` is also a parameter of a rule statement. It says how many types a step must find: `Required`, `One`, `AtMostOne`, `Optional` or `None`. `Has`, `Uses`, `Exposes`, `Inherits`, `IsGenericArgumentOf`, `HasGenericArgument`, `Add` and `AddGroup` take one. An evaluator with a count derives from `CountedEvaluator`: it only finds the matches, and the base class checks the number.
-- A selector, an evaluator and a trait are each a `RulePart`. Its own logic is in `Check`. A part can hold two others, joined with an `Operation`, so a rule has one selector and one evaluator.
+- A `PlacementTrait` configures a place: `Open` or `Closed`.
+- A `ResultTrait` checks what a statement found: `Required`, `One`, `AtMostOne`, `Optional` or `None`. Its `Check` gets the matches and answers yes or no. `Has`, `Uses`, `Exposes`, `Inherits`, `IsGenericArgumentOf`, `HasGenericArgument`, `Add` and `AddGroup` take one.
+- A selector, an evaluator and a trait are each a `RulePart`. A part can hold two others, joined with an `Operation`, so a rule has one selector and one evaluator.
 - A rule knows a place by its concept and its name. The placement strategy decides what a place is: `PathStrategy` makes it from a folder.
 - A context holds only general data: a place context has its concept, its name, its places, its types and its unplaced types. An evaluator reads what it needs, for example `Denies` reads the uses of the type.
 - If the folder of a place is inside the folder of a sibling place, only the inner place has its types. For example, `Add<SharedSlice>()` with the folder `Slices/Shared` is not a slice of `AddGroup<Slice>()`. The order of the statements has no effect.
-- A group has one context for itself, and one for each place in it. The count of `AddGroup` counts the places of the group. `Closed` applies to each context, so its finding shows the place with the problem. No rule asks the context of the group itself.
+- A group has one context for itself, and one for each place in it. The result trait of `AddGroup` checks the places of the group. `Closed` applies to each context, so its finding shows the place with the problem. No rule asks the context of the group itself.
 
 ## Engine rules
 
@@ -38,7 +41,7 @@ Four rules are part of the engine. No architecture writes them. Each one checks 
 
 - An engine rule is one class: it selects its places or types and makes its findings in `Check`. Umpire finds the class.
 - `DenyRule` and `UseRule` are the two sides of one question: is this use permitted? They share the base class `AccessRule`, and `Permissions` has the answers of all `Denies`, `Uses`, `Exposes` and `Inherits` rules. A deny wins, then a rule that permits the use, then the default.
-- A `Count` in `Add` or `AddGroup` is not an engine rule. It becomes a normal rule of the architecture, with `PlaceCountEvaluator`.
+- A result trait in `Add` or `AddGroup` is not an engine rule. It becomes a normal rule of the architecture, with `MembersEvaluator`.
 - An engine rule always runs. A default is data: each placement gets it as a trait, and a rule reads only the placement. `DefaultUse` and `DefaultPassedOnUse` are the exceptions: `Permissions` reads them to decide if a use is permitted.
 - `EngineContext` has all places, all types, the options and the rules. Selectors, evaluators and traits do not have it, so they cannot read other rules.
 - `EngineContext.Get` reads all models. The other contexts read only an `IRuleModel`. A model that only engine rules can read implements `IModel`.
@@ -68,7 +71,7 @@ What a concept is and where it is are two questions:
 - Each step gives the same findings for `IMessage` and for `MessageConcept: Concept<IMessage>`. Only `Own` differs: `For<IMessage>(Own)` selects `IMessage` alone, and `For<MessageConcept>(Own)` selects all its types, but not by a child concept.
 - C# accepts an open generic type only in `typeof`. So each step that accepts a real type has a second form: `For(typeof(ICommand<>))`, `Has(typeof(ICommand<>))`, `Denies<Model>().And(typeof(ICommand<>))`.
 - `For<IMessage>()` makes a concept for `IMessage`, in the same way as `Concept<IMessage>`. It then has no special path.
-- With no count, `Uses<Storage>()` only permits. `Uses<Storage>(Required)` also requires it: each type must use one or more storage types. The count is of different types, not of lines. `Exposes` counts the exposed types, and `Inherits` the inherited ones. `Denies` takes no count.
+- With no result trait, `Uses<Storage>()` only permits. `Uses<Storage>(Required)` also requires it: each type must use one or more storage types. The matches are different types, not of lines. `Exposes` counts the exposed types, and `Inherits` the inherited ones. `Denies` takes no count.
 - `Denies` and `Uses` also find the types of a package, for example `Denies<PipelineBuilder>()`. A finding calls them `Package` types.
 - A real type can come from a shared framework, for example `Has<ComponentBase>()` of ASP.NET Core. Umpire loads it from the installed runtime, which must have the same .NET version as the runtime of the tool.
 - A rule checks each type that it names, also a type with no place: `For<Clock>().Are(Sealed)` finds `Clock` in the root folder of the app. A rule for `ClockConcept: Concept<Clock>` does the same. The type must be in the root of the architecture.
@@ -91,7 +94,7 @@ What a concept is and where it is are two questions:
 | `Has(typeof(IHandler<,>), One).WithGenericArgument(typeof(ICommand<>))` | The place has one handler, and the handler names a command directly in that place |
 | `Denies<Slice>().ExceptGenericArgumentOf(typeof(ICommand<>))` | A use of the response of a command is permitted |
 
-- The first two steps take a `Count`, as `Has` does. With no count, they are `Required`.
+- The first two steps take a result trait, as `Has` does. With no result trait, they are `Required`.
 - `InSame<Slice>()` after them also requires that the two types are in the same place of `Slice`. It is the last step, and applies to each part of the chain.
 - `IsGenericArgumentOf(typeof(Mapper<,>), at: 0)` reads only the first type argument. `And`, `Or` and `Nor` have their own `at`, and read all arguments without it.
 - `WithGenericArgument` does not change the count of `Has`.
@@ -152,7 +155,7 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 - `RequestConcept: Concept<IRequest>` is a child of `MessageConcept` if `IRequest: IMessage`. `ParentRules` of `RequestConcept` controls the rules of `MessageConcept` for the requests.
 - For other concepts with `IConceptResolver`, the parent is the C# base class, and `ParentRules` works in the same way. `class Job: Layer, IConceptResolver` has the rules of `Layer`.
 - A concept with `IConceptResolver` can be in many places: `domain.Add<Job>()` and `infra.Add<Job>()`. `InOther<Job>()` selects a `Job` of the other place, and `InSame<Job>()` one of the same place. Each `Job` outside these places is in one place: the root.
-- `Add` of a real type or a selecting concept says what can be in a `Closed` place. A `Count` counts the types there: `Add<Domain>(Closed).Add<MessageConcept>(One)`. To require a type directly in the folder, write `Has`.
+- `Add` of a real type or a selecting concept says what can be in a `Closed` place. A result trait checks the types there: `Add<Domain>(Closed).Add<MessageConcept>(One)`. To require a type directly in the folder, write `Has`.
 - It has no folder, so `AddGroup<Job>()` and `Add<Job>().Add<Report>()` stop the check with an error. The same applies to `Add<IMessage>().Add<Report>()`.
 - `OuterRules` and `ApplyRulesToNested` have no effect on these concepts, because they have no folder.
 
@@ -160,7 +163,7 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 
 ## Contents of a place
 
-- `For<Feature>().Has<Installer>()` checks that each feature has an installer directly in its folder. With no count, `Has` is `Required`. `Has<Installer>(One, Sealed)` also takes a trait for the installer. `Has<Installer>(Own)` does not count a type that derives from `Installer`.
+- `For<Feature>().Has<Installer>()` checks that each feature has an installer directly in its folder. With no result trait, `Has` is `Required`. `Has<Installer>(One, Sealed)` also takes a trait for the installer. `Has<Installer>(Own)` does not count a type that derives from `Installer`.
 - `For` and its selectors give the types, and `Has` looks among them, place by place. `For<Slice>(Sealed).Has<Handler>()` and `For<Slice>().Has<Handler>(Sealed)` are the same check: each slice has a sealed handler. A slice with no sealed type also gets a finding.
 - `For<ICommand>().Has<PayOrder>()` looks in one place with all commands of the app.
 - `Has` only requires its types. All other types in the folder are permitted.
@@ -175,7 +178,7 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 A project or an architecture package writes only its rule parts: selectors, evaluators, traits, and models with their queries. The generator of the `ABox.Umpire` package writes the steps and the chains, as it does for the engine. The project needs a direct reference to `ABox.Umpire`.
 
 1. Derive a `public` record from `Evaluator<TypeContext>`, `Evaluator<PlaceContext>`, `Selector` or `TypeSelector`. Its name has the suffix `Evaluator` or `Selector`, which the step does not have: `DeniesNamespaceEvaluator(string Name)` gives `DeniesNamespace("System.Text")`. Give each finding a code that is not a `UMP` code.
-2. For a trait, derive a `public` record from `FilterTrait`, and make the architecture class `partial`. The trait is then a member of the architecture: `Are(Public)`, or `Are(InNamespace("Shop"))` if it has a parameter. A record from `Count` works in the same way.
+2. For a trait, derive a `public` record from `FilterTrait`, and make the architecture class `partial`. The trait is then a member of the architecture: `Are(Public)`, or `Are(InNamespace("Shop"))` if it has a parameter. A record from `ResultTrait` works in the same way: its `Check` gets the matches of the statement.
 3. To read data about the app, call `Get` of the context with the type of the model. To find the place of a type, use `ConceptMap` of the type context: `PlacedTypes` and `Of`.
 4. To read the generic arguments, call `context.Get<TypeConnections>()`. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.
 5. To read what a type uses, call `context.Get<TypeUses>()`. `ByOwner` gives one `TypeUse` for each type that it uses, with the lines. It has the types in the root of the architecture. For a type outside the root it is empty.
