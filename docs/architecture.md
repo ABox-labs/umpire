@@ -44,7 +44,7 @@ src/
         Rules/                  what each rule shares: rule, rule book, evaluator
         Connections/            the kinds of connection between two types, and their search
         Walk/                   the uses in the code of a type
-        Engine/                 the rules that the engine always has
+        Engine/                 the base of the engine rules, and one class for each rule in `Rules/`
         Placements/             the places, their settings and the counts
         Map/                    the map from type to place
         Relations/              the rules for types and their uses
@@ -110,7 +110,7 @@ A project is one DLL and one package. Use the first row that fits the new code:
 |---|---|---|
 | Code that one project uses | A folder in that project | No new project |
 | A rule for places | An evaluator of `PlaceContext` in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
-| A rule that checks an option, a place setting or other rules | An `EngineRule` in `src/Features/Architectures/Domain/Shared/Engine/` | One class for each rule |
+| A rule that checks an option, a place setting or other rules | An `EngineRule` in `src/Features/Architectures/Domain/Shared/Engine/Rules/` | One class for each rule |
 | A rule for types or uses | An evaluator of `TypeContext` in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
 | A filter on one type | A trait in `Relations/Traits/` | The generator adds it to `Architecture` |
 | A kind of connection between two types | A `ConnectionKind` in `Connections/` | The rules and the search are shared, and the generator writes the steps |

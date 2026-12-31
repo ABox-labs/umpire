@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis;
 
-namespace ABox.Umpire.Architectures.Engine;
+namespace ABox.Umpire.Architectures.Engine.Rules;
 
 internal sealed class CountRule: PlaceSettingRule
 {

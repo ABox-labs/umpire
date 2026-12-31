@@ -2,7 +2,7 @@ using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
-namespace ABox.Umpire.Architectures.Engine;
+namespace ABox.Umpire.Architectures.Engine.Rules;
 
 internal sealed class UncoveredUseRule: UseRule
 {
