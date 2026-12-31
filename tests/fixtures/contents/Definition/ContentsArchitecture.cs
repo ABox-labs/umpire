@@ -22,12 +22,12 @@ public sealed class ContentsArchitecture: Architecture
         ruleBook.For<App>().Has<Installer>(Optional);
         ruleBook.For<Feature>().Has<Installer>(AtMostOne);
         ruleBook.For<Plugin>().Has<Installer>(One);
-        ruleBook.For<Slice>().Has<IHandler>().And<ICommand>(AtMostOne);
-        ruleBook.For<Slice>().Has<IHandler>(None, Sealed);
-        ruleBook.For<Plugin>().Has<Installer>(Sealed);
-        ruleBook.For<Slice>(Sealed).Has<IHandler>(None);
+        ruleBook.For<Slice>().Has<IHandler>(Required).And<ICommand>(AtMostOne);
+        ruleBook.For<Slice>().Has<IHandler>(Never, Sealed);
+        ruleBook.For<Plugin>().Has<Installer>(Required, Sealed);
+        ruleBook.For<Slice>(Sealed).Has<IHandler>(Never);
         ruleBook.For<Installer>(Direct | Sealed).Are(Record);
-        ruleBook.For<ICommand>().Has<IHandler>();
+        ruleBook.For<ICommand>().Has<IHandler>(Required);
         ruleBook.For<SharedSlice>().Are(Sealed);
     }
 }

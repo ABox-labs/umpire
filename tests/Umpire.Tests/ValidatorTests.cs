@@ -28,6 +28,7 @@ public sealed class ValidatorTests
     [TestCase("unplaced")]
     [TestCase("relations")]
     [TestCase("levels")]
+    [TestCase("negatives")]
     [TestCase("passon")]
     [TestCase("separate")]
     [TestCase("roots/Default")]

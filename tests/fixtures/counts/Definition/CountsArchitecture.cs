@@ -21,9 +21,9 @@ public sealed class CountsArchitecture: Architecture
 
     protected override void DefineRules(RuleBook ruleBook)
     {
-        ruleBook.For<Domain>().Has<IInstaller>();
+        ruleBook.For<Domain>().Has<IInstaller>(Required);
         ruleBook.For<Drafts>().Has<IInstaller>(Optional);
-        ruleBook.For<Infra>(Direct).Has<IInstaller>();
-        ruleBook.For<Adapter>().Has<Socket>(Direct).And<Pipe>(Optional, Direct);
+        ruleBook.For<Infra>(Direct).Has<IInstaller>(Required);
+        ruleBook.For<Adapter>().Has<Socket>(Required, Direct).And<Pipe>(Optional, Direct);
     }
 }

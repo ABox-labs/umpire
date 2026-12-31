@@ -1,5 +1,4 @@
 using ABox.Umpire.Architectures.Relations;
-using ABox.Umpire.Architectures.Relations.Evaluators;
 using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Engine;
@@ -11,9 +10,9 @@ internal sealed class Permissions(IReadOnlyList<TypeRule> rules, ArchitectureOpt
     private readonly Dictionary<TypeKind, HashSet<TypeKind>> passedOn = new();
     private TypeContext[]? examples;
 
-    public IEnumerable<DeniesEvaluator> Denials(TypeContext subject)
+    public IEnumerable<RelationEvaluator> Denials(TypeContext subject)
     {
-        return rules.SelectMany(rule => rule.Binding(subject)).OfType<DeniesEvaluator>();
+        return rules.SelectMany(rule => rule.Binding(subject)).OfType<RelationEvaluator>().Where(relationEvaluator => relationEvaluator.IsDenial);
     }
 
     public bool Permits(TypeRelation typeRelation)
@@ -23,7 +22,7 @@ internal sealed class Permissions(IReadOnlyList<TypeRule> rules, ArchitectureOpt
 
     public bool Covers(TypeRelation typeRelation)
     {
-        return relationEvaluators.Any(relationEvaluator => relationEvaluator.Relation.Limits(typeRelation.Subject, typeRelation.Used));
+        return relationEvaluators.Any(relationEvaluator => !relationEvaluator.IsDenial && relationEvaluator.Relation.Limits(typeRelation.Subject, typeRelation.Used));
     }
 
     private bool IsPermittedByDefault(TypeRelation typeRelation)
@@ -36,12 +35,12 @@ internal sealed class Permissions(IReadOnlyList<TypeRule> rules, ArchitectureOpt
 
     private bool IsPermittedByRule(TypeRelation typeRelation)
     {
-        return relationEvaluators.Any(relationEvaluator => relationEvaluator.Permits(typeRelation) && relationEvaluator.Relation.Covers(typeRelation.Subject, typeRelation.Used)) || (!typeRelation.IsExposed && IsPassedOn(typeRelation));
+        return IsStated(typeRelation) || (!typeRelation.IsExposed && IsPassedOn(typeRelation));
     }
 
-    public bool IsDenied(TypeContext subject, TypeContext used)
+    public bool IsDenied(TypeRelation typeRelation)
     {
-        return relationEvaluators.Any(relationEvaluator => relationEvaluator is DeniesEvaluator && relationEvaluator.Relation.Limits(subject, used));
+        return relationEvaluators.Any(relationEvaluator => relationEvaluator.Denies(typeRelation));
     }
 
     private bool IsPassedOn(TypeRelation typeRelation)
@@ -80,12 +79,12 @@ internal sealed class Permissions(IReadOnlyList<TypeRule> rules, ArchitectureOpt
     private HashSet<TypeKind> Reached(TypeContext subject, IReadOnlyList<TypeContext> types)
     {
         HashSet<TypeKind> reached = new();
-        Queue<TypeContext> next = new(Targets(subject, types, relationEvaluator => relationEvaluator is UsesEvaluator or ExposesEvaluator));
+        Queue<TypeContext> next = new(Targets(subject, types, isExposed: false));
         while(next.TryDequeue(out TypeContext? type))
         {
-            if(!IsDenied(subject, type) && reached.Add(Kind(type)))
+            if(!IsDenied(Use(subject, type)) && reached.Add(Kind(type)))
             {
-                foreach(TypeContext exposed in Targets(type, types, relationEvaluator => relationEvaluator is ExposesEvaluator))
+                foreach(TypeContext exposed in Targets(type, types, isExposed: true))
                 {
                     next.Enqueue(exposed);
                 }
@@ -94,8 +93,18 @@ internal sealed class Permissions(IReadOnlyList<TypeRule> rules, ArchitectureOpt
         return reached;
     }
 
-    private IEnumerable<TypeContext> Targets(TypeContext subject, IReadOnlyList<TypeContext> types, Func<RelationEvaluator, bool> isLevel)
+    private IEnumerable<TypeContext> Targets(TypeContext subject, IReadOnlyList<TypeContext> types, bool isExposed)
     {
-        return types.Where(type => relationEvaluators.Any(relationEvaluator => isLevel(relationEvaluator) && relationEvaluator.Relation.Covers(subject, type)) && !IsDenied(subject, type));
+        return types.Where(type => IsStated(Use(subject, type, isExposed)) && !IsDenied(Use(subject, type)));
+    }
+
+    private bool IsStated(TypeRelation typeRelation)
+    {
+        return relationEvaluators.Any(relationEvaluator => relationEvaluator.Permits(typeRelation) && relationEvaluator.Relation.Covers(typeRelation.Subject, typeRelation.Used));
+    }
+
+    private static TypeRelation Use(TypeContext subject, TypeContext used, bool isExposed = false)
+    {
+        return new TypeRelation(subject, used, [], isExposed, IsInherited: false);
     }
 }

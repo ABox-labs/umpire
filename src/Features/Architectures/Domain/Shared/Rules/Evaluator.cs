@@ -39,6 +39,11 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         return this;
     }
 
+    internal virtual Evaluator<TContext> WithDefault(ResultTrait defaultResult)
+    {
+        return this;
+    }
+
     internal virtual IEnumerable<Evaluator<TContext>> Split()
     {
         return [this];

@@ -32,7 +32,7 @@ internal sealed class UseRule: AccessRule
     private protected override IEnumerable<Diagnostic> Findings(TypeContext type, Permissions permissions)
     {
         return type.Relations()
-            .Where(use => !permissions.Permits(use) && !permissions.IsDenied(use.Subject, use.Used))
+            .Where(use => !permissions.Permits(use) && !permissions.IsDenied(use))
             .OnePerLine()
             .Select(line => Finding(Reason(line.Relation, permissions), line, type.Place.Concept is null ? type.Name : type.ConceptName));
     }

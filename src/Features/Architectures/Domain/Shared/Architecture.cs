@@ -35,8 +35,9 @@ public abstract partial class Architecture
         return placement;
     }
 
-    internal RuleBook RuleBook(RuleBook written, Placement placement)
+    internal RuleBook RuleBook(RuleBook written, Placement placement, ArchitectureOptions architectureOptions)
     {
+        written.Complete(architectureOptions.DefaultResultTrait);
         AddNames(written, placement);
         AddResults(written, placement);
         RuleBook ruleBook = new();

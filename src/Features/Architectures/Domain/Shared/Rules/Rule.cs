@@ -8,6 +8,8 @@ public abstract class Rule
     {
         get;
     }
+
+    internal abstract void Complete(ResultTrait defaultResult);
 }
 
 public abstract class Rule<TContext>: Rule where TContext : IRuleContext
@@ -28,6 +30,11 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
             return [];
         }
         return contexts.Where(Covers).Select(Narrow).SelectMany(Evaluator.Findings);
+    }
+
+    internal override void Complete(ResultTrait defaultResult)
+    {
+        Evaluator = Evaluator?.Change(evaluator => evaluator.WithDefault(defaultResult));
     }
 
     internal IEnumerable<Evaluator<TContext>> Binding(TContext context)

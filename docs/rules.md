@@ -15,13 +15,13 @@ This document says how the rules of an architecture work: statements, selectors,
 
 - `RuleBook` holds all rules and runs them. Each evaluator has the same shape: `Matches` takes a context and gives contexts, `Expected` is the trait that checks them, and `Report` makes the findings if the trait says no. `Expected` is `Required` if the evaluator does not change it.
 - For a yes or no about the subject, `Matches` gives the subject itself or nothing, as in `NameEndsWithEvaluator`.
-- `Denies`, `Uses`, `Exposes` and `Inherits` only give their answer about a use: the engine rules `DenyRule` and `UseRule` make the findings.
+- `Uses`, `Exposes` and `Inherits` only give their answer about a use: the engine rules `DenyRule` and `UseRule` make the findings. A count, such as `Uses<Storage>(Required)`, gives its own finding.
 - A `FilterTrait` answers yes or no about one type. A `TypeTrait`, such as `Sealed`, is a filter trait that needs only the type. `Direct` also needs the concept that it stands next to. It has no code or message. After a selector or a relation it drops the types with a no. `Are` gives a finding for each of them, and accepts only a `TypeTrait`.
 - No other class knows which trait it has. The context gives a trait all that it needs.
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
 - A step with a type takes one filter trait as an optional parameter, for example `Denies<Storage>(Abstract)`. The trait is always about the type that it stands next to. Operators combine traits into one: `Are(Record & Sealed)`.
 - A `PlacementTrait` decides which types a place accepts. Its `Accepts` gets the place and a type that no statement names, and answers yes or no. `Open` accepts all of them, `Flat` accepts those directly in the folder, and `Closed` accepts none. Operators combine them, and a project can write its own. It is only about the other types, those that no `Add` and no `Has` rule names. For a rule on all types of a place, write `For<Slice>().Are(Record)`.
-- A `ResultTrait` checks what a statement found: `Required`, `One`, `AtMostOne`, `Optional` or `None`. Its `Check` gets the matches and answers yes or no. `Has`, `Uses`, `Exposes`, `Inherits`, `IsGenericArgumentOf`, `HasGenericArgument`, `Add` and `AddGroup` take one.
+- A `ResultTrait` checks what a statement found: `Required`, `One`, `AtMostOne`, `Optional` or `Never`. Its `Check` gets the matches and answers yes or no. `AcceptsMatches` says if a match can exist: only `Never` says no. `Has`, `Uses`, `Exposes`, `Inherits`, `IsGenericArgumentOf`, `HasGenericArgument`, `Add` and `AddGroup` take one.
 - A selector, an evaluator and a trait are each a `RulePart`. A part can hold two others, joined with an `Operation`, so a rule has one selector and one evaluator.
 - A rule knows a place by its concept and its name. The placement strategy decides what a place is: `PathStrategy` makes it from a folder.
 - A context holds only general data: a place context has its concept, its name, its places, its types and its unplaced types. An evaluator reads what it needs, for example `Denies` reads the uses of the type.
@@ -34,7 +34,7 @@ Three rules are part of the engine. No architecture writes them. Each one checks
 
 | Engine rule | Checks |
 |---|---|
-| `DenyRule` | The uses that a `Denies` rule names |
+| `DenyRule` | The uses that a rule with `Never` names, for example `Denies` |
 | `UseRule` | The uses that no rule and no default permits |
 | `UnplacedTypeRule` | The types that no statement names, if the placement trait of their place does not accept them |
 
@@ -70,7 +70,17 @@ What a concept is and where it is are two questions:
 - Each step gives the same findings for `IMessage` and for `MessageConcept: Concept<IMessage>`. Only `Direct` differs: `For<IMessage>(Direct)` selects `IMessage` alone, and `For<MessageConcept>(Direct)` selects all its types, but not by a child concept.
 - C# accepts an open generic type only in `typeof`. So each step that accepts a real type has a second form: `For(typeof(ICommand<>))`, `Has(typeof(ICommand<>))`, `Denies<Model>().And(typeof(ICommand<>))`.
 - `For<IMessage>()` makes a concept for `IMessage`, in the same way as `Concept<IMessage>`. It then has no special path.
-- With no result trait, `Uses<Storage>()` only permits. `Uses<Storage>(Required)` also requires it: each type must use one or more storage types. The matches are different types, not of lines. `Exposes` counts the exposed types, and `Inherits` the inherited ones. `Denies` takes no result trait.
+- `Uses`, `Exposes`, `Inherits` and `Has` have one form. The result trait says permit, require or deny:
+
+```csharp
+ruleBook.For<Slice>().Uses<Storage>();          // can use
+ruleBook.For<Slice>().Uses<Storage>(Required);  // must use
+ruleBook.For<Slice>().Uses<Storage>(Never);     // must not use
+```
+
+- `Denies<Storage>()` is the short form of `Uses<Storage>(Never)`. It takes no result trait. It says nothing about the contents of a place: for that, write `Has<Storage>(Never)`.
+- With no result trait, the statement has `DefaultResultTrait` of the architecture, which starts as `Optional`. `IsGenericArgumentOf` and `HasGenericArgument` are `Required` with no result trait, because no default denies a generic argument.
+- The matches of `Uses` are the different types, not the lines. `Exposes` counts the exposed types, and `Inherits` the inherited ones. `Exposes<Model>(Never)` permits a use that is not exposed.
 - `Denies` and `Uses` also find the types of a package, for example `Denies<PipelineBuilder>()`. A finding calls them `Package` types.
 - A real type can come from a shared framework, for example `Has<ComponentBase>()` of ASP.NET Core. Umpire loads it from the installed runtime, which must have the same .NET version as the runtime of the tool.
 - A rule checks each type that it names, also a type with no place: `For<Clock>().Are(Sealed)` finds `Clock` in the root folder of the app. A rule for `ClockConcept: Concept<Clock>` does the same. The type must be in the root of the architecture.
@@ -138,7 +148,7 @@ conceptOptions.ApplyRulesToNested = false;
 - The options change only the subject of a rule. A target always includes the child and nested concepts.
 - `For<Shared>().Denies<Domain>()` permits the uses between the types of `Shared`.
 - `Under` and `InOther` use the nearest place of the concept. `InOther<Layer>()` accepts a parent concept.
-- `For<Domain>().Has<Installer>()` also applies to the folder of `Shared`. To keep it in the folder of `Domain`, write `For<Domain>(Direct)`. To make it optional in `Shared`, set `Override` and write `For<Shared>().Has<Installer>(Optional)`.
+- `For<Domain>().Has<Installer>(Required)` also applies to the folder of `Shared`. To keep it in the folder of `Domain`, write `For<Domain>(Direct)`. To make it optional in `Shared`, set `Override` and write `For<Shared>().Has<Installer>(Optional)`.
 - `ConceptRule` in `Rules/` splits a rule into its topics and finds the rule that replaces it. `TypeRule` and `PlaceRule` derive from it.
 - A real type has the defaults of `ArchitectureOptions`. With `DefaultParentRules = Propagation.Ignore`, `For<IMessage>()` selects `IMessage` alone. A `Has` rule of an outer concept does not go to a concept with `IConceptResolver`, because it has no folder.
 
@@ -163,11 +173,11 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 
 ## Contents of a place
 
-- `For<Feature>().Has<Installer>()` checks that each feature has an installer directly in its folder. With no result trait, `Has` is `Required`. `Has<Installer>(One, Sealed)` also takes a trait for the installer. `Has<Installer>(Direct)` does not count a type that derives from `Installer`.
-- `For` and its selectors give the types, and `Has` looks among them, place by place. `For<Slice>(Sealed).Has<Handler>()` and `For<Slice>().Has<Handler>(Sealed)` are the same check: each slice has a sealed handler. A slice with no sealed type also gets a finding.
-- `For<ICommand>().Has<PayOrder>()` looks in one place with all commands of the app.
-- `Has` only requires its types. All other types in the folder are permitted.
-- `Add<Feature>(Closed)` permits only what the architecture defines: the nested concepts, and the types that a `Has` rule names. `UnplacedTypeRule` gives a finding for each other type directly in the folder. `Has<Installer>(Optional)` names a type and does not count it.
+- `For<Feature>().Has<Installer>(Required)` checks that each feature has an installer directly in its folder. `Has<Installer>()` only permits it. `Has<Installer>(One, Sealed)` also takes a trait for the installer. `Has<Installer>(Required, Direct)` does not count a type that derives from `Installer`.
+- `For` and its selectors give the types, and `Has` looks among them, place by place. `For<Slice>(Sealed).Has<Handler>(Required)` and `For<Slice>().Has<Handler>(Required, Sealed)` are the same check: each slice has a sealed handler. A slice with no sealed type also gets a finding.
+- `For<ICommand>().Has<PayOrder>(Required)` looks in one place with all commands of the app.
+- `Has` is only about its types. All other types in the folder are permitted.
+- `Add<Feature>(Closed)` permits only what the architecture defines: the nested concepts, and the types that a `Has` rule names. `UnplacedTypeRule` gives a finding for each other type directly in the folder. `Has<Installer>()` names a type and does not count it.
 - `Add<Modules>(Closed).Add<Billing>()` makes `Modules` a place only for organization: it can have the folder of `Billing` and files with no code.
 - `Open`, `Flat` and `Closed` are placement traits, and no rule sets them. `Add<Domain>(Closed)` sets one place, and `conceptOptions.PlacementTrait = new Closed()` sets all places of a concept.
 - A placement has one placement trait and one optional result trait. The nearest level gives the placement trait and replaces the others: `Add`, then `PlacementTrait` of the concept, then `DefaultPlacementTrait` of the architecture. Without `DefaultPlacementTrait`, the setting `default_unplaced_type` decides: `allowed` gives `Open`, and `denied` gives `Flat`.

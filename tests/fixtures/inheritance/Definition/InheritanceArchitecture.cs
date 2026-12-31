@@ -2,11 +2,17 @@ using ABox.Umpire.Architectures;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Steps;
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Rules.Traits;
 
 namespace Inheritance.Definition;
 
 public sealed class InheritanceArchitecture: Architecture
 {
+    protected override void Configure(ArchitectureOptions architectureOptions)
+    {
+        architectureOptions.DefaultResultTrait = new Required();
+    }
+
     protected override void DefinePlacement(Placement placement)
     {
         placement.Add<Domain>().Add<Shared>();

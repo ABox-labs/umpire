@@ -1,0 +1,9 @@
+Contract/OrderContract.cs(9,12): UMP001 Contract type 'OrderContract' exposes Model type 'Order', and Contract denies Model. Fix: remove the use of 'Order' from 'OrderContract'.
+Free(1,1): UMP016 Free 'Free' must not match Has IJob, and the rule is '(Has IReport nor Has IJob)'. Fix: change 'Free' so that it does not match Has IJob.
+Handler/SpecialOrder.cs(5,35): UMP001 Handler type 'SpecialOrder' inherits Model type 'Order', and Handler denies Model. Fix: remove the use of 'Order' from 'SpecialOrder'.
+Reader/OrderReader.cs(7,22): UMP001 Reader type 'OrderReader' uses Model type 'Order', and Reader denies Model. Fix: remove the use of 'Order' from 'OrderReader'.
+Reader/OrderReader.cs(9,12): UMP001 Reader type 'OrderReader' uses Model type 'Order', and Reader denies Model. Fix: remove the use of 'Order' from 'OrderReader'.
+Reader/OrderReader.cs(11,16): UMP001 Reader type 'OrderReader' uses Model type 'Order', and Reader denies Model. Fix: remove the use of 'Order' from 'OrderReader'.
+Worker/OrderWorker.cs(7,22): UMP001 Worker type 'OrderWorker' uses Model type 'Order', and Worker denies Model. Fix: remove the use of 'Order' from 'OrderWorker'.
+Worker/OrderWorker.cs(9,12): UMP001 Worker type 'OrderWorker' uses Model type 'Order', and Worker denies Model. Fix: remove the use of 'Order' from 'OrderWorker'.
+Worker/OrderWorker.cs(11,16): UMP001 Worker type 'OrderWorker' uses Model type 'Order', and Worker denies Model. Fix: remove the use of 'Order' from 'OrderWorker'.

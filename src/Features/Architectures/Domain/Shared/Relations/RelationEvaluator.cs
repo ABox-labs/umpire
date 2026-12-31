@@ -17,7 +17,11 @@ public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result 
 
     internal override object Topic => Relation.Target.Concepts[0];
 
-    protected override ResultTrait? Expected => Result;
+    internal bool IsDenial => Result is { AcceptsMatches: false };
+
+    internal virtual string Verb => Word.ToLowerInvariant();
+
+    protected override ResultTrait? Expected => IsDenial ? null : Result;
 
     protected override IEnumerable<IRuleContext> Matches(TypeContext context)
     {
@@ -29,7 +33,7 @@ public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result 
 
     protected override IEnumerable<Diagnostic> Report(TypeContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected)
     {
-        return [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, Word.ToLowerInvariant(), matches.Count, Relation.Target.Text, expected)];
+        return [Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, Verb, matches.Count, Relation.Target.Text, expected)];
     }
 
     internal override Evaluator<TypeContext> For(Rule<TypeContext> rule)
@@ -37,7 +41,22 @@ public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result 
         return this with { Relation = Relation.For((TypeRule)rule) };
     }
 
-    internal abstract bool Permits(TypeRelation typeRelation);
+    internal override Evaluator<TypeContext> WithDefault(ResultTrait defaultResult)
+    {
+        return Result is null ? this with { Result = defaultResult } : this;
+    }
+
+    internal bool Permits(TypeRelation typeRelation)
+    {
+        return !IsDenial && Includes(typeRelation);
+    }
+
+    internal bool Denies(TypeRelation typeRelation)
+    {
+        return IsDenial && Counts(typeRelation) && Relation.Limits(typeRelation.Subject, typeRelation.Used);
+    }
+
+    private protected abstract bool Includes(TypeRelation typeRelation);
 
     private protected virtual bool Counts(TypeRelation typeRelation)
     {
@@ -46,6 +65,10 @@ public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result 
 
     private protected override bool Meets(TypeContext context)
     {
+        if(IsDenial)
+        {
+            return !context.Relations().Any(Denies);
+        }
         return context.Relations().Any(typeRelation => Permits(typeRelation) && Relation.Covers(typeRelation.Subject, typeRelation.Used));
     }
 }

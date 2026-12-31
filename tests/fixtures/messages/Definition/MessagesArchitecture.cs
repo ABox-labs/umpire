@@ -20,7 +20,7 @@ public sealed class MessagesArchitecture: Architecture
 
     protected override void DefineRules(RuleBook ruleBook)
     {
-        ruleBook.For<Shared>().Has<IMessage>(None).And<MessageConcept>(None);
+        ruleBook.For<Shared>().Has<IMessage>(Never).And<MessageConcept>(Never);
         ruleBook.For<Domain>().Are(Record);
         ruleBook.For<MessageConcept>(!Abstract).Are(Sealed & Immutable);
         ruleBook.For<RequestConcept>().Are(!Sealed);

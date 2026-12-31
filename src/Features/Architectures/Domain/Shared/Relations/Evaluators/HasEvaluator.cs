@@ -34,7 +34,7 @@ public sealed record HasEvaluator(Type Type, ResultTrait? Result = null, FilterT
         get; init;
     } = [];
 
-    protected override ResultTrait? Expected => Result ?? base.Expected;
+    protected override ResultTrait? Expected => Result;
 
     protected override string Phrase => $"Has {Type.Title()}{string.Concat(Named.Select(named => $" with {named.ConnectionKind.Name} {named.Type.Title()}"))}";
 
@@ -55,6 +55,16 @@ public sealed record HasEvaluator(Type Type, ResultTrait? Result = null, FilterT
     private protected override IEnumerable<Diagnostic> CheckMatches(PlaceContext context, IReadOnlyList<IRuleContext> matches)
     {
         return matches.OfType<TypeContext>().Select(type => type.NamedTypeSymbol).Where(type => !type.IsAbstract).SelectMany(type => Missing(context, type));
+    }
+
+    private protected override bool Meets(PlaceContext context)
+    {
+        return base.Meets(context) && (Result is { AcceptsMatches: false } || Matches(context).Any());
+    }
+
+    internal override Evaluator<PlaceContext> WithDefault(ResultTrait defaultResult)
+    {
+        return Result is null ? this with { Result = defaultResult } : this;
     }
 
     internal HasEvaluator With(ConnectionKind connectionKind, Type type)

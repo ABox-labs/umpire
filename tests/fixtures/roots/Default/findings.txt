@@ -1,3 +1,3 @@
 App/Clock.cs(3,21): UMP015 No statement names type 'Clock', and the place '.' is Flat. Fix: move 'Clock' to a different place, or add a place or a Has rule for it.
 App/Feature/Checkout.cs(5,31): UMP001 Feature type 'Checkout' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'Checkout'.
-App/Storage(1,1): UMP022 Storage place 'Storage' must be None. Fix: change the contents of 'Storage' to make it None.
+App/Storage(1,1): UMP022 Storage place 'Storage' must be Never. Fix: change the contents of 'Storage' to make it Never.

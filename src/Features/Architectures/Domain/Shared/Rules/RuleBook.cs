@@ -16,6 +16,11 @@ public sealed class RuleBook
         return rule;
     }
 
+    internal void Complete(ResultTrait defaultResult)
+    {
+        rules.ForEach(rule => rule.Complete(defaultResult));
+    }
+
     internal void AddParts<TContext>(RuleBook written) where TContext : IRuleContext
     {
         Rule<TContext>[] parts = written.Of<Rule<TContext>>().SelectMany(rule => rule.Split()).ToArray();
