@@ -57,7 +57,7 @@ public sealed record PlaceContext: IRuleContext
 
     internal bool IsGroup => Placement.Group && !Places.Contains(Place.Name);
 
-    public TModel Get<TModel>() where TModel : class, IModel
+    public TModel Get<TModel>() where TModel : class, IRuleModel
     {
         return AppModel.Get<TModel>();
     }

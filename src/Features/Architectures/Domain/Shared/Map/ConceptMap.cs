@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Map;
 
-public sealed class ConceptMap: IModel
+public sealed class ConceptMap: IRuleModel
 {
     private readonly IReadOnlyDictionary<INamedTypeSymbol, Place> places;
     private readonly HashSet<INamedTypeSymbol> inRoot;

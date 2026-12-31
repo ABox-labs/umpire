@@ -40,6 +40,7 @@ Five rules are part of the engine. No architecture writes them. Each one checks 
 - An engine rule is one class: it selects its places or types and makes its findings in `Check`. Umpire finds the class.
 - `Runs` says if an option starts the rule. An option does not change the middle of `Check`. `DefaultPassedOnUse` is the exception: `Permissions` reads it to decide if a use is permitted.
 - `EngineContext` has all places, all types, the options and the rules. Selectors, evaluators and traits do not have it, so they cannot read other rules.
+- `EngineContext.Get` reads all models. The other contexts read only an `IRuleModel`. A model that only engine rules can read implements `IModel`.
 - To read other rules, call `context.Rules.Stated<PlaceRule, HasEvaluator>()`. It gives each evaluator of that type with its rule.
 
 ## Concepts and real types
@@ -192,12 +193,12 @@ Four parts work together:
 
 Umpire finds each query in its own assembly, and in the assemblies of the architecture and its base architectures. At the start of a validation, `ABox.Composition` makes `AppModel` with all the queries. After that, the contexts read only from `AppModel`: `Get` runs the query at the first use of a model, and keeps the result.
 
-1. Write the model: a record with only data that implements `IModel`. `Get` accepts only an `IModel`.
+1. Write the model: a record with only data that implements `IRuleModel`. The `Get` of `TypeContext` and `PlaceContext` accepts only an `IRuleModel`.
 2. Write its query: a class that derives from `IQuery<TModel>`. It asks for its data in the constructor: `Solution` for the code, or `Model<TModel>` for another model.
 3. In the evaluator, call `context.Get<TModel>()`.
 
 ```csharp
-public sealed record UsingLines(ILookup<INamedTypeSymbol, UsingLine> ByOwner): IModel;
+public sealed record UsingLines(ILookup<INamedTypeSymbol, UsingLine> ByOwner): IRuleModel;
 
 public sealed class UsingLinesQuery(Model<AppTypes> appTypes): IQuery<UsingLines>
 {
