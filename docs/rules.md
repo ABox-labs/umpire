@@ -186,17 +186,18 @@ Four parts work together:
 |---|---|---|
 | Model | Holds the data | `TypeUses`, `ConceptMap` |
 | Query | Fills one model | `TypeUsesQuery` |
+| `AppModel` | Gives the models, and runs the query of a model at its first use | `context.Get<TypeUses>()` |
 | Evaluator | Reads models and gives findings | `DeniesEvaluator` |
 | Rule | Selects the subjects for an evaluator | `For<Slice>().Denies<Storage>()` |
 
-Umpire finds each query in its own assembly, and in the assemblies of the architecture and its base architectures. It registers each one with `ABox.Composition`. Each validation has one scope: a query runs at most one time in it, at the first use of its model.
+Umpire finds each query in its own assembly, and in the assemblies of the architecture and its base architectures. At the start of a validation, `ABox.Composition` makes `AppModel` with all the queries. After that, the contexts read only from `AppModel`: `Get` runs the query at the first use of a model, and keeps the result.
 
-1. Write the model: a record with only data.
+1. Write the model: a record with only data that implements `IModel`. `Get` accepts only an `IModel`.
 2. Write its query: a class that derives from `IQuery<TModel>`. It asks for its data in the constructor: `Solution` for the code, or `Model<TModel>` for another model.
 3. In the evaluator, call `context.Get<TModel>()`.
 
 ```csharp
-public sealed record UsingLines(ILookup<INamedTypeSymbol, UsingLine> ByOwner);
+public sealed record UsingLines(ILookup<INamedTypeSymbol, UsingLine> ByOwner): IModel;
 
 public sealed class UsingLinesQuery(Model<AppTypes> appTypes): IQuery<UsingLines>
 {

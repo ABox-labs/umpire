@@ -1,18 +1,19 @@
+using ABox.Umpire.Architectures.Models;
 using ABox.Umpire.Architectures.Placements;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Map;
 
-public sealed class ConceptMap
+public sealed class ConceptMap: IModel
 {
     private readonly IReadOnlyDictionary<INamedTypeSymbol, Place> places;
     private readonly HashSet<INamedTypeSymbol> inRoot;
 
-    internal ConceptMap(Place root, IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, IReadOnlyList<INamedTypeSymbol> typesInRoot, IReadOnlyList<INamedTypeSymbol> unplacedTypes)
+    internal ConceptMap(Place root, IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContent> placeContents, IReadOnlyList<INamedTypeSymbol> typesInRoot, IReadOnlyList<INamedTypeSymbol> unplacedTypes)
     {
         Root = root;
         this.places = places;
-        PlaceContexts = placeContexts;
+        PlaceContents = placeContents;
         PlacedTypes = places.Keys.ToArray();
         TypesInRoot = typesInRoot;
         inRoot = new HashSet<INamedTypeSymbol>(typesInRoot, SymbolEqualityComparer.Default);
@@ -39,7 +40,7 @@ public sealed class ConceptMap
         get;
     }
 
-    internal IReadOnlyList<PlaceContext> PlaceContexts
+    internal IReadOnlyList<PlaceContent> PlaceContents
     {
         get;
     }

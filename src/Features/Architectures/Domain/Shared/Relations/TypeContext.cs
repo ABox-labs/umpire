@@ -5,18 +5,17 @@ using ABox.Umpire.Architectures.Rules;
 using ABox.Umpire.Architectures.Symbols;
 using ABox.Umpire.Architectures.Walk;
 using Microsoft.CodeAnalysis;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace ABox.Umpire.Architectures.Relations;
 
 public sealed record TypeContext: IRuleContext
 {
-    internal TypeContext(INamedTypeSymbol namedTypeSymbol, Place place, ConceptMap conceptMap, IServiceProvider models)
+    internal TypeContext(INamedTypeSymbol namedTypeSymbol, Place place, ConceptMap conceptMap, AppModel appModel)
     {
         NamedTypeSymbol = namedTypeSymbol;
         Place = place;
         ConceptMap = conceptMap;
-        Models = models;
+        AppModel = appModel;
     }
 
     public INamedTypeSymbol NamedTypeSymbol
@@ -29,15 +28,15 @@ public sealed record TypeContext: IRuleContext
         get;
     }
 
-    public Compilation Compilation => Models.GetRequiredService<Solution>().Compilation(NamedTypeSymbol)!;
+    public Compilation Compilation => AppModel.Solution.Compilation(NamedTypeSymbol)!;
 
     public Location Location => NamedTypeSymbol.SourceLocation();
 
-    public string ConceptName => Place.Concept?.Name ?? (Models.GetRequiredService<Solution>().Compilation(NamedTypeSymbol) is null ? "Package" : "Unplaced");
+    public string ConceptName => Place.Concept?.Name ?? (AppModel.Solution.Compilation(NamedTypeSymbol) is null ? "Package" : "Unplaced");
 
     public string Name => NamedTypeSymbol.Name;
 
-    internal IServiceProvider Models
+    internal AppModel AppModel
     {
         get;
     }
@@ -54,9 +53,9 @@ public sealed record TypeContext: IRuleContext
 
     internal TypeReach Reach => new(Place.Placement.Reach, Place.Placement.Resolving(NamedTypeSymbol));
 
-    public TModel Get<TModel>() where TModel : class
+    public TModel Get<TModel>() where TModel : class, IModel
     {
-        return Models.GetRequiredService<Model<TModel>>().Value;
+        return AppModel.Get<TModel>();
     }
 
     internal bool IsInRoot => ConceptMap.IsInRoot(NamedTypeSymbol);
@@ -74,7 +73,7 @@ public sealed record TypeContext: IRuleContext
 
     internal TypeContext Other(INamedTypeSymbol namedTypeSymbol)
     {
-        return new TypeContext(namedTypeSymbol, ConceptMap.PlaceOf(namedTypeSymbol), ConceptMap, Models);
+        return new TypeContext(namedTypeSymbol, ConceptMap.PlaceOf(namedTypeSymbol), ConceptMap, AppModel);
     }
 
     bool IRuleContext.Replaces(Type near, Type far)

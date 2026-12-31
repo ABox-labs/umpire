@@ -19,8 +19,15 @@ internal sealed class ModelRoot: CompositionRoot
         {
             context.Scoped(_ => solution);
             context.Scoped(_ => appLayout);
-            context.Services.AddScoped(typeof(Model<>));
-            foreach(ServiceImplementation service in typesOf.Of(typeof(IQuery<>)).Concat(typesOf.Of(typeof(ConnectionKind))).Concat(typesOf.Of(typeof(EngineRule))))
+            context.Scoped<AppModel>();
+            foreach(ServiceImplementation query in typesOf.Of(typeof(IQuery<>)))
+            {
+                Type model = typeof(Model<>).MakeGenericType(query.Service.GetGenericArguments());
+                context.Services.AddScoped(query.Service, query.Implementation);
+                context.Services.AddScoped(model);
+                context.Services.AddScoped(services => (IModelSource)services.GetRequiredService(model));
+            }
+            foreach(ServiceImplementation service in typesOf.Of(typeof(ConnectionKind)).Concat(typesOf.Of(typeof(EngineRule))))
             {
                 context.Services.AddScoped(service.Service, service.Implementation);
             }
