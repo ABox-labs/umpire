@@ -7,6 +7,6 @@ public class Layer: Concept
 {
     protected override void Configure(ConceptOptions conceptOptions)
     {
-        conceptOptions.Traits = [new Closed()];
+        conceptOptions.PlacementTrait = new Closed();
     }
 }

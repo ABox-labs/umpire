@@ -1,8 +1,6 @@
-using ABox.Umpire.Architectures.Placements;
-
 namespace ABox.Umpire.Architectures.Rules;
 
-public abstract record ResultTrait: Trait<ResultTrait>, IPlacementTrait
+public abstract record ResultTrait: Trait<ResultTrait>
 {
     public abstract bool Check(IReadOnlyList<IRuleContext> matches);
 }

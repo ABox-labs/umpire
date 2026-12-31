@@ -27,5 +27,10 @@ public sealed class ArchitectureOptions: UmpireOptions
 
     public bool DefaultApplyRulesToNested { get; set; } = true;
 
-    internal IReadOnlyList<IPlacementTrait> DefaultTraits => DefaultUnplacedType == Verdict.Allowed ? [new Open()] : [];
+    public PlacementTrait? DefaultPlacementTrait
+    {
+        get; set;
+    }
+
+    internal PlacementTrait PlacementTrait => DefaultPlacementTrait ?? (DefaultUnplacedType == Verdict.Allowed ? new Open() : new Flat());
 }

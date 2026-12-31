@@ -38,12 +38,12 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Generic argument | A type in the type arguments of a base type or interface of another type. `ICommand<Receipt>` gives `Receipt` |
 | Connection | One type names another type in a fixed position, for example as a generic argument. `ConnectionKind` is its kind |
 | Evaluator | The logic of a rule, with its finding code and message, for example `AreEvaluator` or `HasEvaluator` |
-| Engine rule | A rule that the engine always has, for example `ClosedRule`. It selects its places or types itself, and it can read the options and all other rules |
+| Engine rule | A rule that the engine always has, for example `UnplacedTypeRule`. It selects its places or types itself, and it can read the options and all other rules |
 | Rule part | A selector, an evaluator or a trait. It can hold two other parts of its kind, joined with an operation |
 | Operation | The logic that joins two rule parts: `And`, `Or` or `Nor` |
 | Trait | A named value that a statement takes, for example `Sealed` or `Closed`. The generator makes it a member of the architecture |
 | Filter trait | A trait that answers yes or no about one type, for example `Direct`. A type trait, such as `Sealed`, is a filter trait that needs only the type. `&`, `\|` and `!` combine filter traits |
-| Placement trait | A trait that configures a place: `Open` or `Closed` |
+| Placement trait | A trait that decides which unplaced types a place accepts: `Open` all, `Flat` those directly in its folder, `Closed` none |
 | Chain | The steps `And`, `Or` and `Nor`, which repeat the last step with other values of its parameters |
 | Relation evaluator | An evaluator for the uses of a type. Its relation has the subject and the target |
 | Context | What a rule looks at: one place, or one type |
@@ -56,8 +56,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Exposed use | A use in a signature that code outside the assembly can see: a base type, an interface, a constraint, or the type of a member or parameter. `Exposes` allows it, `Uses` does not |
 | Inherited use | A use in the base list, or in the signature of a member that a base type or an interface requires. `Inherits` allows only this use |
 | Pass on | If X can use Y, and Y exposes Z, X can use Z. `umpire.architecture.default_passed_on_use` is the default for this use |
-| Unplaced type | A type in the root that is outside all places, in a subfolder of a place that is not a place, or directly in a `Closed` place, if no `Has` rule or nested concept selects it. `umpire.architecture.default_unplaced_type` is the default for it |
-| Contents | The placement trait `Open` or `Closed`. An `Open` place accepts unplaced types, and a `Closed` place denies them |
+| Unplaced type | A type in the root that is outside all places, in a subfolder of a place that is not a place, or directly in a place, if no `Has` rule or nested concept names it. `umpire.architecture.default_unplaced_type` is the default for it |
 | Match | A context that an evaluator found, for example an installer of the place |
 | Result trait | A trait that checks the matches of a statement, for example `One` or `None` |
 | Finding | One broken rule: the rule, the type, the file and the line |

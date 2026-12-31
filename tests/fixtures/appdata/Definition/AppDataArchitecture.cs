@@ -9,7 +9,7 @@ public sealed partial class AppDataArchitecture: Architecture
 {
     protected override void DefinePlacement(Placement placement)
     {
-        placement.AddGroup<Feature>();
+        placement.AddGroup<Feature>(Closed | Records);
     }
 
     protected override void DefineRules(RuleBook ruleBook)

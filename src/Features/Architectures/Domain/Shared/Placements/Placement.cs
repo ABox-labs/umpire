@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using ABox.Umpire.Architectures.Rules;
 using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
@@ -6,11 +8,11 @@ namespace ABox.Umpire.Architectures.Placements;
 
 public sealed partial class Placement
 {
+    private const string NoFolder = "A concept with IConceptResolver has no folder, so it takes no placement trait.";
     private readonly List<Placement> children = new();
     private readonly List<Placement> resolvers;
     private readonly Placement? parent;
     private readonly ArchitectureOptions architectureOptions;
-    private readonly IPlacementTrait[] traits;
 
     internal Placement(ArchitectureOptions architectureOptions) : this(architectureOptions, new())
     {
@@ -20,17 +22,18 @@ public sealed partial class Placement
     {
         this.resolvers = resolvers;
         this.architectureOptions = architectureOptions;
-        traits = [.. architectureOptions.DefaultTraits];
+        Trait = architectureOptions.PlacementTrait;
         Reach = new Reach(this, null);
     }
 
-    private Placement(Placement parent, ConceptBase concept, bool group, IReadOnlyList<IPlacementTrait> traits) : this(parent.architectureOptions, parent.resolvers)
+    private Placement(Placement parent, ConceptBase concept, bool group, PlacementTrait? trait, ResultTrait? result) : this(parent.architectureOptions, parent.resolvers)
     {
         this.parent = parent;
         Concept = concept;
         Group = group;
         Options = concept.Options(architectureOptions);
-        this.traits = [.. architectureOptions.DefaultTraits, .. Options.Traits, .. traits];
+        Trait = trait ?? Options.PlacementTrait ?? architectureOptions.PlacementTrait;
+        Result = result ?? Options.ResultTrait;
         Concepts = concept is NamedType namedType ? [namedType.Type] : Bases(concept.GetType()).ToArray();
         Reach = new Reach(this, parent);
     }
@@ -41,6 +44,16 @@ public sealed partial class Placement
     }
 
     public bool Group
+    {
+        get;
+    }
+
+    public PlacementTrait Trait
+    {
+        get;
+    }
+
+    public ResultTrait? Result
     {
         get;
     }
@@ -68,24 +81,50 @@ public sealed partial class Placement
         get;
     }
 
-    public Placement Add(Type type, params IReadOnlyList<IPlacementTrait> traits)
+    public Placement Add(Type type, ResultTrait? result = null)
     {
-        return Child(Create(type), false, traits);
+        return Child(Create(type), false, null, result);
     }
 
-    public Placement AddGroup<TConcept>(params IReadOnlyList<IPlacementTrait> traits) where TConcept : Concept, new()
+    public Placement Add<TConcept>(PlacementTrait trait, ResultTrait? result = null) where TConcept : Concept, new()
     {
-        return Child(new TConcept().RequireFolder(), true, traits);
+        return Child(new TConcept(), false, trait, result);
     }
 
-    public Placement And(Type type, params IReadOnlyList<IPlacementTrait> traits)
+    [Obsolete(NoFolder, true)]
+    [OverloadResolutionPriority(1)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public Placement Add<TConcept>(PlacementTrait trait, ResultTrait? result = null, IConceptResolver? conceptResolver = null) where TConcept : IConceptResolver
     {
-        return parent!.Add(type, traits);
+        throw new ArgumentException(NoFolder);
     }
 
-    public TTrait? Get<TTrait>() where TTrait : class, IPlacementTrait
+    public Placement AddGroup<TConcept>(ResultTrait? result = null) where TConcept : Concept, new()
     {
-        return traits.OfType<TTrait>().LastOrDefault();
+        return Child(new TConcept().RequireFolder(), true, null, result);
+    }
+
+    public Placement AddGroup<TConcept>(PlacementTrait trait, ResultTrait? result = null) where TConcept : Concept, new()
+    {
+        return Child(new TConcept().RequireFolder(), true, trait, result);
+    }
+
+    public Placement And(Type type, ResultTrait? result = null)
+    {
+        return parent!.Add(type, result);
+    }
+
+    public Placement And<TConcept>(PlacementTrait trait, ResultTrait? result = null) where TConcept : Concept, new()
+    {
+        return parent!.Add<TConcept>(trait, result);
+    }
+
+    [Obsolete(NoFolder, true)]
+    [OverloadResolutionPriority(1)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public Placement And<TConcept>(PlacementTrait trait, ResultTrait? result = null, IConceptResolver? conceptResolver = null) where TConcept : IConceptResolver
+    {
+        throw new ArgumentException(NoFolder);
     }
 
     internal void AddResolvers(IEnumerable<ConceptBase> concepts)
@@ -93,7 +132,7 @@ public sealed partial class Placement
         IEnumerable<ConceptBase> added = Descendants().Select(placement => placement.Concept!).Where(concept => concept is IConceptResolver and not NamedType);
         resolvers.AddRange(concepts.Concat(added)
             .DistinctBy(concept => concept is NamedType namedType ? namedType.Type : concept.GetType())
-            .Select(concept => new Placement(this, concept, false, [])));
+            .Select(concept => new Placement(this, concept, false, null, null)));
     }
 
     internal IEnumerable<Placement> Defined()
@@ -103,7 +142,7 @@ public sealed partial class Placement
 
     internal IEnumerable<Placement> WithResult()
     {
-        return Descendants().Where(placement => placement.Get<ResultTrait>() is not null);
+        return Descendants().Where(placement => placement.Result is not null);
     }
 
     internal bool Selects(Type type, bool isOwn, INamedTypeSymbol namedTypeSymbol)
@@ -159,10 +198,10 @@ public sealed partial class Placement
             : (ConceptBase)Activator.CreateInstance(type)!;
     }
 
-    private Placement Child(ConceptBase concept, bool group, IReadOnlyList<IPlacementTrait> traits)
+    private Placement Child(ConceptBase concept, bool group, PlacementTrait? trait, ResultTrait? result)
     {
         Concept?.RequireFolder();
-        Placement child = new(this, concept, group, traits);
+        Placement child = new(this, concept, group, trait, result);
         children.Add(child);
         return child;
     }

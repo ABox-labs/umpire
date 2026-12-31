@@ -7,6 +7,6 @@ public sealed class Drafts: Concept
 {
     protected override void Configure(ConceptOptions conceptOptions)
     {
-        conceptOptions.Traits = [new Open()];
+        conceptOptions.PlacementTrait = new Open();
     }
 }

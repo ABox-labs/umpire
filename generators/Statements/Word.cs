@@ -36,7 +36,7 @@ internal sealed record Word
 
     public Signature Signature { get; }
 
-    public bool IsMember => BaseName is "TypeTrait" or "FilterTrait" or "PlacementTrait" or "ResultTrait" or "Contents";
+    public bool IsMember => BaseName is "TypeTrait" or "FilterTrait" or "PlacementTrait" or "ResultTrait";
 
     public bool HasResult => Signature.Parameters.Contains("ResultTrait?");
 

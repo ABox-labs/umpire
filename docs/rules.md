@@ -20,7 +20,7 @@ This document says how the rules of an architecture work: statements, selectors,
 - No other class knows which trait it has. The context gives a trait all that it needs.
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
 - A step with a type takes one filter trait as an optional parameter, for example `Denies<Storage>(Abstract)`. The trait is always about the type that it stands next to. Operators combine traits into one: `Are(Record & Sealed)`.
-- A `PlacementTrait` configures a place: `Open` or `Closed`.
+- A `PlacementTrait` decides which types a place accepts. Its `Accepts` gets the place and a type that no statement names, and answers yes or no. `Open` accepts all of them, `Flat` accepts those directly in the folder, and `Closed` accepts none. Operators combine them, and a project can write its own.
 - A `ResultTrait` checks what a statement found: `Required`, `One`, `AtMostOne`, `Optional` or `None`. Its `Check` gets the matches and answers yes or no. `Has`, `Uses`, `Exposes`, `Inherits`, `IsGenericArgumentOf`, `HasGenericArgument`, `Add` and `AddGroup` take one.
 - A selector, an evaluator and a trait are each a `RulePart`. A part can hold two others, joined with an `Operation`, so a rule has one selector and one evaluator.
 - A rule knows a place by its concept and its name. The placement strategy decides what a place is: `PathStrategy` makes it from a folder.
@@ -30,14 +30,13 @@ This document says how the rules of an architecture work: statements, selectors,
 
 ## Engine rules
 
-Four rules are part of the engine. No architecture writes them. Each one checks the options, the traits of the placements, or all written rules together:
+Three rules are part of the engine. No architecture writes them. Each one checks the options, the traits of the placements, or all written rules together:
 
 | Engine rule | Checks |
 |---|---|
 | `DenyRule` | The uses that a `Denies` rule names |
 | `UseRule` | The uses that no rule and no default permits |
-| `UnplacedTypeRule` | The types with no place, if the place around them is not `Open` or `Closed` |
-| `ClosedRule` | The places that are `Closed` |
+| `UnplacedTypeRule` | The types that no statement names, if the placement trait of their place does not accept them |
 
 - An engine rule is one class: it selects its places or types and makes its findings in `Check`. Umpire finds the class.
 - `DenyRule` and `UseRule` are the two sides of one question: is this use permitted? They share the base class `AccessRule`, and `Permissions` has the answers of all `Denies`, `Uses`, `Exposes` and `Inherits` rules. A deny wins, then a rule that permits the use, then the default.
@@ -168,11 +167,12 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 - `For` and its selectors give the types, and `Has` looks among them, place by place. `For<Slice>(Sealed).Has<Handler>()` and `For<Slice>().Has<Handler>(Sealed)` are the same check: each slice has a sealed handler. A slice with no sealed type also gets a finding.
 - `For<ICommand>().Has<PayOrder>()` looks in one place with all commands of the app.
 - `Has` only requires its types. All other types in the folder are permitted.
-- `Add<Feature>(Closed)` permits only what the architecture defines: the nested concepts, and the types that a `Has` rule names. `ClosedRule` gives a finding for each other type directly in the folder. `Has<Installer>(Optional)` names a type and does not count it.
+- `Add<Feature>(Closed)` permits only what the architecture defines: the nested concepts, and the types that a `Has` rule names. `UnplacedTypeRule` gives a finding for each other type directly in the folder. `Has<Installer>(Optional)` names a type and does not count it.
 - `Add<Modules>(Closed).Add<Billing>()` makes `Modules` a place only for organization: it can have the folder of `Billing` and files with no code.
-- `Open` and `Closed` are placement traits, and no rule sets them. `Add<Domain>(Closed)` sets one place, and `conceptOptions.Traits = [new Closed()]` sets all places of a concept.
-- A placement has one list of traits: first the defaults of the architecture, then the traits of the concept, then the traits of `Add`. `placement.Get<Contents>()` gives the last one, so `Add` wins. If `DefaultUnplacedType` is `Allowed`, the default is `Open`.
-- `Closed` also denies each type in a subfolder that is not a place. `Open` is its match: it accepts all unplaced types, also if the default denies them.
+- `Open`, `Flat` and `Closed` are placement traits, and no rule sets them. `Add<Domain>(Closed)` sets one place, and `conceptOptions.PlacementTrait = new Closed()` sets all places of a concept.
+- A placement has one placement trait and one optional result trait. The nearest level gives the placement trait and replaces the others: `Add`, then `PlacementTrait` of the concept, then `DefaultPlacementTrait` of the architecture. Without `DefaultPlacementTrait`, the setting `default_unplaced_type` decides: `allowed` gives `Open`, and `denied` gives `Flat`.
+- `Closed` and `Flat` also deny each type in a subfolder that is not a place.
+- A concept with `IConceptResolver` or a real type has no folder. `Add<Job>(Closed)` does not compile, and a default placement trait has no effect on it. A limit for a full place, such as a maximum number of types, is a rule in `DefineRules`.
 
 ## Rules of another package
 

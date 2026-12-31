@@ -1,6 +1,6 @@
-App/Domain(1,1): UMP022 Domain place 'Domain' with unplaced types Order must be Closed. Fix: change the contents of 'Domain' to make it Closed.
-App/Domain/Drafts(1,1): UMP022 Drafts place 'Domain/Drafts' with unplaced types DraftOrder must be Closed. Fix: change the contents of 'Domain/Drafts' to make it Closed.
-App/Domain/Plugin(1,1): UMP022 Plugin place 'Domain/Plugin' with unplaced types Tool must be Closed. Fix: change the contents of 'Domain/Plugin' to make it Closed.
+App/Domain/Drafts/DraftOrder.cs(3,14): UMP015 No statement names type 'DraftOrder', and the place 'Domain/Drafts' is Closed. Fix: move 'DraftOrder' to a different place, or add a place or a Has rule for it.
+App/Domain/Order.cs(3,14): UMP015 No statement names type 'Order', and the place 'Domain' is Closed. Fix: move 'Order' to a different place, or add a place or a Has rule for it.
+App/Domain/Plugin/Tool.cs(3,14): UMP015 No statement names type 'Tool', and the place 'Domain/Plugin' is Closed. Fix: move 'Tool' to a different place, or add a place or a Has rule for it.
 App/Domain/Shared(1,1): UMP017 Shared place 'Domain/Shared' has 0 IInstaller, and IInstaller must be Required. Fix: change the number of IInstaller in 'Domain/Shared'.
 App/Infra(1,1): UMP017 Infra place 'Infra' has 0 IInstaller, and IInstaller must be Required. Fix: change the number of IInstaller in 'Infra'.
-App/Infra/Adapter(1,1): UMP022 Adapter place 'Infra/Adapter' with unplaced types SecureSocket must be Closed. Fix: change the contents of 'Infra/Adapter' to make it Closed.
+App/Infra/Adapter/SecureSocket.cs(3,14): UMP015 No statement names type 'SecureSocket', and the place 'Infra/Adapter' is Closed. Fix: move 'SecureSocket' to a different place, or add a place or a Has rule for it.

@@ -1,7 +1,10 @@
 Domain(1,1): UMP022 MessageConcept place 'Domain' must be One. Fix: change the contents of 'Domain' to make it One.
-Domain(1,1): UMP022 Domain place 'Domain' with unplaced types OrderHelper must be Closed. Fix: change the contents of 'Domain' to make it Closed.
 Domain/CloseJob.cs(10,12): UMP001 Domain type 'CloseJob' uses Domain type 'OpenJob', and Job denies Job in same Job. Fix: remove the use of 'OpenJob' from 'CloseJob'.
+Domain/OrderHelper.cs(3,21): UMP015 No statement names type 'OrderHelper', and the place 'Domain' is Closed. Fix: move 'OrderHelper' to a different place, or add a place or a Has rule for it.
 Infra/SendJob.cs(6,14): UMP010 Infra type 'SendJob' must be Sealed, and MessageConcept(not Abstract) requires Sealed. Fix: change 'SendJob' to make it Sealed.
 Infra/SendJob.cs(6,14): UMP010 Infra type 'SendJob' must be Record, and (Job and IMessage) requires Record. Fix: change 'SendJob' to make it Record.
 Infra/SendJob.cs(8,12): UMP001 Infra type 'SendJob' uses Domain type 'OpenJob', and Job denies Job in other Job. Fix: remove the use of 'OpenJob' from 'SendJob'.
 Shared/Clock.cs(3,14): UMP010 Unplaced type 'Clock' must be Immutable, and (Domain nor Infra) requires Immutable. Fix: change 'Clock' to make it Immutable.
+Shared/Clock.cs(3,14): UMP015 No statement names type 'Clock', and the place '.' is Closed. Fix: move 'Clock' to a different place, or add a place or a Has rule for it.
+Shared/Entity.cs(3,23): UMP015 No statement names type 'Entity', and the place '.' is Closed. Fix: move 'Entity' to a different place, or add a place or a Has rule for it.
+Shared/IMessage.cs(3,18): UMP015 No statement names type 'IMessage', and the place '.' is Closed. Fix: move 'IMessage' to a different place, or add a place or a Has rule for it.

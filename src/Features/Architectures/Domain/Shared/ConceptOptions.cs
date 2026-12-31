@@ -1,4 +1,5 @@
 using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures;
 
@@ -11,7 +12,15 @@ public sealed class ConceptOptions(string folder)
         get; set;
     }
 
-    public IReadOnlyList<IPlacementTrait> Traits { get; set; } = [];
+    public PlacementTrait? PlacementTrait
+    {
+        get; set;
+    }
+
+    public ResultTrait? ResultTrait
+    {
+        get; set;
+    }
 
     public Propagation ParentRules
     {
