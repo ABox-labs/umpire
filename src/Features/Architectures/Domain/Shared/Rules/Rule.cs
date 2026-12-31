@@ -19,7 +19,7 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
         {
             return [];
         }
-        return contexts.Where(Covers).Select(Narrow).SelectMany(Evaluator.Findings);
+        return contexts.Where(Covers).SelectMany(Evaluator.Findings);
     }
 
     internal virtual IEnumerable<Rule<TContext>> Split()
@@ -28,9 +28,4 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
     }
 
     internal abstract bool Covers(TContext context);
-
-    private protected virtual TContext Narrow(TContext context)
-    {
-        return context;
-    }
 }

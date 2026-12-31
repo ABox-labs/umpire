@@ -16,6 +16,7 @@ This document says how the rules of an architecture work: statements, selectors,
 
 - `RuleBook` holds all rules and runs them. Only an evaluator makes findings, with its code and message.
 - A trait is a filter: it answers yes or no about one type. It has no code or message. After a selector or a relation it drops the types with a no. `Are` gives a finding for each of them.
+- A trait describes the type next to it. Write `For<Slice>().Has<Handler>(Sealed)`, not `For<Slice>(Sealed).Has<Handler>()`: `Has` checks a place, and a place cannot be sealed. If a part of `For` cannot answer about a place, Umpire stops with an error. This is one check for all parts, and a new trait or selector needs no code for it.
 - No other class knows which trait it has. The context gives a trait all that it needs.
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
 - A step with a type takes one trait as an optional parameter, for example `Denies<Storage>(Abstract)`. Operators combine traits into one: `Are(Record & Sealed)`.

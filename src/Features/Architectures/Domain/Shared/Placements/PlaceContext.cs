@@ -34,7 +34,7 @@ public sealed record PlaceContext: IRuleContext
 
     public IReadOnlyList<INamedTypeSymbol> Types
     {
-        get; internal init;
+        get;
     }
 
     public IReadOnlyList<INamedTypeSymbol> UnplacedTypes
