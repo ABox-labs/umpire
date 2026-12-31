@@ -7,6 +7,7 @@ internal sealed class StepWriter
     private const string Contents = "EvaluatorStep<HasEvaluator, PlaceContext>";
     private static readonly Parameter type = new("global::System.Type", "type");
     private static readonly Signature selected = new(type, new Parameter("Trait?", "trait", "null"));
+    private static readonly Signature countedTarget = new(type, new Parameter("Count", "count"), new Parameter("Trait?", "trait", "null"));
     private static readonly Signature counted = new(type, new Parameter("Count?", "count", "null"), new Parameter("int?", "at", "null"));
 
     public string Write(Word word)
@@ -43,6 +44,11 @@ internal sealed class StepWriter
         {
             "TargetSelector" => [Limit(word, "TypeTarget")],
             "PlaceSelector" or "TypeSelector" or "Selector" => [Limit(word, "TypeSubject"), Limit(word, "TypeTarget")],
+            "RelationEvaluator" when word.HasCount =>
+            [
+                new Step(Subject, "CountedTarget", word.Name, selected).Write(arguments => $"Then((relation, number) => new {word.TypeName}(relation, number), {arguments})"),
+                new Step(Subject, "CountedTarget", word.Name, countedTarget).Write(arguments => $"Then((relation, number) => new {word.TypeName}(relation, number), {arguments})")
+            ],
             "RelationEvaluator" => [new Step(Subject, "TypeTarget", word.Name, selected).Write(arguments => $"Then(relation => new {word.TypeName}(relation), {arguments})")],
             "ConnectionKind" =>
             [

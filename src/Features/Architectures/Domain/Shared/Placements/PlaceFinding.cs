@@ -1,9 +1,8 @@
-using ABox.Umpire.Architectures.Placements;
 using Microsoft.CodeAnalysis;
 
-namespace ABox.Umpire.Architectures.Engine;
+namespace ABox.Umpire.Architectures.Placements;
 
-internal abstract class PlaceSettingRule: EngineRule
+internal static class PlaceFinding
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP022",
@@ -13,7 +12,7 @@ internal abstract class PlaceSettingRule: EngineRule
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    private protected Diagnostic Finding(PlaceContext place, object setting, string details = "")
+    public static Diagnostic MustBe(this PlaceContext place, object setting, string details = "")
     {
         return Diagnostic.Create(diagnosticDescriptor, place.Location, place.ConceptName, place.Name, details, setting);
     }

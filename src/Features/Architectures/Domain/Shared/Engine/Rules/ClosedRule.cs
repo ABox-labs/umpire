@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Engine.Rules;
 
-internal sealed class ClosedRule: PlaceSettingRule
+internal sealed class ClosedRule: EngineRule
 {
     public override IEnumerable<Diagnostic> Check(EngineContext context)
     {
@@ -14,7 +14,7 @@ internal sealed class ClosedRule: PlaceSettingRule
             .Where(place => place.Placement.Contents == Contents.Closed)
             .Select(place => (Place: place, Undefined: Undefined(place, stated.Where(has => has.Rule.Selects(place.Place)).Select(has => has.Evaluator).ToArray())))
             .Where(found => found.Undefined.Length > 0)
-            .Select(found => Finding(found.Place, Contents.Closed, $" with unplaced types {string.Join(", ", found.Undefined)}"));
+            .Select(found => found.Place.MustBe(Contents.Closed, $" with unplaced types {string.Join(", ", found.Undefined)}"));
     }
 
     private static string[] Undefined(PlaceContext place, HasEvaluator[] stated)

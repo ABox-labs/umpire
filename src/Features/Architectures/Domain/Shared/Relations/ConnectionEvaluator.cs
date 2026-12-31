@@ -1,13 +1,12 @@
 using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Placements;
-using ABox.Umpire.Architectures.Placements.Counts;
 using ABox.Umpire.Architectures.Rules;
 using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations;
 
-public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type Type, Count? Count, int? At): Evaluator<TypeContext>
+public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type Type, Count? Count, int? At): CountedEvaluator<TypeContext, TypeContext>(Count)
 {
     private static readonly DiagnosticDescriptor otherPlace = new(
         "UMP019",
@@ -26,22 +25,22 @@ public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type T
 
     protected override string Phrase => $"{Word} {Type.Title()} as {ConnectionKind.Name}";
 
-    private protected abstract DiagnosticDescriptor WrongNumber
+    private protected abstract DiagnosticDescriptor NumberDescriptor
     {
         get;
     }
 
-    protected override IEnumerable<Diagnostic> Check(TypeContext context)
+    protected override Diagnostic WrongNumber(TypeContext context, int found, Count expected)
     {
-        TypeContext[] connected = Connected(context).ToArray();
-        Count count = Count ?? new Required();
-        return connected
-            .Where(other => !IsInSame(context, other))
-            .Select(other => Diagnostic.Create(otherPlace, context.Location, context.ConceptName, context.Name, other.ConceptName, other.Name, Same!.Name, ConnectionKind.Name))
-            .Concat(count.Accepts(connected.Length) ? [] : [Diagnostic.Create(WrongNumber, context.Location, context.ConceptName, context.Name, connected.Length, Type.Title(), count, ConnectionKind.Name)]);
+        return Diagnostic.Create(NumberDescriptor, context.Location, context.ConceptName, context.Name, found, Type.Title(), expected, ConnectionKind.Name);
     }
 
-    private protected abstract IEnumerable<TypeContext> Connected(TypeContext context);
+    private protected override IEnumerable<Diagnostic> Findings(TypeContext context, IReadOnlyList<TypeContext> matches)
+    {
+        return matches
+            .Where(other => !IsInSame(context, other))
+            .Select(other => Diagnostic.Create(otherPlace, context.Location, context.ConceptName, context.Name, other.ConceptName, other.Name, Same!.Name, ConnectionKind.Name));
+    }
 
     private bool IsInSame(TypeContext context, TypeContext other)
     {

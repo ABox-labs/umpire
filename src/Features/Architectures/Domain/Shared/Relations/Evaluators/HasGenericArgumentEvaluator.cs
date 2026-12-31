@@ -15,9 +15,9 @@ internal sealed record HasGenericArgumentEvaluator(ConnectionKind ConnectionKind
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    private protected override DiagnosticDescriptor WrongNumber => diagnosticDescriptor;
+    private protected override DiagnosticDescriptor NumberDescriptor => diagnosticDescriptor;
 
-    private protected override IEnumerable<TypeContext> Connected(TypeContext context)
+    protected override IEnumerable<TypeContext> Matches(TypeContext context)
     {
         return context.Get<TypeConnections>().From[context.NamedTypeSymbol]
             .Where(connection => connection.Kind == ConnectionKind && connection.IsAt(At))

@@ -1,3 +1,4 @@
+Contract/PublicContract.cs(5,14): UMP023 Contract type 'PublicContract' inherits 0 Model, and Model must be Required. Fix: change the number of Model that 'PublicContract' inherits.
 Handler/BodyHandler.cs(10,16): UMP014 Handler type 'BodyHandler' uses Model type 'Order', and Handler can only inherit it. Fix: remove the use of 'Order' from 'BodyHandler', or add a Uses rule for Handler.
 Handler/ExtraHandler.cs(18,12): UMP014 Handler type 'ExtraHandler' uses Model type 'Order', and Handler can only inherit it. Fix: remove the use of 'Order' from 'ExtraHandler', or add a Uses rule for Handler.
 Handler/ExtraHandler.cs(20,16): UMP014 Handler type 'ExtraHandler' uses Model type 'Order', and Handler can only inherit it. Fix: remove the use of 'Order' from 'ExtraHandler', or add a Uses rule for Handler.

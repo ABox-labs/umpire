@@ -119,6 +119,11 @@ public sealed partial class Placement
         return Descendants().Where(placement => placement.Concept is not IConceptResolver).Concat(resolvers);
     }
 
+    internal IEnumerable<Placement> Counted()
+    {
+        return Descendants().Where(placement => placement.Count is not null);
+    }
+
     internal bool Selects(Type type, bool isOwn, INamedTypeSymbol namedTypeSymbol)
     {
         if(!type.IsSubclassOf(typeof(ConceptBase)))

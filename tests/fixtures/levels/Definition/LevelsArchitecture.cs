@@ -19,10 +19,12 @@ public sealed class LevelsArchitecture: Architecture
 
     protected override void DefineRules(RuleBook ruleBook)
     {
-        ruleBook.For<Reader>().Uses<Model>();
-        ruleBook.For<Contract>().Exposes<Model>();
+        ruleBook.For<Reader>().Uses<Model>(Required);
+        ruleBook.For<Contract>().Exposes<Model>(Required);
+        ruleBook.For<Contract>().Uses<Model>(One).And<Free>(Optional);
+        ruleBook.For<Contract>().Inherits<Model>(Required);
         ruleBook.For<Handler>().Inherits<Model>();
-        ruleBook.For<Worker>().Inherits<Model>();
+        ruleBook.For<Worker>().Inherits<Model>(One, !Abstract);
         ruleBook.For<Worker>().Uses<Model>();
     }
 }

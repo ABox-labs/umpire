@@ -42,6 +42,7 @@ public abstract partial class Architecture
     internal RuleBook RuleBook(RuleBook written, Placement placement)
     {
         AddNames(written, placement);
+        AddCounts(written, placement);
         RuleBook ruleBook = new();
         ruleBook.AddParts<PlaceContext>(written);
         ruleBook.AddParts<TypeContext>(written);
@@ -66,6 +67,14 @@ public abstract partial class Architecture
 
     protected virtual void DefineRules(RuleBook ruleBook)
     {
+    }
+
+    private void AddCounts(RuleBook written, Placement placement)
+    {
+        foreach(Placement counted in placement.Counted())
+        {
+            written.Add(new PlacementRule(counted)).Evaluator = new PlaceCountEvaluator(counted.Count!);
+        }
     }
 
     private void AddNames(RuleBook written, Placement placement)

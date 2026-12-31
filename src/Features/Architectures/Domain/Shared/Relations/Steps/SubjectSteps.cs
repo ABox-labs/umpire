@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
 
@@ -35,6 +36,23 @@ public static class SubjectSteps
         RelationEvaluator Relate(Type target, Trait? limit)
         {
             return relate(new Relation(typeRule, new OfConceptSelector(target, limit)));
+        }
+    }
+
+    internal static CountedTarget Then(this ITypeSubject subject, Func<Relation, Count?, RelationEvaluator> relate, Type type, Trait? trait)
+    {
+        return subject.Then(relate, type, null, trait);
+    }
+
+    internal static CountedTarget Then(this ITypeSubject subject, Func<Relation, Count?, RelationEvaluator> relate, Type type, Count? count, Trait? trait)
+    {
+        TypeRule typeRule = subject.TypeRule;
+        typeRule.Evaluator = Relate(type, count, trait);
+        return new CountedTarget(typeRule, (operation, other, number, limit) => typeRule.Evaluator = typeRule.Evaluator.Join(operation, Relate(other, number, limit)));
+
+        RelationEvaluator Relate(Type target, Count? expected, Trait? limit)
+        {
+            return relate(new Relation(typeRule, new OfConceptSelector(target, limit)), expected);
         }
     }
 

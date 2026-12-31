@@ -38,8 +38,9 @@ internal sealed record Word
 
     public bool IsMember => BaseName is "Trait" or "Count";
 
+    public bool HasCount => Signature.Parameters.Contains("Count?");
+
     public bool HasValue => ValueType.Length > 0;
 
     public bool IsSelector => BaseName.EndsWith("Selector", System.StringComparison.Ordinal);
-
 }

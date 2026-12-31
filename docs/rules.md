@@ -18,7 +18,7 @@ This document says how the rules of an architecture work: statements, selectors,
 - No other class knows which trait it has. The context gives a trait all that it needs.
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
 - A step with a type takes one trait as an optional parameter, for example `Denies<Storage>(Abstract)`. Operators combine traits into one: `Are(Record & Sealed)`.
-- A `Count` is not a trait. It says how many types a step must find: `Required`, `One`, `AtMostOne`, `Optional` or `None`. `Has`, `IsGenericArgumentOf`, `HasGenericArgument`, `Add` and `AddGroup` take one.
+- A `Count` is not a trait. It says how many types a step must find: `Required`, `One`, `AtMostOne`, `Optional` or `None`. `Has`, `Uses`, `Exposes`, `Inherits`, `IsGenericArgumentOf`, `HasGenericArgument`, `Add` and `AddGroup` take one. An evaluator with a count derives from `CountedEvaluator`: it only finds the matches, and the base class checks the number.
 - A selector, an evaluator and a trait are each a `RulePart`. Its own logic is in `Check`. A part can hold two others, joined with an `Operation`, so a rule has one selector and one evaluator.
 - A rule knows a place by its concept and its name. The placement strategy decides what a place is: `PathStrategy` makes it from a folder.
 - A context holds only general data: a place context has its concept, its name, its places, its types and its unplaced types. An evaluator reads what it needs, for example `Denies` reads the uses of the type.
@@ -27,7 +27,7 @@ This document says how the rules of an architecture work: statements, selectors,
 
 ## Engine rules
 
-Five rules are part of the engine. No architecture writes them. Each one checks the options, the settings of the places, or all written rules together:
+Four rules are part of the engine. No architecture writes them. Each one checks the options, the settings of the places, or all written rules together:
 
 | Engine rule | Checks | Runs |
 |---|---|---|
@@ -35,10 +35,10 @@ Five rules are part of the engine. No architecture writes them. Each one checks 
 | `UseRule` | The uses that no rule and no default permits | Always |
 | `DefaultUnplacedTypeRule` | The types with no place | If `DefaultUnplacedType` is `Denied` |
 | `ClosedRule` | The places that are `Closed` | Always |
-| `CountRule` | The places with a `Count` in `Add` or `AddGroup` | Always |
 
 - An engine rule is one class: it selects its places or types and makes its findings in `Check`. Umpire finds the class.
 - `DenyRule` and `UseRule` are the two sides of one question: is this use permitted? They share the base class `AccessRule`, and `Permissions` has the answers of all `Denies`, `Uses`, `Exposes` and `Inherits` rules. A deny wins, then a rule that permits the use, then the default.
+- A `Count` in `Add` or `AddGroup` is not an engine rule. It becomes a normal rule of the architecture, with `PlaceCountEvaluator`.
 - `Runs` says if an option starts the rule. An option does not change the middle of `Check`. `DefaultUse` and `DefaultPassedOnUse` are the exceptions: `Permissions` reads them to decide if a use is permitted.
 - `EngineContext` has all places, all types, the options and the rules. Selectors, evaluators and traits do not have it, so they cannot read other rules.
 - `EngineContext.Get` reads all models. The other contexts read only an `IRuleModel`. A model that only engine rules can read implements `IModel`.
@@ -68,6 +68,7 @@ What a concept is and where it is are two questions:
 - Each step gives the same findings for `IMessage` and for `MessageConcept: Concept<IMessage>`. Only `Own` differs: `For<IMessage>(Own)` selects `IMessage` alone, and `For<MessageConcept>(Own)` selects all its types, but not by a child concept.
 - C# accepts an open generic type only in `typeof`. So each step that accepts a real type has a second form: `For(typeof(ICommand<>))`, `Has(typeof(ICommand<>))`, `Denies<Model>().And(typeof(ICommand<>))`.
 - `For<IMessage>()` makes a concept for `IMessage`, in the same way as `Concept<IMessage>`. It then has no special path.
+- With no count, `Uses<Storage>()` only permits. `Uses<Storage>(Required)` also requires it: each type must use one or more storage types. The count is of different types, not of lines. `Exposes` counts the exposed types, and `Inherits` the inherited ones. `Denies` takes no count.
 - `Denies` and `Uses` also find the types of a package, for example `Denies<PipelineBuilder>()`. A finding calls them `Package` types.
 - A real type can come from a shared framework, for example `Has<ComponentBase>()` of ASP.NET Core. Umpire loads it from the installed runtime, which must have the same .NET version as the runtime of the tool.
 - A rule checks each type that it names, also a type with no place: `For<Clock>().Are(Sealed)` finds `Clock` in the root folder of the app. A rule for `ClockConcept: Concept<Clock>` does the same. The type must be in the root of the architecture.
