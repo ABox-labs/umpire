@@ -30,6 +30,11 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
         return contexts.Where(Covers).Select(Narrow).SelectMany(Evaluator.Findings);
     }
 
+    internal IEnumerable<Evaluator<TContext>> Binding(TContext context)
+    {
+        return Evaluator is not null && Covers(context) ? Evaluator.Binding(context) : [];
+    }
+
     internal virtual IEnumerable<Rule<TContext>> Split()
     {
         return [this];

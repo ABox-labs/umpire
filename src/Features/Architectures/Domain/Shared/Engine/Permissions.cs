@@ -4,13 +4,37 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Engine;
 
-internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvaluators, Verdict defaultPassedOnUse)
+internal sealed class Permissions(IReadOnlyList<TypeRule> rules, ArchitectureOptions architectureOptions)
 {
-    private readonly ITypeFilter[] filters = relationEvaluators.SelectMany(relationEvaluator => relationEvaluator.Relation.Filters()).Distinct().ToArray();
+    private readonly RelationEvaluator[] relationEvaluators = Stated(rules);
+    private readonly ITypeFilter[] filters = Stated(rules).SelectMany(relationEvaluator => relationEvaluator.Relation.Filters()).Distinct().ToArray();
     private readonly Dictionary<TypeKind, HashSet<TypeKind>> passedOn = new();
     private TypeContext[]? examples;
 
+    public IEnumerable<DeniesEvaluator> Denials(TypeContext subject)
+    {
+        return rules.SelectMany(rule => rule.Binding(subject)).OfType<DeniesEvaluator>();
+    }
+
     public bool Permits(TypeRelation typeRelation)
+    {
+        return IsPermittedByDefault(typeRelation) || IsPermittedByRule(typeRelation);
+    }
+
+    public bool Covers(TypeRelation typeRelation)
+    {
+        return relationEvaluators.Any(relationEvaluator => relationEvaluator.Relation.Limits(typeRelation.Subject, typeRelation.Used));
+    }
+
+    private bool IsPermittedByDefault(TypeRelation typeRelation)
+    {
+        bool isDeniedByDefault = architectureOptions.DefaultUse == Verdict.Denied
+            && typeRelation.Used.IsInRoot
+            && typeRelation.Used.Place.Concept != typeRelation.Subject.Place.Concept;
+        return !isDeniedByDefault && !Covers(typeRelation);
+    }
+
+    private bool IsPermittedByRule(TypeRelation typeRelation)
     {
         return relationEvaluators.Any(relationEvaluator => relationEvaluator.Permits(typeRelation) && relationEvaluator.Relation.Covers(typeRelation.Subject, typeRelation.Used)) || (!typeRelation.IsExposed && IsPassedOn(typeRelation));
     }
@@ -22,7 +46,7 @@ internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvalu
 
     private bool IsPassedOn(TypeRelation typeRelation)
     {
-        if(defaultPassedOnUse == Verdict.Denied)
+        if(architectureOptions.DefaultPassedOnUse == Verdict.Denied)
         {
             return false;
         }
@@ -33,6 +57,11 @@ internal sealed class Permissions(IReadOnlyList<RelationEvaluator> relationEvalu
             passedOn.Add(subject, reached);
         }
         return reached.Contains(Kind(typeRelation.Used));
+    }
+
+    private static RelationEvaluator[] Stated(IEnumerable<TypeRule> rules)
+    {
+        return rules.SelectMany(rule => rule.Stated.OfType<RelationEvaluator>()).ToArray();
     }
 
     private TypeKind Kind(TypeContext type)

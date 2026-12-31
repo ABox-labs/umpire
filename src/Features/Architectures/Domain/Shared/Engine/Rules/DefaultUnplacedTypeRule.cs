@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Engine.Rules;
 
-internal sealed class UnplacedTypeRule: EngineRule
+internal sealed class DefaultUnplacedTypeRule: EngineRule
 {
     private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
         "UMP015",

@@ -13,7 +13,7 @@ This document says how the rules of an architecture work: statements, selectors,
 | Context | `PlaceContext`: one place | `TypeContext`: one type |
 | Evaluator | `HasEvaluator` | `AreEvaluator`, `NameEndsWithEvaluator`, `DeniesEvaluator` |
 
-- `RuleBook` holds all rules and runs them. An evaluator makes the findings of a rule, with their code and message.
+- `RuleBook` holds all rules and runs them. An evaluator makes the findings of a rule, with their code and message. `Denies`, `Uses`, `Exposes` and `Inherits` only give their answer about a use: the engine rules `DenyRule` and `UseRule` make the findings.
 - A trait is a filter: it answers yes or no about one type. It has no code or message. After a selector or a relation it drops the types with a no. `Are` gives a finding for each of them.
 - No other class knows which trait it has. The context gives a trait all that it needs.
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
@@ -31,14 +31,15 @@ Five rules are part of the engine. No architecture writes them. Each one checks 
 
 | Engine rule | Checks | Runs |
 |---|---|---|
-| `AccessRule` | The uses that a `Uses`, `Exposes` or `Inherits` rule covers | Always |
-| `UncoveredUseRule` | The uses that no rule covers | If `DefaultUse` is `Denied` |
-| `UnplacedTypeRule` | The types with no place | If `DefaultUnplacedType` is `Denied` |
+| `DenyRule` | The uses that a `Denies` rule names | Always |
+| `UseRule` | The uses that no rule and no default permits | Always |
+| `DefaultUnplacedTypeRule` | The types with no place | If `DefaultUnplacedType` is `Denied` |
 | `ClosedRule` | The places that are `Closed` | Always |
 | `CountRule` | The places with a `Count` in `Add` or `AddGroup` | Always |
 
 - An engine rule is one class: it selects its places or types and makes its findings in `Check`. Umpire finds the class.
-- `Runs` says if an option starts the rule. An option does not change the middle of `Check`. `DefaultPassedOnUse` is the exception: `Permissions` reads it to decide if a use is permitted.
+- `DenyRule` and `UseRule` are the two sides of one question: is this use permitted? They share the base class `AccessRule`, and `Permissions` has the answers of all `Denies`, `Uses`, `Exposes` and `Inherits` rules. A deny wins, then a rule that permits the use, then the default.
+- `Runs` says if an option starts the rule. An option does not change the middle of `Check`. `DefaultUse` and `DefaultPassedOnUse` are the exceptions: `Permissions` reads them to decide if a use is permitted.
 - `EngineContext` has all places, all types, the options and the rules. Selectors, evaluators and traits do not have it, so they cannot read other rules.
 - `EngineContext.Get` reads all models. The other contexts read only an `IRuleModel`. A model that only engine rules can read implements `IModel`.
 - To read other rules, call `context.Rules.Stated<PlaceRule, HasEvaluator>()`. It gives each evaluator of that type with its rule.
@@ -188,7 +189,7 @@ Four parts work together:
 | Model | Holds the data | `TypeUses`, `ConceptMap` |
 | Query | Fills one model | `TypeUsesQuery` |
 | `AppModel` | Gives the models, and runs the query of a model at its first use | `context.Get<TypeUses>()` |
-| Evaluator | Reads models and gives findings | `DeniesEvaluator` |
+| Evaluator | Reads models and gives findings | `AreEvaluator` |
 | Rule | Selects the subjects for an evaluator | `For<Slice>().Denies<Storage>()` |
 
 Umpire finds each query in its own assembly, and in the assemblies of the architecture and its base architectures. At the start of a validation, `ABox.Composition` makes `AppModel` with all the queries. After that, the contexts read only from `AppModel`: `Get` runs the query at the first use of a model, and keeps the result.

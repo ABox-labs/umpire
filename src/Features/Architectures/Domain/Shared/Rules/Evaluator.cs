@@ -54,6 +54,19 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         return Parts(Operation).SelectMany(evaluator => evaluator.Required());
     }
 
+    internal IEnumerable<Evaluator<TContext>> Binding(TContext context)
+    {
+        if(!IsJoined)
+        {
+            return [this];
+        }
+        if(Operation == Operation.Nor || (Operation == Operation.Or && Parts(Operation).Any(evaluator => evaluator.IsMet(context))))
+        {
+            return [];
+        }
+        return Parts(Operation).SelectMany(evaluator => evaluator.Binding(context));
+    }
+
     protected abstract IEnumerable<Diagnostic> Check(TContext context);
 
     private protected virtual bool Meets(TContext context)
