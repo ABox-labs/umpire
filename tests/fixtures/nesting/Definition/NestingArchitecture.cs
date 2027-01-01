@@ -27,8 +27,8 @@ public sealed class NestingArchitecture: Architecture
         ruleBook.For<Drafts>().Are(!Record | Abstract);
         ruleBook.For<Drafts>().Exposes<Storage>();
         ruleBook.For<Storage>().Denies<Domain>(Direct);
-        ruleBook.For<Domain>(WithNested).NameEndsWith("e");
+        ruleBook.For<Domain>(Deep).NameEndsWith("e");
         ruleBook.For<Drafts>().NameEndsWith("Order");
-        ruleBook.For<Domain>(WithNested).Has(typeof(ICloneable), Required);
+        ruleBook.For<Domain>(Deep).Has(typeof(ICloneable), Required);
     }
 }

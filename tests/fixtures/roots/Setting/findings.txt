@@ -1,2 +1,2 @@
 Source/Feature/Checkout.cs(5,31): UMP001 Feature type 'Checkout' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'Checkout'.
-Source/Storage(1,1): UMP022 Storage place 'Storage' must be Never. Fix: change the contents of 'Storage' to make it Never.
+Source/Storage(1,1): UMP022 Storage place 'Storage' must be Forbidden. Fix: change the contents of 'Storage' to make it Forbidden.

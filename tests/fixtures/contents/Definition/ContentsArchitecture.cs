@@ -23,9 +23,9 @@ public sealed class ContentsArchitecture: Architecture
         ruleBook.For<Feature>().Has<Installer>(AtMostOne);
         ruleBook.For<Plugin>().Has<Installer>(One);
         ruleBook.For<Slice>().Has<IHandler>(Required).And<ICommand>(AtMostOne);
-        ruleBook.For<Slice>().Has<IHandler>(Never, Sealed);
+        ruleBook.For<Slice>().Has<IHandler>(Forbidden, Sealed);
         ruleBook.For<Plugin>().Has<Installer>(Required, Sealed);
-        ruleBook.For<Slice>(Sealed).Has<IHandler>(Never);
+        ruleBook.For<Slice>(Sealed).Has<IHandler>(Forbidden);
         ruleBook.For<Installer>(Direct | Sealed).Are(Record);
         ruleBook.For<ICommand>().Has<IHandler>(Required);
         ruleBook.For<SharedSlice>().Are(Sealed);

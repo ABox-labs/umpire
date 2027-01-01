@@ -6,8 +6,8 @@ Domain/PlaceOrder.cs(5,14): UMP010 Domain type 'PlaceOrder' must be Record, and 
 Domain/PriceJob.cs(3,15): UMP010 Domain type 'PriceJob' must be Sealed, and Job requires Sealed. Fix: change 'PriceJob' to make it Sealed.
 Domain/PriceJob.cs(3,15): UMP010 Domain type 'PriceJob' must be Immutable, and Job under Domain requires Immutable. Fix: change 'PriceJob' to make it Immutable.
 Domain/PriceJob.cs(3,15): UMP010 Domain type 'PriceJob' must be Abstract, and Layer requires Abstract. Fix: change 'PriceJob' to make it Abstract.
-Domain/Shared(1,1): UMP017 Shared place 'Domain/Shared' has 1 IMessage, and IMessage must be Never. Fix: change the number of IMessage in 'Domain/Shared'.
-Domain/Shared(1,1): UMP017 Shared place 'Domain/Shared' has 1 MessageConcept, and MessageConcept must be Never. Fix: change the number of MessageConcept in 'Domain/Shared'.
+Domain/Shared(1,1): UMP017 Shared place 'Domain/Shared' has 1 IMessage, and IMessage must be Forbidden. Fix: change the number of IMessage in 'Domain/Shared'.
+Domain/Shared(1,1): UMP017 Shared place 'Domain/Shared' has 1 MessageConcept, and MessageConcept must be Forbidden. Fix: change the number of MessageConcept in 'Domain/Shared'.
 Domain/Shared/PriceChanged.cs(5,14): UMP010 Shared type 'PriceChanged' must be Sealed, and MessageConcept(not Abstract) requires Sealed. Fix: change 'PriceChanged' to make it Sealed.
 Domain/Shared/PriceChanged.cs(5,14): UMP010 Shared type 'PriceChanged' must be Abstract, and AuditConcept under Shared requires Abstract. Fix: change 'PriceChanged' to make it Abstract.
 Infra/MailJob.cs(3,14): UMP010 Infra type 'MailJob' must be Sealed, and Job requires Sealed. Fix: change 'MailJob' to make it Sealed.

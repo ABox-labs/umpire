@@ -18,7 +18,7 @@ public sealed record SameResponseEvaluator: Evaluator<PlaceContext>
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    protected override ResultTrait? Expected => new Never();
+    protected override ResultTrait? Expected => new Forbidden();
 
     protected override IEnumerable<IRuleContext> Matches(PlaceContext context)
     {

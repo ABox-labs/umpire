@@ -21,7 +21,7 @@ This document says how the rules of an architecture work: statements, selectors,
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
 - A step with a type takes one filter trait as an optional parameter, for example `Denies<Storage>(Abstract)`. The trait is always about the type that it stands next to. Operators combine traits into one: `Are(Record & Sealed)`.
 - A `PlacementTrait` decides which types a place accepts. Its `Accepts` gets the place and a type that no statement names, and answers yes or no. `Open` accepts all of them, `Flat` accepts those directly in the folder, and `Closed` accepts none. Operators combine them, and a project can write its own. It is only about the other types, those that no `Add` and no `Has` rule names. For a rule on all types of a place, write `For<Slice>().Are(Record)`.
-- A `ResultTrait` checks what a statement found: `Required`, `One`, `AtMostOne`, `Optional` or `Never`. Its `Check` gets the matches and answers yes or no. `AcceptsMatches` says if a match can exist: only `Never` says no. `Has`, `Uses`, `Exposes`, `Inherits`, `IsGenericArgumentOf`, `HasGenericArgument`, `Add` and `AddGroup` take one.
+- A `ResultTrait` checks what a statement found: `Required`, `One`, `AtMostOne`, `Optional` or `Forbidden`. Its `Check` gets the matches and answers yes or no. `AcceptsMatches` says if a match can exist: only `Forbidden` says no. `Has`, `Uses`, `Exposes`, `Inherits`, `IsGenericArgumentOf`, `HasGenericArgument`, `Add` and `AddGroup` take one.
 - A selector, an evaluator and a trait are each a `RulePart`. A part can hold two others, joined with an `Operation`, so a rule has one selector and one evaluator.
 - A rule knows a place by its concept and its name. The placement strategy decides what a place is: `PathStrategy` makes it from a folder.
 - A context holds only general data: a place context has its concept, its name, its places, its types and its unplaced types. An evaluator reads what it needs, for example `Denies` reads the uses of the type.
@@ -72,18 +72,18 @@ What a concept is and where it is are two questions:
 - `Uses`, `Exposes`, `Inherits` and `Has` have one form. The result trait says permit, require or deny:
 
 ```csharp
-ruleBook.For<Slice>().Uses<Storage>();          // can use
-ruleBook.For<Slice>().Uses<Storage>(Required);  // must use
-ruleBook.For<Slice>().Uses<Storage>(Never);     // must not use
+ruleBook.For<Slice>().Uses<Storage>();           // can use
+ruleBook.For<Slice>().Uses<Storage>(Required);   // must use
+ruleBook.For<Slice>().Uses<Storage>(Forbidden);  // must not use
 ```
 
 - Each relation has one method, `Match`: `Uses` matches a use that is not exposed, `Exposes` matches each use, and `Inherits` matches an inherited use. A statement about two concepts closes that pair: only the matches of a permission are permitted. So `Exposes` is "expose or less", and "use, but do not expose" is `Uses<Storage>()`.
 - A relation has the traits of its use: `Exposed` and `Inherited`. An evaluator asks for them, for example `typeRelation.Has<Exposed>()`. Each `RelationTrait` is one class. Its `Check` gets a `SyntaxContext`, which is one piece of code and its `SemanticModel`, and answers yes or no. Umpire finds the class. The class `Members` has the questions about a member, for example `IsInSignature` and `IsVisible`.
 - Only `private` hides a member. An `internal` member is exposed, because the other types of the project see it.
 - The parameters of a constructor are not exposed: only the code that creates the object sees them. So `For<View>().Uses<Presenter>()` permits a view that gets its presenter by injection. The parameters of a record are exposed, because they become public properties.
-- `Denies<Storage>()` is the short form of `Exposes<Storage>(Never)`: nothing is permitted. It takes no result trait. It says nothing about the contents of a place: for that, write `Has<Storage>(Never)`.
+- `Denies<Storage>()` is the short form of `Exposes<Storage>(Forbidden)`: nothing is permitted. It takes no result trait. It says nothing about the contents of a place: for that, write `Has<Storage>(Forbidden)`.
 - With no result trait, the statement has `DefaultResultTrait` of the architecture, which starts as `Optional`. `IsGenericArgumentOf` and `HasGenericArgument` are `Required` with no result trait, because no default denies a generic argument.
-- The result trait gets the different types, not the lines. For "must not inherit, but can use", write `Inherits<Model>(Never)` and `Uses<Model>()`.
+- The result trait gets the different types, not the lines. For "must not inherit, but can use", write `Inherits<Model>(Forbidden)` and `Uses<Model>()`.
 - `Denies` and `Uses` also find the types of a package, for example `Denies<PipelineBuilder>()`. A finding calls them `Package` types.
 - A real type can come from a shared framework, for example `Has<ComponentBase>()` of ASP.NET Core. Umpire loads it from the installed runtime, which must have the same .NET version as the runtime of the tool.
 - A rule checks each type that it names, also a type with no place: `For<Clock>().Are(Sealed)` finds `Clock` in the root folder of the app. A rule for `ClockConcept: Concept<Clock>` does the same. The type must be in the root of the architecture.
@@ -94,7 +94,7 @@ ruleBook.For<Slice>().Uses<Storage>(Never);     // must not use
 - `Resolve` gets a Roslyn symbol. `type.Is<IRequest>()` compares it with a real type.
 - `Denies<Slice>().Except<PublicMessage>()` permits a part of the target. `For<Layer>().Except<Infra>()` keeps a part of the subject out of the rule. `And` after `Except` adds an exception.
 - The trait `Direct` limits the concept or type that has it to itself: `For<Domain>(Direct)`, `Denies<Domain>(Direct)`, `Has<Installer>(Direct)`. `Are(Direct)` does not compile, because `Are` has no concept.
-- The trait `WithNested` is the opposite. `For<Domain>(WithNested)` selects all nested places, also if `ApplyRulesToNested` or `OuterRules` stops the rules. `Override` still replaces a rule with the same topic. It has an effect only in `For`, because a target always includes the nested concepts.
+- The trait `Deep` is the opposite. `For<Domain>(Deep)` selects all nested places, also if `ApplyRulesToNested` or `OuterRules` stops the rules. `Override` still replaces a rule with the same topic. It has an effect only in `For`, because a target always includes the nested concepts.
 
 ## Generic arguments
 
@@ -144,7 +144,7 @@ conceptOptions.ApplyRulesToNested = false;
 | `Override` | A rule of this concept replaces the one with the same topic. The others apply |
 | `Ignore` | None applies |
 
-- `ApplyRulesToNested = false` is a stopping point: no rule of this concept, or from above it, goes to its nested concepts. A statement with `WithNested` does not stop there.
+- `ApplyRulesToNested = false` is a stopping point: no rule of this concept, or from above it, goes to its nested concepts. A statement with `Deep` does not stop there.
 - `ArchitectureOptions` has the defaults: `DefaultParentRules`, `DefaultOuterRules` and `DefaultApplyRulesToNested`. A child concept inherits `Configure` of its parent, as in C#.
 - Two rules have the same topic if they have the same trait (`Sealed` and `!Sealed`), the same target (`Denies<Storage>` and `Uses<Storage>`), or the same other evaluator. `Override` can replace one part of `Are(Sealed & Record)`, and `For<A>().Or<B>()` for `A` only. It never replaces an evaluator with `Or` or `Nor`.
 - A type has the rules of its parent concept on two ways if its outer concept has the same parent. To refuse them, set the two options.
@@ -172,7 +172,7 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 - It has no folder, so `AddGroup<Job>()` and `Add<Job>().Add<Report>()` stop the check with an error. The same applies to `Add<IMessage>().Add<Report>()`.
 - `OuterRules` and `ApplyRulesToNested` have no effect on these concepts, because they have no folder.
 
-`Reach` gives the concepts whose rules reach a place, the nearest first. It keeps all outer concepts, and those that the options permit. `WithNested` uses the first list. `TypeReach` adds the concepts that select the type itself. An evaluator has no logic for this.
+`Reach` gives the concepts whose rules reach a place, the nearest first. It keeps all outer concepts, and those that the options permit. `Deep` uses the first list. `TypeReach` adds the concepts that select the type itself. An evaluator has no logic for this.
 
 ## Contents of a place
 

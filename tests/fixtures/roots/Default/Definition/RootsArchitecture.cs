@@ -15,7 +15,7 @@ public sealed class RootsArchitecture: Architecture
     protected override void DefinePlacement(Placement placement)
     {
         placement.Add<Feature>();
-        placement.Add<Storage>(Never);
+        placement.Add<Storage>(Forbidden);
     }
 
     protected override void DefineRules(RuleBook ruleBook)

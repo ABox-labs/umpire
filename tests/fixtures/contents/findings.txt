@@ -6,12 +6,12 @@ App/Features/Cart/PriceInstaller.cs(5,21): UMP010 Feature type 'PriceInstaller' 
 App/Features/Cart/Slices/Pay(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Pay' has 0 IHandler, and IHandler must be Required. Fix: change the number of IHandler in 'App/Features/Cart/Slices/Pay'.
 App/Features/Cart/Slices/Shared/CartLine.cs(3,15): UMP010 SharedSlice type 'CartLine' must be Sealed, and SharedSlice requires Sealed. Fix: change 'CartLine' to make it Sealed.
 App/Features/Cart/Slices/Show(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Show' has 2 ICommand, and ICommand must be AtMostOne. Fix: change the number of ICommand in 'App/Features/Cart/Slices/Show'.
-App/Features/Cart/Slices/Show(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Show' has 1 IHandler, and IHandler must be Never. Fix: change the number of IHandler in 'App/Features/Cart/Slices/Show'.
-App/Features/Cart/Slices/Show(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Show' has 1 IHandler, and IHandler must be Never. Fix: change the number of IHandler in 'App/Features/Cart/Slices/Show'.
+App/Features/Cart/Slices/Show(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Show' has 1 IHandler, and IHandler must be Forbidden. Fix: change the number of IHandler in 'App/Features/Cart/Slices/Show'.
+App/Features/Cart/Slices/Show(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Show' has 1 IHandler, and IHandler must be Forbidden. Fix: change the number of IHandler in 'App/Features/Cart/Slices/Show'.
 App/Features/Orders/OrdersHelper.cs(3,21): UMP015 No statement names type 'OrdersHelper', and the place 'App/Features/Orders' is Closed. Fix: move 'OrdersHelper' to a different place, or add a place or a Has rule for it.
 App/Features/Orders/OrdersInstaller.cs(5,21): UMP010 Feature type 'OrdersInstaller' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'OrdersInstaller' to make it Record.
-App/Features/Orders/Slices/Show(1,1): UMP017 Slice place 'App/Features/Orders/Slices/Show' has 1 IHandler, and IHandler must be Never. Fix: change the number of IHandler in 'App/Features/Orders/Slices/Show'.
-App/Features/Orders/Slices/Show(1,1): UMP017 Slice place 'App/Features/Orders/Slices/Show' has 1 IHandler, and IHandler must be Never. Fix: change the number of IHandler in 'App/Features/Orders/Slices/Show'.
+App/Features/Orders/Slices/Show(1,1): UMP017 Slice place 'App/Features/Orders/Slices/Show' has 1 IHandler, and IHandler must be Forbidden. Fix: change the number of IHandler in 'App/Features/Orders/Slices/Show'.
+App/Features/Orders/Slices/Show(1,1): UMP017 Slice place 'App/Features/Orders/Slices/Show' has 1 IHandler, and IHandler must be Forbidden. Fix: change the number of IHandler in 'App/Features/Orders/Slices/Show'.
 App/MainInstaller.cs(5,21): UMP010 App type 'MainInstaller' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'MainInstaller' to make it Record.
 App/Plugins/Audit(1,1): UMP017 Plugin place 'App/Plugins/Audit' has 0 Installer, and Installer must be One. Fix: change the number of Installer in 'App/Plugins/Audit'.
 App/Plugins/Audit(1,1): UMP017 Plugin place 'App/Plugins/Audit' has 0 Installer, and Installer must be Required. Fix: change the number of Installer in 'App/Plugins/Audit'.

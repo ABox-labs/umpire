@@ -1,6 +1,6 @@
 namespace ABox.Umpire.Architectures.Rules.Traits;
 
-public sealed record Never: ResultTrait
+public sealed record Forbidden: ResultTrait
 {
     public override bool AcceptsMatches => false;
 

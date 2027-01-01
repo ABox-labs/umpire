@@ -2,7 +2,7 @@ using ABox.Umpire.Architectures.Placements;
 
 namespace ABox.Umpire.Architectures.Relations.Traits;
 
-public sealed record WithNested: FilterTrait
+public sealed record Deep: FilterTrait
 {
     private protected override bool ReplacesSettings => true;
 

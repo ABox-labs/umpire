@@ -21,10 +21,10 @@ public sealed class NegativesArchitecture: Architecture
 
     protected override void DefineRules(RuleBook ruleBook)
     {
-        ruleBook.For<Contract>().Exposes<Model>(Never);
-        ruleBook.For<Handler>().Inherits<Model>(Never);
+        ruleBook.For<Contract>().Exposes<Model>(Forbidden);
+        ruleBook.For<Handler>().Inherits<Model>(Forbidden);
         ruleBook.For<Handler>().Uses<Model>();
-        ruleBook.For<Reader>().Uses<Model>(Never);
+        ruleBook.For<Reader>().Uses<Model>(Forbidden);
         ruleBook.For<Worker>().Denies<Model>();
         ruleBook.For<Model>().Has<IJob>();
         ruleBook.For<Free>().Has<IReport>().Nor<IJob>();
