@@ -1,4 +1,4 @@
-Contract/PublicContract.cs(5,14): Inherits Contract type 'PublicContract' breaks the rule: A Contract type must inherit a Model type.
+Contract/PublicContract.cs(5,14): Inherits Contract type 'PublicContract' must inherit a Model type. Rule: For<Contract>().Inherits<Model>(Required) in LevelsArchitecture.
 Handler/BodyHandler.cs(10,16): Use Handler type 'BodyHandler' uses Model type 'Order'. The rules permit only inheritance.
 Handler/ExtraHandler.cs(18,12): Use Handler type 'ExtraHandler' uses Model type 'Order'. The rules permit only inheritance.
 Handler/ExtraHandler.cs(20,16): Use Handler type 'ExtraHandler' uses Model type 'Order'. The rules permit only inheritance.
@@ -10,6 +10,6 @@ Reader/PublicReader.cs(11,17): Use Reader type 'PublicReader' exposes Model type
 Reader/PublicReader.cs(13,12): Use Reader type 'PublicReader' exposes Model type 'Order'. The rules permit only a use that is not exposed.
 Reader/PublicReader.cs(18,25): Use Reader type 'PublicReader' exposes Model type 'Order'. The rules permit only a use that is not exposed.
 Reader/PublicReader.cs(24,59): Use Reader type 'PublicReader' exposes Model type 'Order'. The rules permit only a use that is not exposed.
-Reader/RecordReader.cs(5,22): Uses Reader type 'RecordReader' breaks the rule: A Reader type must use a Model type.
+Reader/RecordReader.cs(5,22): Uses Reader type 'RecordReader' must use a Model type. Rule: For<Reader>().Uses<Model>(Required) in LevelsArchitecture.
 Reader/RecordReader.cs(5,35): Use Reader type 'RecordReader' exposes Model type 'Order'. The rules permit only a use that is not exposed.
 Worker/OrderWorker.cs(18,12): Use Worker type 'OrderWorker' exposes Model type 'Order'. The rules permit only a use that is not exposed.

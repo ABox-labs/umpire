@@ -23,6 +23,8 @@ public sealed record HasEvaluator(Type Type, ResultTrait? Result = null, FilterT
 
     private protected override string Limits => string.Concat(Named.Select(named => $", with {named.Type.Noun("type")} as {English.WithArticle(named.ConnectionKind.Name)}"));
 
+    private protected override string Tail => string.Concat(Named.Select(named => "." + CSharp.Call($"With{named.ConnectionKind.GetType().Name}", [KeyValuePair.Create<string, object>(string.Empty, named.Type)])));
+
     internal override object Topic => Type;
 
     private MemberSelector Member => new(Type, Trait);
@@ -61,6 +63,6 @@ public sealed record HasEvaluator(Type Type, ResultTrait? Result = null, FilterT
     {
         return Named
             .Where(named => !context.Get<TypeConnections>().From[owner].Where(connection => connection.Kind == named.ConnectionKind).Select(connection => connection.Type).Where(context.Contains).Any(type => new HasEvaluator(named.Type).Selects(context.TypeOf(type))))
-            .Select(named => new Finding(context.TypeOf(owner)));
+            .Select(named => new Finding(context, owner.SourceLocation(), [context.TypeOf(owner)]));
     }
 }

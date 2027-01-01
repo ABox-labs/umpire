@@ -8,9 +8,12 @@ public sealed record Finding(IRuleContext Subject, Location Location, IReadOnlyL
     {
     }
 
-    internal string Describe(string sentence)
+    internal string Matches
     {
-        string found = Found.Count == 0 ? string.Empty : $" Found: {string.Join(", ", Found.Select(context => context.Title).Order(StringComparer.Ordinal))}.";
-        return $"{Subject.Title} breaks the rule: {sentence}{found}";
+        get
+        {
+            string count = Found.Count > 1 ? $" {Found.Count}" : string.Empty;
+            return Found.Count == 0 ? string.Empty : $" Found{count}: {string.Join(", ", Found.Select(context => $"'{context.Name}'").Order(StringComparer.Ordinal))}.";
+        }
     }
 }

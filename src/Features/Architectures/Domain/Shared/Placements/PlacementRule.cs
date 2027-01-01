@@ -11,8 +11,15 @@ internal sealed class PlacementRule(Placement placement): Rule<PlaceContext>
         get
         {
             string subject = English.Capitalize(placement.Type!.Noun(placement.Group ? "group" : "place"));
-            return $"{subject} {placement.Result!.Modal} have {English.Count(placement.Result.Determiner, placement.Group ? "place" : "type")}.";
+            return $"{subject} {Requirement}.";
         }
+    }
+
+    private string Requirement => $"{placement.Result!.Modal} have {English.Count(placement.Result.Determiner, placement.Group ? "place" : "type")}";
+
+    private protected override string Describe(IRuleContext subject)
+    {
+        return $"{subject.Title} {Requirement}";
     }
 
     internal override bool Covers(PlaceContext context)

@@ -1,11 +1,11 @@
-Features/Cart/Slices/Show/CartPresenter.cs(12,12): Denies Slice type 'CartPresenter' breaks the rule: A Feature type must not use a Slice type in another Feature, except a PublicMessage type. Found: Slice type 'PayOrder'.
-Features/Cart/Slices/Show/CartPresenter.cs(14,12): Denies Slice type 'CartPresenter' breaks the rule: A Feature type must not use an IBehaviour type except an IHandler type and except a Presenter type. Found: Unplaced type 'IBehaviour'.
-Features/Cart/Slices/Show/CartPresenter.cs(18,31): Denies Slice type 'CartPresenter' breaks the rule: A Feature type must not use a StringBuilder type. Found: Package type 'StringBuilder'.
-Features/Orders/Domain/Clock.cs(3,21): Are Domain type 'Clock' breaks the rule: A Domain type must be immutable.
-Features/Orders/Domain/Counter.cs(3,21): Are Domain type 'Counter' breaks the rule: A Domain type must be immutable.
-Features/Orders/Domain/Price.cs(9,12): Denies Domain type 'Price' breaks the rule: A Domain type must not use a PublicMessage type. Found: Slice type 'ShowOrder'.
-Features/Orders/Domain/Stock.cs(3,22): Are Domain type 'Stock' breaks the rule: A Domain type must be immutable.
-Features/Orders/Slices/Pay/PayOrder.cs(5,22): AreHandledOnce Slice type 'PayOrder' breaks the rule: An ICommand type that is not abstract must be handled once. Found: Slice type 'BillOrderHandler', Slice type 'PayOrderHandler'.
-Features/Orders/Slices/Show(1,1): Members PublicMessage place 'Features/Orders/Slices/Show' breaks the rule: A PublicMessage place must have at most one type. Found: Slice type 'ShowOrder', Slice type 'ShowOrders'.
-Features/Orders/Slices/Show/ShowOrders.cs(5,21): Are Slice type 'ShowOrders' breaks the rule: A PublicMessage type that is not abstract must be a record.
-Features/Orders/Slices/Show/ShowOrders.cs(5,21): AreHandledOnce Slice type 'ShowOrders' breaks the rule: An IRequest type that is not abstract must be handled once.
+Features/Cart/Slices/Show/CartPresenter.cs(12,12): Denies Feature type 'CartPresenter' must not use a Slice type in another Feature, except a PublicMessage type. Found: 'PayOrder'. Rule: For<Feature>().Denies<Slice>().InOther<Feature>().Except<PublicMessage>() in KindsArchitecture.
+Features/Cart/Slices/Show/CartPresenter.cs(14,12): Denies Feature type 'CartPresenter' must not use an IBehaviour type except an IHandler type and except a Presenter type. Found: 'IBehaviour'. Rule: For<Feature>().Denies<IBehaviour>().Except<IHandler>().And<Presenter>() in KindsArchitecture.
+Features/Cart/Slices/Show/CartPresenter.cs(18,31): Denies Feature type 'CartPresenter' must not use a StringBuilder type. Found: 'StringBuilder'. Rule: For<Feature>().Denies<StringBuilder>() in KindsArchitecture.
+Features/Orders/Domain/Clock.cs(3,21): Are Domain type 'Clock' must be immutable. Rule: For<Domain>().Are(Immutable) in KindsArchitecture.
+Features/Orders/Domain/Counter.cs(3,21): Are Domain type 'Counter' must be immutable. Rule: For<Domain>().Are(Immutable) in KindsArchitecture.
+Features/Orders/Domain/Price.cs(9,12): Denies Domain type 'Price' must not use a PublicMessage type. Found: 'ShowOrder'. Rule: For<Domain>().Denies<PublicMessage>() in KindsArchitecture.
+Features/Orders/Domain/Stock.cs(3,22): Are Domain type 'Stock' must be immutable. Rule: For<Domain>().Are(Immutable) in KindsArchitecture.
+Features/Orders/Slices/Pay/PayOrder.cs(5,22): AreHandledOnce ICommand type 'PayOrder' must be handled once. Found 2: 'BillOrderHandler', 'PayOrderHandler'. Rule: For<IRequest>(!Abstract).Or<ICommand>(!Abstract).AreHandledOnce() in KindsArchitecture.
+Features/Orders/Slices/Show(1,1): Members PublicMessage place 'Features/Orders/Slices/Show' must have at most one type. Found 2: 'ShowOrder', 'ShowOrders'. Rule: Add<PublicMessage>(AtMostOne) in KindsArchitecture.
+Features/Orders/Slices/Show/ShowOrders.cs(5,21): Are PublicMessage type 'ShowOrders' must be a record. Rule: For<PublicMessage>(!Abstract).Are(Record) in KindsArchitecture.
+Features/Orders/Slices/Show/ShowOrders.cs(5,21): AreHandledOnce IRequest type 'ShowOrders' must be handled once. Rule: For<IRequest>(!Abstract).Or<ICommand>(!Abstract).AreHandledOnce() in KindsArchitecture.

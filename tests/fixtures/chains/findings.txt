@@ -1,23 +1,23 @@
-Job/ModelJob.cs(5,15): NameEndsWith Job type 'ModelJob' breaks the rule: A Job type must have a name that ends with 'Task' or a name that ends with 'Work'.
-Job/ModelJob.cs(5,24): Denies Job type 'ModelJob' breaks the rule: A Job type must not use a Model type. Found: Model type 'Order'.
-Job/OpenJob.cs(3,14): NameEndsWith Job type 'OpenJob' breaks the rule: A Job type must have a name that ends with 'Task' or a name that ends with 'Work'.
-Job/OpenJob.cs(3,14): Are Job type 'OpenJob' breaks the rule: A Job type must be a record or sealed.
-Job/StoreJob.cs(5,21): NameEndsWith Job type 'StoreJob' breaks the rule: A Job type must have a name that ends with 'Task' or a name that ends with 'Work'.
-Job/StoreJob.cs(5,53): Denies Job type 'StoreJob' breaks the rule: A Job type must not use a Store type that is abstract. Found: Store type 'BaseStore'.
-Job/StoreJob.cs(9,44): Denies Job type 'StoreJob' breaks the rule: A Job type must not use a Store type that is abstract. Found: Store type 'BaseStore'.
-Module/Cart/Panel/CartPanel.cs(5,32): Denies Panel type 'CartPanel' breaks the rule: A Panel type must not use a Panel type in another Module. Found: Panel type 'ShopPanel'.
-Module/Cart/Panel/CartPanel.cs(5,32): Denies Panel type 'CartPanel' breaks the rule: A Panel type must not use a Module type in another Module. Found: Panel type 'ShopPanel'.
-Module/Shop/Panel/ShopPanel.cs(5,31): Denies Panel type 'ShopPanel' breaks the rule: A Panel type under a Module or under a Screen must not use a Store type. Found: Store type 'OrderStore'.
-Module/Shop/Panel/ShopPanel.cs(7,45): Denies Panel type 'ShopPanel' breaks the rule: A Panel type under a Module or under a Screen must not use a Store type. Found: Store type 'OrderStore'.
-Report/BothReport.cs(6,32): Denies Report type 'BothReport' breaks the rule: A Report type must not use both a Model type and a Store type. Found: Store type 'OrderStore'.
-Report/BothReport.cs(6,55): Denies Report type 'BothReport' breaks the rule: A Report type must not use both a Model type and a Store type. Found: Model type 'Order'.
-Report/BothReport.cs(8,45): Denies Report type 'BothReport' breaks the rule: A Report type must not use both a Model type and a Store type. Found: Store type 'OrderStore'.
-Report/BothReport.cs(10,40): Denies Report type 'BothReport' breaks the rule: A Report type must not use both a Model type and a Store type. Found: Model type 'Order'.
-Screen/Home/Panel/HomePanel.cs(6,31): Denies Panel type 'HomePanel' breaks the rule: A type that is neither a Model type nor a Store type nor a Job type must not use a Report type. Found: Report type 'StoreReport'.
-Screen/Home/Panel/HomePanel.cs(6,56): Denies Panel type 'HomePanel' breaks the rule: A Panel type under a Module or under a Screen must not use a Store type. Found: Store type 'OrderStore'.
-Screen/Home/Panel/HomePanel.cs(8,46): Denies Panel type 'HomePanel' breaks the rule: A type that is neither a Model type nor a Store type nor a Job type must not use a Report type. Found: Report type 'StoreReport'.
-Screen/Home/Panel/HomePanel.cs(10,45): Denies Panel type 'HomePanel' breaks the rule: A Panel type under a Module or under a Screen must not use a Store type. Found: Store type 'OrderStore'.
-Store/BaseStore.cs(3,23): Are Store type 'BaseStore' breaks the rule: A Store type must be a record or both sealed and abstract.
-Store/OrderStore.cs(3,21): Are Store type 'OrderStore' breaks the rule: A Store type must be a record or both sealed and abstract.
-View/ModelView.cs(5,21): Uses View type 'ModelView' breaks the rule: A View type that is sealed must not use a Model type or a Store type.
-View/OpenView.cs(5,14): Are View type 'OpenView' breaks the rule: A View type must be a record or sealed.
+Job/ModelJob.cs(5,15): NameEndsWith Job type 'ModelJob' must have a name that ends with 'Task' or a name that ends with 'Work'. Rule: For<Job>().NameEndsWith("Task").Or("Work") in ChainsArchitecture.
+Job/ModelJob.cs(5,24): Denies Job type 'ModelJob' must not use a Model type. Found: 'Order'. Rule: For<Job>().Denies<Model>().And<Store>(Abstract) in ChainsArchitecture.
+Job/OpenJob.cs(3,14): NameEndsWith Job type 'OpenJob' must have a name that ends with 'Task' or a name that ends with 'Work'. Rule: For<Job>().NameEndsWith("Task").Or("Work") in ChainsArchitecture.
+Job/OpenJob.cs(3,14): Are Job type 'OpenJob' must be a record or sealed. Rule: For<Job>().Or<Report>().Are(Record | Sealed) in ChainsArchitecture.
+Job/StoreJob.cs(5,21): NameEndsWith Job type 'StoreJob' must have a name that ends with 'Task' or a name that ends with 'Work'. Rule: For<Job>().NameEndsWith("Task").Or("Work") in ChainsArchitecture.
+Job/StoreJob.cs(5,53): Denies Job type 'StoreJob' must not use a Store type that is abstract. Found: 'BaseStore'. Rule: For<Job>().Denies<Model>().And<Store>(Abstract) in ChainsArchitecture.
+Job/StoreJob.cs(9,44): Denies Job type 'StoreJob' must not use a Store type that is abstract. Found: 'BaseStore'. Rule: For<Job>().Denies<Model>().And<Store>(Abstract) in ChainsArchitecture.
+Module/Cart/Panel/CartPanel.cs(5,32): Denies Panel type 'CartPanel' must not use a Panel type in another Module. Found: 'ShopPanel'. Rule: For<Panel>().Denies<Panel>().And<Module>().InOther<Module>() in ChainsArchitecture.
+Module/Cart/Panel/CartPanel.cs(5,32): Denies Panel type 'CartPanel' must not use a Module type in another Module. Found: 'ShopPanel'. Rule: For<Panel>().Denies<Panel>().And<Module>().InOther<Module>() in ChainsArchitecture.
+Module/Shop/Panel/ShopPanel.cs(5,31): Denies Panel type 'ShopPanel' must not use a Store type. Found: 'OrderStore'. Rule: For<Panel>().Under<Module>().Or<Screen>().Denies<Store>() in ChainsArchitecture.
+Module/Shop/Panel/ShopPanel.cs(7,45): Denies Panel type 'ShopPanel' must not use a Store type. Found: 'OrderStore'. Rule: For<Panel>().Under<Module>().Or<Screen>().Denies<Store>() in ChainsArchitecture.
+Report/BothReport.cs(6,32): Denies Report type 'BothReport' must not use both a Model type and a Store type. Found: 'OrderStore'. Rule: For<Report>().Denies<Model>().Or<Store>() in ChainsArchitecture.
+Report/BothReport.cs(6,55): Denies Report type 'BothReport' must not use both a Model type and a Store type. Found: 'Order'. Rule: For<Report>().Denies<Model>().Or<Store>() in ChainsArchitecture.
+Report/BothReport.cs(8,45): Denies Report type 'BothReport' must not use both a Model type and a Store type. Found: 'OrderStore'. Rule: For<Report>().Denies<Model>().Or<Store>() in ChainsArchitecture.
+Report/BothReport.cs(10,40): Denies Report type 'BothReport' must not use both a Model type and a Store type. Found: 'Order'. Rule: For<Report>().Denies<Model>().Or<Store>() in ChainsArchitecture.
+Screen/Home/Panel/HomePanel.cs(6,31): Denies Panel type 'HomePanel' must not use a Report type. Found: 'StoreReport'. Rule: For<Model>().Nor<Store>().Nor<Job>().Denies<Report>() in ChainsArchitecture.
+Screen/Home/Panel/HomePanel.cs(6,56): Denies Panel type 'HomePanel' must not use a Store type. Found: 'OrderStore'. Rule: For<Panel>().Under<Module>().Or<Screen>().Denies<Store>() in ChainsArchitecture.
+Screen/Home/Panel/HomePanel.cs(8,46): Denies Panel type 'HomePanel' must not use a Report type. Found: 'StoreReport'. Rule: For<Model>().Nor<Store>().Nor<Job>().Denies<Report>() in ChainsArchitecture.
+Screen/Home/Panel/HomePanel.cs(10,45): Denies Panel type 'HomePanel' must not use a Store type. Found: 'OrderStore'. Rule: For<Panel>().Under<Module>().Or<Screen>().Denies<Store>() in ChainsArchitecture.
+Store/BaseStore.cs(3,23): Are Store type 'BaseStore' must be a record or both sealed and abstract. Rule: For<Store>().Are(Record | (Sealed & Abstract)) in ChainsArchitecture.
+Store/OrderStore.cs(3,21): Are Store type 'OrderStore' must be a record or both sealed and abstract. Rule: For<Store>().Are(Record | (Sealed & Abstract)) in ChainsArchitecture.
+View/ModelView.cs(5,21): Uses View type 'ModelView' must not use a Model type or a Store type. Rule: For<View>(Sealed).Uses<Model>().Nor<Store>() in ChainsArchitecture.
+View/OpenView.cs(5,14): Are View type 'OpenView' must be a record or sealed. Rule: For<View>().Are(Record).Or(Sealed) in ChainsArchitecture.

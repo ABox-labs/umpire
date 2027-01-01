@@ -10,6 +10,11 @@ internal static class TypeNames
         return type.Name[..^suffix.Length];
     }
 
+    public static Type Outermost(this Type type)
+    {
+        return type.DeclaringType?.Outermost() ?? type;
+    }
+
     public static string Title(this Type type)
     {
         if(!type.IsGenericType)

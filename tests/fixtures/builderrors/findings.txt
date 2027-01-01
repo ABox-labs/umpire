@@ -1,1 +1,1 @@
-Features/Checkout.cs(5,31): Denies Feature type 'Checkout' breaks the rule: A Feature type must not use a Storage type. Found: Storage type 'OrderStore'.
+Features/Checkout.cs(5,31): Denies Feature type 'Checkout' must not use a Storage type. Found: 'OrderStore'. Rule: For<Feature>().Denies<Storage>() in BuildErrorsArchitecture.

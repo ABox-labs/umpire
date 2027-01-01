@@ -4,6 +4,8 @@ namespace ABox.Umpire.Architectures.Relations.Selectors;
 
 internal sealed record OfSubjectSelector(Type Type, FilterTrait? Trait): OfConceptSelector(Type, Trait)
 {
+    private protected override string Step => "For";
+
     private bool IncludesNested => Trait?.IncludesNested == true;
 
     protected override bool Matches(TypeContext type, TypeContext subject)

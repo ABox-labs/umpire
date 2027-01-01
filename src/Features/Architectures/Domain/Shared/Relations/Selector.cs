@@ -81,6 +81,16 @@ public abstract record Selector: RulePart<Selector>
         return Operation == Operation.And && IsNoun ? string.Join(" that is also ", parts) : English.List(parts, Operation.Name);
     }
 
+    internal string Clause(string noun)
+    {
+        return IsLimited ? Left!.Clause(noun) : IsJoined ? string.Empty : OwnClause(noun);
+    }
+
+    private protected virtual string OwnClause(string noun)
+    {
+        return string.Empty;
+    }
+
     internal Selector Limit(Selector? selector)
     {
         return selector is null ? this : Join(Operation.Limit, selector);

@@ -1,9 +1,9 @@
-Features/Cart/Cart.cs(4,21): Are Feature type 'Cart' breaks the rule: A Feature type with a name that starts with 'Cart' or with a name that starts with 'Order' must not be public.
-Features/Cart/Cart.cs(4,21): IsInNamespace Feature type 'Cart' breaks the rule: A Feature type with attribute ObsoleteAttribute or with attribute SerializableAttribute that is sealed must be in namespace 'AppData.Kernel'.
-Features/Cart/Cart.cs(4,21): HasMembers Feature type 'Cart' breaks the rule: A Feature type that is public must have members (min 3, max 4) or members (min 6, max 7).
-Features/Cart/Cart.cs(6,12): DeniesNamespace Feature type 'Cart' breaks the rule: A Feature type must not use namespace 'System.Text'.
-Features/Orders/Order.cs(1,1): DeniesNamespace Feature type 'Order' breaks the rule: A Feature type must not use namespace 'System.Text'.
-Features/Orders/Order.cs(5,21): Are Feature type 'Order' breaks the rule: A Feature type with a name that starts with 'Cart' or with a name that starts with 'Order' must not be public.
-Features/Orders/Order.cs(5,21): HasMembers Feature type 'Order' breaks the rule: A Feature type that is public must have members (min 3, max 4) or members (min 6, max 7).
+Features/Cart/Cart.cs(4,21): Are Feature type 'Cart' must not be public. Rule: For<Feature>().NameStartsWith("Cart").Or("Order").Are(!Public) in AppDataArchitecture.
+Features/Cart/Cart.cs(4,21): IsInNamespace Feature type 'Cart' must be in namespace 'AppData.Kernel'. Rule: For<Feature>().WithAttribute<ObsoleteAttribute>().Or<SerializableAttribute>(Sealed).IsInNamespace("AppData.Kernel") in AppDataArchitecture.
+Features/Cart/Cart.cs(4,21): HasMembers Feature type 'Cart' must have members (min 3, max 4) or members (min 6, max 7). Rule: For<Feature>(Public).HasMembers(3, 4).Or(6, 7) in AppDataArchitecture.
+Features/Cart/Cart.cs(6,12): DeniesNamespace Feature type 'Cart' must not use namespace 'System.Text'. Rule: For<Feature>().DeniesNamespace("System.Text").And("System.Net") in AppDataArchitecture.
+Features/Orders/Order.cs(1,1): DeniesNamespace Feature type 'Order' must not use namespace 'System.Text'. Rule: For<Feature>().DeniesNamespace("System.Text").And("System.Net") in AppDataArchitecture.
+Features/Orders/Order.cs(5,21): Are Feature type 'Order' must not be public. Rule: For<Feature>().NameStartsWith("Cart").Or("Order").Are(!Public) in AppDataArchitecture.
+Features/Orders/Order.cs(5,21): HasMembers Feature type 'Order' must have members (min 3, max 4) or members (min 6, max 7). Rule: For<Feature>(Public).HasMembers(3, 4).Or(6, 7) in AppDataArchitecture.
 Features/Orders/Order.cs(5,21): UnplacedType No statement names type 'Order', and place 'Features/Orders' is flat and named as folder.
-Features/Orders/Order.cs(9,16): DeniesNamespace Feature type 'Order' breaks the rule: A Feature type must not use namespace 'System.Text'.
+Features/Orders/Order.cs(9,16): DeniesNamespace Feature type 'Order' must not use namespace 'System.Text'. Rule: For<Feature>().DeniesNamespace("System.Text").And("System.Net") in AppDataArchitecture.

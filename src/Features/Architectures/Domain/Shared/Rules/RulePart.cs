@@ -1,9 +1,10 @@
+using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using ABox.Umpire.Architectures.Symbols;
 
 namespace ABox.Umpire.Architectures.Rules;
 
-public abstract record RulePart<TPart> where TPart : RulePart<TPart>
+public abstract record RulePart<TPart>: IRulePart where TPart : RulePart<TPart>
 {
     private protected RulePart()
     {
@@ -18,6 +19,30 @@ public abstract record RulePart<TPart> where TPart : RulePart<TPart>
     }
 
     internal string Word => GetType().Word();
+
+    string IRulePart.Code => Code;
+
+    internal virtual string Code
+    {
+        get
+        {
+            if(!IsJoined)
+            {
+                return CSharp.Call(Step, Inputs.ToArray()) + Tail;
+            }
+            return Operation == Operation.Limit
+                ? $"{Left.Code}.{Right.Code}"
+                : $"{Left.Code}.{CSharp.Call(English.Capitalize(Operation.Name), Right.Inputs.ToArray())}{Right.Tail}";
+        }
+    }
+
+    private protected virtual string Step => Word;
+
+    private protected virtual string Tail => string.Empty;
+
+    internal virtual IEnumerable<KeyValuePair<string, object>> Inputs => Arguments
+        .Where(argument => argument.Value is Type or IRulePart or IConvertible or IEnumerable)
+        .Select(argument => KeyValuePair.Create(IsOptional(argument.Key) ? char.ToLowerInvariant(argument.Key[0]) + argument.Key[1..] : string.Empty, argument.Value));
 
     private protected virtual string Words => English.Split(Word);
 
@@ -71,6 +96,11 @@ public abstract record RulePart<TPart> where TPart : RulePart<TPart>
             return [(TPart)this];
         }
         return Left.Parts(operation).Concat(Right.Parts(operation));
+    }
+
+    private bool IsOptional(string property)
+    {
+        return Nullable.GetUnderlyingType(GetType().GetProperty(property)!.PropertyType) is not null;
     }
 
     private static string Named(IReadOnlyCollection<KeyValuePair<string, object>> values)

@@ -1,24 +1,24 @@
-Domain(1,1): Has Domain place 'Domain' breaks the rule: A Domain place, for types that are directly in the concept or in a nested one, must have an ICloneable type.
-Domain/Closed(1,1): Has Closed place 'Domain/Closed' breaks the rule: A Domain place, for types that are directly in the concept or in a nested one, must have an ICloneable type.
-Domain/Closed/Gate.cs(3,14): Are Closed type 'Gate' breaks the rule: A Domain type must be sealed.
-Domain/Closed/Gate.cs(3,14): Are Closed type 'Gate' breaks the rule: A Domain type must be a record.
-Domain/Closed/Inner(1,1): Has Inner place 'Domain/Closed/Inner' breaks the rule: A Domain place, for types that are directly in the concept or in a nested one, must have an ICloneable type.
-Domain/Closed/Inner/Lock.cs(5,14): NameEndsWith Inner type 'Lock' breaks the rule: A Domain type that is directly in the concept or in a nested one must have a name that ends with 'e'.
-Domain/Drafts(1,1): Has Drafts place 'Domain/Drafts' breaks the rule: A Domain place, for types that are directly in the concept or in a nested one, must have an ICloneable type.
-Domain/Drafts/DraftOrder.cs(5,14): Are Drafts type 'DraftOrder' breaks the rule: A Domain type must be a record.
-Domain/Order.cs(5,14): Are Domain type 'Order' breaks the rule: A Domain type must be sealed.
-Domain/Order.cs(5,14): Are Domain type 'Order' breaks the rule: A Domain type must be a record.
-Domain/Order.cs(5,14): NameEndsWith Domain type 'Order' breaks the rule: A Domain type that is directly in the concept or in a nested one must have a name that ends with 'e'.
-Domain/Order.cs(7,12): Denies Domain type 'Order' breaks the rule: A Domain type must not use a Storage type. Found: Storage type 'Table'.
-Domain/Plugin(1,1): Has Plugin place 'Domain/Plugin' breaks the rule: A Domain place, for types that are directly in the concept or in a nested one, must have an ICloneable type.
-Domain/Plugin/Tool.cs(5,14): NameEndsWith Plugin type 'Tool' breaks the rule: A Domain type that is directly in the concept or in a nested one must have a name that ends with 'e'.
-Domain/Plugin/Tool.cs(12,12): Denies Plugin type 'Tool' breaks the rule: A Plugin type must not use a Domain type. Found: Domain type 'Order'.
-Domain/Shared(1,1): Has Shared place 'Domain/Shared' breaks the rule: A Domain place, for types that are directly in the concept or in a nested one, must have an ICloneable type.
-Domain/Shared/Price.cs(3,22): Are Shared type 'Price' breaks the rule: A Shared type must not be sealed.
-Domain/Shared/Rate.cs(3,15): Are Shared type 'Rate' breaks the rule: A Domain type must be sealed.
-Domain/Shared/Rate.cs(3,20): Denies Shared type 'Rate' breaks the rule: A Shared type must not use a Domain type. Found: Domain type 'Order'.
-Storage/OrderStore.cs(6,14): Are Storage type 'OrderStore' breaks the rule: A Storage type must be sealed.
-Storage/OrderStore.cs(6,14): Are Storage type 'OrderStore' breaks the rule: A Storage type must be a record.
-Storage/OrderStore.cs(8,12): Denies Storage type 'OrderStore' breaks the rule: A Storage type must not use a Domain type that is directly in the concept. Found: Domain type 'Order'.
-Storage/Table.cs(3,14): Are Storage type 'Table' breaks the rule: A Storage type must be sealed.
-Storage/Table.cs(3,14): Are Storage type 'Table' breaks the rule: A Storage type must be a record.
+Domain(1,1): Has Domain place 'Domain', for types that are directly in the concept or in a nested one, must have an ICloneable type. Rule: For<Domain>(Deep).Has<ICloneable>(Required) in NestingArchitecture.
+Domain/Closed(1,1): Has Closed place 'Domain/Closed', for types that are directly in the concept or in a nested one, must have an ICloneable type. Rule: For<Domain>(Deep).Has<ICloneable>(Required) in NestingArchitecture.
+Domain/Closed/Gate.cs(3,14): Are Domain type 'Gate' must be sealed. Rule: For<Domain>().Or<Storage>().Are(Sealed & Record) in NestingArchitecture.
+Domain/Closed/Gate.cs(3,14): Are Domain type 'Gate' must be a record. Rule: For<Domain>().Or<Storage>().Are(Sealed & Record) in NestingArchitecture.
+Domain/Closed/Inner(1,1): Has Inner place 'Domain/Closed/Inner', for types that are directly in the concept or in a nested one, must have an ICloneable type. Rule: For<Domain>(Deep).Has<ICloneable>(Required) in NestingArchitecture.
+Domain/Closed/Inner/Lock.cs(5,14): NameEndsWith Domain type 'Lock' must have a name that ends with 'e'. Rule: For<Domain>(Deep).NameEndsWith("e") in NestingArchitecture.
+Domain/Drafts(1,1): Has Drafts place 'Domain/Drafts', for types that are directly in the concept or in a nested one, must have an ICloneable type. Rule: For<Domain>(Deep).Has<ICloneable>(Required) in NestingArchitecture.
+Domain/Drafts/DraftOrder.cs(5,14): Are Domain type 'DraftOrder' must be a record. Rule: For<Domain>().Or<Storage>().Are(Sealed & Record) in NestingArchitecture.
+Domain/Order.cs(5,14): Are Domain type 'Order' must be sealed. Rule: For<Domain>().Or<Storage>().Are(Sealed & Record) in NestingArchitecture.
+Domain/Order.cs(5,14): Are Domain type 'Order' must be a record. Rule: For<Domain>().Or<Storage>().Are(Sealed & Record) in NestingArchitecture.
+Domain/Order.cs(5,14): NameEndsWith Domain type 'Order' must have a name that ends with 'e'. Rule: For<Domain>(Deep).NameEndsWith("e") in NestingArchitecture.
+Domain/Order.cs(7,12): Denies Domain type 'Order' must not use a Storage type. Found: 'Table'. Rule: For<Domain>().Denies<Storage>() in NestingArchitecture.
+Domain/Plugin(1,1): Has Plugin place 'Domain/Plugin', for types that are directly in the concept or in a nested one, must have an ICloneable type. Rule: For<Domain>(Deep).Has<ICloneable>(Required) in NestingArchitecture.
+Domain/Plugin/Tool.cs(5,14): NameEndsWith Domain type 'Tool' must have a name that ends with 'e'. Rule: For<Domain>(Deep).NameEndsWith("e") in NestingArchitecture.
+Domain/Plugin/Tool.cs(12,12): Denies Plugin type 'Tool' must not use a Domain type. Found: 'Order'. Rule: For<Shared>().Or<Plugin>().Denies<Domain>() in NestingArchitecture.
+Domain/Shared(1,1): Has Shared place 'Domain/Shared', for types that are directly in the concept or in a nested one, must have an ICloneable type. Rule: For<Domain>(Deep).Has<ICloneable>(Required) in NestingArchitecture.
+Domain/Shared/Price.cs(3,22): Are Shared type 'Price' must not be sealed. Rule: For<Shared>().Are(!Sealed) in NestingArchitecture.
+Domain/Shared/Rate.cs(3,15): Are Domain type 'Rate' must be sealed. Rule: For<Domain>().Or<Storage>().Are(Sealed & Record) in NestingArchitecture.
+Domain/Shared/Rate.cs(3,20): Denies Shared type 'Rate' must not use a Domain type. Found: 'Order'. Rule: For<Shared>().Or<Plugin>().Denies<Domain>() in NestingArchitecture.
+Storage/OrderStore.cs(6,14): Are Storage type 'OrderStore' must be sealed. Rule: For<Domain>().Or<Storage>().Are(Sealed & Record) in NestingArchitecture.
+Storage/OrderStore.cs(6,14): Are Storage type 'OrderStore' must be a record. Rule: For<Domain>().Or<Storage>().Are(Sealed & Record) in NestingArchitecture.
+Storage/OrderStore.cs(8,12): Denies Storage type 'OrderStore' must not use a Domain type that is directly in the concept. Found: 'Order'. Rule: For<Storage>().Denies<Domain>(Direct) in NestingArchitecture.
+Storage/Table.cs(3,14): Are Storage type 'Table' must be sealed. Rule: For<Domain>().Or<Storage>().Are(Sealed & Record) in NestingArchitecture.
+Storage/Table.cs(3,14): Are Storage type 'Table' must be a record. Rule: For<Domain>().Or<Storage>().Are(Sealed & Record) in NestingArchitecture.

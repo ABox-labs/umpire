@@ -77,7 +77,7 @@ public abstract partial class Architecture
     {
         foreach(Placement expecting in placement.WithResult())
         {
-            written.Add(new PlacementRule(expecting)).Evaluator = new MembersEvaluator(expecting.Result!);
+            written.Add(new PlacementRule(expecting) { Statement = expecting.Statement }).Evaluator = new MembersEvaluator(expecting.Result!);
         }
     }
 
@@ -87,7 +87,7 @@ public abstract partial class Architecture
         {
             if(defined.Options!.NameEndsWith is string suffix)
             {
-                written.Add(new TypeRule(written, new PlacementSelector(defined))).Evaluator = new NameEndsWithEvaluator(suffix);
+                written.Add(new TypeRule(written, new PlacementSelector(defined)) { Statement = new Statement($"NameEndsWith = \"{suffix}\"", defined.Concept!.GetType()) }).Evaluator = new NameEndsWithEvaluator(suffix);
             }
         }
     }

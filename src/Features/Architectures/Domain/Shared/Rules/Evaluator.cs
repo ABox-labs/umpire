@@ -11,6 +11,8 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
 
     internal virtual object Topic => GetType();
 
+    internal virtual string Ending => string.Empty;
+
     internal string Sentence
     {
         get

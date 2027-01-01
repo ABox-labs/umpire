@@ -1,6 +1,6 @@
 App/Domain/Drafts/DraftOrder.cs(3,14): UnplacedType No statement names type 'DraftOrder', and place 'Domain/Drafts' is closed.
 App/Domain/Order.cs(3,14): UnplacedType No statement names type 'Order', and place 'Domain' is closed.
 App/Domain/Plugin/Tool.cs(3,14): UnplacedType No statement names type 'Tool', and place 'Domain/Plugin' is closed.
-App/Domain/Shared(1,1): Has Shared place 'Domain/Shared' breaks the rule: A Domain place must have an IInstaller type.
-App/Infra(1,1): Has Infra place 'Infra' breaks the rule: An Infra place, for types that are directly in the concept, must have an IInstaller type.
+App/Domain/Shared(1,1): Has Shared place 'Domain/Shared' must have an IInstaller type. Rule: For<Domain>().Has<IInstaller>(Required) in CountsArchitecture.
+App/Infra(1,1): Has Infra place 'Infra', for types that are directly in the concept, must have an IInstaller type. Rule: For<Infra>(Direct).Has<IInstaller>(Required) in CountsArchitecture.
 App/Infra/Adapter/SecureSocket.cs(3,14): UnplacedType No statement names type 'SecureSocket', and place 'Infra/Adapter' is closed.

@@ -12,6 +12,8 @@ public sealed class PlaceRule: ConceptRule<PlaceContext>
         this.selector = selector;
     }
 
+    private protected override string Scope => selector.Code;
+
     private protected override string Described => selector.Describe("place");
 
     private protected override IReadOnlyList<Type> Concepts => selector.Concepts;
@@ -19,6 +21,11 @@ public sealed class PlaceRule: ConceptRule<PlaceContext>
     internal bool Selects(Place place)
     {
         return !place.Placement.IsReplaced && selector.Reaches(place) != false;
+    }
+
+    private protected override string Title(IRuleContext subject)
+    {
+        return subject.Title + selector.Clause("place");
     }
 
     private protected override bool Selects(PlaceContext context)

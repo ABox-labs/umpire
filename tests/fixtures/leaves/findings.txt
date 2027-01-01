@@ -1,10 +1,10 @@
-Domain(1,1): Members MessageConcept place 'Domain' breaks the rule: An IMessage place must have one type. Found: Domain type 'Paid', Domain type 'Placed'.
-Domain/CloseJob.cs(10,12): Denies Domain type 'CloseJob' breaks the rule: A Job type must not use a Job type in the same Job. Found: Domain type 'OpenJob'.
+Domain(1,1): Members MessageConcept place 'Domain' must have one type. Found 2: 'Paid', 'Placed'. Rule: Add<MessageConcept>(One) in LeavesArchitecture.
+Domain/CloseJob.cs(10,12): Denies Job type 'CloseJob' must not use a Job type in the same Job. Found: 'OpenJob'. Rule: For<Job>().Denies<Job>().InSame<Job>() in LeavesArchitecture.
 Domain/OrderHelper.cs(3,21): UnplacedType No statement names type 'OrderHelper', and place 'Domain' is closed.
-Infra/SendJob.cs(6,14): Are Infra type 'SendJob' breaks the rule: An IMessage type that is not abstract must be sealed.
-Infra/SendJob.cs(6,14): Are Infra type 'SendJob' breaks the rule: A Job type that is also an IMessage type must be a record.
-Infra/SendJob.cs(8,12): Denies Infra type 'SendJob' breaks the rule: A Job type must not use a Job type in another Job. Found: Domain type 'OpenJob'.
-Shared/Clock.cs(3,14): Are Unplaced type 'Clock' breaks the rule: A type that is neither a Domain type nor an Infra type must be immutable.
+Infra/SendJob.cs(6,14): Are IMessage type 'SendJob' must be sealed. Rule: For<MessageConcept>(!Abstract).Are(Sealed) in LeavesArchitecture.
+Infra/SendJob.cs(6,14): Are Infra type 'SendJob' must be a record. Rule: For<Job>().And<IMessage>().Are(Record) in LeavesArchitecture.
+Infra/SendJob.cs(8,12): Denies Job type 'SendJob' must not use a Job type in another Job. Found: 'OpenJob'. Rule: For<Job>().Denies<Job>().InOther<Job>() in LeavesArchitecture.
+Shared/Clock.cs(3,14): Are Unplaced type 'Clock' must be immutable. Rule: For<Domain>().Nor<Infra>().Are(Immutable) in LeavesArchitecture.
 Shared/Clock.cs(3,14): UnplacedType No statement names type 'Clock', and place '.' is closed.
 Shared/Entity.cs(3,23): UnplacedType No statement names type 'Entity', and place '.' is closed.
 Shared/IMessage.cs(3,18): UnplacedType No statement names type 'IMessage', and place '.' is closed.

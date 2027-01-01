@@ -29,6 +29,13 @@ public abstract class ConceptRule<TContext>: Rule<TContext> where TContext : IRu
 
     internal override IReadOnlyList<Type> Subjects => Bound is null ? [] : Concepts;
 
+    private protected override string? Written => Evaluator is null ? null : $"{Scope}.{Evaluator.Code}{Evaluator.Last.Ending}";
+
+    private protected abstract string Scope
+    {
+        get;
+    }
+
     private protected abstract string Described
     {
         get;
@@ -40,6 +47,13 @@ public abstract class ConceptRule<TContext>: Rule<TContext> where TContext : IRu
     {
         get;
     }
+
+    private protected override string Describe(IRuleContext subject)
+    {
+        return $"{Title(subject)} {Bound?.Sentence}";
+    }
+
+    private protected abstract string Title(IRuleContext subject);
 
     internal override IEnumerable<Rule<TContext>> Split()
     {

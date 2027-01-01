@@ -60,6 +60,11 @@ public sealed partial class Placement
 
     public IReadOnlyList<Placement> Children => children;
 
+    internal Statement? Statement
+    {
+        get; private set;
+    }
+
     internal ConceptOptions? Options
     {
         get;
@@ -206,10 +211,21 @@ public sealed partial class Placement
             : (ConceptBase)Activator.CreateInstance(type)!;
     }
 
+    private Statement State(PlacementTrait? trait, ResultTrait? result)
+    {
+        if(result is null && Result is IRulePart part)
+        {
+            return new Statement($"ResultTrait = {part.Code}", Concept!.GetType());
+        }
+        object?[] arguments = [Type, trait, result];
+        return new Statement(CSharp.Call(Group ? "AddGroup" : "Add", arguments.OfType<object>().Select(argument => KeyValuePair.Create(string.Empty, argument)).ToArray()), Statement.Writer());
+    }
+
     private Placement Child(ConceptBase concept, bool group, PlacementTrait? trait, ResultTrait? result)
     {
         Concept?.RequireFolder();
         Placement child = new(this, concept, group, trait, result);
+        child.Statement = child.State(trait, result);
         children.Add(child);
         return child;
     }

@@ -20,6 +20,11 @@ public abstract record TypeSelector(Type Type, FilterTrait? Trait): Selector
         return Words + Trait?.Clause(noun);
     }
 
+    private protected override string OwnClause(string noun)
+    {
+        return Trait?.Clause(noun) ?? string.Empty;
+    }
+
     protected abstract bool Matches(TypeContext type, TypeContext subject);
 
     private protected override bool? Includes(Place place)

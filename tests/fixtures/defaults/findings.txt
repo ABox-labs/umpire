@@ -1,4 +1,4 @@
-Domain/Order.cs(3,14): Are Domain type 'Order' breaks the rule: A Domain type must be a record.
-Domain/Order.cs(3,14): Are Domain type 'Order' breaks the rule: A Domain type must be abstract.
-Domain/Shared/Price.cs(3,14): Are Shared type 'Price' breaks the rule: A Domain type must be abstract.
-Infra/Reader.cs(3,14): Are Infra type 'Reader' breaks the rule: A Layer type must be sealed.
+Domain/Order.cs(3,14): Are Domain type 'Order' must be a record. Rule: For<Domain>().Are(Record & Abstract) in DefaultsArchitecture.
+Domain/Order.cs(3,14): Are Domain type 'Order' must be abstract. Rule: For<Domain>().Are(Record & Abstract) in DefaultsArchitecture.
+Domain/Shared/Price.cs(3,14): Are Domain type 'Price' must be abstract. Rule: For<Domain>().Are(Record & Abstract) in DefaultsArchitecture.
+Infra/Reader.cs(3,14): Are Layer type 'Reader' must be sealed. Rule: For<Layer>().Are(Sealed) in DefaultsArchitecture.

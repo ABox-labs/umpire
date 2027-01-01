@@ -54,11 +54,15 @@ Each rule gives one sentence, and Umpire makes it from the statement. An evaluat
 - So give a part a name that reads as a sentence after "must". If the sentence is not clear, change the name.
 - The result trait gives "can", "must" or "must not", and the number: `AtMostOne` gives "at most one".
 
-A finding is the sentence with the subject and the other matches. Its id is the name of the step:
+A finding has the sentence for one type or place, the other matches, the statement, and the class that has the statement. Its id is the name of the step:
 
 ```text
-Job/StoreJob.cs(5,53): error Denies: Job type 'StoreJob' breaks the rule: A Job type must not use a Store type. Found: Store type 'OrderStore'.
+Features/Orders/Slices/Pay/PayOrder.cs(5,22): error AreHandledOnce: ICommand type 'PayOrder' must be handled once. Found 2: 'BillOrderHandler', 'PayOrderHandler'. Rule: For<IRequest>(!Abstract).Or<ICommand>(!Abstract).AreHandledOnce() in ShopArchitecture.
 ```
+
+- Umpire writes the statement from its parts (`RulePart.Code`), so a finding also shows it for an architecture from a package. It does not read the source.
+- The text has the same steps, types and values as the source. It writes a closed type as `<T>`, and a variable as its value.
+- If a concept sets the rule in its options, the finding shows that line and the concept: `NameEndsWith = "View" in Screen`.
 
 `umpire describe` writes all sentences as a Markdown document, so the document always agrees with the code: `umpire describe > docs/rules-of-the-app.md`. It gives the rules as written. It shows `Propagation` next to the concept that sets it, and does not repeat a rule for each concept that gets it.
 
