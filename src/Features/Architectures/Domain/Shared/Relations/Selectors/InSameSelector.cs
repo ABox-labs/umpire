@@ -4,6 +4,8 @@ namespace ABox.Umpire.Architectures.Relations.Selectors;
 
 public sealed record InSameSelector(Type Type, FilterTrait? Trait): TargetSelector(Type, Trait)
 {
+    protected override string Words => $"in the same {Type.Name}";
+
     protected override string Phrase => $"in same {Type.Name}";
 
     protected override bool Matches(TypeContext type, TypeContext subject)

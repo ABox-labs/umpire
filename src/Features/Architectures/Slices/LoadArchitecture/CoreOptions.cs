@@ -1,6 +1,6 @@
 using ABox.Umpire.Plugins.Settings;
 
-namespace ABox.Umpire.Validation;
+namespace ABox.Umpire.Architectures.LoadArchitecture;
 
 internal sealed class CoreOptions: UmpireOptions
 {

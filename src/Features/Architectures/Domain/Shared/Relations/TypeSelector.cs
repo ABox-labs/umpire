@@ -1,6 +1,8 @@
+using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Filters;
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Symbols;
 
 namespace ABox.Umpire.Architectures.Relations;
 
@@ -9,6 +11,13 @@ public abstract record TypeSelector(Type Type, FilterTrait? Trait): Selector
     private protected override IReadOnlyList<Type> OwnConcepts => [Type];
 
     private Asked? Filter => Trait is null ? null : new Asked(Type, Trait);
+
+    protected override string Words => $"{English.Split(Word)} {Type.Noun()}";
+
+    private protected override string Name(string noun, string? determiner)
+    {
+        return Words + Trait?.Clause(noun);
+    }
 
     protected abstract bool Matches(TypeContext type, TypeContext subject);
 

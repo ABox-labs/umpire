@@ -1,5 +1,6 @@
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Symbols;
 
 namespace ABox.Umpire.Architectures.Relations;
 
@@ -61,6 +62,25 @@ public abstract record Selector: RulePart<Selector>
         return Parts(Operation).SelectMany(selector => selector.Filters());
     }
 
+    internal string Describe(string noun, string? determiner = null)
+    {
+        if(!IsJoined)
+        {
+            return Name(noun, determiner);
+        }
+        if(IsLimited)
+        {
+            Selector[] limits = Parts(Operation).ToArray();
+            return $"{limits[0].Describe(noun, determiner)} {string.Join(", ", limits.Skip(1).Select(limit => limit.Describe(noun)))}";
+        }
+        string[] parts = Parts(Operation).Select(selector => selector.Describe(noun)).ToArray();
+        if(Operation == Operation.Nor)
+        {
+            return $"{(IsNoun ? $"a {noun} that is " : string.Empty)}neither {string.Join(" nor ", parts)}";
+        }
+        return Operation == Operation.And && IsNoun ? string.Join(" that is also ", parts) : English.List(parts, Operation.Name);
+    }
+
     internal Selector Limit(Selector? selector)
     {
         return selector is null ? this : Join(Operation.Limit, selector);
@@ -74,6 +94,15 @@ public abstract record Selector: RulePart<Selector>
     internal Selector Add(Operation operation, Selector selector)
     {
         return IsLimited ? this with { Right = Right!.Add(operation, selector) } : Join(operation, selector);
+    }
+
+    protected override string Words => $"where {base.Words}";
+
+    private protected virtual bool IsNoun => false;
+
+    private protected virtual string Name(string noun, string? determiner)
+    {
+        return Words;
     }
 
     protected abstract bool Check(TypeContext type, TypeContext subject);

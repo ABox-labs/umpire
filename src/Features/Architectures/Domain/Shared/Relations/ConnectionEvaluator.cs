@@ -1,4 +1,5 @@
 using ABox.Umpire.Architectures.Connections;
+using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Rules;
 using ABox.Umpire.Architectures.Symbols;
@@ -26,6 +27,12 @@ public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type T
     protected override ResultTrait? Expected => Result ?? base.Expected;
 
     protected override string Phrase => $"{Word} {Type.Title()} as {ConnectionKind.Name}";
+
+    private protected string Connected => Type.Noun("type", Expected?.Determiner);
+
+    private protected string Position => At is int at ? $"{ConnectionKind.Name} number {at + 1}" : English.WithArticle(ConnectionKind.Name);
+
+    private protected string InSame => Same is null ? string.Empty : $" in the same {Same.Name}";
 
     private protected abstract DiagnosticDescriptor NumberDescriptor
     {

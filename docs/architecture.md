@@ -50,13 +50,15 @@ src/
         Placements/             the places and their traits
         Map/                    the map from type to place
         Relations/              the rules for types and their uses
-      Slices/LoadArchitecture/  finds and loads the architecture of an app
+      Slices/LoadArchitecture/  loads an app and its architecture
     Compilations/
       Domain/Shared/            the build options and the build error
       Slices/ReadSolution/      reads the solution
     Validation/
       Domain/                   runs the rules and makes the report
       Slices/Validate/          the `validate` command
+    Documentation/
+      Slices/Describe/          the `describe` command, which writes the rules document
   Plugins/
     Dotnet/Domain/Shared/       the dotnet command
     Settings/Domain/Shared/     the settings of `.umpireconfig`

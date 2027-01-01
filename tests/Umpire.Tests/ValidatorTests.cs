@@ -1,4 +1,3 @@
-using System.Reflection;
 using ABox.Umpire.Compilations;
 using ABox.Umpire.Validation;
 using ABox.Umpire.Validation.Validate;
@@ -59,7 +58,7 @@ public sealed class ValidatorTests
     [TestCase("builderrors")]
     public async Task Validate_matches_expected_findings(string path)
     {
-        string folder = TestAppPath(path);
+        string folder = TestApp.Path(path);
         Report report = await Validate(folder);
 
         string[] findings = report.Diagnostics.Select(diagnostic => Finding(folder, diagnostic)).ToArray();
@@ -74,7 +73,7 @@ public sealed class ValidatorTests
     [Test]
     public async Task Summary_counts_types_and_findings()
     {
-        Report report = await Validate(TestAppPath("denies"));
+        Report report = await Validate(TestApp.Path("denies"));
 
         Assert.That(report.Summary, Is.EqualTo("Types checked: 2. Types not checked: 3. Findings: 2."));
     }
@@ -82,7 +81,7 @@ public sealed class ValidatorTests
     [Test]
     public void Validate_stops_on_build_error()
     {
-        Assert.That(async () => await Validate(TestAppPath("builderrors/Features")), Throws.TypeOf<BuildException>());
+        Assert.That(async () => await Validate(TestApp.Path("builderrors/Features")), Throws.TypeOf<BuildException>());
     }
 
     [Test]
@@ -127,11 +126,5 @@ public sealed class ValidatorTests
         FileLinePositionSpan span = diagnostic.Location.GetLineSpan();
         string path = Path.IsPathRooted(span.Path) ? Path.GetRelativePath(folder, span.Path).Replace('\\', '/') : span.Path;
         return $"{path}({span.StartLinePosition.Line + 1},{span.StartLinePosition.Character + 1}): {diagnostic.Id} {diagnostic.GetMessage()}";
-    }
-
-    private static string TestAppPath(string path)
-    {
-        string fixtures = typeof(ValidatorTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(attribute => attribute.Key == "Fixtures").Value!;
-        return Path.GetFullPath(Path.Combine(fixtures, path));
     }
 }

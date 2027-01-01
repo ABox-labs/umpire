@@ -20,6 +20,14 @@ public sealed record AreEvaluator(TypeTrait Trait): Evaluator<TypeContext>
 
     protected override string Phrase => $"Are {Trait}";
 
+    protected override string Verb => "be";
+
+    protected override string Object => (IsNegative ? !Trait : Trait).Sentence;
+
+    private protected override string Modal => IsNegative ? "must not" : "must";
+
+    private bool IsNegative => Trait.Operation == Operation.Not;
+
     internal override object Topic => Trait.Topic;
 
     internal override Evaluator<TypeContext> For(Rule<TypeContext> rule)

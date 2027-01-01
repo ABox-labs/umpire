@@ -6,7 +6,7 @@ This document says how to write a test and how to run the tests. Read it before 
 
 - The library has one test project: `tests/Umpire.Tests/`.
 - A test helper stays in its test project. If a second test project needs it, ask the owner.
-- Test apps go in `tests/fixtures/<name>/`. Each test app has a test architecture, written for the test, and a text file of its expected findings.
+- Test apps go in `tests/fixtures/<name>/`. Each test app has a test architecture, written for the test, and a text file of its expected findings. Some also have `document.md`, the expected rules document.
 
 ## Write a test
 

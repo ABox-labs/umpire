@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Symbols;
 
 namespace ABox.Umpire.Architectures.Rules;
 
@@ -24,6 +25,17 @@ public abstract class ConceptRule<TContext>: Rule<TContext> where TContext : IRu
         get; set;
     } = [];
 
+    internal override string? Sentence => Bound is null ? null : $"{English.Capitalize(Described)} {Bound.Sentence}.";
+
+    internal override IReadOnlyList<Type> Subjects => Concepts;
+
+    private protected abstract string Described
+    {
+        get;
+    }
+
+    private Evaluator<TContext>? Bound => Evaluator?.Change(evaluator => evaluator.For(this));
+
     private protected abstract IReadOnlyList<Type> Concepts
     {
         get;
@@ -31,7 +43,7 @@ public abstract class ConceptRule<TContext>: Rule<TContext> where TContext : IRu
 
     internal override IEnumerable<Rule<TContext>> Split()
     {
-        IEnumerable<Evaluator<TContext>> evaluators = Evaluator?.Change(evaluator => evaluator.For(this)).Parts(Operation.And) ?? [];
+        IEnumerable<Evaluator<TContext>> evaluators = Bound?.Parts(Operation.And) ?? [];
         return evaluators.SelectMany(evaluator => evaluator.Split()).SelectMany(Parts);
     }
 

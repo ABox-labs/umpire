@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using ABox.Umpire.Architectures.Symbols;
 
 namespace ABox.Umpire.Architectures.Rules;
 
@@ -23,6 +24,8 @@ public abstract record RulePart<TPart> where TPart : RulePart<TPart>
     protected virtual string Phrase => Word;
 
     protected string Word => suffixes.Aggregate(GetType().Name, (name, suffix) => name.EndsWith(suffix, StringComparison.Ordinal) ? name[..^suffix.Length] : name);
+
+    protected virtual string Words => string.Join(" ", Values().Prepend(English.Split(Word)));
 
     private protected TPart? Left
     {
@@ -68,5 +71,13 @@ public abstract record RulePart<TPart> where TPart : RulePart<TPart>
     private protected virtual string Describe()
     {
         return Phrase;
+    }
+
+    private IEnumerable<string> Values()
+    {
+        return GetType().GetConstructors()[0].GetParameters()
+            .Select(parameter => GetType().GetProperty(parameter.Name!)?.GetValue(this))
+            .Where(value => value is string or int)
+            .Select(value => value is string ? $"'{value}'" : $"{value}");
     }
 }

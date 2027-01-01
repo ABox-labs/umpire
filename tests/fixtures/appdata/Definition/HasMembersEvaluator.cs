@@ -14,6 +14,8 @@ public sealed record HasMembersEvaluator(int Min, int Max): Evaluator<TypeContex
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
+    protected override string Object => $"{Min} to {Max} members";
+
     protected override IEnumerable<IRuleContext> Matches(TypeContext context)
     {
         int count = Count(context);

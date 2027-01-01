@@ -8,6 +8,8 @@ internal sealed record ExceptGenericArgumentOfSelector(ConnectionKind Connection
 {
     protected override string Phrase => $"except {ConnectionKind.Name} of {Type.Title()}";
 
+    protected override string Words => $"except {English.WithArticle(ConnectionKind.Name)} of {new OfConceptSelector(Type, Trait).Describe("type")}";
+
     private GenericArgumentOf GenericArgumentOf => new(ConnectionKind, Type, Trait, null);
 
     protected override bool Check(TypeContext type, TypeContext subject)

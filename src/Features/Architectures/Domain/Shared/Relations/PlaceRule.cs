@@ -12,6 +12,8 @@ public sealed class PlaceRule: ConceptRule<PlaceContext>
         this.selector = selector;
     }
 
+    private protected override string Described => selector.Describe("place");
+
     private protected override IReadOnlyList<Type> Concepts => selector.Concepts;
 
     internal bool Selects(Place place)

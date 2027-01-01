@@ -28,6 +28,38 @@ This document says how the rules of an architecture work: statements, selectors,
 - If the folder of a place is inside the folder of a sibling place, only the inner place has its types. For example, `Add<SharedSlice>()` with the folder `Slices/Shared` is not a slice of `AddGroup<Slice>()`. The order of the statements has no effect.
 - A group has one context for itself, and one for each place in it. The result trait of `AddGroup` checks the places of the group. `Closed` applies to each context, so its finding shows the place with the problem. No rule asks the context of the group itself.
 
+## Sentences
+
+Each rule also gives one sentence, made from its rule parts. `umpire describe` writes all of them as a Markdown document, so the document always agrees with the code:
+
+```bash
+umpire describe > docs/rules-of-the-app.md
+```
+
+| Statement | Sentence |
+|---|---|
+| `For<Domain>().Are(Immutable & Sealed)` | A Domain type must be immutable and sealed. |
+| `For<Slice>().Denies<Slice>().InOther<Feature>().Except<ICommand>()` | A Slice type must not use a Slice type in another Feature, except an ICommand type. |
+| `For<Storage>().Uses<Domain>()` | A Storage type can use, but not expose, a Domain type. |
+| `For<Slice>().Has<ICommand>(One)` | A Slice place must have exactly one ICommand type. |
+
+The result trait gives "can", "must" or "must not", and the number. The other words come from the class name of each part and the values of its constructor, so a new part gets a sentence with no more code:
+
+| Class | Words |
+|---|---|
+| `AreHandledOnceEvaluator` | must be handled once |
+| `NameStartsWithSelector("Cart")` | where name starts with 'Cart' |
+| `HasMembersEvaluator(3, 4)` | must have members 3 4 |
+
+If these words are not clear, override them. A selector and a trait have `Words`. An evaluator has `Verb` and `Object`:
+
+```csharp
+protected override string Object => $"{Min} to {Max} members";  // must have 3 to 4 members
+```
+
+- A finding does not use the sentence. It has its own message in the evaluator.
+- The document gives the written rules. It shows `Propagation` next to the concept that sets it, and does not repeat a rule for each concept that gets it.
+
 ## Engine rules
 
 Two rules are part of the engine. No architecture writes them. Each one checks the options, the traits of the placements, or all written rules together:

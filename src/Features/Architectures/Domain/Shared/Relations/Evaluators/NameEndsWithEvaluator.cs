@@ -13,6 +13,10 @@ public sealed record NameEndsWithEvaluator(string Suffix): Evaluator<TypeContext
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
+    protected override string Verb => "have";
+
+    protected override string Object => $"a name that ends with '{Suffix}'";
+
     protected override IEnumerable<IRuleContext> Matches(TypeContext context)
     {
         return context.Name.EndsWith(Suffix, StringComparison.Ordinal) ? [context] : [];

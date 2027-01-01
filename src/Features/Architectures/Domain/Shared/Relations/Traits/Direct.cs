@@ -4,6 +4,8 @@ namespace ABox.Umpire.Architectures.Relations.Traits;
 
 public sealed record Direct: FilterTrait
 {
+    protected override string Words => "directly in the concept";
+
     internal override bool? Includes(Place place, Type asked)
     {
         return place.Concept == asked;

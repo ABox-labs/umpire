@@ -17,6 +17,11 @@ public abstract record FilterTrait: Trait<FilterTrait>, ITypeFilter
 
     internal object Topic => Operation == Operation.Not ? Left! : this;
 
+    internal string Clause(string noun)
+    {
+        return noun == "type" ? $" that is {Sentence}" : $", for types that are {Sentence},";
+    }
+
     public bool Matches(TypeContext context)
     {
         if(!IsJoined)

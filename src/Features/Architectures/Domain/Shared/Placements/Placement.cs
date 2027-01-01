@@ -140,6 +140,14 @@ public sealed partial class Placement
         return Descendants().Where(placement => placement.Concept is not IConceptResolver).Concat(resolvers);
     }
 
+    internal IEnumerable<Placement> Outer()
+    {
+        for(Placement? outer = parent; outer?.Concept is not null; outer = outer.parent)
+        {
+            yield return outer;
+        }
+    }
+
     internal IEnumerable<Placement> WithResult()
     {
         return Descendants().Where(placement => placement.Result is not null);

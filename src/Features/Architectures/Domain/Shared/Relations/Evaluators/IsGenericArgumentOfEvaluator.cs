@@ -15,6 +15,8 @@ internal sealed record IsGenericArgumentOfEvaluator(ConnectionKind ConnectionKin
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
+    protected override string Object => $"{Position} of {Connected}{InSame}";
+
     private protected override DiagnosticDescriptor NumberDescriptor => diagnosticDescriptor;
 
     protected override IEnumerable<IRuleContext> Matches(TypeContext context)

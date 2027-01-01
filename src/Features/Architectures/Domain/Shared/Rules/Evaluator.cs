@@ -1,4 +1,5 @@
 using ABox.Umpire.Architectures.Rules.Traits;
+using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Rules;
@@ -16,6 +17,56 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
     protected virtual ResultTrait? Expected => new Required();
 
     internal virtual object Topic => GetType();
+
+    internal string Sentence
+    {
+        get
+        {
+            if(!IsJoined)
+            {
+                return $"{Start} {Object}";
+            }
+            Evaluator<TContext>[] parts = Parts(Operation).ToArray();
+            bool isShared = parts.All(part => !part.IsJoined && part.Start == Start);
+            string[] objects = parts.Select(part => part.Object).ToArray();
+            bool isNegative = Modal == "must not";
+            if(Operation == Operation.Nor)
+            {
+                return isShared && !isNegative
+                    ? $"must not {Verb} {English.List(objects, "or")}"
+                    : $"must meet none of these: {string.Join("; ", parts.Select(part => part.Nested))}";
+            }
+            if(!isShared)
+            {
+                return English.List(parts.Select(part => part.Nested).ToArray(), Operation.Name);
+            }
+            if(!isNegative)
+            {
+                return $"{Start} {English.List(objects, Operation.Name)}";
+            }
+            return Operation == Operation.And ? $"{Start} {English.List(objects, "or")}" : $"{Start} both {English.List(objects, "and")}";
+        }
+    }
+
+    protected virtual string Verb => FirstWord switch
+    {
+        "are" or "is" => "be",
+        "has" => "have",
+        "denies" => "use",
+        _ => "meet"
+    };
+
+    protected virtual string Object => Verb == "meet" ? $"the rule '{Words}'" : Words[FirstWord.Length..].TrimStart();
+
+    private protected virtual string Modal => FirstWord == "denies" ? "must not" : Expected?.Modal ?? "can";
+
+    private protected virtual string PermittedVerb => Verb;
+
+    private string FirstWord => Words.Split(' ')[0];
+
+    private string Start => $"{Modal} {(Modal == "can" ? PermittedVerb : Verb)}";
+
+    private string Nested => IsJoined ? $"({Sentence})" : Sentence;
 
     public IEnumerable<Diagnostic> Findings(TContext context)
     {

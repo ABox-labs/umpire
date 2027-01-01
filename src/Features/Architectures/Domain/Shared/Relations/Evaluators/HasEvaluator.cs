@@ -1,4 +1,5 @@
 using ABox.Umpire.Architectures.Connections;
+using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
@@ -37,6 +38,8 @@ public sealed record HasEvaluator(Type Type, ResultTrait? Result = null, FilterT
     protected override ResultTrait? Expected => Result;
 
     protected override string Phrase => $"Has {Type.Title()}{string.Concat(Named.Select(named => $" with {named.ConnectionKind.Name} {named.Type.Title()}"))}";
+
+    protected override string Object => $"{Target.Describe("type", Result?.Determiner)}{string.Concat(Named.Select(named => $", with {named.Type.Noun("type")} of the same place as {English.WithArticle(named.ConnectionKind.Name)}"))}";
 
     internal override object Topic => Type;
 

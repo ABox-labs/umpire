@@ -1,4 +1,9 @@
 {
   "hosts": ["Console"],
-  "discovery": { "methods": { "validate": ["ABox.Umpire.Validation.Validate.Validator.Validate"] } }
+  "discovery": {
+    "methods": {
+      "validate": ["ABox.Umpire.Validation.Validate.Validator.Validate"],
+      "describe": ["ABox.Umpire.Documentation.Describe.Describer.Describe"]
+    }
+  }
 }

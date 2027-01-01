@@ -9,6 +9,10 @@ public abstract class Rule
         get;
     }
 
+    internal virtual string? Sentence => null;
+
+    internal virtual IReadOnlyList<Type> Subjects => [];
+
     internal abstract void Complete(ResultTrait defaultResult);
 }
 

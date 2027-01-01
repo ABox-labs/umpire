@@ -1,9 +1,12 @@
 using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Symbols;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
 
 public sealed record UnderSelector(Type Type, FilterTrait? Trait): PlaceSelector(Type, Trait)
 {
+    protected override string Words => $"in {English.WithArticle(Type.Name)}";
+
     protected override string Phrase => $"under {Type.Name}";
 
     private OfConceptSelector Outer => new(Type, null);

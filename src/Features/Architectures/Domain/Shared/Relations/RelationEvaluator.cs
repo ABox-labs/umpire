@@ -23,6 +23,8 @@ public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result 
 
     protected override string Phrase => $"{Word} {Relation.Target.Text}";
 
+    protected override string Object => Relation.Target.Describe("type", Result?.Determiner);
+
     internal override object Topic => Relation.Target.Concepts[0];
 
     internal bool IsDenial => Result is { AcceptsMatches: false };
