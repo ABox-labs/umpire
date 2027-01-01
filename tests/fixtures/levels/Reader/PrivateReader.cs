@@ -4,7 +4,12 @@ namespace Levels.Reader;
 
 public sealed class PrivateReader
 {
-    private readonly Order order = new(1);
+    private readonly Order order;
+
+    public PrivateReader(Order order)
+    {
+        this.order = order;
+    }
 
     public int Read()
     {

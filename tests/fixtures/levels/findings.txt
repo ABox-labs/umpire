@@ -2,13 +2,14 @@ Contract/PublicContract.cs(5,14): UMP023 Contract type 'PublicContract' inherits
 Handler/BodyHandler.cs(10,16): UMP014 Handler type 'BodyHandler' uses Model type 'Order', and Handler can only inherit it. Fix: remove the use of 'Order' from 'BodyHandler', or add a Uses rule for Handler.
 Handler/ExtraHandler.cs(18,12): UMP014 Handler type 'ExtraHandler' uses Model type 'Order', and Handler can only inherit it. Fix: remove the use of 'Order' from 'ExtraHandler', or add a Uses rule for Handler.
 Handler/ExtraHandler.cs(20,16): UMP014 Handler type 'ExtraHandler' uses Model type 'Order', and Handler can only inherit it. Fix: remove the use of 'Order' from 'ExtraHandler', or add a Uses rule for Handler.
-Reader/InternalReader.cs(6,40): UMP013 Reader type 'InternalReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member private, or add an Exposes rule for Reader.
+Reader/InternalReader.cs(6,62): UMP013 Reader type 'InternalReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member private, or add an Exposes rule for Reader.
 Reader/InternalReader.cs(8,23): UMP013 Reader type 'InternalReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member private, or add an Exposes rule for Reader.
-Reader/PublicReader.cs(5,27): UMP013 Reader type 'PublicReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member private, or add an Exposes rule for Reader.
 Reader/PublicReader.cs(7,12): UMP013 Reader type 'PublicReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member private, or add an Exposes rule for Reader.
 Reader/PublicReader.cs(9,25): UMP013 Reader type 'PublicReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member private, or add an Exposes rule for Reader.
 Reader/PublicReader.cs(11,17): UMP013 Reader type 'PublicReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member private, or add an Exposes rule for Reader.
 Reader/PublicReader.cs(13,12): UMP013 Reader type 'PublicReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member private, or add an Exposes rule for Reader.
 Reader/PublicReader.cs(18,25): UMP013 Reader type 'PublicReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member private, or add an Exposes rule for Reader.
 Reader/PublicReader.cs(24,59): UMP013 Reader type 'PublicReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member private, or add an Exposes rule for Reader.
+Reader/RecordReader.cs(5,22): UMP023 Reader type 'RecordReader' uses 0 Model, and Model must be Required. Fix: change the number of Model that 'RecordReader' uses.
+Reader/RecordReader.cs(5,35): UMP013 Reader type 'RecordReader' exposes Model type 'Order', and Reader can only use it. Fix: make the member private, or add an Exposes rule for Reader.
 Worker/OrderWorker.cs(18,12): UMP013 Worker type 'OrderWorker' exposes Model type 'Order', and Worker can only use it. Fix: make the member private, or add an Exposes rule for Worker.

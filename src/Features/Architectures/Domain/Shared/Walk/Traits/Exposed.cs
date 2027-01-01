@@ -6,6 +6,8 @@ public sealed record Exposed: RelationTrait
 {
     public override bool Check(SyntaxContext context)
     {
-        return context.SyntaxNode.IsInSignature() && context.SemanticModel.MemberOf(context.SyntaxNode).IsVisible();
+        return context.SyntaxNode.IsInSignature()
+            && !context.SyntaxNode.IsInConstructor()
+            && context.SemanticModel.MemberOf(context.SyntaxNode).IsVisible();
     }
 }

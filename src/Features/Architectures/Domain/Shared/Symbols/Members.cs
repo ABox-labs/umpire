@@ -21,6 +21,12 @@ public static class Members
         return syntaxNode.IsInSignature() && syntaxNode.InMember().Any(outer => outer is BaseListSyntax);
     }
 
+    public static bool IsInConstructor(this SyntaxNode syntaxNode)
+    {
+        return syntaxNode.InMember().Any(outer => outer is ParameterListSyntax
+            && outer.Parent is ConstructorDeclarationSyntax or ClassDeclarationSyntax or StructDeclarationSyntax);
+    }
+
     public static ISymbol? MemberOf(this SemanticModel semanticModel, SyntaxNode syntaxNode)
     {
         MemberDeclarationSyntax memberDeclarationSyntax = syntaxNode.Ancestors().OfType<MemberDeclarationSyntax>().First();

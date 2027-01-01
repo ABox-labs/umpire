@@ -55,7 +55,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Type relation | A type use with the place of the two types |
 | Verdict | The answer to a case: allowed or denied |
 | Default | The verdict for a case that no rule decides. `umpire.architecture.default_use` is the default for a use |
-| Exposed use | A use in the signature of a member that is not `private`: a base type, an interface, a constraint, or the type of a member or parameter. `Exposes` allows it, `Uses` does not |
+| Exposed use | A use in the signature of a member that is not `private`: a base type, an interface, a constraint, or the type of a member or parameter. A constructor parameter is not exposed, except in a record. `Exposes` allows it, `Uses` does not |
 | Inherited use | A use in the base list, or in the signature of a member that a base type or an interface requires. `Inherits` allows only this use |
 | Pass on | If X can use Y, and Y exposes Z, X can use Z. `umpire.architecture.default_passed_on_use` is the default for this use |
 | Unplaced type | A type in the root that is outside all places, in a subfolder of a place that is not a place, or directly in a place, if no `Has` rule or nested concept names it. `umpire.architecture.default_unplaced_type` is the default for it |
