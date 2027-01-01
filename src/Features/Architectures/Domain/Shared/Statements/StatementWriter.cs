@@ -1,0 +1,112 @@
+using System.Collections;
+using ABox.Umpire.Architectures.Connections;
+using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Relations;
+using ABox.Umpire.Architectures.Relations.Evaluators;
+using ABox.Umpire.Architectures.Relations.Selectors;
+using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Symbols;
+
+namespace ABox.Umpire.Architectures.Statements;
+
+internal sealed class StatementWriter
+{
+    public Statement? Write(Rule rule)
+    {
+        return rule switch
+        {
+            PlacementRule placementRule => Write(placementRule.Placement),
+            TypeRule { Selector: PlacementSelector selector, Evaluator: NameEndsWithEvaluator evaluator } => Option(nameof(ConceptOptions.NameEndsWith), evaluator.Suffix, selector.Placement),
+            TypeRule { Evaluator: Evaluator<TypeContext> evaluator } typeRule => new Statement(Write(typeRule.Selector, evaluator) + (typeRule.Limit is null ? string.Empty : $".{Write(typeRule.Limit)}"), rule.Author),
+            PlaceRule { Evaluator: Evaluator<PlaceContext> evaluator } placeRule => new Statement(Write(placeRule.Selector, evaluator), rule.Author),
+            _ => null
+        };
+    }
+
+    private Statement Write(Placement placement)
+    {
+        if(placement.Result == placement.Options!.ResultTrait)
+        {
+            return Option(nameof(ConceptOptions.ResultTrait), placement.Result!, placement);
+        }
+        object?[] arguments = [placement.Type, placement.Trait == placement.DefaultTrait ? null : placement.Trait, placement.Result];
+        return new Statement(CSharp.Call(placement.Group ? "AddGroup" : "Add", arguments.OfType<object>().Select(Value).ToArray()), placement.Author);
+    }
+
+    private Statement Option(string name, object value, Placement placement)
+    {
+        return new Statement($"{name} = {CSharp.Write(Value(value))}", placement.Concept!.GetType());
+    }
+
+    private string Write<TContext>(Selector selector, Evaluator<TContext> evaluator) where TContext : IRuleContext
+    {
+        string same = evaluator.Last is ConnectionEvaluator { Same: Type type } ? "." + CSharp.Call("InSame", [type]) : string.Empty;
+        return $"{Write(selector)}.{Write(evaluator)}{same}";
+    }
+
+    private string Write<TPart>(RulePart<TPart> part) where TPart : RulePart<TPart>
+    {
+        if(!part.IsJoined)
+        {
+            return Step(part is OfSubjectSelector ? "For" : part.Word, part);
+        }
+        return $"{Write(part.Left)}.{(part.Operation == Operation.Limit ? Write(part.Right) : Step(part.Operation.Name, part.Right))}";
+    }
+
+    private string Step<TPart>(string name, RulePart<TPart> part) where TPart : RulePart<TPart>
+    {
+        string step = CSharp.Call(English.Capitalize(name), Arguments(part).ToArray());
+        return part is HasEvaluator has
+            ? step + string.Concat(has.Named.Select(named => $".{CSharp.Call($"With{named.ConnectionKind.GetType().Name}", [named.Type])}"))
+            : step;
+    }
+
+    private IEnumerable<object> Arguments<TPart>(RulePart<TPart> part) where TPart : RulePart<TPart>
+    {
+        object[] arguments = part.Arguments.SelectMany(Argument).ToArray();
+        if(part is not RelationEvaluator relationEvaluator)
+        {
+            return arguments;
+        }
+        object[] target = Arguments(relationEvaluator.Relation.Target).ToArray();
+        return [target[0], .. arguments, .. target.Skip(1)];
+    }
+
+    private IEnumerable<object> Argument(KeyValuePair<string, object> argument)
+    {
+        return argument.Value switch
+        {
+            ConnectionKind or Relation => [],
+            IEnumerable values and not string => values.Cast<object>().Select(Value),
+            int value when argument.Key == nameof(ConnectionEvaluator.At) => [new CSharp.Code($"at: {value}")],
+            object value => [Value(value)]
+        };
+    }
+
+    private object Value(object value)
+    {
+        return value switch
+        {
+            FilterTrait trait => new CSharp.Code(Trait(trait)),
+            ResultTrait trait => new CSharp.Code(Trait(trait)),
+            PlacementTrait trait => new CSharp.Code(Trait(trait)),
+            _ => value
+        };
+    }
+
+    private string Trait<TTrait>(Trait<TTrait> trait) where TTrait : Trait<TTrait>
+    {
+        if(!trait.IsJoined)
+        {
+            return trait.Word;
+        }
+        return trait.Operation == Operation.Not
+            ? $"!{Operand(trait.Left)}"
+            : string.Join(trait.Operation == Operation.And ? " & " : " | ", trait.Parts(trait.Operation).Select(Operand));
+    }
+
+    private string Operand<TTrait>(Trait<TTrait> trait) where TTrait : Trait<TTrait>
+    {
+        return trait.IsJoined && trait.Operation != Operation.Not ? $"({Trait(trait)})" : Trait(trait);
+    }
+}

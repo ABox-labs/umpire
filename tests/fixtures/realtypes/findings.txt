@@ -1,7 +1,7 @@
-Clock.cs(3,14): Are Clock type 'Clock' must be sealed. Rule: For<ClockConcept>().Are(Sealed) in RealTypesArchitecture.
-Domain/Order.cs(5,12): Denies Domain type 'Order' must not use a Clock type. Found: 'Clock'. Rule: For<Domain>().Denies<Clock>() in RealTypesArchitecture.
-Hosting/Importer.cs(5,14): Are Importer type 'Importer' must be sealed. Rule: For<Importer>().Are(Sealed) in RealTypesArchitecture.
-Hosting/Importer.cs(7,12): Use Unplaced type 'Importer' uses Domain type 'Order'. No rule and no default permits this use.
-Hosting/Importer.cs(12,12): Use Unplaced type 'Importer' exposes Domain type 'Price'. The rules permit only a use that is not exposed.
-Hosting/Worker.cs(7,12): Denies Worker type 'Worker' must not use a Domain type. Found: 'Order'. Rule: For<Worker>().Denies<Domain>() in RealTypesArchitecture.
-Startup.cs(7,12): Use Unplaced type 'Startup' uses Domain type 'Order'. No rule and no default permits this use.
+Clock.cs(3,14): error Are: For<ClockConcept>().Are(Sealed) in RealTypesArchitecture: Clock type 'Clock' must be sealed.
+Domain/Order.cs(5,12): error Denies: For<Domain>().Denies<Clock>() in RealTypesArchitecture: Domain type 'Order' must not use a Clock type. Found: 'Clock'.
+Hosting/Importer.cs(5,14): error Are: For<Importer>().Are(Sealed) in RealTypesArchitecture: Importer type 'Importer' must be sealed.
+Hosting/Importer.cs(7,12): error Use: Unplaced type 'Importer' uses Domain type 'Order'. No rule and no default permits this use.
+Hosting/Importer.cs(12,12): error Use: Unplaced type 'Importer' exposes Domain type 'Price'. The rules permit only a use that is not exposed.
+Hosting/Worker.cs(7,12): error Denies: For<Worker>().Denies<Domain>() in RealTypesArchitecture: Worker type 'Worker' must not use a Domain type. Found: 'Order'.
+Startup.cs(7,12): error Use: Unplaced type 'Startup' uses Domain type 'Order'. No rule and no default permits this use.

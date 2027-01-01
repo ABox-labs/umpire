@@ -1,7 +1,7 @@
-Report/OrderReport.cs(7,25): Use Report type 'OrderReport' exposes Contract type 'OrderContract'. The rules permit only a use that is not exposed.
-Report/OrderReport.cs(10,14): Denies Report type 'OrderReport' must not use a Domain type. Found: 'Order'. Rule: For<Report>().Denies<Domain>() in PassonArchitecture.
-Report/OrderReport.cs(11,14): Denies Report type 'OrderReport' must not use a Domain type. Found: 'Order'. Rule: For<Report>().Denies<Domain>() in PassonArchitecture.
-Report/OrderReport.cs(11,14): Use Report type 'OrderReport' uses Core type 'Money'. No rule and no default permits this use.
-Report/OrderReport.cs(12,14): Use Report type 'OrderReport' uses Core type 'Money'. No rule and no default permits this use.
-View/ExposedView.cs(7,12): Use View type 'ExposedView' exposes Domain type 'Order'. The rules permit only a use that is not exposed.
-View/OrderView.cs(7,25): Use View type 'OrderView' exposes Contract type 'OrderContract'. The rules permit only a use that is not exposed.
+Report/OrderReport.cs(7,25): error Use: Report type 'OrderReport' exposes Contract type 'OrderContract'. The rules permit only a use that is not exposed.
+Report/OrderReport.cs(10,14): error Denies: For<Report>().Denies<Domain>() in PassonArchitecture: Report type 'OrderReport' must not use a Domain type. Found: 'Order'.
+Report/OrderReport.cs(11,14): error Denies: For<Report>().Denies<Domain>() in PassonArchitecture: Report type 'OrderReport' must not use a Domain type. Found: 'Order'.
+Report/OrderReport.cs(11,14): error Use: Report type 'OrderReport' uses Core type 'Money'. No rule and no default permits this use.
+Report/OrderReport.cs(12,14): error Use: Report type 'OrderReport' uses Core type 'Money'. No rule and no default permits this use.
+View/ExposedView.cs(7,12): error Use: View type 'ExposedView' exposes Domain type 'Order'. The rules permit only a use that is not exposed.
+View/OrderView.cs(7,25): error Use: View type 'OrderView' exposes Contract type 'OrderContract'. The rules permit only a use that is not exposed.

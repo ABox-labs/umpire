@@ -1,20 +1,20 @@
-.(1,1): Has ICommand place '.' must have an IHandler type. Rule: For<ICommand>().Has<IHandler>(Required) in ContentsArchitecture.
-App/Features/Cart(1,1): Has Feature place 'App/Features/Cart' must have at most one Installer type. Found 2: 'CartInstaller', 'PriceInstaller'. Rule: For<Feature>().Has<Installer>(AtMostOne) in ContentsArchitecture.
-App/Features/Cart/CartInstaller.cs(5,21): Are Installer type 'CartInstaller' must be a record. Rule: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture.
-App/Features/Cart/Helpers/CartHelper.cs(3,21): UnplacedType No statement names type 'CartHelper', and place 'App/Features/Cart' is closed.
-App/Features/Cart/PriceInstaller.cs(5,21): Are Installer type 'PriceInstaller' must be a record. Rule: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture.
-App/Features/Cart/Slices/Pay(1,1): Has Slice place 'App/Features/Cart/Slices/Pay' must have an IHandler type. Rule: For<Slice>().Has<IHandler>(Required).And<ICommand>(AtMostOne) in ContentsArchitecture.
-App/Features/Cart/Slices/Shared/CartLine.cs(3,15): Are SharedSlice type 'CartLine' must be sealed. Rule: For<SharedSlice>().Are(Sealed) in ContentsArchitecture.
-App/Features/Cart/Slices/Show(1,1): Has Slice place 'App/Features/Cart/Slices/Show' must have at most one ICommand type. Found 2: 'ListCarts', 'ShowCart'. Rule: For<Slice>().Has<IHandler>(Required).And<ICommand>(AtMostOne) in ContentsArchitecture.
-App/Features/Cart/Slices/Show(1,1): Has Slice place 'App/Features/Cart/Slices/Show' must not have an IHandler type that is sealed. Found: 'ShowCartHandler'. Rule: For<Slice>().Has<IHandler>(Forbidden, Sealed) in ContentsArchitecture.
-App/Features/Cart/Slices/Show(1,1): Has Slice place 'App/Features/Cart/Slices/Show', for types that are sealed, must not have an IHandler type. Found: 'ShowCartHandler'. Rule: For<Slice>(Sealed).Has<IHandler>(Forbidden) in ContentsArchitecture.
-App/Features/Orders/OrdersHelper.cs(3,21): UnplacedType No statement names type 'OrdersHelper', and place 'App/Features/Orders' is closed.
-App/Features/Orders/OrdersInstaller.cs(5,21): Are Installer type 'OrdersInstaller' must be a record. Rule: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture.
-App/Features/Orders/Slices/Show(1,1): Has Slice place 'App/Features/Orders/Slices/Show' must not have an IHandler type that is sealed. Found: 'ShowOrderHandler'. Rule: For<Slice>().Has<IHandler>(Forbidden, Sealed) in ContentsArchitecture.
-App/Features/Orders/Slices/Show(1,1): Has Slice place 'App/Features/Orders/Slices/Show', for types that are sealed, must not have an IHandler type. Found: 'ShowOrderHandler'. Rule: For<Slice>(Sealed).Has<IHandler>(Forbidden) in ContentsArchitecture.
-App/MainInstaller.cs(5,21): Are Installer type 'MainInstaller' must be a record. Rule: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture.
-App/Plugins/Audit(1,1): Has Plugin place 'App/Plugins/Audit' must have one Installer type. Rule: For<Plugin>().Has<Installer>(One) in ContentsArchitecture.
-App/Plugins/Audit(1,1): Has Plugin place 'App/Plugins/Audit' must have an Installer type that is sealed. Rule: For<Plugin>().Has<Installer>(Required, Sealed) in ContentsArchitecture.
-App/Plugins/Mail/MailInstaller.cs(5,21): Are Installer type 'MailInstaller' must be a record. Rule: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture.
-App/ShopInstaller.cs(5,21): Are Installer type 'ShopInstaller' must be a record. Rule: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture.
-Kernel/Installer.cs(3,23): Are Installer type 'Installer' must be a record. Rule: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture.
+.(1,1): error Has: For<ICommand>().Has<IHandler>(Required) in ContentsArchitecture: ICommand place '.' must have an IHandler type.
+App/Features/Cart(1,1): error Has: For<Feature>().Has<Installer>(AtMostOne) in ContentsArchitecture: Feature place 'App/Features/Cart' must have at most one Installer type. Found 2: 'CartInstaller', 'PriceInstaller'.
+App/Features/Cart/CartInstaller.cs(5,21): error Are: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture: Installer type 'CartInstaller' must be a record.
+App/Features/Cart/Helpers/CartHelper.cs(3,21): error UnplacedType: No statement names type 'CartHelper', and place 'App/Features/Cart' is closed.
+App/Features/Cart/PriceInstaller.cs(5,21): error Are: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture: Installer type 'PriceInstaller' must be a record.
+App/Features/Cart/Slices/Pay(1,1): error Has: For<Slice>().Has<IHandler>(Required).And<ICommand>(AtMostOne) in ContentsArchitecture: Slice place 'App/Features/Cart/Slices/Pay' must have an IHandler type.
+App/Features/Cart/Slices/Shared/CartLine.cs(3,15): error Are: For<SharedSlice>().Are(Sealed) in ContentsArchitecture: SharedSlice type 'CartLine' must be sealed.
+App/Features/Cart/Slices/Show(1,1): error Has: For<Slice>().Has<IHandler>(Required).And<ICommand>(AtMostOne) in ContentsArchitecture: Slice place 'App/Features/Cart/Slices/Show' must have at most one ICommand type. Found 2: 'ListCarts', 'ShowCart'.
+App/Features/Cart/Slices/Show(1,1): error Has: For<Slice>().Has<IHandler>(Forbidden, Sealed) in ContentsArchitecture: Slice place 'App/Features/Cart/Slices/Show' must not have an IHandler type that is sealed. Found: 'ShowCartHandler'.
+App/Features/Cart/Slices/Show(1,1): error Has: For<Slice>(Sealed).Has<IHandler>(Forbidden) in ContentsArchitecture: Slice place 'App/Features/Cart/Slices/Show', for types that are sealed, must not have an IHandler type. Found: 'ShowCartHandler'.
+App/Features/Orders/OrdersHelper.cs(3,21): error UnplacedType: No statement names type 'OrdersHelper', and place 'App/Features/Orders' is closed.
+App/Features/Orders/OrdersInstaller.cs(5,21): error Are: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture: Installer type 'OrdersInstaller' must be a record.
+App/Features/Orders/Slices/Show(1,1): error Has: For<Slice>().Has<IHandler>(Forbidden, Sealed) in ContentsArchitecture: Slice place 'App/Features/Orders/Slices/Show' must not have an IHandler type that is sealed. Found: 'ShowOrderHandler'.
+App/Features/Orders/Slices/Show(1,1): error Has: For<Slice>(Sealed).Has<IHandler>(Forbidden) in ContentsArchitecture: Slice place 'App/Features/Orders/Slices/Show', for types that are sealed, must not have an IHandler type. Found: 'ShowOrderHandler'.
+App/MainInstaller.cs(5,21): error Are: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture: Installer type 'MainInstaller' must be a record.
+App/Plugins/Audit(1,1): error Has: For<Plugin>().Has<Installer>(One) in ContentsArchitecture: Plugin place 'App/Plugins/Audit' must have one Installer type.
+App/Plugins/Audit(1,1): error Has: For<Plugin>().Has<Installer>(Required, Sealed) in ContentsArchitecture: Plugin place 'App/Plugins/Audit' must have an Installer type that is sealed.
+App/Plugins/Mail/MailInstaller.cs(5,21): error Are: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture: Installer type 'MailInstaller' must be a record.
+App/ShopInstaller.cs(5,21): error Are: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture: Installer type 'ShopInstaller' must be a record.
+Kernel/Installer.cs(3,23): error Are: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture: Installer type 'Installer' must be a record.

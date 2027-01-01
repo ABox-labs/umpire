@@ -18,21 +18,5 @@ public abstract record Trait<TTrait>: RulePart<TTrait> where TTrait : Trait<TTra
         }
     }
 
-    internal override string Code
-    {
-        get
-        {
-            if(!IsJoined)
-            {
-                return Word;
-            }
-            return Operation == Operation.Not
-                ? $"!{Left.Operand}"
-                : string.Join(Operation == Operation.And ? " & " : " | ", Parts(Operation).Select(trait => trait.Operand));
-        }
-    }
-
-    private string Operand => !IsJoined || Operation == Operation.Not ? Code : $"({Code})";
-
     private string Nested => !IsJoined || Operation == Operation.Not ? Sentence : $"{(Operation == Operation.And ? "both" : "either")} {Sentence}";
 }

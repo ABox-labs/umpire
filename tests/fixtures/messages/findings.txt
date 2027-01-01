@@ -1,18 +1,18 @@
-Domain/GetOrder.cs(5,22): Are IMessage type 'GetOrder' must be immutable. Rule: For<MessageConcept>(!Abstract).Are(Sealed & Immutable) in MessagesArchitecture.
-Domain/GetOrder.cs(5,22): Are IRequest type 'GetOrder' must not be sealed. Rule: For<RequestConcept>().Are(!Sealed) in MessagesArchitecture.
-Domain/OrderPlaced.cs(5,14): Are Domain type 'OrderPlaced' must be a record. Rule: For<Domain>().Are(Record) in MessagesArchitecture.
-Domain/OrderPlaced.cs(5,14): Are IMessage type 'OrderPlaced' must be sealed. Rule: For<MessageConcept>(!Abstract).Are(Sealed & Immutable) in MessagesArchitecture.
-Domain/PlaceOrder.cs(5,14): Are Domain type 'PlaceOrder' must be a record. Rule: For<Domain>().Are(Record) in MessagesArchitecture.
-Domain/PriceJob.cs(3,15): Are Job type 'PriceJob' must be sealed. Rule: For<Job>().Are(Sealed) in MessagesArchitecture.
-Domain/PriceJob.cs(3,15): Are Job type 'PriceJob' must be immutable. Rule: For<Job>().Under<Domain>().Are(Immutable) in MessagesArchitecture.
-Domain/PriceJob.cs(3,15): Are Layer type 'PriceJob' must be abstract. Rule: For<Layer>().Are(Abstract) in MessagesArchitecture.
-Domain/Shared(1,1): Has Shared place 'Domain/Shared' must not have an IMessage type. Found: 'PriceChanged'. Rule: For<Shared>().Has<IMessage>(Forbidden).And<MessageConcept>(Forbidden) in MessagesArchitecture.
-Domain/Shared(1,1): Has Shared place 'Domain/Shared' must not have an IMessage type. Found: 'PriceChanged'. Rule: For<Shared>().Has<IMessage>(Forbidden).And<MessageConcept>(Forbidden) in MessagesArchitecture.
-Domain/Shared/PriceChanged.cs(5,14): Are IMessage type 'PriceChanged' must be sealed. Rule: For<MessageConcept>(!Abstract).Are(Sealed & Immutable) in MessagesArchitecture.
-Domain/Shared/PriceChanged.cs(5,14): Are IAudited type 'PriceChanged' must be abstract. Rule: For<AuditConcept>().Under<Shared>().Are(Abstract) in MessagesArchitecture.
-Infra/MailJob.cs(3,14): Are Job type 'MailJob' must be sealed. Rule: For<Job>().Are(Sealed) in MessagesArchitecture.
-Infra/MailJob.cs(3,14): Are Layer type 'MailJob' must be abstract. Rule: For<Layer>().Are(Abstract) in MessagesArchitecture.
-Infra/ReportNightJob.cs(3,21): Are Layer type 'ReportNightJob' must be abstract. Rule: For<Layer>().Are(Abstract) in MessagesArchitecture.
-Infra/ReportNightJob.cs(3,21): Are NightJob type 'ReportNightJob' must not be sealed. Rule: For<NightJob>().Are(!Sealed) in MessagesArchitecture.
-Infra/Sender.cs(18,12): Denies Infra type 'Sender' must not use an IMessage type except an IRequest type. Found: 'PlaceOrder'. Rule: For<Infra>().Denies<MessageConcept>().Except<RequestConcept>() in MessagesArchitecture.
-Infra/Sender.cs(23,12): Denies Infra type 'Sender' must not use an IMessage type except an IRequest type. Found: 'PriceChanged'. Rule: For<Infra>().Denies<MessageConcept>().Except<RequestConcept>() in MessagesArchitecture.
+Domain/GetOrder.cs(5,22): error Are: For<MessageConcept>(!Abstract).Are(Sealed & Immutable) in MessagesArchitecture: IMessage type 'GetOrder' must be immutable.
+Domain/GetOrder.cs(5,22): error Are: For<RequestConcept>().Are(!Sealed) in MessagesArchitecture: IRequest type 'GetOrder' must not be sealed.
+Domain/OrderPlaced.cs(5,14): error Are: For<Domain>().Are(Record) in MessagesArchitecture: Domain type 'OrderPlaced' must be a record.
+Domain/OrderPlaced.cs(5,14): error Are: For<MessageConcept>(!Abstract).Are(Sealed & Immutable) in MessagesArchitecture: IMessage type 'OrderPlaced' must be sealed.
+Domain/PlaceOrder.cs(5,14): error Are: For<Domain>().Are(Record) in MessagesArchitecture: Domain type 'PlaceOrder' must be a record.
+Domain/PriceJob.cs(3,15): error Are: For<Job>().Are(Sealed) in MessagesArchitecture: Job type 'PriceJob' must be sealed.
+Domain/PriceJob.cs(3,15): error Are: For<Job>().Under<Domain>().Are(Immutable) in MessagesArchitecture: Job type 'PriceJob' must be immutable.
+Domain/PriceJob.cs(3,15): error Are: For<Layer>().Are(Abstract) in MessagesArchitecture: Layer type 'PriceJob' must be abstract.
+Domain/Shared(1,1): error Has: For<Shared>().Has<IMessage>(Forbidden).And<MessageConcept>(Forbidden) in MessagesArchitecture: Shared place 'Domain/Shared' must not have an IMessage type. Found: 'PriceChanged'.
+Domain/Shared(1,1): error Has: For<Shared>().Has<IMessage>(Forbidden).And<MessageConcept>(Forbidden) in MessagesArchitecture: Shared place 'Domain/Shared' must not have an IMessage type. Found: 'PriceChanged'.
+Domain/Shared/PriceChanged.cs(5,14): error Are: For<MessageConcept>(!Abstract).Are(Sealed & Immutable) in MessagesArchitecture: IMessage type 'PriceChanged' must be sealed.
+Domain/Shared/PriceChanged.cs(5,14): error Are: For<AuditConcept>().Under<Shared>().Are(Abstract) in MessagesArchitecture: IAudited type 'PriceChanged' must be abstract.
+Infra/MailJob.cs(3,14): error Are: For<Job>().Are(Sealed) in MessagesArchitecture: Job type 'MailJob' must be sealed.
+Infra/MailJob.cs(3,14): error Are: For<Layer>().Are(Abstract) in MessagesArchitecture: Layer type 'MailJob' must be abstract.
+Infra/ReportNightJob.cs(3,21): error Are: For<Layer>().Are(Abstract) in MessagesArchitecture: Layer type 'ReportNightJob' must be abstract.
+Infra/ReportNightJob.cs(3,21): error Are: For<NightJob>().Are(!Sealed) in MessagesArchitecture: NightJob type 'ReportNightJob' must not be sealed.
+Infra/Sender.cs(18,12): error Denies: For<Infra>().Denies<MessageConcept>().Except<RequestConcept>() in MessagesArchitecture: Infra type 'Sender' must not use an IMessage type except an IRequest type. Found: 'PlaceOrder'.
+Infra/Sender.cs(23,12): error Denies: For<Infra>().Denies<MessageConcept>().Except<RequestConcept>() in MessagesArchitecture: Infra type 'Sender' must not use an IMessage type except an IRequest type. Found: 'PriceChanged'.

@@ -1,7 +1,7 @@
 using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Rules;
-using ABox.Umpire.Architectures.Symbols;
+using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Relations;
 
@@ -13,8 +13,6 @@ public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type T
     }
 
     internal override object Topic => this with { Result = null, Same = null };
-
-    internal override string Ending => Same is null ? string.Empty : $".InSame<{Same.Title()}>()";
 
     protected override ResultTrait? Expected => Result ?? base.Expected;
 

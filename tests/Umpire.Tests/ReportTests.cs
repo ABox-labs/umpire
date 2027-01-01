@@ -13,7 +13,7 @@ public sealed class ReportTests
         ReportOptions reportOptions = new();
         reportOptions.WarningsAsErrors = warningsAsErrors;
 
-        Report report = new(new ValidationResult([Diagnostic.Create(diagnosticDescriptor, Location.None)], TypesChecked: 1, TypesNotChecked: 0), reportOptions);
+        Report report = new(new ValidationResult([Diagnostic.Create(diagnosticDescriptor, Location.None)], TypesChecked: 1, TypesNotChecked: 0), reportOptions, ".");
 
         using(Assert.EnterMultipleScope())
         {

@@ -61,11 +61,9 @@ public sealed class ValidatorTests
         string folder = TestApp.Path(path);
         Report report = await Validate(folder);
 
-        string[] findings = report.Diagnostics.Select(diagnostic => Finding(folder, diagnostic)).ToArray();
-
         using(Assert.EnterMultipleScope())
         {
-            Assert.That(findings, Is.EqualTo(File.ReadAllLines(Path.Combine(folder, "findings.txt"))));
+            Assert.That(report.Findings, Is.EqualTo(File.ReadAllLines(Path.Combine(folder, "findings.txt"))));
             Assert.That(report.ExitCode, Is.EqualTo(report.Diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error) ? 1 : 0));
         }
     }
@@ -119,12 +117,5 @@ public sealed class ValidatorTests
     private static async Task<Report> Validate(string folder)
     {
         return await new Validator().Validate(folder);
-    }
-
-    private static string Finding(string folder, Diagnostic diagnostic)
-    {
-        FileLinePositionSpan span = diagnostic.Location.GetLineSpan();
-        string path = Path.IsPathRooted(span.Path) ? Path.GetRelativePath(folder, span.Path).Replace('\\', '/') : span.Path;
-        return $"{path}({span.StartLinePosition.Line + 1},{span.StartLinePosition.Character + 1}): {diagnostic.Id} {diagnostic.GetMessage()}";
     }
 }

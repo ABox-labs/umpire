@@ -1,5 +1,5 @@
-App/Domain/Extra/Rate.cs(3,21): UnplacedType No statement names type 'Rate', and place 'Domain' is closed.
-App/Domain/Order.cs(3,21): UnplacedType No statement names type 'Order', and place 'Domain' is closed.
-App/Features/Cart/CartNames.cs(3,21): UnplacedType No statement names type 'CartNames', and place 'Features/Cart' is closed.
-App/Features/Cart/Handlers(1,1): Members Handler place 'Features/Cart/Handlers' must have one type. Found 2: 'AddItem', 'RemoveItem'. Rule: Add<Handler>(One) in PlaceTraitsArchitecture.
-App/Features/FeatureNames.cs(3,21): UnplacedType No statement names type 'FeatureNames', and place 'Features' is closed.
+App/Domain/Extra/Rate.cs(3,21): error UnplacedType: No statement names type 'Rate', and place 'Domain' is closed.
+App/Domain/Order.cs(3,21): error UnplacedType: No statement names type 'Order', and place 'Domain' is closed.
+App/Features/Cart/CartNames.cs(3,21): error UnplacedType: No statement names type 'CartNames', and place 'Features/Cart' is closed.
+App/Features/Cart/Handlers(1,1): error Members: Add<Handler>(One) in PlaceTraitsArchitecture: Handler place 'Features/Cart/Handlers' must have one type. Found 2: 'AddItem', 'RemoveItem'.
+App/Features/FeatureNames.cs(3,21): error UnplacedType: No statement names type 'FeatureNames', and place 'Features' is closed.

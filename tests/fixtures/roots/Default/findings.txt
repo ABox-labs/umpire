@@ -1,3 +1,3 @@
-App/Clock.cs(3,21): UnplacedType No statement names type 'Clock', and place '.' is flat.
-App/Feature/Checkout.cs(5,31): Denies Feature type 'Checkout' must not use a Storage type. Found: 'OrderStore'. Rule: For<Feature>().Denies<Storage>() in RootsArchitecture.
-App/Storage(1,1): Members Storage place 'Storage' must not have a type. Found: 'OrderStore'. Rule: Add<Storage>(Forbidden) in RootsArchitecture.
+App/Clock.cs(3,21): error UnplacedType: No statement names type 'Clock', and place '.' is flat.
+App/Feature/Checkout.cs(5,31): error Denies: For<Feature>().Denies<Storage>() in RootsArchitecture: Feature type 'Checkout' must not use a Storage type. Found: 'OrderStore'.
+App/Storage(1,1): error Members: Add<Storage>(Forbidden) in RootsArchitecture: Storage place 'Storage' must not have a type. Found: 'OrderStore'.

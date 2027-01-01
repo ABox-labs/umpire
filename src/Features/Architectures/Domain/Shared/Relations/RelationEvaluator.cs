@@ -7,15 +7,6 @@ public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result 
 {
     private protected override string Target => Relation.Target.Describe("type", Result?.Determiner);
 
-    internal override IEnumerable<KeyValuePair<string, object>> Inputs
-    {
-        get
-        {
-            KeyValuePair<string, object>[] target = Relation.Target.Inputs.ToArray();
-            return [.. target.Take(1), .. base.Inputs, .. target.Skip(1)];
-        }
-    }
-
     internal override object Topic => Relation.Target.Concepts[0];
 
     internal bool IsDenial => Result is { AcceptsMatches: false };

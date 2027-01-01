@@ -1,2 +1,2 @@
-Feature/Checkout.cs(7,22): Denies Feature type 'Checkout' must not use a Storage type. Found: 'OrderStore'. Rule: For<Feature>().Denies<Storage>() in DeniesArchitecture.
-Feature/Checkout.cs(11,16): Denies Feature type 'Checkout' must not use a Storage type. Found: 'OrderStore'. Rule: For<Feature>().Denies<Storage>() in DeniesArchitecture.
+Feature/Checkout.cs(7,22): error Denies: For<Feature>().Denies<Storage>() in DeniesArchitecture: Feature type 'Checkout' must not use a Storage type. Found: 'OrderStore'.
+Feature/Checkout.cs(11,16): error Denies: For<Feature>().Denies<Storage>() in DeniesArchitecture: Feature type 'Checkout' must not use a Storage type. Found: 'OrderStore'.

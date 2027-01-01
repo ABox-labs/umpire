@@ -1,1 +1,1 @@
-App/Features/Checkout.cs(7,12): Denies Feature type 'Checkout' must not use a Storage type. Found: 'OrderStore'. Rule: For<Feature>().Denies<Storage>() in PathsArchitecture.
+App/Features/Checkout.cs(7,12): error Denies: For<Feature>().Denies<Storage>() in PathsArchitecture: Feature type 'Checkout' must not use a Storage type. Found: 'OrderStore'.

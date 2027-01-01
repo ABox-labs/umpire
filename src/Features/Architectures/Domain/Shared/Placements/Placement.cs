@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Statements;
 using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
 
@@ -22,7 +23,8 @@ public sealed partial class Placement
     {
         this.resolvers = resolvers;
         this.architectureOptions = architectureOptions;
-        Trait = architectureOptions.PlacementTrait;
+        DefaultTrait = architectureOptions.PlacementTrait;
+        Trait = DefaultTrait;
         Reach = new Reach(this, null);
     }
 
@@ -32,7 +34,8 @@ public sealed partial class Placement
         Concept = concept;
         Group = group;
         Options = concept.Options(architectureOptions);
-        Trait = trait ?? Options.PlacementTrait ?? architectureOptions.PlacementTrait;
+        DefaultTrait = Options.PlacementTrait ?? architectureOptions.PlacementTrait;
+        Trait = trait ?? DefaultTrait;
         Result = result ?? Options.ResultTrait;
         Concepts = concept is NamedType namedType ? [namedType.Type] : Bases(concept.GetType()).ToArray();
         Reach = new Reach(this, parent);
@@ -60,9 +63,14 @@ public sealed partial class Placement
 
     public IReadOnlyList<Placement> Children => children;
 
-    internal Statement? Statement
+    internal PlacementTrait DefaultTrait
     {
-        get; private set;
+        get;
+    }
+
+    internal Type? Author
+    {
+        get; private init;
     }
 
     internal ConceptOptions? Options
@@ -211,21 +219,10 @@ public sealed partial class Placement
             : (ConceptBase)Activator.CreateInstance(type)!;
     }
 
-    private Statement State(PlacementTrait? trait, ResultTrait? result)
-    {
-        if(result is null && Result is IRulePart part)
-        {
-            return new Statement($"ResultTrait = {part.Code}", Concept!.GetType());
-        }
-        object?[] arguments = [Type, trait, result];
-        return new Statement(CSharp.Call(Group ? "AddGroup" : "Add", arguments.OfType<object>().Select(argument => KeyValuePair.Create(string.Empty, argument)).ToArray()), Statement.Writer());
-    }
-
     private Placement Child(ConceptBase concept, bool group, PlacementTrait? trait, ResultTrait? result)
     {
         Concept?.RequireFolder();
-        Placement child = new(this, concept, group, trait, result);
-        child.Statement = child.State(trait, result);
+        Placement child = new(this, concept, group, trait, result) { Author = StatementAuthor.Find() };
         children.Add(child);
         return child;
     }

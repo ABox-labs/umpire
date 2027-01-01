@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Statements;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Rules;
@@ -18,11 +19,12 @@ public sealed class RuleBook
 
     internal void Complete(ResultTrait defaultResult)
     {
-        foreach(Rule rule in rules)
-        {
-            rule.State();
-            rule.Complete(defaultResult);
-        }
+        rules.ForEach(rule => rule.Complete(defaultResult));
+    }
+
+    internal void State(StatementWriter statementWriter)
+    {
+        rules.ForEach(rule => rule.Statement = statementWriter.Write(rule));
     }
 
     internal void AddParts<TContext>(RuleBook written) where TContext : IRuleContext

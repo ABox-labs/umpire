@@ -5,27 +5,28 @@ namespace ABox.Umpire.Architectures.Relations;
 
 public sealed class PlaceRule: ConceptRule<PlaceContext>
 {
-    private readonly Selector selector;
-
     internal PlaceRule(Selector selector)
     {
-        this.selector = selector;
+        Selector = selector;
     }
 
-    private protected override string Scope => selector.Code;
+    internal Selector Selector
+    {
+        get;
+    }
 
-    private protected override string Described => selector.Describe("place");
+    private protected override string Described => Selector.Describe("place");
 
-    private protected override IReadOnlyList<Type> Concepts => selector.Concepts;
+    private protected override IReadOnlyList<Type> Concepts => Selector.Concepts;
 
     internal bool Selects(Place place)
     {
-        return !place.Placement.IsReplaced && selector.Reaches(place) != false;
+        return !place.Placement.IsReplaced && Selector.Reaches(place) != false;
     }
 
     private protected override string Title(IRuleContext subject)
     {
-        return subject.Title + selector.Clause("place");
+        return subject.Title + Selector.Clause("place");
     }
 
     private protected override bool Selects(PlaceContext context)
@@ -35,11 +36,11 @@ public sealed class PlaceRule: ConceptRule<PlaceContext>
 
     private protected override PlaceContext Narrow(PlaceContext context)
     {
-        return context with { Types = context.Types.Where(type => selector.Selects(context.TypeOf(type), context.TypeOf(type))).ToArray() };
+        return context with { Types = context.Types.Where(type => Selector.Selects(context.TypeOf(type), context.TypeOf(type))).ToArray() };
     }
 
     private protected override IEnumerable<Rule<PlaceContext>> Parts(Evaluator<PlaceContext> evaluator)
     {
-        return selector.Split().Select(part => new PlaceRule(part) { Evaluator = evaluator });
+        return Selector.Split().Select(part => new PlaceRule(part) { Evaluator = evaluator });
     }
 }

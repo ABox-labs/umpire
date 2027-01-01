@@ -44,6 +44,7 @@ src/
         Models/                 the base of the models and queries, and the types of the app
         Symbols/                the names, files and tests for the symbols of Roslyn, and the text of the rules
         Rules/                  what each rule shares: rule, rule book, evaluator
+        Statements/             the text of a statement in a finding, written from its rule
         Connections/            the kinds of connection between two types, and their search
         Walk/                   the uses in the code of a type
         Engine/                 the base of the engine rules, and one class for each rule in `Rules/`

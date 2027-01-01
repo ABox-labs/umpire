@@ -1,4 +1,4 @@
-Features/Checkout/Misc/Helper.cs(3,21): UnplacedType No statement names type 'Helper', and place 'Features/Checkout' is flat.
-Features/Clock.cs(3,21): UnplacedType No statement names type 'Clock', and place 'Features' is flat.
-Startup.cs(3,21): UnplacedType No statement names type 'Startup', and place '.' is flat.
-Stores/Files/FileStore.cs(3,21): UnplacedType No statement names type 'FileStore', and place 'Stores' is closed.
+Features/Checkout/Misc/Helper.cs(3,21): error UnplacedType: No statement names type 'Helper', and place 'Features/Checkout' is flat.
+Features/Clock.cs(3,21): error UnplacedType: No statement names type 'Clock', and place 'Features' is flat.
+Startup.cs(3,21): error UnplacedType: No statement names type 'Startup', and place '.' is flat.
+Stores/Files/FileStore.cs(3,21): error UnplacedType: No statement names type 'FileStore', and place 'Stores' is closed.

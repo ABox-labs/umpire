@@ -43,7 +43,7 @@ export UmpireVersion="$version"
 dotnet tool install ABox.Umpire.Host --version "$version" --tool-path tools
 
 # The app breaks its architecture, so the tool must report each finding of the test app.
-expected=$(grep -c ': Denies ' "$root/tests/fixtures/denies/findings.txt")
+expected=$(grep -c ' Denies: ' "$root/tests/fixtures/denies/findings.txt")
 code=0
 output=$(tools/umpire validate) || code=$?
 echo "$output"

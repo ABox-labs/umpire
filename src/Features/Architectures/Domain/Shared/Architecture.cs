@@ -5,6 +5,7 @@ using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Relations.Evaluators;
 using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Statements;
 
 namespace ABox.Umpire.Architectures;
 
@@ -64,9 +65,10 @@ public abstract partial class Architecture
 
     private RuleBook RuleBook(RuleBook written, Placement placement, ArchitectureOptions architectureOptions)
     {
-        written.Complete(architectureOptions.DefaultResultTrait);
         AddNames(written, placement);
         AddResults(written, placement);
+        written.State(new StatementWriter());
+        written.Complete(architectureOptions.DefaultResultTrait);
         RuleBook ruleBook = new();
         ruleBook.AddParts<PlaceContext>(written);
         ruleBook.AddParts<TypeContext>(written);
@@ -77,7 +79,7 @@ public abstract partial class Architecture
     {
         foreach(Placement expecting in placement.WithResult())
         {
-            written.Add(new PlacementRule(expecting) { Statement = expecting.Statement }).Evaluator = new MembersEvaluator(expecting.Result!);
+            written.Add(new PlacementRule(expecting)).Evaluator = new MembersEvaluator(expecting.Result!);
         }
     }
 
@@ -87,7 +89,7 @@ public abstract partial class Architecture
         {
             if(defined.Options!.NameEndsWith is string suffix)
             {
-                written.Add(new TypeRule(written, new PlacementSelector(defined)) { Statement = new Statement($"NameEndsWith = \"{suffix}\"", defined.Concept!.GetType()) }).Evaluator = new NameEndsWithEvaluator(suffix);
+                written.Add(new TypeRule(written, new PlacementSelector(defined))).Evaluator = new NameEndsWithEvaluator(suffix);
             }
         }
     }

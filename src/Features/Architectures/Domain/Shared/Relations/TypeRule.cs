@@ -23,10 +23,6 @@ public sealed class TypeRule: ConceptRule<TypeContext>
         get; set;
     }
 
-    private protected override string Scope => Selector.Code;
-
-    private protected override string? Written => base.Written + (Limit is null ? string.Empty : $".{Limit.Code}");
-
     private protected override string Described => Selector.Describe("type");
 
     private protected override IReadOnlyList<Type> Concepts => Selector.Concepts;

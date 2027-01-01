@@ -54,15 +54,21 @@ Each rule gives one sentence, and Umpire makes it from the statement. An evaluat
 - So give a part a name that reads as a sentence after "must". If the sentence is not clear, change the name.
 - The result trait gives "can", "must" or "must not", and the number: `AtMostOne` gives "at most one".
 
-A finding has the sentence for one type or place, the other matches, the statement, and the class that has the statement. Its id is the name of the step:
+A finding has three parts: the place in the code, the statement that failed with its class, and the message. Its id is the name of the step:
 
 ```text
-Features/Orders/Slices/Pay/PayOrder.cs(5,22): error AreHandledOnce: ICommand type 'PayOrder' must be handled once. Found 2: 'BillOrderHandler', 'PayOrderHandler'. Rule: For<IRequest>(!Abstract).Or<ICommand>(!Abstract).AreHandledOnce() in ShopArchitecture.
+Features/Orders/Slices/Pay/PayOrder.cs(5,22): error AreHandledOnce: For<IRequest>(!Abstract).Or<ICommand>(!Abstract).AreHandledOnce() in ShopArchitecture: ICommand type 'PayOrder' must be handled once. Found 2: 'BillOrderHandler', 'PayOrderHandler'.
 ```
 
-- Umpire writes the statement from its parts (`RulePart.Code`), so a finding also shows it for an architecture from a package. It does not read the source.
-- The text has the same steps, types and values as the source. It writes a closed type as `<T>`, and a variable as its value.
-- If a concept sets the rule in its options, the finding shows that line and the concept: `NameEndsWith = "View" in Screen`.
+| Part | Written by |
+|---|---|
+| The place, and the order of the parts | `FindingFormat` in `Validation/Domain/`. The path starts at the folder of `.umpireconfig` |
+| The statement | `StatementWriter` in `Statements/`, from the parts of the rule. It does not read the source, so it also works for an architecture from a package |
+| The message | The sentence of the rule, for one type or place |
+
+- Rules, evaluators and selectors do not know how their statement is written. To change the text, change only `Statements/`. To remove it, remove the call in `Architecture`: a finding then shows the other two parts.
+- The statement has the same steps, types and values as the source. It writes a closed type as `<T>`, and a variable as its value.
+- If a concept sets the rule in its options, the finding shows that option and the concept: `NameEndsWith = "View" in Screen`.
 
 `umpire describe` writes all sentences as a Markdown document, so the document always agrees with the code: `umpire describe > docs/rules-of-the-app.md`. It gives the rules as written. It shows `Propagation` next to the concept that sets it, and does not repeat a rule for each concept that gets it.
 

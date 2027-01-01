@@ -1,12 +1,12 @@
-Contract/OrderContract.cs(7,22): Exposes Contract type 'OrderContract' must not use a Model type. Found: 'Order'. Rule: For<Contract>().Exposes<Model>(Forbidden) in NegativesArchitecture.
-Contract/OrderContract.cs(9,12): Exposes Contract type 'OrderContract' must not use a Model type. Found: 'Order'. Rule: For<Contract>().Exposes<Model>(Forbidden) in NegativesArchitecture.
-Contract/OrderContract.cs(11,16): Exposes Contract type 'OrderContract' must not use a Model type. Found: 'Order'. Rule: For<Contract>().Exposes<Model>(Forbidden) in NegativesArchitecture.
-Free(1,1): Has Free place 'Free' must not have an IReport type or an IJob type. Rule: For<Free>().Has<IReport>().Nor<IJob>() in NegativesArchitecture.
-Handler/OrderHandler.cs(9,12): Use Handler type 'OrderHandler' exposes Model type 'Order'. The rules permit only a use that is not exposed.
-Handler/SpecialOrder.cs(5,35): Inherits Handler type 'SpecialOrder' must not inherit a Model type. Found: 'Order'. Rule: For<Handler>().Inherits<Model>(Forbidden) in NegativesArchitecture.
-Reader/OrderReader.cs(7,22): Uses Reader type 'OrderReader' must not use a Model type. Found: 'Order'. Rule: For<Reader>().Uses<Model>(Forbidden) in NegativesArchitecture.
-Reader/OrderReader.cs(9,12): Use Reader type 'OrderReader' uses Model type 'Order'. No rule and no default permits this use.
-Reader/OrderReader.cs(11,16): Uses Reader type 'OrderReader' must not use a Model type. Found: 'Order'. Rule: For<Reader>().Uses<Model>(Forbidden) in NegativesArchitecture.
-Worker/OrderWorker.cs(7,22): Denies Worker type 'OrderWorker' must not use a Model type. Found: 'Order'. Rule: For<Worker>().Denies<Model>() in NegativesArchitecture.
-Worker/OrderWorker.cs(9,12): Denies Worker type 'OrderWorker' must not use a Model type. Found: 'Order'. Rule: For<Worker>().Denies<Model>() in NegativesArchitecture.
-Worker/OrderWorker.cs(11,16): Denies Worker type 'OrderWorker' must not use a Model type. Found: 'Order'. Rule: For<Worker>().Denies<Model>() in NegativesArchitecture.
+Contract/OrderContract.cs(7,22): error Exposes: For<Contract>().Exposes<Model>(Forbidden) in NegativesArchitecture: Contract type 'OrderContract' must not use a Model type. Found: 'Order'.
+Contract/OrderContract.cs(9,12): error Exposes: For<Contract>().Exposes<Model>(Forbidden) in NegativesArchitecture: Contract type 'OrderContract' must not use a Model type. Found: 'Order'.
+Contract/OrderContract.cs(11,16): error Exposes: For<Contract>().Exposes<Model>(Forbidden) in NegativesArchitecture: Contract type 'OrderContract' must not use a Model type. Found: 'Order'.
+Free(1,1): error Has: For<Free>().Has<IReport>().Nor<IJob>() in NegativesArchitecture: Free place 'Free' must not have an IReport type or an IJob type.
+Handler/OrderHandler.cs(9,12): error Use: Handler type 'OrderHandler' exposes Model type 'Order'. The rules permit only a use that is not exposed.
+Handler/SpecialOrder.cs(5,35): error Inherits: For<Handler>().Inherits<Model>(Forbidden) in NegativesArchitecture: Handler type 'SpecialOrder' must not inherit a Model type. Found: 'Order'.
+Reader/OrderReader.cs(7,22): error Uses: For<Reader>().Uses<Model>(Forbidden) in NegativesArchitecture: Reader type 'OrderReader' must not use a Model type. Found: 'Order'.
+Reader/OrderReader.cs(9,12): error Use: Reader type 'OrderReader' uses Model type 'Order'. No rule and no default permits this use.
+Reader/OrderReader.cs(11,16): error Uses: For<Reader>().Uses<Model>(Forbidden) in NegativesArchitecture: Reader type 'OrderReader' must not use a Model type. Found: 'Order'.
+Worker/OrderWorker.cs(7,22): error Denies: For<Worker>().Denies<Model>() in NegativesArchitecture: Worker type 'OrderWorker' must not use a Model type. Found: 'Order'.
+Worker/OrderWorker.cs(9,12): error Denies: For<Worker>().Denies<Model>() in NegativesArchitecture: Worker type 'OrderWorker' must not use a Model type. Found: 'Order'.
+Worker/OrderWorker.cs(11,16): error Denies: For<Worker>().Denies<Model>() in NegativesArchitecture: Worker type 'OrderWorker' must not use a Model type. Found: 'Order'.

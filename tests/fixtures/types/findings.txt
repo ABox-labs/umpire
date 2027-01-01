@@ -1,3 +1,3 @@
-Handlers/BaseHandler.cs(3,23): Are Handler type 'BaseHandler' must not be abstract. Rule: For<Handler>().Are(!Abstract) in TypesArchitecture.
-Requests/RefundRequest.cs(3,14): Are Request type 'RefundRequest' must be a record. Rule: For<Request>().Are(Record & Sealed) in TypesArchitecture.
-Requests/RefundRequest.cs(3,14): Are Request type 'RefundRequest' must be sealed. Rule: For<Request>().Are(Record & Sealed) in TypesArchitecture.
+Handlers/BaseHandler.cs(3,23): error Are: For<Handler>().Are(!Abstract) in TypesArchitecture: Handler type 'BaseHandler' must not be abstract.
+Requests/RefundRequest.cs(3,14): error Are: For<Request>().Are(Record & Sealed) in TypesArchitecture: Request type 'RefundRequest' must be a record.
+Requests/RefundRequest.cs(3,14): error Are: For<Request>().Are(Record & Sealed) in TypesArchitecture: Request type 'RefundRequest' must be sealed.
