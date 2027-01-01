@@ -49,11 +49,13 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Context | What a rule looks at: one place, or one type |
 | Step | A word of a rule statement, for example `For`, `Denies` or `Under` |
 | Relation | A use of one concept by another concept |
-| Type use | The uses of one type by another type: their lines, and if they are exposed or inherited |
+| Type use | The uses of one type by another type: their lines and their relation traits |
+| Relation trait | A yes or no about one use in the code: `Exposed` or `Inherited`. Umpire adds it when it reads the code, and no statement names it |
+| Syntax context | One piece of code and its semantic model. A relation trait reads it |
 | Type relation | A type use with the place of the two types |
 | Verdict | The answer to a case: allowed or denied |
 | Default | The verdict for a case that no rule decides. `umpire.architecture.default_use` is the default for a use |
-| Exposed use | A use in a signature that code outside the assembly can see: a base type, an interface, a constraint, or the type of a member or parameter. `Exposes` allows it, `Uses` does not |
+| Exposed use | A use in the signature of a member that is not `private`: a base type, an interface, a constraint, or the type of a member or parameter. `Exposes` allows it, `Uses` does not |
 | Inherited use | A use in the base list, or in the signature of a member that a base type or an interface requires. `Inherits` allows only this use |
 | Pass on | If X can use Y, and Y exposes Z, X can use Z. `umpire.architecture.default_passed_on_use` is the default for this use |
 | Unplaced type | A type in the root that is outside all places, in a subfolder of a place that is not a place, or directly in a place, if no `Has` rule or nested concept names it. `umpire.architecture.default_unplaced_type` is the default for it |

@@ -4,28 +4,32 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace ABox.Umpire.Architectures.Walk;
 
-internal sealed class TypeWalk(Solution solution, INamedTypeSymbol owner)
+internal sealed class TypeWalk(Solution solution, IReadOnlyList<RelationTrait> relationTraits, INamedTypeSymbol owner)
 {
-    private sealed record Use(INamedTypeSymbol Type, Location Location, bool IsExposed, bool IsInherited);
+    private sealed record Use(INamedTypeSymbol Type, Location Location, HashSet<RelationTrait> Traits);
 
     public IEnumerable<TypeUse> Read()
     {
         return owner.DeclaringSyntaxReferences.SelectMany(Walk)
-            .GroupBy(use => new { use.Type, use.IsExposed, use.IsInherited })
-            .Select(uses => new TypeUse(owner, uses.Key.Type, uses.Select(use => use.Location).ToArray(), uses.Key.IsExposed, uses.Key.IsInherited));
+            .GroupBy(use => use.Type, (IEqualityComparer<INamedTypeSymbol>)SymbolEqualityComparer.Default)
+            .SelectMany(uses => uses.GroupBy(use => use.Traits, use => use.Location, (traits, locations) => new TypeUse(owner, uses.Key, locations.ToArray(), traits), HashSet<RelationTrait>.CreateSetComparer()));
     }
 
     private IEnumerable<Use> Walk(SyntaxReference syntaxReference)
     {
         SemanticModel semanticModel = solution.Compilation(owner)!.GetSemanticModel(syntaxReference.SyntaxTree);
-        Signatures signatures = new(semanticModel);
         foreach(ExpressionSyntax expressionSyntax in syntaxReference.GetSyntax().DescendantNodes().OfType<ExpressionSyntax>())
         {
             foreach(INamedTypeSymbol used in Types(semanticModel, expressionSyntax).SelectMany(NamedTypes).Select(Source).Where(used => !IsInside(used, owner)))
             {
-                yield return new Use(used, expressionSyntax.GetLocation().InSourceFile(), signatures.IsExposed(expressionSyntax), signatures.IsInherited(expressionSyntax));
+                yield return new Use(used, expressionSyntax.GetLocation().InSourceFile(), Traits(new SyntaxContext(expressionSyntax, semanticModel)));
             }
         }
+    }
+
+    private HashSet<RelationTrait> Traits(SyntaxContext context)
+    {
+        return relationTraits.Where(relationTrait => relationTrait.Check(context)).ToHashSet();
     }
 
     private INamedTypeSymbol Source(INamedTypeSymbol namedTypeSymbol)

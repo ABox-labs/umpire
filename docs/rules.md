@@ -15,7 +15,7 @@ This document says how the rules of an architecture work: statements, selectors,
 
 - `RuleBook` holds all rules and runs them. Each evaluator has the same shape: `Matches` takes a context and gives contexts, `Expected` is the trait that checks them, and `Report` makes the findings if the trait says no. `Expected` is `Required` if the evaluator does not change it.
 - For a yes or no about the subject, `Matches` gives the subject itself or nothing, as in `NameEndsWithEvaluator`.
-- `Uses`, `Exposes` and `Inherits` only give their answer about a use: the engine rules `DenyRule` and `UseRule` make the findings. A count, such as `Uses<Storage>(Required)`, gives its own finding.
+- `Uses`, `Exposes` and `Inherits` only say if they permit a use. The engine rule `UseRule` makes the finding for a use that nothing permits. A denial, such as `Denies<Storage>()`, and a count, such as `Uses<Storage>(Required)`, give their own findings.
 - A `FilterTrait` answers yes or no about one type. A `TypeTrait`, such as `Sealed`, is a filter trait that needs only the type. `Direct` also needs the concept that it stands next to. It has no code or message. After a selector or a relation it drops the types with a no. `Are` gives a finding for each of them, and accepts only a `TypeTrait`.
 - No other class knows which trait it has. The context gives a trait all that it needs.
 - If a trait needs more than its context to answer, or its own message, write an evaluator.
@@ -30,16 +30,15 @@ This document says how the rules of an architecture work: statements, selectors,
 
 ## Engine rules
 
-Three rules are part of the engine. No architecture writes them. Each one checks the options, the traits of the placements, or all written rules together:
+Two rules are part of the engine. No architecture writes them. Each one checks the options, the traits of the placements, or all written rules together:
 
 | Engine rule | Checks |
 |---|---|
-| `DenyRule` | The uses that a rule with `Never` names, for example `Denies` |
 | `UseRule` | The uses that no rule and no default permits |
 | `UnplacedTypeRule` | The types that no statement names, if the placement trait of their place does not accept them |
 
 - An engine rule is one class: it selects its places or types and makes its findings in `Check`. Umpire finds the class.
-- `DenyRule` and `UseRule` are the two sides of one question: is this use permitted? They share the base class `AccessRule`, and `Permissions` has the answers of all `Denies`, `Uses`, `Exposes` and `Inherits` rules. A deny wins, then a rule that permits the use, then the default.
+- `UseRule` is an engine rule because one statement does not know what the others permit. `Permissions` has the answers of all `Denies`, `Uses`, `Exposes` and `Inherits` rules. A deny wins, and its own rule gives the finding. Then a rule that permits the use wins, then the default.
 - A result trait in `Add` or `AddGroup` is not an engine rule. It becomes a normal rule of the architecture, with `MembersEvaluator`.
 - An engine rule always runs. A default is data: each placement gets it as a trait, and a rule reads only the placement. `DefaultUse` and `DefaultPassedOnUse` are the exceptions: `Permissions` reads them to decide if a use is permitted.
 - `EngineContext` has all places, all types, the options and the rules. Selectors, evaluators and traits do not have it, so they cannot read other rules.
@@ -79,6 +78,8 @@ ruleBook.For<Slice>().Uses<Storage>(Never);     // must not use
 ```
 
 - Each relation has one method, `Match`: `Uses` matches a use that is not exposed, `Exposes` matches each use, and `Inherits` matches an inherited use. A statement about two concepts closes that pair: only the matches of a permission are permitted. So `Exposes` is "expose or less", and "use, but do not expose" is `Uses<Storage>()`.
+- A relation has the traits of its use: `Exposed` and `Inherited`. An evaluator asks for them, for example `typeRelation.Has<Exposed>()`. Each `RelationTrait` is one class. Its `Check` gets a `SyntaxContext`, which is one piece of code and its `SemanticModel`, and answers yes or no. Umpire finds the class. The class `Members` has the questions about a member, for example `IsInSignature` and `IsVisible`.
+- Only `private` hides a member. An `internal` member is exposed, because the other types of the project see it.
 - `Denies<Storage>()` is the short form of `Exposes<Storage>(Never)`: nothing is permitted. It takes no result trait. It says nothing about the contents of a place: for that, write `Has<Storage>(Never)`.
 - With no result trait, the statement has `DefaultResultTrait` of the architecture, which starts as `Optional`. `IsGenericArgumentOf` and `HasGenericArgument` are `Required` with no result trait, because no default denies a generic argument.
 - The result trait gets the different types, not the lines. For "must not inherit, but can use", write `Inherits<Model>(Never)` and `Uses<Model>()`.
@@ -193,7 +194,7 @@ A project or an architecture package writes only its rule parts: selectors, eval
 2. For a trait, derive a `public` record from `TypeTrait`, and make the architecture class `partial`. The trait is then a member of the architecture: `Are(Public)`. A trait has no parameters: the generator skips one that has them. Write a selector or an evaluator for it. A record from `ResultTrait` works in the same way: its `Check` gets the matches of the statement.
 3. To read data about the app, call `Get` of the context with the type of the model. To find the place of a type, use `ConceptMap` of the type context: `PlacedTypes` and `Of`.
 4. To read the generic arguments, call `context.Get<TypeConnections>()`. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.
-5. To read what a type uses, call `context.Get<TypeUses>()`. `ByOwner` gives one `TypeUse` for each type that it uses, with the lines. It has the types in the root of the architecture. For a type outside the root it is empty.
+5. To read what a type uses, call `context.Get<TypeUses>()`. `ByOwner` gives one `TypeUse` for each type that it uses, with the lines and the relation traits. It has the types in the root of the architecture. For a type outside the root it is empty.
 
 The test apps in `tests/fixtures/` have examples. `appdata` has one of each part. `AreHandledOnceEvaluator` in `kinds` is for types, and `SameResponseEvaluator` in `generics` is for places.
 

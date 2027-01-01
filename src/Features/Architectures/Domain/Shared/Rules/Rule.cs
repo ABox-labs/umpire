@@ -37,11 +37,6 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
         Evaluator = Evaluator?.Change(evaluator => evaluator.WithDefault(defaultResult));
     }
 
-    internal IEnumerable<Evaluator<TContext>> Binding(TContext context)
-    {
-        return Evaluator is not null && Covers(context) ? Evaluator.Binding(context) : [];
-    }
-
     internal virtual IEnumerable<Rule<TContext>> Split()
     {
         return [this];

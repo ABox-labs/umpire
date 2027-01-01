@@ -1,9 +1,10 @@
 using ABox.Umpire.Architectures.Relations;
+using ABox.Umpire.Architectures.Walk.Traits;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Engine.Rules;
 
-internal sealed class UseRule: AccessRule
+internal sealed class UseRule: EngineRule
 {
     private static readonly DiagnosticDescriptor noRule = new(
         "UMP004",
@@ -16,7 +17,7 @@ internal sealed class UseRule: AccessRule
     private static readonly DiagnosticDescriptor onlyUses = new(
         "UMP013",
         "Exposed use",
-        "{0} type '{1}' exposes {2} type '{3}', and {0} can only use it. Fix: make the member less visible, or add an Exposes rule for {4}.",
+        "{0} type '{1}' exposes {2} type '{3}', and {0} can only use it. Fix: make the member private, or add an Exposes rule for {4}.",
         "Rules",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -29,20 +30,32 @@ internal sealed class UseRule: AccessRule
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
-    private protected override IEnumerable<Diagnostic> Findings(TypeContext type, Permissions permissions)
+    public override IEnumerable<Diagnostic> Check(EngineContext context)
+    {
+        Permissions permissions = new(context.Rules.Of<TypeRule>().ToArray(), context.Options);
+        return context.Types.SelectMany(type => Findings(type, permissions));
+    }
+
+    private static IEnumerable<Diagnostic> Findings(TypeContext type, Permissions permissions)
     {
         return type.Relations()
             .Where(use => !permissions.Permits(use) && !permissions.IsDenied(use))
             .OnePerLine()
-            .Select(line => Finding(Reason(line.Relation, permissions), line, type.Place.Concept is null ? type.Name : type.ConceptName));
+            .Select(line => Finding(Reason(line.Relation, permissions), line));
+    }
+
+    private static Diagnostic Finding(DiagnosticDescriptor diagnosticDescriptor, RelationLine line)
+    {
+        (TypeContext subject, TypeContext used) = (line.Relation.Subject, line.Relation.Used);
+        return Diagnostic.Create(diagnosticDescriptor, line.Location, subject.ConceptName, subject.Name, used.ConceptName, used.Name, subject.Place.Concept is null ? subject.Name : subject.ConceptName);
     }
 
     private static DiagnosticDescriptor Reason(TypeRelation use, Permissions permissions)
     {
-        if(permissions.Permits(use with { IsExposed = false }))
+        if(permissions.Permits(use with { Traits = [] }))
         {
             return onlyUses;
         }
-        return permissions.Permits(use with { IsExposed = false, IsInherited = true }) ? onlyInherits : noRule;
+        return permissions.Permits(use with { Traits = [new Inherited()] }) ? onlyInherits : noRule;
     }
 }

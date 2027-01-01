@@ -12,7 +12,7 @@ public sealed class PrivateReader
         return copy.Id;
     }
 
-    internal static Order Copy(Order order)
+    private static Order Copy(Order order)
     {
         return order with { Id = 2 };
     }

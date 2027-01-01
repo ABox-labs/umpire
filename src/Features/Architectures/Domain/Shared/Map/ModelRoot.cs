@@ -5,6 +5,7 @@ using ABox.Types.Scan.Implementations;
 using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Engine;
 using ABox.Umpire.Architectures.Models;
+using ABox.Umpire.Architectures.Walk;
 using Microsoft.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -27,7 +28,7 @@ internal sealed class ModelRoot: CompositionRoot
                 context.Services.AddScoped(model);
                 context.Services.AddScoped(services => (IModelSource)services.GetRequiredService(model));
             }
-            foreach(ServiceImplementation service in typesOf.Of(typeof(ConnectionKind)).Concat(typesOf.Of(typeof(EngineRule))))
+            foreach(ServiceImplementation service in new[] { typeof(ConnectionKind), typeof(RelationTrait), typeof(EngineRule) }.SelectMany(typesOf.Of))
             {
                 context.Services.AddScoped(service.Service, service.Implementation);
             }

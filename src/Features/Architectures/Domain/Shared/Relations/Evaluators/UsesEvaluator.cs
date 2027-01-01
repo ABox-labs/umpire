@@ -1,4 +1,5 @@
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Walk.Traits;
 
 namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
@@ -6,6 +7,6 @@ public sealed record UsesEvaluator(Relation Relation, ResultTrait? Result = null
 {
     private protected override bool Match(TypeRelation typeRelation)
     {
-        return !typeRelation.IsExposed;
+        return !typeRelation.Has<Exposed>();
     }
 }

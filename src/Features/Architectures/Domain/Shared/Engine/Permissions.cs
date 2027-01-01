@@ -1,5 +1,7 @@
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Walk;
+using ABox.Umpire.Architectures.Walk.Traits;
 
 namespace ABox.Umpire.Architectures.Engine;
 
@@ -9,11 +11,6 @@ internal sealed class Permissions(IReadOnlyList<TypeRule> rules, ArchitectureOpt
     private readonly ITypeFilter[] filters = Stated(rules).SelectMany(relationEvaluator => relationEvaluator.Relation.Filters()).Distinct().ToArray();
     private readonly Dictionary<TypeKind, HashSet<TypeKind>> passedOn = new();
     private TypeContext[]? examples;
-
-    public IEnumerable<RelationEvaluator> Denials(TypeContext subject)
-    {
-        return rules.SelectMany(rule => rule.Binding(subject)).OfType<RelationEvaluator>().Where(relationEvaluator => relationEvaluator.IsDenial);
-    }
 
     public bool Permits(TypeRelation typeRelation)
     {
@@ -35,7 +32,7 @@ internal sealed class Permissions(IReadOnlyList<TypeRule> rules, ArchitectureOpt
 
     private bool IsPermittedByRule(TypeRelation typeRelation)
     {
-        return IsStated(typeRelation) || (!typeRelation.IsExposed && IsPassedOn(typeRelation));
+        return IsStated(typeRelation) || (!typeRelation.Has<Exposed>() && IsPassedOn(typeRelation));
     }
 
     public bool IsDenied(TypeRelation typeRelation)
@@ -79,12 +76,12 @@ internal sealed class Permissions(IReadOnlyList<TypeRule> rules, ArchitectureOpt
     private HashSet<TypeKind> Reached(TypeContext subject, IReadOnlyList<TypeContext> types)
     {
         HashSet<TypeKind> reached = new();
-        Queue<TypeContext> next = new(Targets(subject, types, isExposed: false));
+        Queue<TypeContext> next = new(Targets(subject, types));
         while(next.TryDequeue(out TypeContext? type))
         {
             if(!IsDenied(Use(subject, type)) && reached.Add(Kind(type)))
             {
-                foreach(TypeContext exposed in Targets(type, types, isExposed: true))
+                foreach(TypeContext exposed in Targets(type, types, new Exposed()))
                 {
                     next.Enqueue(exposed);
                 }
@@ -93,9 +90,9 @@ internal sealed class Permissions(IReadOnlyList<TypeRule> rules, ArchitectureOpt
         return reached;
     }
 
-    private IEnumerable<TypeContext> Targets(TypeContext subject, IReadOnlyList<TypeContext> types, bool isExposed)
+    private IEnumerable<TypeContext> Targets(TypeContext subject, IReadOnlyList<TypeContext> types, params RelationTrait[] traits)
     {
-        return types.Where(type => IsStated(Use(subject, type, isExposed)) && !IsDenied(Use(subject, type)));
+        return types.Where(type => IsStated(Use(subject, type, traits)) && !IsDenied(Use(subject, type)));
     }
 
     private bool IsStated(TypeRelation typeRelation)
@@ -103,8 +100,8 @@ internal sealed class Permissions(IReadOnlyList<TypeRule> rules, ArchitectureOpt
         return relationEvaluators.Any(relationEvaluator => relationEvaluator.Permits(typeRelation) && relationEvaluator.Relation.Covers(typeRelation.Subject, typeRelation.Used));
     }
 
-    private static TypeRelation Use(TypeContext subject, TypeContext used, bool isExposed = false)
+    private static TypeRelation Use(TypeContext subject, TypeContext used, params RelationTrait[] traits)
     {
-        return new TypeRelation(subject, used, [], isExposed, IsInherited: false);
+        return new TypeRelation(subject, used, [], traits);
     }
 }
