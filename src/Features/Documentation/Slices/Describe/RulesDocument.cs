@@ -10,14 +10,15 @@ internal sealed class RulesDocument(string title, Definition definition, Archite
 {
     public string Write()
     {
-        IEnumerable<string> lines = [$"# {title}", .. Section("Concepts", Places().Concat(Types())), .. Rules(), .. Section("All concepts", Defaults())];
+        string[] rules = Rules().ToArray();
+        IEnumerable<string> lines = [$"# {title}", .. Section("Concepts", Places().Concat(Types())), .. rules, .. Section("All concepts", Terms(rules).Concat(Defaults()))];
         return string.Join('\n', lines);
     }
 
     private IEnumerable<string> Rules()
     {
         return definition.Written.Of<Rule>()
-            .Where(rule => rule.Sentence is not null)
+            .Where(rule => rule.Subjects.Count > 0)
             .GroupBy(rule => rule.Subjects[0].Noun())
             .SelectMany(rules => Section(rules.Key, rules.Select(rule => $"- {rule.Sentence}")));
     }
@@ -91,6 +92,18 @@ internal sealed class RulesDocument(string title, Definition definition, Archite
     {
         string rules = $"the rules of {English.List(concepts, "and")}";
         return propagation == Propagation.Ignore ? $"{rules} do not apply to it" : $"its rules replace {rules} on the same topic";
+    }
+
+    private static IEnumerable<string> Terms(IReadOnlyList<string> rules)
+    {
+        if(rules.Any(rule => rule.Contains(" can use ", StringComparison.Ordinal)))
+        {
+            yield return "- \"Can use\" does not permit a type to expose the other type.";
+        }
+        if(rules.Any(rule => rule.Contains(" can expose ", StringComparison.Ordinal)))
+        {
+            yield return "- \"Can expose\" also permits a use.";
+        }
     }
 
     private IEnumerable<string> Defaults()

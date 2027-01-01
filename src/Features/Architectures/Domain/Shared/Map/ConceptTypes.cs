@@ -12,8 +12,7 @@ internal static class ConceptTypes
 
     public static string Noun(this Type concept, string noun, string? determiner = null)
     {
-        string name = $"{concept.Noun()} {noun}";
-        return determiner is null ? English.WithArticle(name) : $"{determiner} {name}";
+        return English.Count(determiner, $"{concept.Noun()} {noun}");
     }
 
     public static Type? RealType(this Type concept)

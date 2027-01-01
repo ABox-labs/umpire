@@ -1,12 +1,12 @@
-Contract/OrderContract.cs(7,22): UMP001 Contract type 'OrderContract' uses Model type 'Order', and Contract denies Model. Fix: remove the use of 'Order' from 'OrderContract'.
-Contract/OrderContract.cs(9,12): UMP001 Contract type 'OrderContract' uses Model type 'Order', and Contract denies Model. Fix: remove the use of 'Order' from 'OrderContract'.
-Contract/OrderContract.cs(11,16): UMP001 Contract type 'OrderContract' uses Model type 'Order', and Contract denies Model. Fix: remove the use of 'Order' from 'OrderContract'.
-Free(1,1): UMP016 Free 'Free' must not match Has IJob, and the rule is '(Has IReport nor Has IJob)'. Fix: change 'Free' so that it does not match Has IJob.
-Handler/OrderHandler.cs(9,12): UMP013 Handler type 'OrderHandler' exposes Model type 'Order', and Handler can only use it. Fix: make the member private, or add an Exposes rule for Handler.
-Handler/SpecialOrder.cs(5,35): UMP001 Handler type 'SpecialOrder' uses Model type 'Order', and Handler denies Model. Fix: remove the use of 'Order' from 'SpecialOrder'.
-Reader/OrderReader.cs(7,22): UMP001 Reader type 'OrderReader' uses Model type 'Order', and Reader denies Model. Fix: remove the use of 'Order' from 'OrderReader'.
-Reader/OrderReader.cs(9,12): UMP004 Reader type 'OrderReader' uses Model type 'Order', and no rule and no default permits it. Fix: add a Uses or Exposes rule for Reader, or remove the use.
-Reader/OrderReader.cs(11,16): UMP001 Reader type 'OrderReader' uses Model type 'Order', and Reader denies Model. Fix: remove the use of 'Order' from 'OrderReader'.
-Worker/OrderWorker.cs(7,22): UMP001 Worker type 'OrderWorker' uses Model type 'Order', and Worker denies Model. Fix: remove the use of 'Order' from 'OrderWorker'.
-Worker/OrderWorker.cs(9,12): UMP001 Worker type 'OrderWorker' uses Model type 'Order', and Worker denies Model. Fix: remove the use of 'Order' from 'OrderWorker'.
-Worker/OrderWorker.cs(11,16): UMP001 Worker type 'OrderWorker' uses Model type 'Order', and Worker denies Model. Fix: remove the use of 'Order' from 'OrderWorker'.
+Contract/OrderContract.cs(7,22): Exposes Contract type 'OrderContract' breaks the rule: A Contract type must not use a Model type. Found: Model type 'Order'.
+Contract/OrderContract.cs(9,12): Exposes Contract type 'OrderContract' breaks the rule: A Contract type must not use a Model type. Found: Model type 'Order'.
+Contract/OrderContract.cs(11,16): Exposes Contract type 'OrderContract' breaks the rule: A Contract type must not use a Model type. Found: Model type 'Order'.
+Free(1,1): Has Free place 'Free' breaks the rule: A Free place must not have an IReport type or an IJob type.
+Handler/OrderHandler.cs(9,12): Use Handler type 'OrderHandler' exposes Model type 'Order'. The rules permit only a use that is not exposed.
+Handler/SpecialOrder.cs(5,35): Inherits Handler type 'SpecialOrder' breaks the rule: A Handler type must not inherit a Model type. Found: Model type 'Order'.
+Reader/OrderReader.cs(7,22): Uses Reader type 'OrderReader' breaks the rule: A Reader type must not use a Model type. Found: Model type 'Order'.
+Reader/OrderReader.cs(9,12): Use Reader type 'OrderReader' uses Model type 'Order'. No rule and no default permits this use.
+Reader/OrderReader.cs(11,16): Uses Reader type 'OrderReader' breaks the rule: A Reader type must not use a Model type. Found: Model type 'Order'.
+Worker/OrderWorker.cs(7,22): Denies Worker type 'OrderWorker' breaks the rule: A Worker type must not use a Model type. Found: Model type 'Order'.
+Worker/OrderWorker.cs(9,12): Denies Worker type 'OrderWorker' breaks the rule: A Worker type must not use a Model type. Found: Model type 'Order'.
+Worker/OrderWorker.cs(11,16): Denies Worker type 'OrderWorker' breaks the rule: A Worker type must not use a Model type. Found: Model type 'Order'.

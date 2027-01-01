@@ -15,7 +15,7 @@
 - A Domain type or a Storage type must be sealed and a record.
 - A Domain type must not use a Storage type.
 - A Domain type that is directly in the concept or in a nested one must have a name that ends with 'e'.
-- A Domain place, for types that are directly in the concept or in a nested one, must have at least one ICloneable type.
+- A Domain place, for types that are directly in the concept or in a nested one, must have an ICloneable type.
 
 ## Shared
 
@@ -26,7 +26,7 @@
 
 - A Drafts type must not be sealed.
 - A Drafts type must be not a record or abstract.
-- A Drafts type can use and expose a Storage type.
+- A Drafts type can expose a Storage type.
 - A Drafts type must have a name that ends with 'Order'.
 
 ## Storage
@@ -35,5 +35,6 @@
 
 ## All concepts
 
+- "Can expose" also permits a use.
 - A concept also has the rules of the concept that it is in, and of each concept after "which is also", if its line does not say something else.
 - A type can use all types that no rule limits.

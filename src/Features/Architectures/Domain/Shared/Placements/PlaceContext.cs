@@ -75,6 +75,8 @@ public sealed record PlaceContext: IRuleContext
         return namedTypeSymbol.ContainingType is INamedTypeSymbol outer ? Contains(outer) : Types.Contains<INamedTypeSymbol>(namedTypeSymbol, SymbolEqualityComparer.Default);
     }
 
+    string IRuleContext.Title => $"{ConceptName} {(IsGroup ? "group" : "place")} '{Name}'";
+
     bool IRuleContext.Replaces(Type near, Type far)
     {
         return Placement.Reach.Replaces(near, far);

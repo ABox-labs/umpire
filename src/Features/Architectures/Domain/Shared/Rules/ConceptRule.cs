@@ -25,9 +25,9 @@ public abstract class ConceptRule<TContext>: Rule<TContext> where TContext : IRu
         get; set;
     } = [];
 
-    internal override string? Sentence => Bound is null ? null : $"{English.Capitalize(Described)} {Bound.Sentence}.";
+    internal override string Sentence => $"{English.Capitalize(Described)} {Bound?.Sentence}.";
 
-    internal override IReadOnlyList<Type> Subjects => Concepts;
+    internal override IReadOnlyList<Type> Subjects => Bound is null ? [] : Concepts;
 
     private protected abstract string Described
     {

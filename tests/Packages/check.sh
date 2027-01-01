@@ -43,11 +43,11 @@ export UmpireVersion="$version"
 dotnet tool install ABox.Umpire.Host --version "$version" --tool-path tools
 
 # The app breaks its architecture, so the tool must report each finding of the test app.
-expected=$(grep -c UMP001 "$root/tests/fixtures/denies/findings.txt")
+expected=$(grep -c ': Denies ' "$root/tests/fixtures/denies/findings.txt")
 code=0
 output=$(tools/umpire validate) || code=$?
 echo "$output"
-actual=$(grep -c UMP001 <<< "$output") || true
+actual=$(grep -c "error Denies:" <<< "$output") || true
 [ "$actual" = "$expected" ] || { echo "Expected $expected findings, but the tool reported $actual." >&2; exit 1; }
 [ "$code" = 1 ] || { echo "Expected exit code 1 for the findings, but the tool gave $code." >&2; exit 1; }
 
@@ -64,7 +64,7 @@ cp -r "$root"/tests/fixtures/appdata/{Definition,Features,Kernel,.umpireconfig} 
 sed 's/<Nullable>/<NoWarn>$(NoWarn);RS2008<\/NoWarn><Nullable>/' "$root/tests/Packages/Packages.csproj" > parts/AppData.csproj
 code=0
 output=$(tools/umpire validate --folder parts) || code=$?
-actual=$(grep -cE "(DATA|UMP)[0-9]+:" <<< "$output") || true
+actual=$(grep -c ": error " <<< "$output") || true
 expected=$(grep -c . "$root/tests/fixtures/appdata/findings.txt")
 [ "$code" = 1 ] && [ "$actual" = "$expected" ] || { echo "$output"; echo "Expected $expected findings for the own rule parts, but the tool reported $actual." >&2; exit 1; }
 

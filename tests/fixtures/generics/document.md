@@ -9,8 +9,8 @@
 
 ## Slice
 
-- A Slice place must have at most one IHandler<,> type, with an ICommand<> type of the same place as a generic argument.
-- A Slice place must not meet the rule 'same response'.
+- A Slice place must have at most one IHandler<,> type, with an ICommand<> type as a generic argument.
+- A Slice place must have the same response.
 
 ## Feature
 
@@ -22,24 +22,24 @@
 
 ## ICommand<>
 
-- An ICommand<> type that is not abstract must be a generic argument of exactly one IHandler<,> type in the same Slice.
+- An ICommand<> type that is not abstract must be a generic argument of one IHandler<,> type in the same Slice.
 - An ICommand<> type that is not abstract must be a generic argument of at most one IValidator<> type.
-- An ICommand<> type that is not abstract must have at least one IResponse type as a generic argument.
+- An ICommand<> type that is not abstract must have an IResponse type as a generic argument.
 
 ## IHandler<,>
 
-- An IHandler<,> type that is not abstract must have exactly one ICommand<> type as a generic argument.
+- An IHandler<,> type that is not abstract must have one ICommand<> type as a generic argument.
 
 ## IEvent
 
-- An IEvent type must be a generic argument of at least one IEventHandler<> type or a generic argument of at least one IValidator type.
-- An IEvent type must be a generic argument of at least one Domain type.
+- An IEvent type must be a generic argument of an IEventHandler<> type or a generic argument of an IValidator type.
+- An IEvent type must be a generic argument of a Domain type.
 
 ## IEntity
 
-- An IEntity type must be a generic argument of exactly one Repository type in the same Feature and a generic argument of at most one Mapper<,> type in the same Feature.
-- An IEntity type must be generic argument number 1 of exactly one Mapper<,> type.
-- An IEntity type must be generic argument number 1 of exactly one Mapper<,> type.
+- An IEntity type must be a generic argument of one Repository type in the same Feature and a generic argument of at most one Mapper<,> type in the same Feature.
+- An IEntity type must be a generic argument of one Mapper<,> type (at 0).
+- An IEntity type must be a generic argument of one Mapper<,> type (at 0).
 
 ## All concepts
 

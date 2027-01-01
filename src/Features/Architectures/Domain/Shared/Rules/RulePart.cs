@@ -5,13 +5,9 @@ namespace ABox.Umpire.Architectures.Rules;
 
 public abstract record RulePart<TPart> where TPart : RulePart<TPart>
 {
-    private static readonly string[] suffixes = ["Evaluator", "Selector"];
-
     private protected RulePart()
     {
     }
-
-    public string Text => IsJoined ? Operation.Describe(Parts(Operation).Select(part => part.Text)) : Describe();
 
     [MemberNotNullWhen(true, nameof(Operation), nameof(Left), nameof(Right))]
     internal bool IsJoined => Operation is not null;
@@ -21,11 +17,25 @@ public abstract record RulePart<TPart> where TPart : RulePart<TPart>
         get; private init;
     }
 
-    protected virtual string Phrase => Word;
+    internal string Word => GetType().Word();
 
-    protected string Word => suffixes.Aggregate(GetType().Name, (name, suffix) => name.EndsWith(suffix, StringComparison.Ordinal) ? name[..^suffix.Length] : name);
+    private protected virtual string Words => English.Split(Word);
 
-    protected virtual string Words => string.Join(" ", Values().Prepend(English.Split(Word)));
+    private protected string Values
+    {
+        get
+        {
+            KeyValuePair<string, object>[] values = Arguments.Where(argument => argument.Value is IConvertible).ToArray();
+            return values.Length == 1 && !Arguments.Any(argument => argument.Value is Type) ? $" {English.Value(values[0].Value)}" : Named(values);
+        }
+    }
+
+    private protected IEnumerable<KeyValuePair<string, object>> Arguments => GetType().GetConstructors()
+        .MaxBy(constructor => constructor.GetParameters().Length)!
+        .GetParameters()
+        .Select(parameter => KeyValuePair.Create(parameter.Name!, GetType().GetProperty(parameter.Name!)?.GetValue(this)))
+        .Where(argument => argument.Value is not null)
+        .Select(argument => KeyValuePair.Create(argument.Key, argument.Value!));
 
     private protected TPart? Left
     {
@@ -35,11 +45,6 @@ public abstract record RulePart<TPart> where TPart : RulePart<TPart>
     private protected TPart? Right
     {
         get; init;
-    }
-
-    public sealed override string ToString()
-    {
-        return Text;
     }
 
     internal TPart Join(Operation operation, TPart part)
@@ -68,16 +73,8 @@ public abstract record RulePart<TPart> where TPart : RulePart<TPart>
         return Left.Parts(operation).Concat(Right.Parts(operation));
     }
 
-    private protected virtual string Describe()
+    private static string Named(IReadOnlyCollection<KeyValuePair<string, object>> values)
     {
-        return Phrase;
-    }
-
-    private IEnumerable<string> Values()
-    {
-        return GetType().GetConstructors()[0].GetParameters()
-            .Select(parameter => GetType().GetProperty(parameter.Name!)?.GetValue(this))
-            .Where(value => value is string or int)
-            .Select(value => value is string ? $"'{value}'" : $"{value}");
+        return values.Count == 0 ? string.Empty : $" ({string.Join(", ", values.Select(value => $"{English.Split(value.Key)} {English.Value(value.Value)}"))})";
     }
 }

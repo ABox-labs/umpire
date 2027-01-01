@@ -2,7 +2,7 @@
 
 ## Concepts
 
-- `Model/`: a Model, at least one
+- `Model/`: a Model, required
 - `Store/`: a Store
 - `Job/`: a Job
 - `Report/`: a Report
@@ -36,7 +36,7 @@
 ## Panel
 
 - A Panel type must not use a Panel type in another Module or a Module type in another Module.
-- A Panel type in a Module or in a Screen must not use a Store type.
+- A Panel type under a Module or under a Screen must not use a Store type.
 
 ## Model
 

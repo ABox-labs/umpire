@@ -42,7 +42,7 @@ src/
     Architectures/
       Domain/Shared/            what an architecture is, and how to write one
         Models/                 the base of the models and queries, and the types of the app
-        Symbols/                the names, files and tests for the symbols of Roslyn
+        Symbols/                the names, files and tests for the symbols of Roslyn, and the text of the rules
         Rules/                  what each rule shares: rule, rule book, evaluator
         Connections/            the kinds of connection between two types, and their search
         Walk/                   the uses in the code of a type

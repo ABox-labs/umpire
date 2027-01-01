@@ -22,8 +22,6 @@ public sealed class TypeRule: ConceptRule<TypeContext>
         get; set;
     }
 
-    internal override string Subject => Selector.Text;
-
     private protected override string Described => Selector.Describe("type");
 
     private protected override IReadOnlyList<Type> Concepts => Selector.Concepts;

@@ -13,12 +13,12 @@ This document says how the rules of an architecture work: statements, selectors,
 | Context | `PlaceContext`: one place | `TypeContext`: one type |
 | Evaluator | `HasEvaluator` | `AreEvaluator`, `NameEndsWithEvaluator`, `DeniesEvaluator` |
 
-- `RuleBook` holds all rules and runs them. Each evaluator has the same shape: `Matches` takes a context and gives contexts, `Expected` is the trait that checks them, and `Report` makes the findings if the trait says no. `Expected` is `Required` if the evaluator does not change it.
+- `RuleBook` holds all rules and runs them. Each evaluator has the same shape: `Matches` takes a context and gives contexts, `Expected` is the trait that checks them, and `Report` gives the findings if the trait says no. By default that is one finding at the subject. An evaluator overrides `Report` only to show other lines, as `Denies` does. `Expected` is `Required` if the evaluator does not change it.
 - For a yes or no about the subject, `Matches` gives the subject itself or nothing, as in `NameEndsWithEvaluator`.
 - `Uses`, `Exposes` and `Inherits` only say if they permit a use. The engine rule `UseRule` makes the finding for a use that nothing permits. A denial, such as `Denies<Storage>()`, and a count, such as `Uses<Storage>(Required)`, give their own findings.
-- A `FilterTrait` answers yes or no about one type. A `TypeTrait`, such as `Sealed`, is a filter trait that needs only the type. `Direct` also needs the concept that it stands next to. It has no code or message. After a selector or a relation it drops the types with a no. `Are` gives a finding for each of them, and accepts only a `TypeTrait`.
+- A `FilterTrait` answers yes or no about one type. A `TypeTrait`, such as `Sealed`, is a filter trait that needs only the type. `Direct` also needs the concept that it stands next to. After a selector or a relation it drops the types with a no. `Are` gives a finding for each of them, and accepts only a `TypeTrait`.
 - No other class knows which trait it has. The context gives a trait all that it needs.
-- If a trait needs more than its context to answer, or its own message, write an evaluator.
+- If a trait needs more than its context to answer, write an evaluator.
 - A step with a type takes one filter trait as an optional parameter, for example `Denies<Storage>(Abstract)`. The trait is always about the type that it stands next to. Operators combine traits into one: `Are(Record & Sealed)`.
 - A `PlacementTrait` decides which types a place accepts. Its `Accepts` gets the place and a type that no statement names, and answers yes or no. `Open` accepts all of them, `Flat` accepts those directly in the folder, and `Closed` accepts none. Operators combine them, and a project can write its own. It is only about the other types, those that no `Add` and no `Has` rule names. For a rule on all types of a place, write `For<Slice>().Are(Record)`.
 - A `ResultTrait` checks what a statement found: `Required`, `One`, `AtMostOne`, `Optional` or `Forbidden`. Its `Check` gets the matches and answers yes or no. `AcceptsMatches` says if a match can exist: only `Forbidden` says no. `Has`, `Uses`, `Exposes`, `Inherits`, `IsGenericArgumentOf`, `HasGenericArgument`, `Add` and `AddGroup` take one.
@@ -30,35 +30,37 @@ This document says how the rules of an architecture work: statements, selectors,
 
 ## Sentences
 
-Each rule also gives one sentence, made from its rule parts. `umpire describe` writes all of them as a Markdown document, so the document always agrees with the code:
-
-```bash
-umpire describe > docs/rules-of-the-app.md
-```
+Each rule gives one sentence, and Umpire makes it from the statement. An evaluator has no text and no code.
 
 | Statement | Sentence |
 |---|---|
 | `For<Domain>().Are(Immutable & Sealed)` | A Domain type must be immutable and sealed. |
 | `For<Slice>().Denies<Slice>().InOther<Feature>().Except<ICommand>()` | A Slice type must not use a Slice type in another Feature, except an ICommand type. |
-| `For<Storage>().Uses<Domain>()` | A Storage type can use, but not expose, a Domain type. |
-| `For<Slice>().Has<ICommand>(One)` | A Slice place must have exactly one ICommand type. |
+| `For<Storage>().Uses<Domain>()` | A Storage type can use a Domain type. |
+| `For<Slice>().Has<ICommand>(One)` | A Slice place must have one ICommand type. |
 
-The result trait gives "can", "must" or "must not", and the number. The other words come from the class name of each part and the values of its constructor, so a new part gets a sentence with no more code:
+`Predicate` and `English` in `Symbols/` read the name of the step:
 
-| Class | Words |
-|---|---|
-| `AreHandledOnceEvaluator` | must be handled once |
-| `NameStartsWithSelector("Cart")` | where name starts with 'Cart' |
-| `HasMembersEvaluator(3, 4)` | must have members 3 4 |
+| Name of the step | Example | Text |
+|---|---|---|
+| Starts with a verb | `AreHandledOnce()` | must be handled once |
+| Starts with `Denies` | `DeniesNamespace("System.Text")` | must not use namespace 'System.Text' |
+| A noun, then a verb | `NameEndsWith("View")` | must have a name that ends with 'View' |
+| Ends with `Of` | `IsGenericArgumentOf<Handler>(One)` | must be a generic argument of one Handler type |
+| `Has` and a noun, with a type | `HasGenericArgument<IResponse>()` | must have an IResponse type as a generic argument |
+| A noun | `MaxSubclasses(1)` | must have max subclasses 1 |
+| Two or more values | `HasMembers(3, 4)` | must have members (min 3, max 4) |
 
-If these words are not clear, override them. A selector and a trait have `Words`. An evaluator has `Verb` and `Object`:
+- So give a part a name that reads as a sentence after "must". If the sentence is not clear, change the name.
+- The result trait gives "can", "must" or "must not", and the number: `AtMostOne` gives "at most one".
 
-```csharp
-protected override string Object => $"{Min} to {Max} members";  // must have 3 to 4 members
+A finding is the sentence with the subject and the other matches. Its id is the name of the step:
+
+```text
+Job/StoreJob.cs(5,53): error Denies: Job type 'StoreJob' breaks the rule: A Job type must not use a Store type. Found: Store type 'OrderStore'.
 ```
 
-- A finding does not use the sentence. It has its own message in the evaluator.
-- The document gives the written rules. It shows `Propagation` next to the concept that sets it, and does not repeat a rule for each concept that gets it.
+`umpire describe` writes all sentences as a Markdown document, so the document always agrees with the code: `umpire describe > docs/rules-of-the-app.md`. It gives the rules as written. It shows `Propagation` next to the concept that sets it, and does not repeat a rule for each concept that gets it.
 
 ## Engine rules
 
@@ -69,6 +71,7 @@ Two rules are part of the engine. No architecture writes them. Each one checks t
 | `UseRule` | The uses that no rule and no default permits |
 | `UnplacedTypeRule` | The types that no statement names, if the placement trait of their place does not accept them |
 
+- An engine rule has no statement, so it writes its own message. Its id is its class name.
 - An engine rule is one class: it selects its places or types and makes its findings in `Check`. Umpire finds the class.
 - `UseRule` is an engine rule because one statement does not know what the others permit. `Permissions` has the answers of all `Denies`, `Uses`, `Exposes` and `Inherits` rules. A deny wins, and its own rule gives the finding. Then a rule that permits the use wins, then the default.
 - A result trait in `Add` or `AddGroup` is not an engine rule. It becomes a normal rule of the architecture, with `MembersEvaluator`.
@@ -223,7 +226,7 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 
 A project or an architecture package writes only its rule parts: selectors, evaluators, traits, and models with their queries. The generator of the `ABox.Umpire` package writes the steps and the chains, as it does for the engine. The project needs a direct reference to `ABox.Umpire`.
 
-1. Derive a `public` record from `Evaluator<TypeContext>`, `Evaluator<PlaceContext>`, `Selector` or `TypeSelector`. Its name has the suffix `Evaluator` or `Selector`, which the step does not have: `DeniesNamespaceEvaluator(string Name)` gives `DeniesNamespace("System.Text")`. Give each finding a code that is not a `UMP` code.
+1. Derive a `public` record from `Evaluator<TypeContext>`, `Evaluator<PlaceContext>`, `Selector` or `TypeSelector`. Its name has the suffix `Evaluator` or `Selector`, which the step does not have: `DeniesNamespaceEvaluator(string Name)` gives `DeniesNamespace("System.Text")`. Its name also gives the text of its findings, as [Sentences](#sentences) shows.
 2. For a trait, derive a `public` record from `TypeTrait`, and make the architecture class `partial`. The trait is then a member of the architecture: `Are(Public)`. A trait has no parameters: the generator skips one that has them. Write a selector or an evaluator for it. A record from `ResultTrait` works in the same way: its `Check` gets the matches of the statement.
 3. To read data about the app, call `Get` of the context with the type of the model. To find the place of a type, use `ConceptMap` of the type context: `PlacedTypes` and `Of`.
 4. To read the generic arguments, call `context.Get<TypeConnections>()`. `From` gives what a type names, and `To` gives the types that name it. `IsFrom(typeof(IHandler<,>))` keeps only the arguments of `IHandler<,>`. For example, a rule can compare the arguments of a handler with the arguments of its command.
@@ -284,5 +287,5 @@ A generated type is in a place if its file names a source file with `#pragma che
 - `For<Job>().Or<Report>()` selects the types of the two concepts. `For<Job>().And<Report>()` selects only a type that is in both.
 - `Denies<Model>().And<Store>()` denies the two. `Denies<Model>().Or<Store>()` finds only a type that uses the two.
 - `InOther` and `Under` after an evaluator apply to each concept of the evaluator.
-- After `Are`, the chain repeats `Are` with another trait. If no side of `Are(Record).Or(Sealed)` is met, it gives one finding for each side. `Are(Record | Sealed)` gives one finding for the two.
+- After `Are`, the chain repeats `Are` with another trait. If no side of `Are(Record).Or(Sealed)` is met, it gives one finding with the two sides, as `Are(Record | Sealed)` does.
 - `And` of a placement only adds the next place. `Has` has all three steps.

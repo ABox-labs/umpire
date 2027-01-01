@@ -4,11 +4,9 @@ namespace ABox.Umpire.Architectures.Relations.Selectors;
 
 public sealed record ExceptSelector(Type Type, FilterTrait? Trait): Selector
 {
-    protected override string Phrase => $"except {Excluded.Text}";
-
     private protected override string Name(string noun, string? determiner)
     {
-        return $"except {Excluded.Describe(noun)}";
+        return $"{Words} {Excluded.Describe(noun)}";
     }
 
     private OfConceptSelector Excluded => new(Type, Trait);

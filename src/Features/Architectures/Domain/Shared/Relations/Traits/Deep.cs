@@ -4,7 +4,7 @@ namespace ABox.Umpire.Architectures.Relations.Traits;
 
 public sealed record Deep: FilterTrait
 {
-    protected override string Words => "directly in the concept or in a nested one";
+    private protected override string Words => "directly in the concept or in a nested one";
 
     private protected override bool ReplacesSettings => true;
 

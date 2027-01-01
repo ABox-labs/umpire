@@ -27,7 +27,7 @@
 
 ## IAudited
 
-- An IAudited type in a Shared must be abstract.
+- An IAudited type under a Shared must be abstract.
 
 ## Infra
 
@@ -36,7 +36,7 @@
 ## Job
 
 - A Job type must be sealed.
-- A Job type in a Domain must be immutable.
+- A Job type under a Domain must be immutable.
 
 ## Layer
 

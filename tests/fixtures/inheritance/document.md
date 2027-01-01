@@ -10,7 +10,7 @@
 
 ## Layer
 
-- A Layer place must have at least one IManifest type.
+- A Layer place must have an IManifest type.
 - A Layer type must be sealed and a record.
 - A Layer type must not use a Layer type in another Layer.
 - A Layer type except an Infra type must not use a Storage type.

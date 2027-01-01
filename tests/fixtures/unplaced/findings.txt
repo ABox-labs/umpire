@@ -1,4 +1,4 @@
-Features/Checkout/Misc/Helper.cs(3,21): UMP015 No statement names type 'Helper', and the place 'Features/Checkout' is Flat. Fix: move 'Helper' to a different place, or add a place or a Has rule for it.
-Features/Clock.cs(3,21): UMP015 No statement names type 'Clock', and the place 'Features' is Flat. Fix: move 'Clock' to a different place, or add a place or a Has rule for it.
-Startup.cs(3,21): UMP015 No statement names type 'Startup', and the place '.' is Flat. Fix: move 'Startup' to a different place, or add a place or a Has rule for it.
-Stores/Files/FileStore.cs(3,21): UMP015 No statement names type 'FileStore', and the place 'Stores' is Closed. Fix: move 'FileStore' to a different place, or add a place or a Has rule for it.
+Features/Checkout/Misc/Helper.cs(3,21): UnplacedType No statement names type 'Helper', and place 'Features/Checkout' is flat.
+Features/Clock.cs(3,21): UnplacedType No statement names type 'Clock', and place 'Features' is flat.
+Startup.cs(3,21): UnplacedType No statement names type 'Startup', and place '.' is flat.
+Stores/Files/FileStore.cs(3,21): UnplacedType No statement names type 'FileStore', and place 'Stores' is closed.

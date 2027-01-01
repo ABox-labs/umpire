@@ -2,8 +2,8 @@
 
 ## Concepts
 
-- `App/`: an App, closed to other types
-  - `Features/*/`: each folder is a Feature, closed to other types
+- `App/`: an App, closed
+  - `Features/*/`: each folder is a Feature, closed
     - `Slices/Shared/`: a SharedSlice
     - `Slices/*/`: each folder is a Slice
   - `Plugins/*/`: each folder is a Plugin
@@ -18,12 +18,12 @@
 
 ## Plugin
 
-- A Plugin place must have exactly one Installer type.
-- A Plugin place must have at least one Installer type that is sealed.
+- A Plugin place must have one Installer type.
+- A Plugin place must have an Installer type that is sealed.
 
 ## Slice
 
-- A Slice place must have at least one IHandler type and at most one ICommand type.
+- A Slice place must have an IHandler type and at most one ICommand type.
 - A Slice place must not have an IHandler type that is sealed.
 - A Slice place, for types that are sealed, must not have an IHandler type.
 
@@ -33,7 +33,7 @@
 
 ## ICommand
 
-- An ICommand place must have at least one IHandler type.
+- An ICommand place must have an IHandler type.
 
 ## SharedSlice
 

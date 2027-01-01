@@ -1,9 +1,20 @@
+using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Symbols;
 
 namespace ABox.Umpire.Architectures.Placements;
 
 internal sealed class PlacementRule(Placement placement): Rule<PlaceContext>
 {
+    internal override string Sentence
+    {
+        get
+        {
+            string subject = English.Capitalize(placement.Type!.Noun(placement.Group ? "group" : "place"));
+            return $"{subject} {placement.Result!.Modal} have {English.Count(placement.Result.Determiner, placement.Group ? "place" : "type")}.";
+        }
+    }
+
     internal override bool Covers(PlaceContext context)
     {
         return context.Placement == placement && context.IsGroup == placement.Group;

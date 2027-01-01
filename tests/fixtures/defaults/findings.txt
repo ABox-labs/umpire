@@ -1,4 +1,4 @@
-Domain/Order.cs(3,14): UMP010 Domain type 'Order' must be Record, and Domain requires Record. Fix: change 'Order' to make it Record.
-Domain/Order.cs(3,14): UMP010 Domain type 'Order' must be Abstract, and Domain requires Abstract. Fix: change 'Order' to make it Abstract.
-Domain/Shared/Price.cs(3,14): UMP010 Shared type 'Price' must be Abstract, and Domain requires Abstract. Fix: change 'Price' to make it Abstract.
-Infra/Reader.cs(3,14): UMP010 Infra type 'Reader' must be Sealed, and Layer requires Sealed. Fix: change 'Reader' to make it Sealed.
+Domain/Order.cs(3,14): Are Domain type 'Order' breaks the rule: A Domain type must be a record.
+Domain/Order.cs(3,14): Are Domain type 'Order' breaks the rule: A Domain type must be abstract.
+Domain/Shared/Price.cs(3,14): Are Shared type 'Price' breaks the rule: A Domain type must be abstract.
+Infra/Reader.cs(3,14): Are Infra type 'Reader' breaks the rule: A Layer type must be sealed.

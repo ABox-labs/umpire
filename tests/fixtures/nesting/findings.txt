@@ -1,24 +1,24 @@
-Domain(1,1): UMP017 Domain place 'Domain' has 0 ICloneable, and ICloneable must be Required. Fix: change the number of ICloneable in 'Domain'.
-Domain/Closed(1,1): UMP017 Closed place 'Domain/Closed' has 0 ICloneable, and ICloneable must be Required. Fix: change the number of ICloneable in 'Domain/Closed'.
-Domain/Closed/Gate.cs(3,14): UMP010 Closed type 'Gate' must be Sealed, and Domain requires Sealed. Fix: change 'Gate' to make it Sealed.
-Domain/Closed/Gate.cs(3,14): UMP010 Closed type 'Gate' must be Record, and Domain requires Record. Fix: change 'Gate' to make it Record.
-Domain/Closed/Inner(1,1): UMP017 Inner place 'Domain/Closed/Inner' has 0 ICloneable, and ICloneable must be Required. Fix: change the number of ICloneable in 'Domain/Closed/Inner'.
-Domain/Closed/Inner/Lock.cs(5,14): UMP002 Inner type 'Lock' has a name that does not end with 'e'. Fix: rename 'Lock' to end with 'e'.
-Domain/Drafts(1,1): UMP017 Drafts place 'Domain/Drafts' has 0 ICloneable, and ICloneable must be Required. Fix: change the number of ICloneable in 'Domain/Drafts'.
-Domain/Drafts/DraftOrder.cs(5,14): UMP010 Drafts type 'DraftOrder' must be Record, and Domain requires Record. Fix: change 'DraftOrder' to make it Record.
-Domain/Order.cs(5,14): UMP010 Domain type 'Order' must be Sealed, and Domain requires Sealed. Fix: change 'Order' to make it Sealed.
-Domain/Order.cs(5,14): UMP010 Domain type 'Order' must be Record, and Domain requires Record. Fix: change 'Order' to make it Record.
-Domain/Order.cs(5,14): UMP002 Domain type 'Order' has a name that does not end with 'e'. Fix: rename 'Order' to end with 'e'.
-Domain/Order.cs(7,12): UMP001 Domain type 'Order' uses Storage type 'Table', and Domain denies Storage. Fix: remove the use of 'Table' from 'Order'.
-Domain/Plugin(1,1): UMP017 Plugin place 'Domain/Plugin' has 0 ICloneable, and ICloneable must be Required. Fix: change the number of ICloneable in 'Domain/Plugin'.
-Domain/Plugin/Tool.cs(5,14): UMP002 Plugin type 'Tool' has a name that does not end with 'e'. Fix: rename 'Tool' to end with 'e'.
-Domain/Plugin/Tool.cs(12,12): UMP001 Plugin type 'Tool' uses Domain type 'Order', and Plugin denies Domain. Fix: remove the use of 'Order' from 'Tool'.
-Domain/Shared(1,1): UMP017 Shared place 'Domain/Shared' has 0 ICloneable, and ICloneable must be Required. Fix: change the number of ICloneable in 'Domain/Shared'.
-Domain/Shared/Price.cs(3,22): UMP010 Shared type 'Price' must be not Sealed, and Shared requires not Sealed. Fix: change 'Price' to make it not Sealed.
-Domain/Shared/Rate.cs(3,15): UMP010 Shared type 'Rate' must be Sealed, and Domain requires Sealed. Fix: change 'Rate' to make it Sealed.
-Domain/Shared/Rate.cs(3,20): UMP001 Shared type 'Rate' uses Domain type 'Order', and Shared denies Domain. Fix: remove the use of 'Order' from 'Rate'.
-Storage/OrderStore.cs(6,14): UMP010 Storage type 'OrderStore' must be Sealed, and Storage requires Sealed. Fix: change 'OrderStore' to make it Sealed.
-Storage/OrderStore.cs(6,14): UMP010 Storage type 'OrderStore' must be Record, and Storage requires Record. Fix: change 'OrderStore' to make it Record.
-Storage/OrderStore.cs(8,12): UMP001 Storage type 'OrderStore' uses Domain type 'Order', and Storage denies Domain(Direct). Fix: remove the use of 'Order' from 'OrderStore'.
-Storage/Table.cs(3,14): UMP010 Storage type 'Table' must be Sealed, and Storage requires Sealed. Fix: change 'Table' to make it Sealed.
-Storage/Table.cs(3,14): UMP010 Storage type 'Table' must be Record, and Storage requires Record. Fix: change 'Table' to make it Record.
+Domain(1,1): Has Domain place 'Domain' breaks the rule: A Domain place, for types that are directly in the concept or in a nested one, must have an ICloneable type.
+Domain/Closed(1,1): Has Closed place 'Domain/Closed' breaks the rule: A Domain place, for types that are directly in the concept or in a nested one, must have an ICloneable type.
+Domain/Closed/Gate.cs(3,14): Are Closed type 'Gate' breaks the rule: A Domain type must be sealed.
+Domain/Closed/Gate.cs(3,14): Are Closed type 'Gate' breaks the rule: A Domain type must be a record.
+Domain/Closed/Inner(1,1): Has Inner place 'Domain/Closed/Inner' breaks the rule: A Domain place, for types that are directly in the concept or in a nested one, must have an ICloneable type.
+Domain/Closed/Inner/Lock.cs(5,14): NameEndsWith Inner type 'Lock' breaks the rule: A Domain type that is directly in the concept or in a nested one must have a name that ends with 'e'.
+Domain/Drafts(1,1): Has Drafts place 'Domain/Drafts' breaks the rule: A Domain place, for types that are directly in the concept or in a nested one, must have an ICloneable type.
+Domain/Drafts/DraftOrder.cs(5,14): Are Drafts type 'DraftOrder' breaks the rule: A Domain type must be a record.
+Domain/Order.cs(5,14): Are Domain type 'Order' breaks the rule: A Domain type must be sealed.
+Domain/Order.cs(5,14): Are Domain type 'Order' breaks the rule: A Domain type must be a record.
+Domain/Order.cs(5,14): NameEndsWith Domain type 'Order' breaks the rule: A Domain type that is directly in the concept or in a nested one must have a name that ends with 'e'.
+Domain/Order.cs(7,12): Denies Domain type 'Order' breaks the rule: A Domain type must not use a Storage type. Found: Storage type 'Table'.
+Domain/Plugin(1,1): Has Plugin place 'Domain/Plugin' breaks the rule: A Domain place, for types that are directly in the concept or in a nested one, must have an ICloneable type.
+Domain/Plugin/Tool.cs(5,14): NameEndsWith Plugin type 'Tool' breaks the rule: A Domain type that is directly in the concept or in a nested one must have a name that ends with 'e'.
+Domain/Plugin/Tool.cs(12,12): Denies Plugin type 'Tool' breaks the rule: A Plugin type must not use a Domain type. Found: Domain type 'Order'.
+Domain/Shared(1,1): Has Shared place 'Domain/Shared' breaks the rule: A Domain place, for types that are directly in the concept or in a nested one, must have an ICloneable type.
+Domain/Shared/Price.cs(3,22): Are Shared type 'Price' breaks the rule: A Shared type must not be sealed.
+Domain/Shared/Rate.cs(3,15): Are Shared type 'Rate' breaks the rule: A Domain type must be sealed.
+Domain/Shared/Rate.cs(3,20): Denies Shared type 'Rate' breaks the rule: A Shared type must not use a Domain type. Found: Domain type 'Order'.
+Storage/OrderStore.cs(6,14): Are Storage type 'OrderStore' breaks the rule: A Storage type must be sealed.
+Storage/OrderStore.cs(6,14): Are Storage type 'OrderStore' breaks the rule: A Storage type must be a record.
+Storage/OrderStore.cs(8,12): Denies Storage type 'OrderStore' breaks the rule: A Storage type must not use a Domain type that is directly in the concept. Found: Domain type 'Order'.
+Storage/Table.cs(3,14): Are Storage type 'Table' breaks the rule: A Storage type must be sealed.
+Storage/Table.cs(3,14): Are Storage type 'Table' breaks the rule: A Storage type must be a record.

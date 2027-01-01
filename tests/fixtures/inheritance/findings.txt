@@ -1,11 +1,11 @@
-Domain/DomainManifest.cs(6,37): UMP001 Domain type 'DomainManifest' uses Infra type 'Reader', and Layer denies Layer in other Layer. Fix: remove the use of 'Reader' from 'DomainManifest'.
-Domain/DomainManifest.cs(6,52): UMP001 Domain type 'DomainManifest' uses Host type 'Startup', and Layer denies Layer in other Layer. Fix: remove the use of 'Startup' from 'DomainManifest'.
-Domain/Order.cs(6,14): UMP010 Domain type 'Order' must be Sealed, and Layer requires Sealed. Fix: change 'Order' to make it Sealed.
-Domain/Order.cs(6,14): UMP010 Domain type 'Order' must be Record, and Layer requires Record. Fix: change 'Order' to make it Record.
-Domain/Order.cs(8,12): UMP001 Domain type 'Order' uses Shared type 'Price', and Layer denies Layer in other Layer. Fix: remove the use of 'Price' from 'Order'.
-Domain/Order.cs(13,12): UMP001 Domain type 'Order' uses Storage type 'Table', and Layer except Infra denies Storage. Fix: remove the use of 'Table' from 'Order'.
-Domain/Shared/Price.cs(3,14): UMP010 Shared type 'Price' must be Sealed, and Layer requires Sealed. Fix: change 'Price' to make it Sealed.
-Domain/Shared/Price.cs(3,14): UMP010 Shared type 'Price' must be Record, and Layer requires Record. Fix: change 'Price' to make it Record.
-Host/Startup.cs(5,14): UMP010 Host type 'Startup' must be Abstract, and IMessage requires Abstract. Fix: change 'Startup' to make it Abstract.
-Infra(1,1): UMP017 Infra place 'Infra' has 0 IManifest, and IManifest must be Required. Fix: change the number of IManifest in 'Infra'.
-Infra/Reader.cs(5,14): UMP010 Infra type 'Reader' must be Record, and Layer requires Record. Fix: change 'Reader' to make it Record.
+Domain/DomainManifest.cs(6,37): Denies Domain type 'DomainManifest' breaks the rule: A Layer type must not use a Layer type in another Layer. Found: Infra type 'Reader'.
+Domain/DomainManifest.cs(6,52): Denies Domain type 'DomainManifest' breaks the rule: A Layer type must not use a Layer type in another Layer. Found: Host type 'Startup'.
+Domain/Order.cs(6,14): Are Domain type 'Order' breaks the rule: A Layer type must be sealed.
+Domain/Order.cs(6,14): Are Domain type 'Order' breaks the rule: A Layer type must be a record.
+Domain/Order.cs(8,12): Denies Domain type 'Order' breaks the rule: A Layer type must not use a Layer type in another Layer. Found: Shared type 'Price'.
+Domain/Order.cs(13,12): Denies Domain type 'Order' breaks the rule: A Layer type except an Infra type must not use a Storage type. Found: Storage type 'Table'.
+Domain/Shared/Price.cs(3,14): Are Shared type 'Price' breaks the rule: A Layer type must be sealed.
+Domain/Shared/Price.cs(3,14): Are Shared type 'Price' breaks the rule: A Layer type must be a record.
+Host/Startup.cs(5,14): Are Host type 'Startup' breaks the rule: An IMessage type must be abstract.
+Infra(1,1): Has Infra place 'Infra' breaks the rule: A Layer place must have an IManifest type.
+Infra/Reader.cs(5,14): Are Infra type 'Reader' breaks the rule: A Layer type must be a record.

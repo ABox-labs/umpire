@@ -2,14 +2,14 @@
 
 ## Concepts
 
-- `Features/*/`: each folder is a Feature, open to other types directly in the folder and named as folder
+- `Features/*/`: each folder is a Feature, flat and named as folder
 
 ## Feature
 
 - A Feature type must not use namespace 'System.Text' or namespace 'System.Net'.
-- A Feature type where name starts with 'Cart' or where name starts with 'Order' must not be public.
+- A Feature type with a name that starts with 'Cart' or with a name that starts with 'Order' must not be public.
 - A Feature type with attribute ObsoleteAttribute or with attribute SerializableAttribute that is sealed must be in namespace 'AppData.Kernel'.
-- A Feature type that is public must have 3 to 4 members or 6 to 7 members.
+- A Feature type that is public must have members (min 3, max 4) or members (min 6, max 7).
 
 ## All concepts
 

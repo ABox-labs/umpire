@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Rules;
@@ -9,7 +10,10 @@ public abstract class Rule
         get;
     }
 
-    internal virtual string? Sentence => null;
+    internal abstract string Sentence
+    {
+        get;
+    }
 
     internal virtual IReadOnlyList<Type> Subjects => [];
 
@@ -23,8 +27,6 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
         get; internal set;
     }
 
-    internal virtual string? Subject => null;
-
     internal override IEnumerable<object> Stated => Evaluator?.Required() ?? [];
 
     internal IEnumerable<Diagnostic> Check(IEnumerable<TContext> contexts)
@@ -33,7 +35,10 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
         {
             return [];
         }
-        return contexts.Where(Covers).Select(Narrow).SelectMany(Evaluator.Findings);
+        return contexts.Where(Covers).Select(Narrow).SelectMany(Evaluator.Findings)
+            .GroupBy(finding => finding.Location)
+            .Select(findings => findings.First() with { Found = findings.SelectMany(finding => finding.Found).Distinct().ToArray() })
+            .Select(finding => Findings.Create(Evaluator.GetType(), finding.Location, finding.Describe(Sentence)));
     }
 
     internal override void Complete(ResultTrait defaultResult)

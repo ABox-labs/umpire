@@ -1,10 +1,10 @@
-Domain(1,1): UMP022 MessageConcept place 'Domain' must be One. Fix: change the contents of 'Domain' to make it One.
-Domain/CloseJob.cs(10,12): UMP001 Domain type 'CloseJob' uses Domain type 'OpenJob', and Job denies Job in same Job. Fix: remove the use of 'OpenJob' from 'CloseJob'.
-Domain/OrderHelper.cs(3,21): UMP015 No statement names type 'OrderHelper', and the place 'Domain' is Closed. Fix: move 'OrderHelper' to a different place, or add a place or a Has rule for it.
-Infra/SendJob.cs(6,14): UMP010 Infra type 'SendJob' must be Sealed, and MessageConcept(not Abstract) requires Sealed. Fix: change 'SendJob' to make it Sealed.
-Infra/SendJob.cs(6,14): UMP010 Infra type 'SendJob' must be Record, and (Job and IMessage) requires Record. Fix: change 'SendJob' to make it Record.
-Infra/SendJob.cs(8,12): UMP001 Infra type 'SendJob' uses Domain type 'OpenJob', and Job denies Job in other Job. Fix: remove the use of 'OpenJob' from 'SendJob'.
-Shared/Clock.cs(3,14): UMP010 Unplaced type 'Clock' must be Immutable, and (Domain nor Infra) requires Immutable. Fix: change 'Clock' to make it Immutable.
-Shared/Clock.cs(3,14): UMP015 No statement names type 'Clock', and the place '.' is Closed. Fix: move 'Clock' to a different place, or add a place or a Has rule for it.
-Shared/Entity.cs(3,23): UMP015 No statement names type 'Entity', and the place '.' is Closed. Fix: move 'Entity' to a different place, or add a place or a Has rule for it.
-Shared/IMessage.cs(3,18): UMP015 No statement names type 'IMessage', and the place '.' is Closed. Fix: move 'IMessage' to a different place, or add a place or a Has rule for it.
+Domain(1,1): Members MessageConcept place 'Domain' breaks the rule: An IMessage place must have one type. Found: Domain type 'Paid', Domain type 'Placed'.
+Domain/CloseJob.cs(10,12): Denies Domain type 'CloseJob' breaks the rule: A Job type must not use a Job type in the same Job. Found: Domain type 'OpenJob'.
+Domain/OrderHelper.cs(3,21): UnplacedType No statement names type 'OrderHelper', and place 'Domain' is closed.
+Infra/SendJob.cs(6,14): Are Infra type 'SendJob' breaks the rule: An IMessage type that is not abstract must be sealed.
+Infra/SendJob.cs(6,14): Are Infra type 'SendJob' breaks the rule: A Job type that is also an IMessage type must be a record.
+Infra/SendJob.cs(8,12): Denies Infra type 'SendJob' breaks the rule: A Job type must not use a Job type in another Job. Found: Domain type 'OpenJob'.
+Shared/Clock.cs(3,14): Are Unplaced type 'Clock' breaks the rule: A type that is neither a Domain type nor an Infra type must be immutable.
+Shared/Clock.cs(3,14): UnplacedType No statement names type 'Clock', and place '.' is closed.
+Shared/Entity.cs(3,23): UnplacedType No statement names type 'Entity', and place '.' is closed.
+Shared/IMessage.cs(3,18): UnplacedType No statement names type 'IMessage', and place '.' is closed.

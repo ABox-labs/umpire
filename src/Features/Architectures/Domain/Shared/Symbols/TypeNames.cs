@@ -2,6 +2,14 @@ namespace ABox.Umpire.Architectures.Symbols;
 
 internal static class TypeNames
 {
+    private static readonly string[] suffixes = ["Evaluator", "Selector", "Rule"];
+
+    public static string Word(this Type type)
+    {
+        string suffix = suffixes.FirstOrDefault(suffix => type.Name.EndsWith(suffix, StringComparison.Ordinal), string.Empty);
+        return type.Name[..^suffix.Length];
+    }
+
     public static string Title(this Type type)
     {
         if(!type.IsGenericType)

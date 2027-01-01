@@ -96,13 +96,13 @@ public abstract record Selector: RulePart<Selector>
         return IsLimited ? this with { Right = Right!.Add(operation, selector) } : Join(operation, selector);
     }
 
-    protected override string Words => $"where {base.Words}";
+    private protected override string Words => English.Modifier(Word);
 
     private protected virtual bool IsNoun => false;
 
     private protected virtual string Name(string noun, string? determiner)
     {
-        return Words;
+        return Words + Values;
     }
 
     protected abstract bool Check(TypeContext type, TypeContext subject);

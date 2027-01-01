@@ -19,5 +19,10 @@ public interface IRuleContext
         get;
     }
 
+    internal string Title
+    {
+        get;
+    }
+
     internal bool Replaces(Type near, Type far);
 }

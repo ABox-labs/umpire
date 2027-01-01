@@ -1,1 +1,1 @@
-../../../../artifacts/obj/App/debug/Generator/Generator.CheckoutGenerator/Checkout.g.cs(5,24): UMP001 Feature type 'Checkout' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'Checkout'.
+../../../../artifacts/obj/App/debug/Generator/Generator.CheckoutGenerator/Checkout.g.cs(5,24): Denies Feature type 'Checkout' breaks the rule: A Feature type must not use a Storage type. Found: Storage type 'OrderStore'.
