@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../Kernel/Generics.Kernel.csproj" />
+    <ProjectReference Include="../Orders/Generics.Features.Orders.csproj" />
+  </ItemGroup>
+</Project>

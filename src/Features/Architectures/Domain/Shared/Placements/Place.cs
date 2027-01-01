@@ -9,7 +9,7 @@ public sealed record Place
         Parent = parent;
     }
 
-    public Type? Concept => Placement.Concept?.GetType();
+    public Type? Concept => Placement.Type;
 
     public string Name
     {

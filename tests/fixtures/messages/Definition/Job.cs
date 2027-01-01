@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Messages.Definition;
 
-public class Job: Concept, IConceptResolver
+public class Job: Layer, IConceptResolver
 {
     public virtual bool Resolve(INamedTypeSymbol type)
     {

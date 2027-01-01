@@ -1,7 +1,20 @@
-App/Features/Cart(1,1): UMP010 Feature place 'App/Features/Cart' with unplaced types CartHelper must be Closed. Fix: change the contents of 'App/Features/Cart' to make it Closed.
+.(1,1): UMP017 ICommand place '.' has 0 IHandler, and IHandler must be Required. Fix: change the number of IHandler in '.'.
 App/Features/Cart(1,1): UMP017 Feature place 'App/Features/Cart' has 2 Installer, and Installer must be AtMostOne. Fix: change the number of Installer in 'App/Features/Cart'.
+App/Features/Cart/CartInstaller.cs(5,21): UMP010 Feature type 'CartInstaller' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'CartInstaller' to make it Record.
+App/Features/Cart/Helpers/CartHelper.cs(3,21): UMP015 No statement names type 'CartHelper', and the place 'App/Features/Cart' is Closed. Fix: move 'CartHelper' to a different place, or add a place or a Has rule for it.
+App/Features/Cart/PriceInstaller.cs(5,21): UMP010 Feature type 'PriceInstaller' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'PriceInstaller' to make it Record.
 App/Features/Cart/Slices/Pay(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Pay' has 0 IHandler, and IHandler must be Required. Fix: change the number of IHandler in 'App/Features/Cart/Slices/Pay'.
 App/Features/Cart/Slices/Shared/CartLine.cs(3,15): UMP010 SharedSlice type 'CartLine' must be Sealed, and SharedSlice requires Sealed. Fix: change 'CartLine' to make it Sealed.
 App/Features/Cart/Slices/Show(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Show' has 2 ICommand, and ICommand must be AtMostOne. Fix: change the number of ICommand in 'App/Features/Cart/Slices/Show'.
-App/Features/Orders(1,1): UMP010 Feature place 'App/Features/Orders' with unplaced types OrdersHelper must be Closed. Fix: change the contents of 'App/Features/Orders' to make it Closed.
+App/Features/Cart/Slices/Show(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Show' has 1 IHandler, and IHandler must be Forbidden. Fix: change the number of IHandler in 'App/Features/Cart/Slices/Show'.
+App/Features/Cart/Slices/Show(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Show' has 1 IHandler, and IHandler must be Forbidden. Fix: change the number of IHandler in 'App/Features/Cart/Slices/Show'.
+App/Features/Orders/OrdersHelper.cs(3,21): UMP015 No statement names type 'OrdersHelper', and the place 'App/Features/Orders' is Closed. Fix: move 'OrdersHelper' to a different place, or add a place or a Has rule for it.
+App/Features/Orders/OrdersInstaller.cs(5,21): UMP010 Feature type 'OrdersInstaller' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'OrdersInstaller' to make it Record.
+App/Features/Orders/Slices/Show(1,1): UMP017 Slice place 'App/Features/Orders/Slices/Show' has 1 IHandler, and IHandler must be Forbidden. Fix: change the number of IHandler in 'App/Features/Orders/Slices/Show'.
+App/Features/Orders/Slices/Show(1,1): UMP017 Slice place 'App/Features/Orders/Slices/Show' has 1 IHandler, and IHandler must be Forbidden. Fix: change the number of IHandler in 'App/Features/Orders/Slices/Show'.
+App/MainInstaller.cs(5,21): UMP010 App type 'MainInstaller' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'MainInstaller' to make it Record.
 App/Plugins/Audit(1,1): UMP017 Plugin place 'App/Plugins/Audit' has 0 Installer, and Installer must be One. Fix: change the number of Installer in 'App/Plugins/Audit'.
+App/Plugins/Audit(1,1): UMP017 Plugin place 'App/Plugins/Audit' has 0 Installer, and Installer must be Required. Fix: change the number of Installer in 'App/Plugins/Audit'.
+App/Plugins/Mail/MailInstaller.cs(5,21): UMP010 Plugin type 'MailInstaller' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'MailInstaller' to make it Record.
+App/ShopInstaller.cs(5,21): UMP010 App type 'ShopInstaller' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'ShopInstaller' to make it Record.
+Kernel/Installer.cs(3,23): UMP010 Unplaced type 'Installer' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'Installer' to make it Record.

@@ -1,27 +1,11 @@
+using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures;
 
-public abstract class Concept
-{
-    internal ConceptOptions Options(ArchitectureOptions architectureOptions)
-    {
-        ConceptOptions conceptOptions = new(GetType().Name)
-        {
-            ParentRules = architectureOptions.DefaultParentRules,
-            OuterRules = architectureOptions.DefaultOuterRules,
-            ApplyRulesToNested = architectureOptions.DefaultApplyRulesToNested
-        };
-        Configure(conceptOptions);
-        return conceptOptions;
-    }
+public abstract class Concept: ConceptBase;
 
-    protected virtual void Configure(ConceptOptions conceptOptions)
-    {
-    }
-}
-
-public abstract class Concept<T>: Concept, IConceptResolver
+public abstract class Concept<T>: ConceptBase, IConceptResolver
 {
     public bool Resolve(INamedTypeSymbol type)
     {

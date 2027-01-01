@@ -58,6 +58,16 @@ code=0
 tools/umpire validate --folder settings || code=$?
 [ "$code" = 2 ] || { echo "Expected exit code 2 for the bad setting, but the tool gave $code." >&2; exit 1; }
 
+# The package has the generator, so an app gets steps and chains for its own selectors, evaluators and traits.
+mkdir parts
+cp -r "$root"/tests/fixtures/appdata/{Definition,Features,Kernel,.umpireconfig} parts
+sed 's/<Nullable>/<NoWarn>$(NoWarn);RS2008<\/NoWarn><Nullable>/' "$root/tests/Packages/Packages.csproj" > parts/AppData.csproj
+code=0
+output=$(tools/umpire validate --folder parts) || code=$?
+actual=$(grep -cE "(DATA|UMP)[0-9]+:" <<< "$output") || true
+expected=$(grep -c . "$root/tests/fixtures/appdata/findings.txt")
+[ "$code" = 1 ] && [ "$actual" = "$expected" ] || { echo "$output"; echo "Expected $expected findings for the own rule parts, but the tool reported $actual." >&2; exit 1; }
+
 # The build file of Umpire stays inside the library, so the output of the app does not contain it.
 leaked=$(find bin -name CompilerArguments.proj)
 [ -z "$leaked" ] || { echo "The package put a build file in the output of the app: $leaked" >&2; exit 1; }

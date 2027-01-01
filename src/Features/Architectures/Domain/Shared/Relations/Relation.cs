@@ -1,6 +1,4 @@
 using ABox.Umpire.Architectures.Placements;
-using ABox.Umpire.Architectures.Relations.Selectors;
-using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations;
 
@@ -24,9 +22,14 @@ public sealed record Relation
         get;
     }
 
-    internal IEnumerable<Trait<TypeContext>> Traits()
+    internal Relation For(TypeRule rule)
     {
-        return Subject.Traits().Concat(Target.Traits());
+        return new Relation(rule, Target.Limit(rule.Limit));
+    }
+
+    internal IEnumerable<ITypeFilter> Filters()
+    {
+        return Subject.Filters().Concat(Target.Filters());
     }
 
     internal bool Covers(TypeContext subject, TypeContext used)

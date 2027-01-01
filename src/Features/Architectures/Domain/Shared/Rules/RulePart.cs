@@ -4,6 +4,8 @@ namespace ABox.Umpire.Architectures.Rules;
 
 public abstract record RulePart<TPart> where TPart : RulePart<TPart>
 {
+    private static readonly string[] suffixes = ["Evaluator", "Selector"];
+
     private protected RulePart()
     {
     }
@@ -18,7 +20,9 @@ public abstract record RulePart<TPart> where TPart : RulePart<TPart>
         get; private init;
     }
 
-    protected virtual string Phrase => GetType().Name;
+    protected virtual string Phrase => Word;
+
+    protected string Word => suffixes.Aggregate(GetType().Name, (name, suffix) => name.EndsWith(suffix, StringComparison.Ordinal) ? name[..^suffix.Length] : name);
 
     private protected TPart? Left
     {
@@ -40,6 +44,18 @@ public abstract record RulePart<TPart> where TPart : RulePart<TPart>
         return (TPart)(this with { Operation = operation, Left = (TPart)this, Right = part });
     }
 
+    internal TPart Last => IsJoined ? Right.Last : (TPart)this;
+
+    internal TPart Change(Func<TPart, TPart> change)
+    {
+        return IsJoined ? (TPart)(this with { Left = Left.Change(change), Right = Right.Change(change) }) : change((TPart)this);
+    }
+
+    internal TPart ChangeLast(Func<TPart, TPart> change)
+    {
+        return IsJoined ? (TPart)(this with { Right = Right.ChangeLast(change) }) : change((TPart)this);
+    }
+
     internal IEnumerable<TPart> Parts(Operation operation)
     {
         if(!IsJoined || Operation != operation)
@@ -47,11 +63,6 @@ public abstract record RulePart<TPart> where TPart : RulePart<TPart>
             return [(TPart)this];
         }
         return Left.Parts(operation).Concat(Right.Parts(operation));
-    }
-
-    private protected TPart Alone()
-    {
-        return (TPart)(this with { Operation = null, Left = null, Right = null });
     }
 
     private protected virtual string Describe()

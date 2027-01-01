@@ -1,37 +1,44 @@
-using ABox.Umpire.Architectures.Placements.Evaluators;
-using ABox.Umpire.Architectures.Placements.Steps;
-using ABox.Umpire.Architectures.Placements.Traits;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Placements;
 
-public sealed class Placement
+public sealed partial class Placement
 {
+    private const string NoFolder = "A concept with IConceptResolver has no folder, so it takes no placement trait.";
     private readonly List<Placement> children = new();
+    private readonly List<Placement> resolvers;
     private readonly Placement? parent;
-    private readonly RuleBook ruleBook;
     private readonly ArchitectureOptions architectureOptions;
 
-    internal Placement(RuleBook ruleBook, ArchitectureOptions architectureOptions)
+    internal Placement(ArchitectureOptions architectureOptions) : this(architectureOptions, new())
     {
-        this.ruleBook = ruleBook;
+    }
+
+    private Placement(ArchitectureOptions architectureOptions, List<Placement> resolvers)
+    {
+        this.resolvers = resolvers;
         this.architectureOptions = architectureOptions;
+        Trait = architectureOptions.PlacementTrait;
         Reach = new Reach(this, null);
     }
 
-    private Placement(Placement parent, Concept concept, bool group, Trait<PlaceContext>? trait) : this(parent.ruleBook, parent.architectureOptions)
+    private Placement(Placement parent, ConceptBase concept, bool group, PlacementTrait? trait, ResultTrait? result) : this(parent.architectureOptions, parent.resolvers)
     {
         this.parent = parent;
         Concept = concept;
         Group = group;
-        Trait = trait;
         Options = concept.Options(architectureOptions);
-        Concepts = Bases(concept.GetType()).ToArray();
+        Trait = trait ?? Options.PlacementTrait ?? architectureOptions.PlacementTrait;
+        Result = result ?? Options.ResultTrait;
+        Concepts = concept is NamedType namedType ? [namedType.Type] : Bases(concept.GetType()).ToArray();
         Reach = new Reach(this, parent);
     }
 
-    public Concept? Concept
+    public ConceptBase? Concept
     {
         get;
     }
@@ -41,7 +48,12 @@ public sealed class Placement
         get;
     }
 
-    public Trait<PlaceContext>? Trait
+    public PlacementTrait Trait
+    {
+        get;
+    }
+
+    public ResultTrait? Result
     {
         get;
     }
@@ -58,64 +70,108 @@ public sealed class Placement
         get;
     } = [];
 
+    internal Type? Type => Concepts.FirstOrDefault();
+
+    internal IReadOnlyList<Placement> Resolvers => resolvers;
+
+    internal bool IsReplaced => resolvers.Contains(this) && parent!.Descendants().Any(placement => placement.Type == Type);
+
     internal Reach Reach
     {
         get;
     }
 
-    public Placement Add<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
+    public Placement Add(Type type, ResultTrait? result = null)
     {
-        return Child(new TConcept(), false, trait);
+        return Child(Create(type), false, null, result);
     }
 
-    public Placement AddGroup<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
+    public Placement Add<TConcept>(PlacementTrait trait, ResultTrait? result = null) where TConcept : Concept, new()
     {
-        return Child(new TConcept(), true, trait);
+        return Child(new TConcept(), false, trait, result);
     }
 
-    public Placement And<TConcept>(Trait<PlaceContext>? trait = null) where TConcept : Concept, new()
+    [Obsolete(NoFolder, true)]
+    [OverloadResolutionPriority(1)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public Placement Add<TConcept>(PlacementTrait trait, ResultTrait? result = null, IConceptResolver? conceptResolver = null) where TConcept : IConceptResolver
     {
-        return parent!.Child(new TConcept(), false, trait);
+        throw new ArgumentException(NoFolder);
     }
 
-    public PlaceSubject For<TConcept>(Own? own = null) where TConcept : Concept
+    public Placement AddGroup<TConcept>(ResultTrait? result = null) where TConcept : Concept, new()
     {
-        return new PlaceSubject(ruleBook.Add(new PlaceRule(typeof(TConcept), own)));
+        return Child(new TConcept().RequireFolder(), true, null, result);
     }
 
-    internal void AddMissing(IEnumerable<Concept> concepts)
+    public Placement AddGroup<TConcept>(PlacementTrait trait, ResultTrait? result = null) where TConcept : Concept, new()
     {
-        Type[] placed = Descendants().Select(placement => placement.Concept!.GetType()).ToArray();
-        foreach(Concept concept in concepts.Where(concept => !placed.Contains(concept.GetType())))
+        return Child(new TConcept().RequireFolder(), true, trait, result);
+    }
+
+    public Placement And(Type type, ResultTrait? result = null)
+    {
+        return parent!.Add(type, result);
+    }
+
+    public Placement And<TConcept>(PlacementTrait trait, ResultTrait? result = null) where TConcept : Concept, new()
+    {
+        return parent!.Add<TConcept>(trait, result);
+    }
+
+    [Obsolete(NoFolder, true)]
+    [OverloadResolutionPriority(1)]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public Placement And<TConcept>(PlacementTrait trait, ResultTrait? result = null, IConceptResolver? conceptResolver = null) where TConcept : IConceptResolver
+    {
+        throw new ArgumentException(NoFolder);
+    }
+
+    internal void AddResolvers(IEnumerable<ConceptBase> concepts)
+    {
+        IEnumerable<ConceptBase> added = Descendants().Select(placement => placement.Concept!).Where(concept => concept is IConceptResolver and not NamedType);
+        resolvers.AddRange(concepts.Concat(added)
+            .DistinctBy(concept => concept is NamedType namedType ? namedType.Type : concept.GetType())
+            .Select(concept => new Placement(this, concept, false, null, null)));
+    }
+
+    internal IEnumerable<Placement> Defined()
+    {
+        return Descendants().Where(placement => placement.Concept is not IConceptResolver).Concat(resolvers);
+    }
+
+    internal IEnumerable<Placement> WithResult()
+    {
+        return Descendants().Where(placement => placement.Result is not null);
+    }
+
+    internal bool Selects(Type type, bool isOwn, INamedTypeSymbol namedTypeSymbol)
+    {
+        if(!type.IsSubclassOf(typeof(ConceptBase)))
         {
-            Child(concept, false, null);
+            return isOwn ? namedTypeSymbol.HasName(type) : namedTypeSymbol.Is(type);
         }
+        return Resolving(namedTypeSymbol).Any(placement => isOwn ? placement.Type == type : placement.Concepts.Contains(type));
     }
 
-    internal bool Resolves(Type concept, INamedTypeSymbol namedTypeSymbol)
+    internal bool Holds(Type concept, INamedTypeSymbol namedTypeSymbol)
     {
-        return Resolving(namedTypeSymbol).Any(child => child.Concept!.GetType() == concept);
+        return Concepts.Contains(concept) || Resolving(children, namedTypeSymbol).Any(child => child.Concepts.Contains(concept));
     }
 
-    internal bool Accepts(INamedTypeSymbol namedTypeSymbol)
+    internal bool Names(INamedTypeSymbol namedTypeSymbol)
     {
-        return !Is<Closed>()
-            || Resolving(namedTypeSymbol).Any()
-            || Contents().Any(has => has.Selects(this, namedTypeSymbol));
-    }
-
-    internal bool Is<TTrait>() where TTrait : Trait<PlaceContext>
-    {
-        return ruleBook.Of<PlaceRule>()
-            .Where(placeRule => placeRule.Covers(this))
-            .SelectMany(placeRule => placeRule.Evaluator?.Required() ?? [])
-            .OfType<Are<PlaceContext>>()
-            .Any(are => are.Trait.Includes<TTrait>());
+        return Resolving(children, namedTypeSymbol).Any();
     }
 
     internal IEnumerable<Placement> Resolving(INamedTypeSymbol namedTypeSymbol)
     {
-        return children.Where(child => child.Concept is IConceptResolver conceptResolver && conceptResolver.Resolve(namedTypeSymbol));
+        return Resolving(resolvers, namedTypeSymbol);
+    }
+
+    private static IEnumerable<Placement> Resolving(IEnumerable<Placement> placements, INamedTypeSymbol namedTypeSymbol)
+    {
+        return placements.Where(placement => placement.Concept is IConceptResolver conceptResolver && conceptResolver.Resolve(namedTypeSymbol));
     }
 
     private IEnumerable<Placement> Descendants()
@@ -123,39 +179,30 @@ public sealed class Placement
         return children.SelectMany(child => child.Descendants().Prepend(child));
     }
 
-    private IEnumerable<Has> Contents()
-    {
-        return ruleBook.Of<PlaceRule>()
-            .Where(placeRule => placeRule.Selects(this))
-            .SelectMany(placeRule => placeRule.Evaluator?.Required() ?? [])
-            .OfType<Has>();
-    }
-
     private static IEnumerable<Type> Bases(Type concept)
     {
-        for(Type type = concept; type != typeof(Concept); type = type.BaseType!)
+        for(Type type = concept; type != typeof(Concept) && type != typeof(ConceptBase); type = type.BaseType!)
         {
             yield return type;
         }
     }
 
-    private Placement Child(Concept concept, bool group, Trait<PlaceContext>? trait)
+    private static ConceptBase Create(Type type)
     {
-        Placement child = new(this, concept, group, trait);
-        children.Add(child);
-        child.AddRules();
-        return child;
+        if(!type.IsSubclassOf(typeof(ConceptBase)))
+        {
+            return new NamedType(type);
+        }
+        return type.IsAbstract
+            ? throw new ArgumentException($"{type.Name} is abstract. Add needs a concept that is not abstract.")
+            : (ConceptBase)Activator.CreateInstance(type)!;
     }
 
-    private void AddRules()
+    private Placement Child(ConceptBase concept, bool group, PlacementTrait? trait, ResultTrait? result)
     {
-        if(Trait is not null)
-        {
-            ruleBook.Add(new PlaceRule(this, new Are<PlaceContext>(Trait)));
-        }
-        if(Options!.NameEndsWith is string suffix)
-        {
-            ruleBook.Add(new PlaceRule(this, new NameEndsWith(suffix)));
-        }
+        Concept?.RequireFolder();
+        Placement child = new(this, concept, group, trait, result);
+        children.Add(child);
+        return child;
     }
 }

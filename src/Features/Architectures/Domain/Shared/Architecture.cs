@@ -1,40 +1,57 @@
+using System.Reflection;
 using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Placements;
-using ABox.Umpire.Architectures.Placements.Evaluators;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Relations.Evaluators;
+using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures;
 
 public abstract partial class Architecture
 {
-    protected static Own Own { get; } = new();
-
     internal ArchitectureOptions Options(ArchitectureOptions architectureOptions)
     {
         Configure(architectureOptions);
         return architectureOptions;
     }
 
-    internal Placement Placement(RuleBook ruleBook, ArchitectureOptions architectureOptions)
-    {
-        RuleBook written = new();
-        Placement placement = new(written, architectureOptions);
-        DefinePlacement(placement);
-        placement.AddMissing(new TypeConceptFinder(GetType()).Find());
-        ruleBook.AddParts<PlaceContext>(written);
-        return placement;
-    }
-
-    internal RuleBook RuleBook(ArchitectureOptions architectureOptions)
+    internal RuleBook Written()
     {
         RuleBook written = new();
         DefineRules(written);
+        return written;
+    }
+
+    internal Placement Placement(RuleBook written, ArchitectureOptions architectureOptions)
+    {
+        Placement placement = new(architectureOptions);
+        DefinePlacement(placement);
+        IEnumerable<ConceptBase> namedTypes = written.Of<TypeRule>()
+            .SelectMany(typeRule => typeRule.Selector.Concepts)
+            .Where(type => !type.IsSubclassOf(typeof(ConceptBase)))
+            .Select(type => new NamedType(type, architectureOptions.DefaultParentRules == Propagation.Ignore));
+        placement.AddResolvers(new TypeConceptFinder(Assemblies()).Find().Concat(namedTypes));
+        return placement;
+    }
+
+    internal RuleBook RuleBook(RuleBook written, Placement placement, ArchitectureOptions architectureOptions)
+    {
+        written.Complete(architectureOptions.DefaultResultTrait);
+        AddNames(written, placement);
+        AddResults(written, placement);
         RuleBook ruleBook = new();
+        ruleBook.AddParts<PlaceContext>(written);
         ruleBook.AddParts<TypeContext>(written);
-        AddDefaults(ruleBook, architectureOptions);
         return ruleBook;
+    }
+
+    internal IEnumerable<Assembly> Assemblies()
+    {
+        for(Type type = GetType(); type != typeof(object); type = type.BaseType!)
+        {
+            yield return type.Assembly;
+        }
     }
 
     protected virtual void Configure(ArchitectureOptions architectureOptions)
@@ -49,13 +66,22 @@ public abstract partial class Architecture
     {
     }
 
-    private void AddDefaults(RuleBook ruleBook, ArchitectureOptions architectureOptions)
+    private void AddResults(RuleBook written, Placement placement)
     {
-        RelationEvaluator[] relationEvaluators = ruleBook.Of<TypeRule>().SelectMany(typeRule => typeRule.Evaluator?.Required() ?? []).OfType<RelationEvaluator>().ToArray();
-        ruleBook.Add(new DefaultRule<TypeContext>(new Covered(relationEvaluators, architectureOptions.DefaultUse, architectureOptions.DefaultPassedOnUse)));
-        if(architectureOptions.DefaultUnplacedType == Verdict.Denied)
+        foreach(Placement expecting in placement.WithResult())
         {
-            ruleBook.Add(new DefaultRule<PlaceContext>(new Placed()));
+            written.Add(new PlacementRule(expecting)).Evaluator = new MembersEvaluator(expecting.Result!);
+        }
+    }
+
+    private void AddNames(RuleBook written, Placement placement)
+    {
+        foreach(Placement defined in placement.Defined())
+        {
+            if(defined.Options!.NameEndsWith is string suffix)
+            {
+                written.Add(new TypeRule(written, new PlacementSelector(defined))).Evaluator = new NameEndsWithEvaluator(suffix);
+            }
         }
     }
 }

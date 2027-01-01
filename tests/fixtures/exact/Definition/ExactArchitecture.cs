@@ -19,7 +19,7 @@ public sealed class ExactArchitecture: Architecture
     protected override void DefineRules(RuleBook ruleBook)
     {
         ruleBook.For<Layer>().Exposes<Layer>();
-        ruleBook.For<Domain>().Exposes<IMessage>(Own);
-        ruleBook.For<Query>(Own).Are(Sealed);
+        ruleBook.For<Domain>().Exposes<IMessage>(Direct);
+        ruleBook.For<Query>(Direct).Are(Sealed);
     }
 }

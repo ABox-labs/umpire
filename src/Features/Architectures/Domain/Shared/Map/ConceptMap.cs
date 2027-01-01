@@ -1,25 +1,36 @@
+using ABox.Umpire.Architectures.Models;
 using ABox.Umpire.Architectures.Placements;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Map;
 
-public sealed class ConceptMap
+public sealed class ConceptMap: IRuleModel
 {
     private readonly IReadOnlyDictionary<INamedTypeSymbol, Place> places;
-    private readonly IReadOnlyList<Compilation> compilations;
-    private readonly Dictionary<INamedTypeSymbol, TypeReach> reaches = new(SymbolEqualityComparer.Default);
+    private readonly HashSet<INamedTypeSymbol> inRoot;
 
-    internal ConceptMap(Place root, IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContext> placeContexts, IReadOnlyList<Compilation> compilations, int typesWithNoConcept)
+    internal ConceptMap(Place root, IReadOnlyDictionary<INamedTypeSymbol, Place> places, IReadOnlyList<PlaceContent> placeContents, IReadOnlyList<INamedTypeSymbol> typesInRoot, IReadOnlyList<INamedTypeSymbol> unplacedTypes)
     {
         Root = root;
         this.places = places;
-        PlaceContexts = placeContexts;
-        this.compilations = compilations;
-        TypesWithNoConcept = typesWithNoConcept;
-        Types = places.Keys.ToArray();
+        PlaceContents = placeContents;
+        PlacedTypes = places.Keys.ToArray();
+        TypesInRoot = typesInRoot;
+        inRoot = new HashSet<INamedTypeSymbol>(typesInRoot, SymbolEqualityComparer.Default);
+        UnplacedTypes = unplacedTypes;
     }
 
-    public IReadOnlyList<INamedTypeSymbol> Types
+    public IReadOnlyList<INamedTypeSymbol> PlacedTypes
+    {
+        get;
+    }
+
+    public IReadOnlyList<INamedTypeSymbol> TypesInRoot
+    {
+        get;
+    }
+
+    public IReadOnlyList<INamedTypeSymbol> UnplacedTypes
     {
         get;
     }
@@ -29,46 +40,28 @@ public sealed class ConceptMap
         get;
     }
 
-    internal IReadOnlyList<PlaceContext> PlaceContexts
+    internal IReadOnlyList<PlaceContent> PlaceContents
     {
         get;
     }
 
-    internal int TypesWithNoConcept
+    internal Place PlaceOf(INamedTypeSymbol namedTypeSymbol)
     {
-        get;
+        return Of(namedTypeSymbol) ?? Root;
+    }
+
+    internal bool IsInRoot(INamedTypeSymbol namedTypeSymbol)
+    {
+        return inRoot.Contains(Outer(namedTypeSymbol));
     }
 
     public Place? Of(INamedTypeSymbol namedTypeSymbol)
     {
-        INamedTypeSymbol outer = namedTypeSymbol;
-        while(outer.ContainingType is not null)
-        {
-            outer = outer.ContainingType;
-        }
-        return places.GetValueOrDefault(outer);
+        return places.GetValueOrDefault(Outer(namedTypeSymbol));
     }
 
-    internal TypeReach Reach(INamedTypeSymbol namedTypeSymbol, Place place)
+    private static INamedTypeSymbol Outer(INamedTypeSymbol namedTypeSymbol)
     {
-        if(!reaches.TryGetValue(namedTypeSymbol, out TypeReach? reach))
-        {
-            reach = new TypeReach(place.Placement.Reach, place.Path().SelectMany(outer => outer.Placement.Resolving(namedTypeSymbol)));
-            reaches.Add(namedTypeSymbol, reach);
-        }
-        return reach;
-    }
-
-    public INamedTypeSymbol Source(INamedTypeSymbol namedTypeSymbol)
-    {
-        Compilation? compilation = Compilation(namedTypeSymbol);
-        return compilation is null || SymbolEqualityComparer.Default.Equals(compilation.Assembly, namedTypeSymbol.ContainingAssembly)
-            ? namedTypeSymbol
-            : DocumentationCommentId.GetFirstSymbolForDeclarationId(namedTypeSymbol.GetDocumentationCommentId()!, compilation) as INamedTypeSymbol ?? namedTypeSymbol;
-    }
-
-    internal Compilation? Compilation(INamedTypeSymbol namedTypeSymbol)
-    {
-        return compilations.FirstOrDefault(compilation => compilation.AssemblyName == namedTypeSymbol.ContainingAssembly?.Name);
+        return namedTypeSymbol.ContainingType is INamedTypeSymbol outer ? Outer(outer) : namedTypeSymbol;
     }
 }

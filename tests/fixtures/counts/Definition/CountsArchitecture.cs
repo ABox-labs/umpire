@@ -1,5 +1,7 @@
 using ABox.Umpire.Architectures;
 using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Relations.Steps;
+using ABox.Umpire.Architectures.Rules;
 using Counts.App.Infra.Adapter;
 
 namespace Counts.Definition;
@@ -10,14 +12,18 @@ public sealed class CountsArchitecture: Architecture
     {
         Placement domain = placement.Add<Domain>(Closed);
         domain.Add<Shared>();
-        domain.Add<Legacy>(Closed);
+        domain.Add<Drafts>(Closed);
         domain.Add<Plugin>(Closed);
         domain.Add<Query>();
         placement.Add<Modules>(Closed).Add<Billing>();
         placement.Add<Infra>().Add<Adapter>(Closed);
-        placement.For<Domain>().Has<IInstaller>();
-        placement.For<Legacy>().Has<IInstaller>(Optional);
-        placement.For<Infra>(Own).Has<IInstaller>();
-        placement.For<Adapter>().Has<Socket>(Own).And<Pipe>(Own & Optional);
+    }
+
+    protected override void DefineRules(RuleBook ruleBook)
+    {
+        ruleBook.For<Domain>().Has<IInstaller>(Required);
+        ruleBook.For<Drafts>().Has<IInstaller>(Optional);
+        ruleBook.For<Infra>(Direct).Has<IInstaller>(Required);
+        ruleBook.For<Adapter>().Has<Socket>(Required, Direct).And<Pipe>(Optional, Direct);
     }
 }

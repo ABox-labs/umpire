@@ -1,6 +1,8 @@
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Placements.Strategies;
+using ABox.Umpire.Architectures.Placements.Traits;
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Rules.Traits;
 using ABox.Umpire.Plugins.Settings;
 
 namespace ABox.Umpire.Architectures;
@@ -25,4 +27,13 @@ public sealed class ArchitectureOptions: UmpireOptions
     public Propagation DefaultOuterRules { get; set; } = Propagation.Apply;
 
     public bool DefaultApplyRulesToNested { get; set; } = true;
+
+    public ResultTrait DefaultResultTrait { get; set; } = new Optional();
+
+    public PlacementTrait? DefaultPlacementTrait
+    {
+        get; set;
+    }
+
+    internal PlacementTrait PlacementTrait => DefaultPlacementTrait ?? (DefaultUnplacedType == Verdict.Allowed ? new Open() : new Flat());
 }

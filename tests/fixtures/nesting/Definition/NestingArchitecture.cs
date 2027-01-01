@@ -11,7 +11,7 @@ public sealed class NestingArchitecture: Architecture
     {
         Placement domain = placement.Add<Domain>();
         domain.Add<Shared>();
-        domain.Add<Legacy>();
+        domain.Add<Drafts>();
         domain.Add<Plugin>();
         domain.Add<Closed>().Add<Inner>();
         placement.Add<Storage>();
@@ -23,9 +23,12 @@ public sealed class NestingArchitecture: Architecture
         ruleBook.For<Domain>().Denies<Storage>();
         ruleBook.For<Shared>().Are(!Sealed);
         ruleBook.For<Shared>().Or<Plugin>().Denies<Domain>();
-        ruleBook.For<Legacy>().Are(!Sealed);
-        ruleBook.For<Legacy>().Are(!Record | Abstract);
-        ruleBook.For<Legacy>().Exposes<Storage>();
-        ruleBook.For<Storage>().Denies<Domain>(Own);
+        ruleBook.For<Drafts>().Are(!Sealed);
+        ruleBook.For<Drafts>().Are(!Record | Abstract);
+        ruleBook.For<Drafts>().Exposes<Storage>();
+        ruleBook.For<Storage>().Denies<Domain>(Direct);
+        ruleBook.For<Domain>(Deep).NameEndsWith("e");
+        ruleBook.For<Drafts>().NameEndsWith("Order");
+        ruleBook.For<Domain>(Deep).Has(typeof(ICloneable), Required);
     }
 }

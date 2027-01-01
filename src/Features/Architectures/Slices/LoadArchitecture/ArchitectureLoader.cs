@@ -6,11 +6,11 @@ using Microsoft.CodeAnalysis.Emit;
 
 namespace ABox.Umpire.Architectures.LoadArchitecture;
 
-internal sealed class ArchitectureLoader(IReadOnlyList<Compilation> compilations)
+internal sealed class ArchitectureLoader(Solution solution, IReadOnlyList<Compilation> compilations)
 {
-    public Architecture Load(string architecture)
+    public async Task<Architecture> LoadAsync(string architecture, CancellationToken cancellationToken)
     {
-        return Load(new ArchitectureFinder(compilations).Find(architecture));
+        return Load(await new ArchitectureFinder(solution, compilations).FindAsync(architecture, cancellationToken));
     }
 
     private Architecture Load(INamedTypeSymbol namedTypeSymbol)

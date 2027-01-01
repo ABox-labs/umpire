@@ -1,12 +1,14 @@
-using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations;
 
 public sealed class TypeRule: ConceptRule<TypeContext>
 {
-    internal TypeRule(Selector selector)
+    private readonly RuleBook ruleBook;
+
+    internal TypeRule(RuleBook ruleBook, Selector selector)
     {
+        this.ruleBook = ruleBook;
         Selector = selector;
     }
 
@@ -15,7 +17,19 @@ public sealed class TypeRule: ConceptRule<TypeContext>
         get; internal set;
     }
 
+    internal Selector? Limit
+    {
+        get; set;
+    }
+
+    internal override string Subject => Selector.Text;
+
     private protected override IReadOnlyList<Type> Concepts => Selector.Concepts;
+
+    internal Rule<TContext> For<TContext>() where TContext : IRuleContext
+    {
+        return (Rule)this as Rule<TContext> ?? (Rule<TContext>)(Rule)ruleBook.Add(new PlaceRule(Selector));
+    }
 
     private protected override bool Selects(TypeContext context)
     {
@@ -29,14 +43,8 @@ public sealed class TypeRule: ConceptRule<TypeContext>
 
     private TypeRule Part(Selector selector, Evaluator<TypeContext> evaluator)
     {
-        TypeRule part = new(selector);
-        part.Evaluator = evaluator switch
-        {
-            { IsJoined: true } => evaluator,
-            Are<TypeContext> are => are with { Subject = selector.Text },
-            RelationEvaluator relationEvaluator => relationEvaluator with { Relation = new Relation(part, relationEvaluator.Relation.Target) },
-            _ => evaluator
-        };
+        TypeRule part = new(ruleBook, selector);
+        part.Evaluator = evaluator.IsJoined ? evaluator : evaluator.For(part);
         return part;
     }
 }

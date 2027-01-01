@@ -1,3 +1,4 @@
+
 namespace ABox.Umpire.Architectures.Rules;
 
 public abstract class ConceptRule<TContext>: Rule<TContext> where TContext : IRuleContext
@@ -30,7 +31,7 @@ public abstract class ConceptRule<TContext>: Rule<TContext> where TContext : IRu
 
     internal override IEnumerable<Rule<TContext>> Split()
     {
-        IEnumerable<Evaluator<TContext>> evaluators = Evaluator?.Parts(Operation.And) ?? [];
+        IEnumerable<Evaluator<TContext>> evaluators = Evaluator?.Change(evaluator => evaluator.For(this)).Parts(Operation.And) ?? [];
         return evaluators.SelectMany(evaluator => evaluator.Split()).SelectMany(Parts);
     }
 

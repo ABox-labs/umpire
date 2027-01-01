@@ -1,12 +1,10 @@
-using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Relations;
 
 namespace ABox.Umpire.Architectures.Placements.Traits;
 
-public sealed record Open: Trait<PlaceContext>
+public sealed record Open: PlacementTrait
 {
-    internal override object Topic => new Closed();
-
-    protected override bool Check(PlaceContext context)
+    protected override bool Accepts(PlaceContext place, TypeContext type)
     {
         return true;
     }

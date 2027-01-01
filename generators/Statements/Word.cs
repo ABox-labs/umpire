@@ -2,15 +2,18 @@ namespace ABox.Umpire.Generators.Statements;
 
 internal sealed record Word
 {
-    public Word(string name, string typeName, string baseName, string contextName, string parameters, string arguments, bool hasOnlyTrait)
+    public Word(string name, string typeName, string baseName, string contextName, int index, bool isShared, bool hasTypeAndTrait, string valueType, string constraint, Signature signature)
     {
         Name = name;
         TypeName = typeName;
         BaseName = baseName;
         ContextName = contextName;
-        Parameters = parameters;
-        Arguments = arguments;
-        HasOnlyTrait = hasOnlyTrait;
+        Index = index;
+        IsShared = isShared;
+        HasTypeAndTrait = hasTypeAndTrait;
+        ValueType = valueType;
+        Constraint = constraint;
+        Signature = signature;
     }
 
     public string Name { get; }
@@ -21,9 +24,25 @@ internal sealed record Word
 
     public string ContextName { get; }
 
-    public string Parameters { get; }
+    public int Index { get; }
 
-    public string Arguments { get; }
+    public bool IsShared { get; }
 
-    public bool HasOnlyTrait { get; }
+    public bool HasTypeAndTrait { get; }
+
+    public string ValueType { get; }
+
+    public string Constraint { get; }
+
+    public Signature Signature { get; }
+
+    public bool IsMember => BaseName is "TypeTrait" or "FilterTrait" or "PlacementTrait" or "ResultTrait";
+
+    public bool HasParameters => Signature.Parameters.Length > 0;
+
+    public bool HasResult => Signature.Parameters.Contains("ResultTrait?");
+
+    public bool HasValue => ValueType.Length > 0;
+
+    public bool IsSelector => BaseName.EndsWith("Selector", System.StringComparison.Ordinal);
 }

@@ -1,28 +1,28 @@
+using ABox.Umpire.Architectures.Map;
+using ABox.Umpire.Architectures.Models;
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Placements;
 
 public sealed record PlaceContext: IRuleContext
 {
-    internal PlaceContext(Place place, Location location, IReadOnlyList<string> places, IReadOnlyList<INamedTypeSymbol> types, IReadOnlyList<INamedTypeSymbol> unplacedTypes)
+    internal PlaceContext(PlaceContent content, AppModel appModel)
     {
-        Placement = place.Placement;
-        Name = place.Name;
-        Location = location;
-        Places = places;
-        Types = types;
-        UnplacedTypes = unplacedTypes;
+        Place = content.Place;
+        Location = content.Location;
+        Places = content.Places;
+        Types = content.Types;
+        UnplacedTypes = content.UnplacedTypes;
+        AppModel = appModel;
     }
 
-    public Type? Concept => Placement.Concept?.GetType();
+    public Type? Concept => Placement.Type;
 
-    public string ConceptName => Concept?.Name ?? string.Empty;
+    public string ConceptName => Concept?.Title() ?? string.Empty;
 
-    public string Name
-    {
-        get;
-    }
+    public string Name => Place.Name.Length == 0 ? "." : Place.Name;
 
     public Location Location
     {
@@ -44,16 +44,36 @@ public sealed record PlaceContext: IRuleContext
         get;
     }
 
-    internal Placement Placement
+    internal AppModel AppModel
     {
         get;
     }
 
-    internal bool IsGroup => Placement.Group && !Places.Contains(Name);
+    internal Place Place
+    {
+        get;
+    }
 
-    string IRuleContext.Description => UnplacedTypes.Count == 0 ? $"place '{Name}'" : $"place '{Name}' with unplaced types {string.Join(", ", UnplacedTypes.Select(namedTypeSymbol => namedTypeSymbol.Name).Order(StringComparer.Ordinal))}";
+    internal Placement Placement => Place.Placement;
 
-    string IRuleContext.FixTarget => $"the contents of '{Name}'";
+    internal bool IsGroup => Placement.Group && !Places.Contains(Place.Name);
+
+    public TModel Get<TModel>() where TModel : class, IRuleModel
+    {
+        return AppModel.Get<TModel>();
+    }
+
+    internal IEnumerable<PlaceContext> Members()
+    {
+        return Get<ConceptMap>().PlaceContents
+            .Where(content => content.Place.Placement == Placement && Places.Contains(content.Place.Name) && content.Place != Place)
+            .Select(content => new PlaceContext(content, AppModel));
+    }
+
+    internal bool Contains(INamedTypeSymbol namedTypeSymbol)
+    {
+        return namedTypeSymbol.ContainingType is INamedTypeSymbol outer ? Contains(outer) : Types.Contains<INamedTypeSymbol>(namedTypeSymbol, SymbolEqualityComparer.Default);
+    }
 
     bool IRuleContext.Replaces(Type near, Type far)
     {

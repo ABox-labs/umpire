@@ -28,6 +28,7 @@ public sealed class ValidatorTests
     [TestCase("unplaced")]
     [TestCase("relations")]
     [TestCase("levels")]
+    [TestCase("negatives")]
     [TestCase("passon")]
     [TestCase("separate")]
     [TestCase("roots/Default")]
@@ -35,12 +36,16 @@ public sealed class ValidatorTests
     [TestCase("nesting")]
     [TestCase("inheritance")]
     [TestCase("messages")]
+    [TestCase("leaves")]
+    [TestCase("realtypes")]
     [TestCase("defaults")]
     [TestCase("counts")]
     [TestCase("exact")]
     [TestCase("types")]
     [TestCase("chains")]
     [TestCase("kinds")]
+    [TestCase("generics")]
+    [TestCase("appdata")]
     [TestCase("contents")]
     [TestCase("placetraits")]
     [TestCase("razor")]
@@ -71,7 +76,7 @@ public sealed class ValidatorTests
     {
         Report report = await Validate(TestAppPath("denies"));
 
-        Assert.That(report.Summary, Is.EqualTo("Types checked: 2. Types with no concept: 3. Findings: 2."));
+        Assert.That(report.Summary, Is.EqualTo("Types checked: 2. Types not checked: 3. Findings: 2."));
     }
 
     [Test]

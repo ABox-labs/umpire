@@ -1,11 +1,11 @@
-using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Relations;
 
 namespace ABox.Umpire.Architectures.Placements.Traits;
 
-public sealed record Closed: Trait<PlaceContext>
+public sealed record Closed: PlacementTrait
 {
-    protected override bool Check(PlaceContext context)
+    protected override bool Accepts(PlaceContext place, TypeContext type)
     {
-        return context.UnplacedTypes.Count == 0;
+        return false;
     }
 }

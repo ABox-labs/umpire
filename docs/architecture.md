@@ -8,7 +8,7 @@ This repository holds two projects: the library and its generators. The build of
 
 | Folder | Reason | References | Package |
 |---|---|---|---|
-| `generators/` | Different load place: the compiler loads it | None | None |
+| `generators/` | Different load place: the compiler loads it | None | Inside `ABox.Umpire` |
 | `src/` | Installed separately | `ABox.Umpire.Generators`, as an analyzer | `ABox.Umpire`, and `ABox.Umpire.Host` for the `umpire` tool |
 | `tests/Umpire.Tests/` | Tests of `ABox.Umpire` | `ABox.Umpire` | None |
 
@@ -41,8 +41,13 @@ src/
   Features/
     Architectures/
       Domain/Shared/            what an architecture is, and how to write one
-        Rules/                  what each rule shares: rule, rule book, evaluator, trait, chain
-        Placements/             the places, and the rules for them
+        Models/                 the base of the models and queries, and the types of the app
+        Symbols/                the names, files and tests for the symbols of Roslyn
+        Rules/                  what each rule shares: rule, rule book, evaluator
+        Connections/            the kinds of connection between two types, and their search
+        Walk/                   the uses in the code of a type
+        Engine/                 the base of the engine rules, and one class for each rule in `Rules/`
+        Placements/             the places and their traits
         Map/                    the map from type to place
         Relations/              the rules for types and their uses
       Slices/LoadArchitecture/  finds and loads the architecture of an app
@@ -68,21 +73,36 @@ The namespaces are the public API, so they do not have the folders `Features`, `
 
 ## Generated code
 
-The generator reads each public selector, evaluator and trait of the library:
+The generator reads the library when it builds. The package also contains the generator, so it reads the rule parts of each project that references `ABox.Umpire`:
 
 | New class | Generated code |
 |---|---|
-| A selector or an evaluator for types | Its step, for example `UnderStep`. The step of a class that derives directly from `Selector` accepts real types |
-| A trait | A member of `Architecture`, so an architecture writes only `Sealed` |
+| An evaluator | Its step after `For` |
+| A selector | Its step after `For` and after a relation such as `Denies`. The step of a `PlaceSelector` accepts only a `Concept`. The step of a `TargetSelector` does too, and it follows only a relation |
+| A `ConnectionKind`, for example `GenericArgument` | `IsGenericArgumentOf`, `HasGenericArgument`, `WithGenericArgument` and `ExceptGenericArgumentOf` |
+| A selector or an evaluator with two or more parameters, other than `Type` and `FilterTrait` | Its own chain: `And`, `Or` and `Nor` with its parameters. A class with only a `Type`, or an evaluator with two or more public constructors, and a `PlaceSelector`, also get one |
+| A trait | A member of `Architecture`, so an architecture writes only `Sealed`. In a project, a member of each `partial` architecture class |
+
+The library has two chains, and the parts share them. `Chain` in `Relations/Steps/` is for a type and a trait. `ValueChain` is for one parameter of any other type, such as the `string` of `NameEndsWith`. A step gives its chain the action that adds the next part. After a step, only the chain of its own parameters is available.
+
+The base class of a part is in the folder of its subject, and the parts are in a subfolder. For example, `TypeSelector` is in `Relations/`, and each selector is in `Relations/Selectors/`.
+
+Each generated step is an extension method. The steps for the checked types extend `ITypeSubject`, and the steps for the targets of a relation extend `ITypeTarget`. The steps only write in the rule: `TypeRule` holds the selector, the evaluator and the limit of the target, and `RulePart` joins the parts.
+
+A step has the parameters of the class. A `Type` parameter gives a second form: `Has(typeof(X))` and `Has<X>()`.
+
+The name of an evaluator or a selector has the suffix `Evaluator` or `Selector`, and the generator removes it: `UnderSelector` gives `Under`. To change the form of the steps, change `Step` in `generators/Statements/`. The steps that belong to no rule are in `src/`: `For`, `Add` and `InSame` after a connection. The generator adds the `<T>` form of `For` and `Add`.
 
 ## References in `Architectures`
 
 ```text
-Rules ← Placements ← Map ← Relations
+Rules ← Connections, Walk ← Placements ← Map ← Relations
 ```
 
 - Each folder uses only the folders on its left. `Map/` is not in `Placements/`, because only the rules for types and `Validation` use the map.
-- `Architecture`, `ArchitectureOptions` and `Own` connect the four folders.
+- `Engine/` is on the right of all of them, because its rules read the other rules.
+- `Models/` and `Symbols/` have no rules, and each folder can use them.
+- `Architecture`, `ArchitectureOptions` and `Direct` connect the folders.
 
 ## Domain and infrastructure
 
@@ -95,9 +115,17 @@ A project is one DLL and one package. Use the first row that fits the new code:
 | New code | Place | Reason |
 |---|---|---|
 | Code that one project uses | A folder in that project | No new project |
-| A rule for places | An evaluator in `src/Features/Architectures/Domain/Shared/Placements/Evaluators/` | One class for each rule |
-| A rule for types or uses | An evaluator in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
-| A yes or no question about one place or type | A trait in `Placements/Traits/` or `Relations/Traits/` | The generator adds it to `Architecture` |
+| A rule for places | An evaluator of `PlaceContext` in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
+| A rule that checks an option, a placement trait or other rules | An `EngineRule` in `src/Features/Architectures/Domain/Shared/Engine/Rules/` | One class for each rule |
+| A rule for types or uses | An evaluator of `TypeContext` in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
+| A filter on one type | A `TypeTrait` in `Relations/Traits/` | The generator adds it to `Architecture` |
+| A fact about one use in the code | A `RelationTrait` in `Walk/Traits/` | Umpire finds the class |
+| A check of the matches of a statement | A `ResultTrait` in `Rules/Traits/` | The generator adds it to `Architecture` |
+| A limit on the types of a place | A `PlacementTrait` in `Placements/Traits/` | No other class changes |
+| An internal filter on one type, which no rule names | An `ITypeFilter` in `Relations/Filters/` | `Permissions` groups the types by the answers of all filters |
+| A kind of connection between two types | A `ConnectionKind` in `Connections/` | The rules and the search are shared, and the generator writes the steps |
+| Data about the code that many rules share | A model and its `IQuery<TModel>`, in the folder of its subject | Umpire finds and registers the query |
+| Data about places that many rules share | A property of `ConceptMap` | The models of the code do not know the architecture |
 | A way to select types | A selector in `src/Features/Architectures/Domain/Shared/Relations/Selectors/` | The generator writes its step |
 | A tool command | A public method of a class in a slice of its feature, for example `Validator.Validate` in `src/Features/Validation/Slices/Validate/`. `src/apphost.json` gives it its name. The `ExitCode` property of its result is the exit code of the tool | AppHost runs it |
 | The API to write an architecture, and the validation of an app with it | `src/` | Installed separately |

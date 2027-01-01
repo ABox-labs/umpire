@@ -16,6 +16,11 @@ public sealed class RuleBook
         return rule;
     }
 
+    internal void Complete(ResultTrait defaultResult)
+    {
+        rules.ForEach(rule => rule.Complete(defaultResult));
+    }
+
     internal void AddParts<TContext>(RuleBook written) where TContext : IRuleContext
     {
         Rule<TContext>[] parts = written.Of<Rule<TContext>>().SelectMany(rule => rule.Split()).ToArray();
@@ -24,14 +29,17 @@ public sealed class RuleBook
         {
             rule.SameTopic = topics[rule.Topic];
         }
-        written.rules.Clear();
-        written.rules.AddRange(parts);
         rules.AddRange(parts);
     }
 
     internal IEnumerable<TRule> Of<TRule>() where TRule : Rule
     {
         return rules.OfType<TRule>();
+    }
+
+    internal IEnumerable<(TRule Rule, TEvaluator Evaluator)> Stated<TRule, TEvaluator>() where TRule : Rule
+    {
+        return Of<TRule>().SelectMany(rule => rule.Stated.OfType<TEvaluator>().Select(evaluator => (rule, evaluator)));
     }
 
     internal IEnumerable<Diagnostic> Check<TContext>(IReadOnlyList<TContext> contexts) where TContext : IRuleContext

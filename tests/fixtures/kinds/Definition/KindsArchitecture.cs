@@ -21,7 +21,7 @@ public sealed class KindsArchitecture: Architecture
         ruleBook.For<Feature>().Denies<Slice>().InOther<Feature>().Except<PublicMessage>();
         ruleBook.For<Feature>().Denies<IBehaviour>().Except<IHandler>().And<Presenter>();
         ruleBook.For<Feature>().Denies<StringBuilder>();
-        ruleBook.For<PublicMessage>().Are(Record);
+        ruleBook.For<PublicMessage>(!Abstract).Are(Record);
         ruleBook.For<IRequest>(!Abstract).Or<ICommand>(!Abstract).AreHandledOnce();
         ruleBook.For<Domain>().Are(Immutable);
         ruleBook.For<Domain>().Denies<PublicMessage>();

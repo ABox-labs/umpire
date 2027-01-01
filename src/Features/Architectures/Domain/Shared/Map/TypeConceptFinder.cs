@@ -1,34 +1,16 @@
 using System.Reflection;
+using ABox.Types.Scan;
+using ABox.Umpire.Architectures.Placements;
 
 namespace ABox.Umpire.Architectures.Map;
 
-internal sealed class TypeConceptFinder(Type architecture)
+internal sealed class TypeConceptFinder(IEnumerable<Assembly> assemblies)
 {
-    public IEnumerable<Concept> Find()
+    public IEnumerable<ConceptBase> Find()
     {
-        return Assemblies().Distinct()
-            .SelectMany(Types)
-            .Where(type => !type.IsAbstract && type.IsSubclassOf(typeof(Concept)) && type.RealType() is not null)
-            .Select(type => (Concept)Activator.CreateInstance(type)!);
-    }
-
-    private IEnumerable<Assembly> Assemblies()
-    {
-        for(Type type = architecture; type != typeof(Architecture); type = type.BaseType!)
-        {
-            yield return type.Assembly;
-        }
-    }
-
-    private IEnumerable<Type> Types(Assembly assembly)
-    {
-        try
-        {
-            return assembly.GetTypes();
-        }
-        catch(ReflectionTypeLoadException exception)
-        {
-            return exception.Types.OfType<Type>();
-        }
+        return new TypesOf(new TypeScope(assemblies, [], [])).Of(typeof(IConceptResolver))
+            .Select(concept => concept.Implementation)
+            .Where(type => type != typeof(NamedType))
+            .Select(type => (ConceptBase)Activator.CreateInstance(type)!);
     }
 }

@@ -1,56 +1,43 @@
+using ABox.Umpire.Architectures.Models;
 using ABox.Umpire.Architectures.Placements;
+using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Map;
 
-internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string folder)
+internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string folder, AppTypes appTypes)
 {
     private readonly Dictionary<INamedTypeSymbol, string> addresses = new(SymbolEqualityComparer.Default);
     private readonly Dictionary<INamedTypeSymbol, Place> places = new(SymbolEqualityComparer.Default);
-    private readonly List<PlaceContext> placeContexts = new();
+    private readonly List<PlaceContent> placeContents = new();
 
-    public ConceptMap Map(Placement placement, Solution solution, IReadOnlyList<Compilation> compilations)
+    public ConceptMap Map(Placement placement)
     {
-        foreach(INamedTypeSymbol namedTypeSymbol in compilations.SelectMany(OuterTypes))
+        foreach(AppType type in appTypes.All)
         {
-            ReadAddress(namedTypeSymbol, solution);
+            addresses[type.Symbol] = placementStrategy.Address(type.Symbol, type.File, folder);
         }
         Place root = new(placement, string.Empty, null);
         Walk(root, addresses.Keys.ToArray());
-        placeContexts.Add(Root(root));
-        return new ConceptMap(root, places, placeContexts, compilations, addresses.Count - places.Count);
+        foreach(Placement resolver in placement.Resolvers)
+        {
+            placeContents.Add(Resolved(root, resolver, addresses.Keys.ToArray()));
+        }
+        INamedTypeSymbol[] unplacedInRoot = UnplacedInRoot();
+        placeContents.Add(new PlaceContent(root, placementStrategy.Locate(root.Name, folder), [], [], unplacedInRoot));
+        return new ConceptMap(root, places, placeContents, [.. places.Keys, .. unplacedInRoot], addresses.Keys.Where(namedTypeSymbol => !places.ContainsKey(namedTypeSymbol)).ToArray());
     }
 
-    private PlaceContext Root(Place root)
-    {
-        return new PlaceContext(root, placementStrategy.Locate(root.Name, folder), [], [], UnplacedTypes());
-    }
-
-    private INamedTypeSymbol[] UnplacedTypes()
+    private INamedTypeSymbol[] UnplacedInRoot()
     {
         return addresses.Keys
-            .Where(namedTypeSymbol => !places.ContainsKey(namedTypeSymbol) && placementStrategy.IsInRoot(addresses[namedTypeSymbol]))
+            .Where(namedTypeSymbol => !places.ContainsKey(namedTypeSymbol) && IsUnplacedInRoot(namedTypeSymbol))
             .ToArray();
     }
 
-    private IEnumerable<INamedTypeSymbol> OuterTypes(Compilation compilation)
+    private bool IsUnplacedInRoot(INamedTypeSymbol namedTypeSymbol)
     {
-        return compilation.GetSymbolsWithName(_ => true, SymbolFilter.Type)
-            .OfType<INamedTypeSymbol>()
-            .Where(namedTypeSymbol => namedTypeSymbol.ContainingType is null);
-    }
-
-    private void ReadAddress(INamedTypeSymbol namedTypeSymbol, Solution solution)
-    {
-        string? file = namedTypeSymbol.Locations
-            .Select(location => location.SourceTree)
-            .OfType<SyntaxTree>()
-            .Select(tree => solution.GetDocument(tree) is SourceGeneratedDocument ? tree.SourceFile() : tree.FilePath)
-            .FirstOrDefault(path => path is not null);
-        if(file is not null)
-        {
-            addresses[namedTypeSymbol] = placementStrategy.Address(namedTypeSymbol, file, folder);
-        }
+        return placementStrategy.IsInRoot(addresses[namedTypeSymbol]) && !namedTypeSymbol.IsFrom(typeof(Architecture).Assembly);
     }
 
     private void Walk(Place parent, INamedTypeSymbol[] namedTypeSymbols)
@@ -63,7 +50,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
         }
         foreach(Placement child in children[true])
         {
-            placeContexts.Add(Resolved(parent, child, namedTypeSymbols));
+            placeContents.Add(Resolved(parent, child, namedTypeSymbols));
         }
     }
 
@@ -76,7 +63,7 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
             return;
         }
         string[] names = Names(place.Name, namedTypeSymbols);
-        placeContexts.Add(new PlaceContext(place, placementStrategy.Locate(place.Name, folder), names, [], namedTypeSymbols.Where(namedTypeSymbol => addresses[namedTypeSymbol] == place.Name).ToArray()));
+        placeContents.Add(new PlaceContent(place, placementStrategy.Locate(place.Name, folder), names, [], namedTypeSymbols.Where(namedTypeSymbol => addresses[namedTypeSymbol] == place.Name).ToArray()));
         foreach(string name in names)
         {
             Place member = place with { Name = name };
@@ -91,18 +78,18 @@ internal sealed class PlaceWalk(IPlacementStrategy placementStrategy, string fol
         Walk(place, namedTypeSymbols);
         ILookup<bool, INamedTypeSymbol> own = namedTypeSymbols
             .Where(namedTypeSymbol => places[namedTypeSymbol] == place)
-            .ToLookup(namedTypeSymbol => addresses[namedTypeSymbol] == place.Name && place.Placement.Accepts(namedTypeSymbol));
-        placeContexts.Add(Context(place, own[true], own[false]));
+            .ToLookup(namedTypeSymbol => addresses[namedTypeSymbol] == place.Name);
+        placeContents.Add(Content(place, own[true], own[false]));
     }
 
-    private PlaceContext Resolved(Place parent, Placement placement, INamedTypeSymbol[] namedTypeSymbols)
+    private PlaceContent Resolved(Place parent, Placement placement, INamedTypeSymbol[] namedTypeSymbols)
     {
-        return Context(parent with { Placement = placement }, namedTypeSymbols.Where(namedTypeSymbol => places.ContainsKey(namedTypeSymbol) && parent.Placement.Resolves(placement.Concept!.GetType(), namedTypeSymbol)), []);
+        return Content(parent with { Placement = placement }, namedTypeSymbols.Where(namedTypeSymbol => (places.ContainsKey(namedTypeSymbol) || IsUnplacedInRoot(namedTypeSymbol)) && ((IConceptResolver)placement.Concept!).Resolve(namedTypeSymbol)), []);
     }
 
-    private PlaceContext Context(Place place, IEnumerable<INamedTypeSymbol> types, IEnumerable<INamedTypeSymbol> unplacedTypes)
+    private PlaceContent Content(Place place, IEnumerable<INamedTypeSymbol> types, IEnumerable<INamedTypeSymbol> unplacedTypes)
     {
-        return new PlaceContext(place, placementStrategy.Locate(place.Name, folder), [place.Name], types.ToArray(), unplacedTypes.ToArray());
+        return new PlaceContent(place, placementStrategy.Locate(place.Name, folder), [place.Name], types.ToArray(), unplacedTypes.ToArray());
     }
 
     private void Put(Place place, INamedTypeSymbol[] namedTypeSymbols)
