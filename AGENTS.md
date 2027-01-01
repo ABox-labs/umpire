@@ -15,6 +15,10 @@ If you look for why a root file exists, or how to add, change or remove one, rea
 If you look for the projects, the folders, the reference rules, or where new code goes, read [docs/architecture.md](docs/architecture.md).
 If you look for how a rule works, or how to write an architecture, read [docs/rules.md](docs/rules.md).
 
+## Extension
+
+If you look for what a pack or an app can create with Umpire, or the limits, read [docs/extending.md](docs/extending.md).
+
 ## Workflow
 
 If you look for the branches, how a version is published, or how to update the shared files, read [docs/workflow.md](docs/workflow.md).

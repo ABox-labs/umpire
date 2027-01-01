@@ -1,6 +1,6 @@
 # Rules
 
-This document says how the rules of an architecture work: statements, selectors, inheritance, places and chains. Read it before you write an architecture, or add or change a rule. `docs/architecture.md` gives the folders of the code.
+This document says how the rules of an architecture work: statements, selectors, inheritance, places and chains. Read it before you write an architecture, or add or change a rule. `docs/architecture.md` gives the folders of the code. `docs/extending.md` lists what a pack or an app can add.
 
 ## Parts of a rule
 

@@ -22,6 +22,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Rule statement, or rule | One line in `DefineRules`, for example `ruleBook.For<Handler>().Are(Sealed)`. It says what must be true |
 | Root | The folder that holds the places of an app. `ArchitectureOptions.Root` gives the default, and `umpire.architecture.root` replaces it |
 | Pack | The projects of one architecture implementation, for example VSA, in its own repository |
+| Extension point | A class, method or setting of Umpire that a pack or an app can derive from, override or set |
 | Rule book | The list of rules of one architecture |
 | Rule | What a rule statement makes: a subject and an evaluator. A place rule has one place as its subject, a type rule has a selector |
 | Selector | It selects the subject or the target of a rule, by concept or real type |
