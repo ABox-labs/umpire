@@ -81,6 +81,7 @@ public sealed record Finding(IRuleContext Subject, Location Location, IReadOnlyL
         return findings.First() with
         {
             Found = findings.SelectMany(finding => finding.Found).Distinct().ToArray(),
+            Lines = findings.SelectMany(finding => finding.Lines).Distinct().ToArray(),
             Sources = findings.SelectMany(finding => finding.Sources).ToArray()
         };
     }

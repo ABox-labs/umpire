@@ -33,17 +33,17 @@ internal sealed class StatementWriter: FindingWriter
         };
     }
 
-    private string Write(Placement placement)
+    private static string Write(Placement placement)
     {
         if(placement.Result == placement.Options!.ResultTrait)
         {
             return Option(nameof(ConceptOptions.ResultTrait), placement.Result!, placement);
         }
-        object?[] arguments = [placement.Type, placement.Trait == placement.DefaultTrait ? null : placement.Trait, placement.Result];
+        object?[] arguments = [placement.Type, placement.StatedTrait, placement.Result];
         return CSharp.Call(placement.Group ? "AddGroup" : "Add", arguments.OfType<object>().Select(Value).ToArray()) + In(placement.Author);
     }
 
-    private string Option(string name, object value, Placement placement)
+    private static string Option(string name, object value, Placement placement)
     {
         return $"{name} = {CSharp.Write(Value(value))}{In(placement.Concept!.GetType())}";
     }
@@ -87,7 +87,7 @@ internal sealed class StatementWriter: FindingWriter
         return [target[0], .. arguments, .. target.Skip(1)];
     }
 
-    private IEnumerable<object> Argument(KeyValuePair<string, object> argument)
+    private static IEnumerable<object> Argument(KeyValuePair<string, object> argument)
     {
         return argument.Value switch
         {
@@ -98,30 +98,30 @@ internal sealed class StatementWriter: FindingWriter
         };
     }
 
-    private object Value(object value)
+    private static object Value(object value)
     {
         return value switch
         {
-            FilterTrait trait => new CSharp.Code(Trait(trait)),
-            ResultTrait trait => new CSharp.Code(Trait(trait)),
-            PlacementTrait trait => new CSharp.Code(Trait(trait)),
+            RulePart trait => new CSharp.Code(Trait(trait)),
             _ => value
         };
     }
 
-    private string Trait<TTrait>(Trait<TTrait> trait) where TTrait : Trait<TTrait>
+    private static string Trait(RulePart trait)
     {
-        if(!trait.IsJoined)
+        if(trait.Operation is not Operation operation)
         {
             return trait.Word;
         }
-        return trait.Operation == Operation.Not
-            ? $"!{Operand(trait.Left)}"
-            : string.Join(trait.Operation == Operation.And ? " & " : " | ", trait.Parts(trait.Operation).Select(Operand));
+        if(operation == Operation.Not)
+        {
+            return $"!{Operand(trait.Operands[0], operation)}";
+        }
+        return string.Join(operation == Operation.And ? " & " : " | ", trait.Operands.Select(operand => Operand(operand, operation)));
     }
 
-    private string Operand<TTrait>(Trait<TTrait> trait) where TTrait : Trait<TTrait>
+    private static string Operand(RulePart trait, Operation outer)
     {
-        return trait.IsJoined && trait.Operation != Operation.Not ? $"({Trait(trait)})" : Trait(trait);
+        return trait.Operation is null || trait.Operation == Operation.Not || trait.Operation == outer ? Trait(trait) : $"({Trait(trait)})";
     }
 }

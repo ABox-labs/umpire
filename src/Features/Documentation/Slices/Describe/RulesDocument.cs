@@ -10,8 +10,7 @@ internal sealed class RulesDocument(string title, Definition definition, Archite
 
     public string Write()
     {
-        string[] rules = Rules().ToArray();
-        IEnumerable<string> lines = [$"# {title}", .. Section("Concepts", sentenceWriter.Write(definition.Placement, architectureOptions)), .. rules, .. Section("All concepts", Terms(rules).Concat(Defaults()))];
+        IEnumerable<string> lines = [$"# {title}", .. Section("Concepts", sentenceWriter.Write(definition.Placement, architectureOptions)), .. Rules(), .. Section("All concepts", Defaults())];
         return string.Join('\n', lines);
     }
 
@@ -29,20 +28,10 @@ internal sealed class RulesDocument(string title, Definition definition, Archite
         return content.Length == 0 ? [] : [string.Empty, $"## {heading}", string.Empty, .. content];
     }
 
-    private static IEnumerable<string> Terms(IReadOnlyList<string> rules)
-    {
-        if(rules.Any(rule => rule.Contains(" can use ", StringComparison.Ordinal)))
-        {
-            yield return "- \"Can use\" does not permit a type to expose the other type.";
-        }
-        if(rules.Any(rule => rule.Contains(" can expose ", StringComparison.Ordinal)))
-        {
-            yield return "- \"Can expose\" also permits a use.";
-        }
-    }
-
     private IEnumerable<string> Defaults()
     {
+        yield return "- \"Can use\" does not permit a type to expose the other type.";
+        yield return "- \"Can expose\" also permits a use.";
         yield return "- A concept also has the rules of the concept that it is in, and of each concept after \"which is also\", if its line does not say something else.";
         if(architectureOptions.DefaultUse == Verdict.Allowed)
         {

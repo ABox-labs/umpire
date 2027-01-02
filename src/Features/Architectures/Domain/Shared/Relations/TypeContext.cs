@@ -76,8 +76,6 @@ public sealed record TypeContext: IRuleContext
         return new TypeContext(namedTypeSymbol, ConceptMap.PlaceOf(namedTypeSymbol), ConceptMap, AppModel);
     }
 
-    string IRuleContext.Title => $"{ConceptName} type '{Name}'";
-
     bool IRuleContext.Replaces(Type near, Type far)
     {
         return Reach.Replaces(near, far);

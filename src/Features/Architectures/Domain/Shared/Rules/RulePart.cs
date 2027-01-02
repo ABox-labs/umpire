@@ -13,6 +13,11 @@ public abstract record RulePart
 
     internal string Word => GetType().Word();
 
+    internal abstract Operation? Operation
+    {
+        get; private protected init;
+    }
+
     internal abstract IReadOnlyList<RulePart> Operands
     {
         get;
@@ -35,9 +40,9 @@ public abstract record RulePart<TPart>: RulePart where TPart : RulePart<TPart>
     [MemberNotNullWhen(true, nameof(Operation), nameof(Left), nameof(Right))]
     internal bool IsJoined => Operation is not null;
 
-    internal Operation? Operation
+    internal override Operation? Operation
     {
-        get; private init;
+        get; private protected init;
     }
 
     internal override IReadOnlyList<RulePart> Operands => IsJoined ? [Left, Right] : [];

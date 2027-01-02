@@ -64,9 +64,9 @@ public abstract partial class Architecture
 
     private RuleBook RuleBook(RuleBook written, Placement placement, ArchitectureOptions architectureOptions)
     {
-        written.Complete(architectureOptions.DefaultResultTrait);
         AddNames(written, placement);
         AddResults(written, placement);
+        written.Complete(architectureOptions.DefaultResultTrait);
         RuleBook ruleBook = new();
         ruleBook.AddParts<PlaceContext>(written);
         ruleBook.AddParts<TypeContext>(written);

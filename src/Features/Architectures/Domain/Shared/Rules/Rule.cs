@@ -26,14 +26,15 @@ public abstract class Rule
 
 public abstract class Rule<TContext>: Rule where TContext : IRuleContext
 {
-    private Evaluator<TContext>? written;
-
     public Evaluator<TContext>? Evaluator
     {
         get; internal set;
     }
 
-    internal Evaluator<TContext>? Written => written ?? Evaluator;
+    internal Evaluator<TContext>? Written
+    {
+        get; private set;
+    }
 
     internal override IEnumerable<object> Stated => Evaluator?.Required() ?? [];
 
@@ -51,7 +52,7 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
 
     internal override void Complete(ResultTrait defaultResult)
     {
-        written = Evaluator;
+        Written = Evaluator;
         Evaluator = Evaluator?.Change(evaluator => evaluator.WithDefault(defaultResult));
     }
 

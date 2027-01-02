@@ -21,6 +21,7 @@
 
 ## All concepts
 
+- "Can use" does not permit a type to expose the other type.
 - "Can expose" also permits a use.
 - A concept also has the rules of the concept that it is in, and of each concept after "which is also", if its line does not say something else.
 - A type must not use a type of another concept, if no rule permits it.

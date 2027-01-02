@@ -23,8 +23,7 @@ public sealed partial class Placement
     {
         this.resolvers = resolvers;
         this.architectureOptions = architectureOptions;
-        DefaultTrait = architectureOptions.PlacementTrait;
-        Trait = DefaultTrait;
+        Trait = architectureOptions.PlacementTrait;
         Reach = new Reach(this, null);
     }
 
@@ -34,8 +33,8 @@ public sealed partial class Placement
         Concept = concept;
         Group = group;
         Options = concept.Options(architectureOptions);
-        DefaultTrait = Options.PlacementTrait ?? architectureOptions.PlacementTrait;
-        Trait = trait ?? DefaultTrait;
+        StatedTrait = trait;
+        Trait = trait ?? Options.PlacementTrait ?? architectureOptions.PlacementTrait;
         Result = result ?? Options.ResultTrait;
         Concepts = concept is NamedType namedType ? [namedType.Type] : Bases(concept.GetType()).ToArray();
         Reach = new Reach(this, parent);
@@ -63,7 +62,7 @@ public sealed partial class Placement
 
     public IReadOnlyList<Placement> Children => children;
 
-    internal PlacementTrait DefaultTrait
+    internal PlacementTrait? StatedTrait
     {
         get;
     }

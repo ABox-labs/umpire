@@ -32,10 +32,16 @@ internal sealed class SentenceWriter
         string title = rule switch
         {
             TypeRule { Subjects: [Type concept] } => $"{concept.Noun()} type '{subject.Name}'",
-            PlaceRule placeRule => subject.Title + selectorText.Clause(placeRule.Selector, "place"),
-            _ => subject.Title
+            PlaceRule placeRule => Write(subject) + selectorText.Clause(placeRule.Selector, "place"),
+            _ => Write(subject)
         };
         return $"{title} {Requirement(rule)}.";
+    }
+
+    public string Write(IRuleContext subject)
+    {
+        string noun = subject is PlaceContext place ? place.IsGroup ? "group" : "place" : "type";
+        return $"{subject.ConceptName} {noun} '{subject.Name}'";
     }
 
     public string Write(Type concept)

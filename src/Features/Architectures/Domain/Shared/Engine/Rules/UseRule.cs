@@ -1,11 +1,11 @@
 using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Relations;
-using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Sentences;
 using ABox.Umpire.Architectures.Walk.Traits;
 
 namespace ABox.Umpire.Architectures.Engine.Rules;
 
-internal sealed class UseRule: EngineRule
+internal sealed class UseRule(SentenceWriter sentenceWriter): EngineRule
 {
     public override IEnumerable<Finding> Check(EngineContext context)
     {
@@ -21,14 +21,14 @@ internal sealed class UseRule: EngineRule
             .Select(line => Finding(type, line.Location, Message(line.Relation, permissions)));
     }
 
-    private static string Message(TypeRelation use, Permissions permissions)
+    private string Message(TypeRelation use, Permissions permissions)
     {
-        (IRuleContext subject, IRuleContext used) = (use.Subject, use.Used);
+        (string subject, string used) = (sentenceWriter.Write(use.Subject), sentenceWriter.Write(use.Used));
         if(permissions.Permits(use with { Traits = [] }))
         {
-            return $"{subject.Title} exposes {used.Title}. The rules permit only a use that is not exposed.";
+            return $"{subject} exposes {used}. The rules permit only a use that is not exposed.";
         }
         string limit = permissions.Permits(use with { Traits = [new Inherited()] }) ? "The rules permit only inheritance" : "No rule and no default permits this use";
-        return $"{subject.Title} uses {used.Title}. {limit}.";
+        return $"{subject} uses {used}. {limit}.";
     }
 }
