@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Findings;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Rules;
@@ -7,6 +8,11 @@ public sealed record Finding(IRuleContext Subject, Location Location, IReadOnlyL
     public Finding(IRuleContext subject) : this(subject, subject.Location, [])
     {
     }
+
+    internal IReadOnlyList<FindingLine> Lines
+    {
+        get; init;
+    } = [];
 
     internal string Matches
     {

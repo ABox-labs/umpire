@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Findings;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Validation;
@@ -6,9 +7,7 @@ internal sealed class FindingFormat(string folder)
 {
     public IReadOnlyList<string> Write(Diagnostic diagnostic)
     {
-        IEnumerable<string> lines = diagnostic.Properties
-            .OrderBy(line => line.Key, StringComparer.Ordinal)
-            .Select(line => $"{line.Key}: {line.Value}");
+        string[] lines = diagnostic.Properties.GetValueOrDefault(FindingWriter.Lines)?.Split('\n', StringSplitOptions.RemoveEmptyEntries) ?? [];
         return [$"{diagnostic.Severity.ToString().ToLowerInvariant()} {diagnostic.Id} - {Place(diagnostic.Location)}{diagnostic.GetMessage()}", .. lines];
     }
 

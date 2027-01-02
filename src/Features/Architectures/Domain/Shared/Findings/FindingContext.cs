@@ -33,6 +33,11 @@ public sealed record FindingContext
         get; internal init;
     }
 
+    public IReadOnlyList<FindingLine> Lines
+    {
+        get; internal init;
+    } = [];
+
     public Finding? Finding
     {
         get; internal init;

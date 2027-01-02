@@ -30,7 +30,7 @@ internal sealed class ModelRoot: CompositionRoot
                 context.Services.AddScoped(model);
                 context.Services.AddScoped(services => (IModelSource)services.GetRequiredService(model));
             }
-            foreach(ServiceImplementation service in new[] { typeof(ConnectionKind), typeof(RelationTrait), typeof(EngineRule), typeof(FindingLine) }.SelectMany(typesOf.Of))
+            foreach(ServiceImplementation service in new[] { typeof(ConnectionKind), typeof(RelationTrait), typeof(EngineRule), typeof(GlobalLine) }.SelectMany(typesOf.Of))
             {
                 context.Services.AddScoped(service.Service, service.Implementation);
             }

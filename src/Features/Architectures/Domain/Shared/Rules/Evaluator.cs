@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules.Traits;
@@ -112,6 +113,11 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         return [new Finding(context, context.Location, matches.Where(match => !match.Equals(context)).ToArray())];
     }
 
+    protected virtual IEnumerable<FindingLine> Lines(TContext context, Finding finding)
+    {
+        return [];
+    }
+
     private protected virtual IEnumerable<Finding> CheckMatches(TContext context, IReadOnlyList<IRuleContext> matches)
     {
         return [];
@@ -130,7 +136,8 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         }
         IRuleContext[] matches = Matches(context).ToArray();
         IEnumerable<Finding> findings = CheckMatches(context, matches);
-        return expected.Check(matches) ? findings : findings.Concat(Report(context, matches));
+        return (expected.Check(matches) ? findings : findings.Concat(Report(context, matches)))
+            .Select(finding => finding with { Lines = Lines(context, finding).ToArray() });
     }
 
     private bool IsMet(TContext context)

@@ -50,8 +50,8 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
         }
         return contexts.Where(Covers).Select(Narrow).SelectMany(Evaluator.Findings)
             .GroupBy(finding => finding.Location)
-            .Select(findings => findings.First() with { Found = findings.SelectMany(finding => finding.Found).Distinct().ToArray() })
-            .Select(finding => new FindingContext(Evaluator.GetType(), finding.Location, $"{Describe(finding.Subject)}.{finding.Matches}") { Rule = this, Finding = finding });
+            .Select(findings => findings.First() with { Found = findings.SelectMany(finding => finding.Found).Distinct().ToArray(), Lines = findings.SelectMany(finding => finding.Lines).Distinct().ToArray() })
+            .Select(finding => new FindingContext(Evaluator.GetType(), finding.Location, $"{Describe(finding.Subject)}.{finding.Matches}") { Rule = this, Finding = finding, Lines = finding.Lines });
     }
 
     internal override void Complete(ResultTrait defaultResult)

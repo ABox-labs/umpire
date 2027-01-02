@@ -65,23 +65,43 @@ The path starts at the folder of `.umpireconfig`. `FindingFormat` in `Validation
 
 ### Lines of a finding
 
-Each line after the first is one class that derives from `FindingLine`. Umpire finds the class in its own assembly, and in the assemblies of the architecture and its base architectures. To add a line, write the class:
+A finding can have more lines after the first. Each line has a label and a text. There are two kinds:
+
+| Kind | Written by | Example |
+|---|---|---|
+| Global line | A class that derives from `GlobalLine`. It runs for each finding | `Broken Rule: ...` |
+| Line of a rule | The rule itself. It is optional | `Fix: ...` |
+
+A rule overrides `Lines` of its evaluator, so it can read its own values, the context and the finding:
 
 ```csharp
-public sealed class FixLine: FindingLine
+public sealed record DeniesNamespaceEvaluator(string Name): Evaluator<TypeContext>
 {
-    public override string? Write(FindingContext context)
+    protected override IEnumerable<FindingLine> Lines(TypeContext context, Finding finding)
     {
-        return context.Id == "DeniesNamespace" ? "Move this code to a place that can use the namespace." : null;
+        return [new FindingLine("Fix", $"Move the code that uses '{Name}' out of {context.Place.Name}.")];
     }
 }
 ```
 
-- The name of the class gives the label: `FixLine` gives `Fix: `.
-- `null` gives no line for that finding.
+An engine rule gives its lines to `Finding(location, message, lines)`.
+
+To add a global line, write its class. Umpire finds it in its own assembly, and in the assemblies of the architecture and its base architectures:
+
+```csharp
+public sealed class DocsLine: GlobalLine
+{
+    public override string? Write(FindingContext context)
+    {
+        return $"docs/rules.md#{context.Id.ToLowerInvariant()}";
+    }
+}
+```
+
+- The name of the class gives the label: `DocsLine` gives `Docs: `. `null` gives no line for that finding.
 - `FindingContext` has the id, the location and the message. It also has the rule and its `Finding`, but not for an engine rule.
-- The lines are in the order of their labels.
-- To remove a line, delete its class.
+- Global lines come first, in the order of `Order`: 0 for `BrokenRuleLine`, and 100 if a class does not set it. Lines with an equal `Order` are in the order of their labels. Then come the lines of the rule, in the order that the rule gives.
+- To remove a global line, delete its class.
 
 `BrokenRuleLine` writes the statement. `StatementWriter` in `Statements/` makes the text from the parts of the rule, not from the source, so it also works for an architecture from a package:
 

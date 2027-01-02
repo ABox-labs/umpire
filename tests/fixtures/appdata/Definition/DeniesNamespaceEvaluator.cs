@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules;
 using ABox.Umpire.Architectures.Walk;
@@ -17,6 +18,11 @@ public sealed record DeniesNamespaceEvaluator(string Name): Evaluator<TypeContex
         return Uses(context)
             .DistinctBy(location => location.GetLineSpan().StartLinePosition.Line)
             .Select(location => new Finding(context, location, []));
+    }
+
+    protected override IEnumerable<FindingLine> Lines(TypeContext context, Finding finding)
+    {
+        return [new FindingLine("Fix", $"Move the code that uses '{Name}' out of {context.Place.Name}.")];
     }
 
     private IEnumerable<Location> Uses(TypeContext context)
