@@ -19,7 +19,7 @@ internal sealed class ArchitectureValidator(Architecture architecture, Architect
         string placesFolder = Path.Combine(folder, architectureOptions.Root ?? string.Empty);
         Definition definition = architecture.Define(architectureOptions);
         AppLayout appLayout = new(definition.Placement, architectureOptions.PlacementStrategy, placesFolder);
-        using OwnedScope root = new ModelRoot(solution, appLayout, architecture.Assemblies()).Build(new MicrosoftBridge(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }));
+        using OwnedScope root = new ModelRoot(solution, appLayout, new AppFolder(folder), architecture.Assemblies()).Build(new MicrosoftBridge(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }));
         using OwnedScope scope = root.CreateChild();
         AppModel appModel = scope.Services.GetRequiredService<AppModel>();
         ConceptMap conceptMap = appModel.Get<ConceptMap>();

@@ -33,13 +33,18 @@ public sealed record FindingContext
         get; internal init;
     }
 
-    public IReadOnlyList<FindingLine> Lines
-    {
-        get; internal init;
-    } = [];
-
     public Finding? Finding
     {
         get; internal init;
+    }
+
+    internal IReadOnlyList<LineText> Lines
+    {
+        get; private set;
+    } = [];
+
+    internal void Append(string text, int order = 0)
+    {
+        Lines = [.. Lines, new LineText(text, order)];
     }
 }

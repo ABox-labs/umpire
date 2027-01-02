@@ -61,35 +61,35 @@ error AreHandledOnce - Features/Orders/Slices/Pay/PayOrder.cs(5,22): ICommand ty
 Broken Rule: For<IRequest>(!Abstract).Or<ICommand>(!Abstract).AreHandledOnce() in ShopArchitecture
 ```
 
-The path starts at the folder of `.umpireconfig`. `FindingFormat` in `Validation/Domain/` writes the lines.
+The path starts at the folder of `.umpireconfig`. `ErrorLine` writes this line.
 
 ### Lines of a finding
 
-A finding can have more lines after the first. Each line has a label and a text. There are two kinds:
+There are two ways to add a line:
 
-| Kind | Written by | Example |
-|---|---|---|
-| Global line | A class that derives from `GlobalLine`. It runs for each finding | `Broken Rule: ...` |
-| Line of a rule | The rule itself. It is optional | `Fix: ...` |
+| The line is for | Write |
+|---|---|
+| All findings | A class that derives from `FindingLine` |
+| The findings of one rule | `Extend` in its evaluator. It is optional |
 
-A rule overrides `Lines` of its evaluator, so it can read its own values, the context and the finding:
+`Extend` gets the finding, and appends text to it. It can read the values of the rule and the context:
 
 ```csharp
 public sealed record DeniesNamespaceEvaluator(string Name): Evaluator<TypeContext>
 {
-    protected override IEnumerable<FindingLine> Lines(TypeContext context, Finding finding)
+    protected override void Extend(Finding finding, TypeContext context)
     {
-        return [new FindingLine("Fix", $"Move the code that uses '{Name}' out of {context.Place.Name}.")];
+        finding.Append($"Fix: Move the code that uses '{Name}' out of {context.Place.Name}.");
     }
 }
 ```
 
-An engine rule gives its lines to `Finding(location, message, lines)`.
+An engine rule calls `Append` on the finding that it makes.
 
-To add a global line, write its class. Umpire finds it in its own assembly, and in the assemblies of the architecture and its base architectures:
+Umpire finds each `FindingLine` in its own assembly, and in the assemblies of the architecture and its base architectures:
 
 ```csharp
-public sealed class DocsLine: GlobalLine
+public sealed class DocsLine: FindingLine
 {
     public override string? Write(FindingContext context)
     {
@@ -98,10 +98,18 @@ public sealed class DocsLine: GlobalLine
 }
 ```
 
-- The name of the class gives the label: `DocsLine` gives `Docs: `. `null` gives no line for that finding.
+- The name of the class gives the label: `DocsLine` gives `Docs: `. To change it, override `Label`. `null` from `Write` gives no line for that finding.
 - `FindingContext` has the id, the location and the message. It also has the rule and its `Finding`, but not for an engine rule.
-- Global lines come first, in the order of `Order`: 0 for `BrokenRuleLine`, and 100 if a class does not set it. Lines with an equal `Order` are in the order of their labels. Then come the lines of the rule, in the order that the rule gives.
-- To remove a global line, delete its class.
+- To remove a line, delete its class.
+
+One `Order` sorts all lines. A negative order is before the error line:
+
+| Line | Order |
+|---|---|
+| `ErrorLine` | 0 |
+| `finding.Append(text)` | 0, so directly after the error line. `Append(text, 50)` moves it |
+| `BrokenRuleLine` | 10 |
+| A `FindingLine` with no `Order` | 100 |
 
 `BrokenRuleLine` writes the statement. `StatementWriter` in `Statements/` makes the text from the parts of the rule, not from the source, so it also works for an architecture from a package:
 

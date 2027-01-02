@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Plugins.Settings;
 using Microsoft.CodeAnalysis;
 
@@ -6,11 +7,11 @@ namespace ABox.Umpire.Validation;
 
 public sealed class Report
 {
-    internal Report(ValidationResult validationResult, ReportOptions reportOptions, string folder)
+    internal Report(ValidationResult validationResult, ReportOptions reportOptions)
     {
         Diagnostics = validationResult.Diagnostics.Select(diagnostic => reportOptions.WarningsAsErrors && diagnostic.Severity == DiagnosticSeverity.Warning ? Error(diagnostic) : diagnostic).ToArray();
         ExitCode = Diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error) ? 1 : 0;
-        Findings = Diagnostics.Select(new FindingFormat(folder).Write).ToArray();
+        Findings = Diagnostics.Select(Lines).ToArray();
         Summary = $"Types checked: {validationResult.TypesChecked}. Types not checked: {validationResult.TypesNotChecked}. Findings: {validationResult.Diagnostics.Count}.";
     }
 
@@ -30,6 +31,11 @@ public sealed class Report
     public int ExitCode { get; }
 
     public string Summary { get; }
+
+    private static IReadOnlyList<string> Lines(Diagnostic diagnostic)
+    {
+        return diagnostic.Properties.GetValueOrDefault(FindingWriter.Lines)?.Split('\n') ?? [diagnostic.ToString()];
+    }
 
     private Diagnostic Error(Diagnostic diagnostic)
     {

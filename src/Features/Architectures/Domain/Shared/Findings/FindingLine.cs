@@ -1,9 +1,14 @@
+using ABox.Umpire.Architectures.Symbols;
+
 namespace ABox.Umpire.Architectures.Findings;
 
-public sealed record FindingLine(string Label, string Text)
+public abstract class FindingLine
 {
-    public override string ToString()
-    {
-        return $"{Label}: {Text}";
-    }
+    private const string Suffix = "Line";
+
+    public virtual int Order => 100;
+
+    public virtual string? Label => English.Title(GetType().Name.EndsWith(Suffix, StringComparison.Ordinal) ? GetType().Name[..^Suffix.Length] : GetType().Name);
+
+    public abstract string? Write(FindingContext context);
 }

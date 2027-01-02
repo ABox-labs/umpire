@@ -4,26 +4,26 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Findings;
 
-internal sealed class FindingWriter(IEnumerable<GlobalLine> globalLines)
+internal sealed class FindingWriter(IEnumerable<FindingLine> findingLines)
 {
     public const string Lines = "Lines";
 
-    private readonly GlobalLine[] globalLines = globalLines.OrderBy(line => line.Order).ThenBy(line => line.Label, StringComparer.Ordinal).ToArray();
+    private readonly FindingLine[] findingLines = findingLines.OrderBy(line => line.Label, StringComparer.Ordinal).ToArray();
 
     public Diagnostic Write(FindingContext context)
     {
         DiagnosticDescriptor diagnosticDescriptor = new(context.Id, English.Capitalize(English.Split(context.Id)), "{0}", "Architecture", DiagnosticSeverity.Error, isEnabledByDefault: true);
-        string lines = string.Join('\n', GlobalLines(context).Concat(context.Lines));
+        string lines = string.Join('\n', Registered(context).Concat(context.Lines).Concat(context.Finding?.Lines ?? []).OrderBy(line => line.Order).Select(line => line.Text));
         return Diagnostic.Create(diagnosticDescriptor, context.Location, ImmutableDictionary<string, string?>.Empty.Add(Lines, lines), context.Message);
     }
 
-    private IEnumerable<FindingLine> GlobalLines(FindingContext context)
+    private IEnumerable<LineText> Registered(FindingContext context)
     {
-        foreach(GlobalLine line in globalLines)
+        foreach(FindingLine line in findingLines)
         {
             if(line.Write(context) is string text)
             {
-                yield return new FindingLine(line.Label, text);
+                yield return new LineText(line.Label is null ? text : $"{line.Label}: {text}", line.Order);
             }
         }
     }

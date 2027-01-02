@@ -25,6 +25,6 @@ public sealed class Validator
     {
         LoadedApp loadedApp = await appLoader.LoadAsync(umpireConfig, cancellationToken);
         ValidationResult validationResult = new ArchitectureValidator(loadedApp.Architecture, loadedApp.ArchitectureOptions, umpireConfig.Root()).Validate(loadedApp.Solution);
-        return new Report(validationResult, umpireConfig.Get<ReportOptions>(), umpireConfig.Root());
+        return new Report(validationResult, umpireConfig.Get<ReportOptions>());
     }
 }

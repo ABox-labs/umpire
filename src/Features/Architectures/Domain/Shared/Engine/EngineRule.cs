@@ -7,8 +7,8 @@ internal abstract class EngineRule
 {
     public abstract IEnumerable<FindingContext> Check(EngineContext context);
 
-    protected FindingContext Finding(Location location, string message, params FindingLine[] lines)
+    protected FindingContext Finding(Location location, string message)
     {
-        return new FindingContext(GetType(), location, message) { Lines = lines };
+        return new FindingContext(GetType(), location, message);
     }
 }
