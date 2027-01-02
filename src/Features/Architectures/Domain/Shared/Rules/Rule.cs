@@ -46,7 +46,7 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
         return contexts.Where(Covers).Select(Narrow).SelectMany(Evaluator.Findings)
             .GroupBy(finding => finding.Location)
             .Select(findings => Finding.Merge(findings.ToArray()))
-            .Select(finding => finding with { Id = Evaluator.Word, Rule = this, Sources = [.. finding.Sources, .. Parts.Select(part => new FindingSource(part, finding.Subject))] });
+            .Select(finding => finding with { Id = Evaluator.Word, Rule = this });
     }
 
     internal override void Complete(ResultTrait defaultResult)
@@ -61,8 +61,6 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
     }
 
     internal abstract bool Covers(TContext context);
-
-    private protected virtual IEnumerable<IFindingPart> Parts => [];
 
     private protected virtual TContext Narrow(TContext context)
     {

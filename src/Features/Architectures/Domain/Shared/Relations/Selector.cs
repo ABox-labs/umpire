@@ -77,13 +77,8 @@ public abstract record Selector: RulePart<Selector>
         return IsLimited ? this with { Right = Right!.Add(operation, selector) } : Join(operation, selector);
     }
 
-    protected virtual void WriteFinding(Finding finding)
+    protected internal virtual void WriteFinding(Finding finding)
     {
-    }
-
-    private protected override void Write(Finding finding, IRuleContext context)
-    {
-        WriteFinding(finding);
     }
 
     protected abstract bool Check(TypeContext type, TypeContext subject);

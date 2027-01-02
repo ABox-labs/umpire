@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations;
@@ -29,8 +28,6 @@ public sealed class TypeRule: ConceptRule<TypeContext>
     {
         return (Rule)this as Rule<TContext> ?? (Rule<TContext>)(Rule)ruleBook.Add(new PlaceRule(Selector) { Author = Author });
     }
-
-    private protected override IEnumerable<IFindingPart> Parts => [Selector];
 
     private protected override bool Selects(TypeContext context)
     {

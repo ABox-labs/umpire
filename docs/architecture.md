@@ -44,7 +44,7 @@ src/
         Models/                 the base of the models and queries, and the types of the app
         Symbols/                the names, files and tests for the symbols of Roslyn
         Rules/                  what each rule shares: rule, rule book, evaluator
-        Findings/               the finding, and one class in `Writers/` for each text that all findings have
+        Findings/               the finding, and one class in `Writers/` for each text that all findings have. `PartFindings` calls `WriteFinding` of each part
         Statements/             the text of a statement, written from its rule
         Sentences/              the sentence of a rule, written from its rule
         Connections/            the kinds of connection between two types, and their search

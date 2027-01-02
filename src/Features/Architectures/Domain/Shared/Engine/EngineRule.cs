@@ -5,22 +5,15 @@ using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Engine;
 
-internal abstract class EngineRule: IFindingPart
+internal abstract class EngineRule
 {
     public abstract IEnumerable<Finding> Check(EngineContext context);
 
-    IEnumerable<IFindingPart> IFindingPart.Parts => [this];
-
-    void IFindingPart.Write(Finding finding, IRuleContext context)
-    {
-        WriteFinding(finding);
-    }
-
-    protected virtual void WriteFinding(Finding finding)
+    protected internal virtual void WriteFinding(Finding finding)
     {
     }
 
-    protected Finding Finding(IRuleContext subject, Location location, string message, params IFindingPart[] parts)
+    protected Finding Finding(IRuleContext subject, Location location, string message, params object[] parts)
     {
         return new Finding(subject, location, []) { Id = GetType().Word(), Message = message, Sources = [new FindingSource(this, subject), .. parts.Select(part => new FindingSource(part, subject))] };
     }

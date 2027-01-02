@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Rules;
 
@@ -22,8 +21,6 @@ public sealed class PlaceRule: ConceptRule<PlaceContext>
     {
         return !place.Placement.IsReplaced && Selector.Reaches(place) != false;
     }
-
-    private protected override IEnumerable<IFindingPart> Parts => [Selector];
 
     private protected override bool Selects(PlaceContext context)
     {

@@ -58,13 +58,8 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         return [new Finding(context, context.Location, matches.Where(match => !match.Equals(context)).ToArray())];
     }
 
-    protected virtual void WriteFinding(Finding finding, TContext context)
+    protected internal virtual void WriteFinding(Finding finding, TContext context)
     {
-    }
-
-    private protected override void Write(Finding finding, IRuleContext context)
-    {
-        WriteFinding(finding, (TContext)context);
     }
 
     private protected virtual IEnumerable<Finding> CheckMatches(TContext context, IReadOnlyList<IRuleContext> matches)
