@@ -112,6 +112,13 @@ ruleBook.For<Slice>().Uses<Storage>(Forbidden);  // must not use
 - The trait `Direct` limits the concept or type that has it to itself: `For<Domain>(Direct)`, `Denies<Domain>(Direct)`, `Has<Installer>(Direct)`. `Are(Direct)` does not compile, because `Are` has no concept.
 - The trait `Deep` is the opposite. `For<Domain>(Deep)` selects all nested places, also if `ApplyRulesToNested` or `OuterRules` stops the rules. `Override` still replaces a rule with the same topic. It has an effect only in `For`, because a target always includes the nested concepts.
 
+A name can limit a rule or be the check of a rule. The steps are different:
+
+| Purpose | Steps | Example |
+|---|---|---|
+| Select types by name | `WithNamePrefix`, `WithNameSuffix` | `For<Job>().WithNameSuffix("Worker").Are(Sealed)` |
+| Check the name | `NameStartsWith`, `NameEndsWith` | `For<Job>().NameEndsWith("Worker")` |
+
 ## Generic arguments
 
 `PlaceOrder` is a generic argument of `PlaceOrderHandler: IHandler<PlaceOrder, Receipt>`. These steps use this connection:
