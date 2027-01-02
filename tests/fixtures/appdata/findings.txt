@@ -7,7 +7,7 @@ error IsInNamespace - Features/Cart/Cart.cs(4,21): Feature type 'Cart' must be i
 Broken Rule: For<Feature>().WithAttribute<ObsoleteAttribute>().Or<SerializableAttribute>(Sealed).IsInNamespace("AppData.Kernel") in AppDataArchitecture
 Docs: docs/rules.md#isinnamespace
 error HasMembers - Features/Cart/Cart.cs(4,21): Feature type 'Cart' must have 3 to 4 members or have 6 to 7 members. It has 1.
-Broken Rule: For<Feature>(Public).HasMembers(3 to 4).Or(6 to 7) in AppDataArchitecture
+Broken Rule: For<Feature>(Public).HasMembers(3, 4).Or(6, 7) in AppDataArchitecture
 Public: a type that other projects can use.
 Docs: docs/rules.md#hasmembers
 error DeniesNamespace - Features/Cart/Cart.cs(6,12): Feature type 'Cart' must not use namespace 'System.Text'.
@@ -23,7 +23,7 @@ Broken Rule: For<Feature>().NameStartsWith("Cart").Or("Order").Are(!Public) in A
 Public: a type that other projects can use.
 Docs: docs/rules.md#are
 error HasMembers - Features/Orders/Order.cs(5,21): Feature type 'Order' must have 3 to 4 members or have 6 to 7 members. It has 1.
-Broken Rule: For<Feature>(Public).HasMembers(3 to 4).Or(6 to 7) in AppDataArchitecture
+Broken Rule: For<Feature>(Public).HasMembers(3, 4).Or(6, 7) in AppDataArchitecture
 Public: a type that other projects can use.
 Docs: docs/rules.md#hasmembers
 error UnplacedType - Features/Orders/Order.cs(5,21): No statement names type 'Order', and place 'Features/Orders' is flat and named as folder.

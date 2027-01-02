@@ -46,15 +46,17 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
 
     private protected virtual string Verb => Predicate.Verb;
 
-    private protected virtual string? Target => Type is null ? (IsNegated ? !Trait! : Trait)?.Sentence : Type.Noun("type", Expected?.Determiner) + Trait?.Clause("type");
+    private protected virtual string? Target => Type is null ? (IsNegated ? !Trait! : Trait)?.Sentence : Type.Noun("type", Expected?.Determiner) + Filter;
 
     private protected virtual string Limits => string.Empty;
 
-    private string Object => SentenceText ?? Predicate.With(Target, Values) + Limits;
+    private string Object => (SentenceText is null ? Predicate.With(Target, Values) : SentenceText + Filter) + Limits;
 
     private Type? Type => Arguments.Select(argument => argument.Value).OfType<Type>().FirstOrDefault();
 
     private FilterTrait? Trait => Arguments.Select(argument => argument.Value).OfType<FilterTrait>().FirstOrDefault();
+
+    private string? Filter => Type is null ? null : Trait?.Clause("type");
 
     private bool IsNegated => Type is null && Trait?.Operation == Operation.Not;
 

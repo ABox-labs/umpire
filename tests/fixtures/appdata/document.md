@@ -8,7 +8,7 @@
 
 - A Feature type must not use namespace 'System.Text' or namespace 'System.Net'.
 - A Feature type with a name that starts with 'Cart' or with a name that starts with 'Order' must not be public.
-- A Feature type with attribute ObsoleteAttribute or with attribute SerializableAttribute that is sealed must be in namespace 'AppData.Kernel'.
+- A Feature type marked with [Obsolete] or marked with [Serializable] that is sealed must be in namespace 'AppData.Kernel'.
 - A Feature type that is public must have 3 to 4 members or have 6 to 7 members.
 
 ## All concepts

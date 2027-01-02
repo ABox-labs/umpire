@@ -6,6 +6,8 @@ namespace AppData.Definition;
 
 public sealed record WithAttributeSelector(Type Type, FilterTrait? Trait): TypeSelector(Type, Trait)
 {
+    protected override string SentenceText => $"marked with [{Type.Name.Replace(nameof(Attribute), string.Empty)}]";
+
     protected override void WriteFinding(Finding finding)
     {
         finding.Append($"The rule selects '{finding.Subject.Name}' by its attribute.", -10);

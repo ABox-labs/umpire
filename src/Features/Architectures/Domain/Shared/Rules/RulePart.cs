@@ -22,8 +22,6 @@ public abstract record RulePart<TPart>: IFindingPart where TPart : RulePart<TPar
 
     protected internal virtual string? SentenceText => null;
 
-    protected internal virtual string? StatementArguments => null;
-
     IEnumerable<IFindingPart> IFindingPart.Parts => IsJoined
         ? ((IFindingPart)Left).Parts.Concat(((IFindingPart)Right).Parts)
         : Inner.SelectMany(part => part.Parts).Prepend(this);

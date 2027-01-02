@@ -102,8 +102,7 @@ Each evaluator, selector and trait can change its own text. All the overrides ar
 | Override | Changes |
 |---|---|
 | `WriteFinding` | The lines of the finding. An evaluator also gets its context |
-| `SentenceText` | The words of the part in the sentence, so also the error line and `umpire describe`. For an evaluator, the words after "must" |
-| `StatementArguments` | The text between `(` and `)` in "Broken Rule" |
+| `SentenceText` | The words of the part in the sentence, so also the error line and `umpire describe`. For an evaluator, the words after "must". A filter trait, such as "that is sealed", stays after the words |
 
 ```csharp
 public sealed record HasMembersEvaluator(int Min, int Max): Evaluator<TypeContext>

@@ -8,8 +8,6 @@ public sealed record HasMembersEvaluator(int Min, int Max): Evaluator<TypeContex
 {
     protected override string SentenceText => $"have {Min} to {Max} members";
 
-    protected override string StatementArguments => $"{Min} to {Max}";
-
     protected override void WriteFinding(Finding finding, TypeContext context)
     {
         finding.Join($"It has {Count(context)}.");

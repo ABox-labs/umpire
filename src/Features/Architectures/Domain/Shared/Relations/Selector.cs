@@ -67,7 +67,7 @@ public abstract record Selector: RulePart<Selector>
     {
         if(!IsJoined)
         {
-            return SentenceText ?? Name(noun, determiner);
+            return SentenceText is null ? Name(noun, determiner) : SentenceText + OwnClause(noun);
         }
         if(IsLimited)
         {
