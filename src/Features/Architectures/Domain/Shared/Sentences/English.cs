@@ -59,6 +59,7 @@ internal static partial class English
             "are" or "is" => "be",
             "has" => "have",
             _ when verb.EndsWith("ies", StringComparison.Ordinal) => verb[..^3] + "y",
+            _ when EndsWithSound().IsMatch(verb) => verb[..^2],
             _ when verb.EndsWith('s') && !verb.EndsWith("ss", StringComparison.Ordinal) => verb[..^1],
             _ => null
         };
@@ -86,6 +87,9 @@ internal static partial class English
 
     [GeneratedRegex("^([AEIOaeio]|U[^aeiou][^aeiou])")]
     private static partial Regex VowelSound();
+
+    [GeneratedRegex("(ch|sh|ss|x)es$")]
+    private static partial Regex EndsWithSound();
 
     [GeneratedRegex("^(?<noun>[a-z]+) (?<verb>[a-z]*[^s ]s [a-z]+.*)$")]
     private static partial Regex NounAndVerb();

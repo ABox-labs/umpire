@@ -1,15 +1,9 @@
 using ABox.Types.Generics;
-using ABox.Umpire.Architectures.Symbols;
 
 namespace ABox.Umpire.Architectures.Map;
 
 internal static class ConceptTypes
 {
-    public static string Noun(this Type concept)
-    {
-        return (concept.RealType() ?? concept).Title();
-    }
-
     public static Type? RealType(this Type concept)
     {
         return ClosedBase.OfSelfOrBase(concept, typeof(Concept<>))?.GenericTypeArguments[0];

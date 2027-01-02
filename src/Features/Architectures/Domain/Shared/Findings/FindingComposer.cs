@@ -23,7 +23,7 @@ internal sealed class FindingComposer(SentenceWriter sentenceWriter, IEnumerable
             writer.Write(finding);
         }
         DiagnosticDescriptor diagnosticDescriptor = new(finding.Id, finding.Id, "{0}", "Architecture", DiagnosticSeverity.Error, isEnabledByDefault: true);
-        string lines = string.Join('\n', finding.Lines.OrderBy(line => line.Position).Select(line => line.Text));
+        string lines = string.Concat(finding.Lines.OrderBy(line => line.Position).Select(line => $"{(line.IsJoined ? ' ' : '\n')}{line.Text}")).TrimStart('\n');
         return Diagnostic.Create(diagnosticDescriptor, finding.Location, ImmutableDictionary<string, string?>.Empty.Add(Lines, lines), finding.Message);
     }
 }

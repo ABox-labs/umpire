@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
@@ -35,11 +34,6 @@ public sealed record Finding(IRuleContext Subject, Location Location, IReadOnlyL
         get; private set;
     } = [];
 
-    private ImmutableHashSet<FindingLine> Written
-    {
-        get; set;
-    } = [];
-
     internal int Position
     {
         get; set;
@@ -61,10 +55,7 @@ public sealed record Finding(IRuleContext Subject, Location Location, IReadOnlyL
 
     public void Append(string text, int position)
     {
-        if(IsNew(text, position))
-        {
-            Lines = [.. Lines, new FindingLine(text, position)];
-        }
+        Write(text, position, false);
     }
 
     public void Join(string text)
@@ -74,23 +65,15 @@ public sealed record Finding(IRuleContext Subject, Location Location, IReadOnlyL
 
     public void Join(string text, int position)
     {
-        FindingLine? last = Lines.LastOrDefault(line => line.Position == position);
-        if(last is null)
-        {
-            Append(text, position);
-        }
-        else if(IsNew(text, position))
-        {
-            Lines = Lines.Select(line => ReferenceEquals(line, last) ? line with { Text = $"{line.Text} {text}" } : line).ToArray();
-        }
+        Write(text, position, Lines.Any(line => line.Position == position));
     }
 
-    private bool IsNew(string text, int position)
+    private void Write(string text, int position, bool isJoined)
     {
-        FindingLine line = new(text, position);
-        bool isNew = !Written.Contains(line);
-        Written = Written.Add(line);
-        return isNew;
+        if(!Lines.Any(line => line.Text == text && line.Position == position))
+        {
+            Lines = [.. Lines, new FindingLine(text, position, isJoined)];
+        }
     }
 
     internal static Finding Merge(IReadOnlyCollection<Finding> findings)
@@ -98,7 +81,7 @@ public sealed record Finding(IRuleContext Subject, Location Location, IReadOnlyL
         return findings.First() with
         {
             Found = findings.SelectMany(finding => finding.Found).Distinct().ToArray(),
-            Sources = findings.SelectMany(finding => finding.Sources).Distinct().ToArray()
+            Sources = findings.SelectMany(finding => finding.Sources).ToArray()
         };
     }
 }

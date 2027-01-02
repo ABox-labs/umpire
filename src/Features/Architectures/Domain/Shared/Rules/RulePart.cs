@@ -3,7 +3,30 @@ using ABox.Umpire.Architectures.Symbols;
 
 namespace ABox.Umpire.Architectures.Rules;
 
-public abstract record RulePart<TPart> where TPart : RulePart<TPart>
+public abstract record RulePart
+{
+    private protected RulePart()
+    {
+    }
+
+    protected internal virtual string? SentenceText => null;
+
+    internal string Word => GetType().Word();
+
+    internal abstract IReadOnlyList<RulePart> Operands
+    {
+        get;
+    }
+
+    internal IEnumerable<KeyValuePair<string, object>> Arguments => GetType().GetConstructors()
+        .MaxBy(constructor => constructor.GetParameters().Length)!
+        .GetParameters()
+        .Select(parameter => KeyValuePair.Create(parameter.Name!, GetType().GetProperty(parameter.Name!)?.GetValue(this)))
+        .Where(argument => argument.Value is not null)
+        .Select(argument => KeyValuePair.Create(argument.Key, argument.Value!));
+}
+
+public abstract record RulePart<TPart>: RulePart where TPart : RulePart<TPart>
 {
     private protected RulePart()
     {
@@ -17,16 +40,7 @@ public abstract record RulePart<TPart> where TPart : RulePart<TPart>
         get; private init;
     }
 
-    internal string Word => GetType().Word();
-
-    protected internal virtual string? SentenceText => null;
-
-    internal IEnumerable<KeyValuePair<string, object>> Arguments => GetType().GetConstructors()
-        .MaxBy(constructor => constructor.GetParameters().Length)!
-        .GetParameters()
-        .Select(parameter => KeyValuePair.Create(parameter.Name!, GetType().GetProperty(parameter.Name!)?.GetValue(this)))
-        .Where(argument => argument.Value is not null)
-        .Select(argument => KeyValuePair.Create(argument.Key, argument.Value!));
+    internal override IReadOnlyList<RulePart> Operands => IsJoined ? [Left, Right] : [];
 
     internal TPart? Left
     {

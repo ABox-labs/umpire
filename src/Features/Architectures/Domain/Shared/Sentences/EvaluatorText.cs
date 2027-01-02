@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Relations.Evaluators;
 using ABox.Umpire.Architectures.Rules;

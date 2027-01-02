@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules;
@@ -21,7 +20,6 @@ internal sealed class SentenceWriter
     {
         string subject = rule switch
         {
-            PlacementRule { Placement: Placement placement } => English.WithArticle($"{placement.Type!.Noun()} {(placement.Group ? "group" : "place")}"),
             TypeRule typeRule => selectorText.Write(typeRule.Selector, "type"),
             PlaceRule placeRule => selectorText.Write(placeRule.Selector, "place"),
             _ => throw Unknown(rule)
@@ -38,6 +36,16 @@ internal sealed class SentenceWriter
             _ => subject.Title
         };
         return $"{title} {Requirement(rule)}.";
+    }
+
+    public string Write(Type concept)
+    {
+        return concept.Noun();
+    }
+
+    public IEnumerable<string> Write(Placement placement, ArchitectureOptions architectureOptions)
+    {
+        return new PlacementText(traitText, architectureOptions).Write(placement);
     }
 
     public string Write<TTrait>(Trait<TTrait> trait) where TTrait : Trait<TTrait>

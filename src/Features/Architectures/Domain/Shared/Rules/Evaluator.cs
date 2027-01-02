@@ -17,7 +17,9 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         }
         if(Operation == Operation.Nor)
         {
-            return Parts(Operation).Any(evaluator => evaluator.IsMet(context)) ? [new Finding(context) { Sources = Parts(Operation).Select(evaluator => new FindingSource(evaluator, context)).ToArray() }] : [];
+            return Parts(Operation)
+                .Where(evaluator => evaluator.IsMet(context))
+                .Select(evaluator => new Finding(context) { Sources = [new FindingSource(evaluator, context)] });
         }
         Finding[][] findings = Parts(Operation).Select(evaluator => evaluator.Findings(context).ToArray()).ToArray();
         return Operation == Operation.Or && findings.Any(part => part.Length == 0) ? [] : findings.SelectMany(part => part);

@@ -1,5 +1,6 @@
 using System.Collections;
 using ABox.Umpire.Architectures.Connections;
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Relations.Evaluators;
@@ -8,33 +9,48 @@ using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Statements;
 
-internal sealed class StatementWriter
+internal sealed class StatementWriter: FindingWriter
 {
-    public Statement? Write(Rule rule)
+    public override int Order => 10;
+
+    public override void Write(Finding finding)
+    {
+        if(finding.Rule is not null && Write(finding.Rule.Origin) is string statement)
+        {
+            finding.Append($"Broken Rule: {statement}");
+        }
+    }
+
+    private string? Write(Rule rule)
     {
         return rule switch
         {
             PlacementRule placementRule => Write(placementRule.Placement),
             TypeRule { Selector: PlacementSelector selector, Written: NameEndsWithEvaluator evaluator } => Option(nameof(ConceptOptions.NameEndsWith), evaluator.Suffix, selector.Placement),
-            TypeRule { Written: Evaluator<TypeContext> evaluator } typeRule => new Statement(Write(typeRule.Selector, evaluator) + (typeRule.Limit is null ? string.Empty : $".{Write(typeRule.Limit)}"), rule.Author),
-            PlaceRule { Written: Evaluator<PlaceContext> evaluator } placeRule => new Statement(Write(placeRule.Selector, evaluator), rule.Author),
+            TypeRule { Written: Evaluator<TypeContext> evaluator } typeRule => Write(typeRule.Selector, evaluator) + (typeRule.Limit is null ? string.Empty : $".{Write(typeRule.Limit)}") + In(rule.Author),
+            PlaceRule { Written: Evaluator<PlaceContext> evaluator } placeRule => Write(placeRule.Selector, evaluator) + In(rule.Author),
             _ => null
         };
     }
 
-    private Statement Write(Placement placement)
+    private string Write(Placement placement)
     {
         if(placement.Result == placement.Options!.ResultTrait)
         {
             return Option(nameof(ConceptOptions.ResultTrait), placement.Result!, placement);
         }
         object?[] arguments = [placement.Type, placement.Trait == placement.DefaultTrait ? null : placement.Trait, placement.Result];
-        return new Statement(CSharp.Call(placement.Group ? "AddGroup" : "Add", arguments.OfType<object>().Select(Value).ToArray()), placement.Author);
+        return CSharp.Call(placement.Group ? "AddGroup" : "Add", arguments.OfType<object>().Select(Value).ToArray()) + In(placement.Author);
     }
 
-    private Statement Option(string name, object value, Placement placement)
+    private string Option(string name, object value, Placement placement)
     {
-        return new Statement($"{name} = {CSharp.Write(Value(value))}", placement.Concept!.GetType());
+        return $"{name} = {CSharp.Write(Value(value))}{In(placement.Concept!.GetType())}";
+    }
+
+    private static string In(Type? author)
+    {
+        return $" in {author?.Name}";
     }
 
     private string Write<TContext>(Selector selector, Evaluator<TContext> evaluator) where TContext : IRuleContext

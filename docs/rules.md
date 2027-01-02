@@ -92,7 +92,7 @@ public sealed class DocsWriter: FindingWriter
 | Writer | `Order` | Writes |
 |---|---|---|
 | `ErrorWriter` | 0 | The error line. Then it calls `WriteFinding` of each part of the rule |
-| `BrokenRuleWriter` | 10 | The statement and its class. To remove it, delete this class |
+| `StatementWriter` | 10 | The line "Broken Rule", with the statement and its class. To remove it, delete this class |
 | A writer with no `Order` | 100 | |
 
 ### Text of one part
@@ -116,8 +116,8 @@ public sealed record HasMembersEvaluator(int Min, int Max): Evaluator<TypeContex
 }
 ```
 
-- In an `Or`, each side that fails writes to the finding.
-- An engine rule has `WriteFinding` too. `UnplacedTypeRule` also calls the placement trait.
+- In an `Or` or a `Nor`, each part that breaks the rule writes to the finding.
+- The engine rule `UnplacedTypeRule` calls `WriteFinding` of the placement trait.
 - `StatementWriter` in `Statements/` writes the statement from the parts of the rule, not from the source, so it also works for an architecture from a package. It writes a closed type as `<T>`, and a variable as its value.
 - If a concept sets the rule in its options, "Broken Rule" shows that option and the concept: `NameEndsWith = "View" in Screen`.
 

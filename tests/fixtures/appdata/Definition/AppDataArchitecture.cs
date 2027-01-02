@@ -17,6 +17,7 @@ public sealed partial class AppDataArchitecture: Architecture
         ruleBook.For<Feature>().DeniesNamespace("System.Text").And("System.Net");
         ruleBook.For<Feature>().NameStartsWith("Cart").Or("Order").Are(!Public);
         ruleBook.For<Feature>().WithAttribute<ObsoleteAttribute>().Or<SerializableAttribute>(Sealed).IsInNamespace("AppData.Kernel");
+        ruleBook.For<Feature>().NameStartsWith("Cart").DeniesNamespace("System.Net").Nor("System.Text");
         ruleBook.For<Feature>(Public).HasMembers(3, 4).Or(6, 7);
     }
 }

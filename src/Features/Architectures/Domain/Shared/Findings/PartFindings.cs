@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Engine;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules;
@@ -9,7 +8,7 @@ internal sealed class PartFindings
 {
     public void Write(Finding finding)
     {
-        foreach(FindingSource source in Sources(finding).SelectMany(source => Leaves(source.Part).Select(part => source with { Part = part })).Distinct())
+        foreach(FindingSource source in Sources(finding).SelectMany(source => Leaves(source.Part).Select(part => source with { Part = part })))
         {
             Write(finding, source);
         }
@@ -48,9 +47,6 @@ internal sealed class PartFindings
             case { Part: ResultTrait trait }:
                 trait.WriteFinding(finding);
                 break;
-            case { Part: EngineRule engineRule }:
-                engineRule.WriteFinding(finding);
-                break;
         }
     }
 
@@ -58,22 +54,10 @@ internal sealed class PartFindings
     {
         return part switch
         {
-            RelationEvaluator { IsJoined: false } evaluator => Leaves<Evaluator<TypeContext>>(evaluator).Concat(Leaves(evaluator.Relation.Target)),
-            Evaluator<TypeContext> evaluator => Leaves<Evaluator<TypeContext>>(evaluator),
-            Evaluator<PlaceContext> evaluator => Leaves<Evaluator<PlaceContext>>(evaluator),
-            Selector selector => Leaves<Selector>(selector),
-            FilterTrait trait => Leaves<FilterTrait>(trait),
-            PlacementTrait trait => Leaves<PlacementTrait>(trait),
-            ResultTrait trait => Leaves<ResultTrait>(trait),
-            EngineRule => [part],
+            RulePart { Operands: { Count: > 0 } operands } => operands.SelectMany(Leaves),
+            RulePart single => single.Arguments.SelectMany(argument => Leaves(argument.Value)).Prepend(single),
+            Relation relation => Leaves(relation.Target),
             _ => []
         };
-    }
-
-    private static IEnumerable<object> Leaves<TPart>(RulePart<TPart> part) where TPart : RulePart<TPart>
-    {
-        return part.IsJoined
-            ? Leaves((object)part.Left).Concat(Leaves((object)part.Right))
-            : part.Arguments.SelectMany(argument => Leaves(argument.Value)).Prepend(part);
     }
 }

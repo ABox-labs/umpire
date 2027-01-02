@@ -44,7 +44,7 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
             return [];
         }
         return contexts.Where(Covers).Select(Narrow).SelectMany(Evaluator.Findings)
-            .GroupBy(finding => finding.Location)
+            .GroupBy(finding => (finding.Subject, finding.Location))
             .Select(findings => Finding.Merge(findings.ToArray()))
             .Select(finding => finding with { Id = Evaluator.Word, Rule = this });
     }

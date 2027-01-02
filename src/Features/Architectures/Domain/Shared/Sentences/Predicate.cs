@@ -18,7 +18,7 @@ internal sealed record Predicate(string Verb, string Rest, bool IsNegative = fal
     {
         if(target is null || Rest.Length == 0)
         {
-            return $"{Rest}{(Rest.Length == 0 ? string.Empty : " ")}{target}".TrimEnd() + values;
+            return Rest + target + values;
         }
         if(Rest.EndsWith(" of", StringComparison.Ordinal))
         {
