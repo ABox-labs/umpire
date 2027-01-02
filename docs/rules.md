@@ -2,6 +2,22 @@
 
 This document says how the rules of an architecture work: statements, selectors, inheritance, places and chains. Read it before you write an architecture, or add or change a rule. `docs/architecture.md` gives the folders of the code.
 
+## Project of an architecture
+
+An architecture has its own project, next to the code and the tests:
+
+```text
+Shop/
+├─ .umpireconfig
+├─ src/             the code that runs
+├─ tests/
+└─ architecture/    Shop.Architecture.csproj
+```
+
+- Only the architecture project references `ABox.Umpire`. Thus the app does not ship Umpire and Roslyn.
+- The architecture project can reference the projects in `src/`, for rules on real types. No project in `src/` references the architecture project.
+- `.umpireconfig` names the class and the folder of the code: `umpire.architecture = ShopArchitecture` and `umpire.architecture.root = src`. Umpire does not check the types that are outside the root.
+
 ## Parts of a rule
 
 `DefinePlacement` says where things are: `Add`, `AddGroup`, and the traits of a placement. `DefineRules` says what must be true. A rule connects a selector to an evaluator. The evaluator says if the rule asks each place or each type:
@@ -96,6 +112,13 @@ ruleBook.For<Slice>().Uses<Storage>(Forbidden);  // must not use
 - The trait `Direct` limits the concept or type that has it to itself: `For<Domain>(Direct)`, `Denies<Domain>(Direct)`, `Has<Installer>(Direct)`. `Are(Direct)` does not compile, because `Are` has no concept.
 - The trait `Deep` is the opposite. `For<Domain>(Deep)` selects all nested places, also if `ApplyRulesToNested` or `OuterRules` stops the rules. `Override` still replaces a rule with the same topic. It has an effect only in `For`, because a target always includes the nested concepts.
 
+A name can limit a rule or be the check of a rule. The steps are different:
+
+| Purpose | Steps | Example |
+|---|---|---|
+| Select types by name | `WithNamePrefix`, `WithNameSuffix` | `For<Job>().WithNameSuffix("Worker").Are(Sealed)` |
+| Check the name | `NameStartsWith`, `NameEndsWith` | `For<Job>().NameEndsWith("Worker")` |
+
 ## Generic arguments
 
 `PlaceOrder` is a generic argument of `PlaceOrderHandler: IHandler<PlaceOrder, Receipt>`. These steps use this connection:
@@ -189,7 +212,7 @@ ruleBook.For<MessageConcept>().Are(Sealed);
 
 ## Rules of another package
 
-A project or an architecture package writes only its rule parts: selectors, evaluators, traits, and models with their queries. The generator of the `ABox.Umpire` package writes the steps and the chains, as it does for the engine. The project needs a direct reference to `ABox.Umpire`.
+A project or an architecture package writes only its rule parts: selectors, evaluators, traits, and models with their queries. The generator of the `ABox.Umpire` package writes the steps and the chains, as it does for the engine. The project needs a reference to `ABox.Umpire`: a direct one, or through the package of an architecture.
 
 1. Derive a `public` record from `Evaluator<TypeContext>`, `Evaluator<PlaceContext>`, `Selector` or `TypeSelector`. Its name has the suffix `Evaluator` or `Selector`, which the step does not have: `DeniesNamespaceEvaluator(string Name)` gives `DeniesNamespace("System.Text")`. Give each finding a code that is not a `UMP` code.
 2. For a trait, derive a `public` record from `TypeTrait`, and make the architecture class `partial`. The trait is then a member of the architecture: `Are(Public)`. A trait has no parameters: the generator skips one that has them. Write a selector or an evaluator for it. A record from `ResultTrait` works in the same way: its `Check` gets the matches of the statement.

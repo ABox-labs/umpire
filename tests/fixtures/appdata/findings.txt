@@ -1,10 +1,10 @@
-Features/Cart/Cart.cs(4,21): UMP010 Feature type 'Cart' must be not Public, and Feature (NameStartsWith or NameStartsWith) requires not Public. Fix: change 'Cart' to make it not Public.
+Features/Cart/Cart.cs(4,21): UMP010 Feature type 'Cart' must be not Public, and Feature (NameContains or NameContains) requires not Public. Fix: change 'Cart' to make it not Public.
 Features/Cart/Cart.cs(4,21): DATA003 Type 'Cart' is not in the namespace 'AppData.Kernel'. Fix: move 'Cart' to 'AppData.Kernel'.
 Features/Cart/Cart.cs(4,21): DATA002 Type 'Cart' has 1 members. Fix: give 'Cart' 3 to 4 members.
 Features/Cart/Cart.cs(4,21): DATA002 Type 'Cart' has 1 members. Fix: give 'Cart' 6 to 7 members.
 Features/Cart/Cart.cs(6,12): DATA001 Type 'Cart' uses the namespace 'System.Text'. Fix: remove the use of 'System.Text' from 'Cart'.
 Features/Orders/Order.cs(1,1): DATA001 Type 'Order' uses the namespace 'System.Text'. Fix: remove the use of 'System.Text' from 'Order'.
-Features/Orders/Order.cs(5,21): UMP010 Feature type 'Order' must be not Public, and Feature (NameStartsWith or NameStartsWith) requires not Public. Fix: change 'Order' to make it not Public.
+Features/Orders/Order.cs(5,21): UMP010 Feature type 'Order' must be not Public, and Feature (NameContains or NameContains) requires not Public. Fix: change 'Order' to make it not Public.
 Features/Orders/Order.cs(5,21): DATA002 Type 'Order' has 1 members. Fix: give 'Order' 3 to 4 members.
 Features/Orders/Order.cs(5,21): DATA002 Type 'Order' has 1 members. Fix: give 'Order' 6 to 7 members.
 Features/Orders/Order.cs(5,21): UMP015 No statement names type 'Order', and the place 'Features/Orders' is (Flat and NamedAsFolder). Fix: move 'Order' to a different place, or add a place or a Has rule for it.
