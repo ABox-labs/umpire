@@ -39,7 +39,7 @@ Each rule gives one sentence, and Umpire makes it from the statement. An evaluat
 | `For<Storage>().Uses<Domain>()` | A Storage type can use a Domain type. |
 | `For<Slice>().Has<ICommand>(One)` | A Slice place must have one ICommand type. |
 
-`Predicate` and `English` in `Symbols/` read the name of the step:
+`SentenceWriter` in `Sentences/` makes the sentence from the parts of the rule. `Predicate` and `English` read the name of the step:
 
 | Name of the step | Example | Text |
 |---|---|---|

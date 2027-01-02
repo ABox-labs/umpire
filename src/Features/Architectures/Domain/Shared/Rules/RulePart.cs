@@ -28,17 +28,6 @@ public abstract record RulePart<TPart>: IFindingPart where TPart : RulePart<TPar
 
     private protected virtual IEnumerable<IFindingPart> Inner => Arguments.Select(argument => argument.Value).OfType<IFindingPart>();
 
-    private protected virtual string Words => English.Split(Word);
-
-    private protected string Values
-    {
-        get
-        {
-            KeyValuePair<string, object>[] values = Arguments.Where(argument => argument.Value is IConvertible).ToArray();
-            return values.Length == 1 && !Arguments.Any(argument => argument.Value is Type) ? $" {English.Value(values[0].Value)}" : Named(values);
-        }
-    }
-
     internal IEnumerable<KeyValuePair<string, object>> Arguments => GetType().GetConstructors()
         .MaxBy(constructor => constructor.GetParameters().Length)!
         .GetParameters()
@@ -87,10 +76,5 @@ public abstract record RulePart<TPart>: IFindingPart where TPart : RulePart<TPar
             return [(TPart)this];
         }
         return Left.Parts(operation).Concat(Right.Parts(operation));
-    }
-
-    private static string Named(IReadOnlyCollection<KeyValuePair<string, object>> values)
-    {
-        return values.Count == 0 ? string.Empty : $" ({string.Join(", ", values.Select(value => $"{English.Split(value.Key)} {English.Value(value.Value)}"))})";
     }
 }

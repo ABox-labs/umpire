@@ -5,7 +5,7 @@ namespace ABox.Umpire.Architectures.Placements;
 
 internal sealed record MembersEvaluator(ResultTrait Result): Evaluator<PlaceContext>
 {
-    protected override ResultTrait? Expected => Result;
+    protected internal override ResultTrait? Expected => Result;
 
     protected override IEnumerable<IRuleContext> Matches(PlaceContext context)
     {

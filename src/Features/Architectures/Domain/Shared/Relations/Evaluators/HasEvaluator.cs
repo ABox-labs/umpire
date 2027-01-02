@@ -1,6 +1,5 @@
 using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Findings;
-using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
@@ -20,9 +19,7 @@ public sealed record HasEvaluator(Type Type, ResultTrait? Result = null, FilterT
         get; init;
     } = [];
 
-    protected override ResultTrait? Expected => Result;
-
-    private protected override string Limits => string.Concat(Named.Select(named => $", with {named.Type.Noun("type")} as {English.WithArticle(named.ConnectionKind.Name)}"));
+    protected internal override ResultTrait? Expected => Result;
 
     internal override object Topic => Type;
 

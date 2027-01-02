@@ -6,6 +6,7 @@ using ABox.Umpire.Architectures.Connections;
 using ABox.Umpire.Architectures.Engine;
 using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Models;
+using ABox.Umpire.Architectures.Sentences;
 using ABox.Umpire.Architectures.Walk;
 using Microsoft.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,6 +24,7 @@ internal sealed class ModelRoot: CompositionRoot
             context.Scoped(_ => appLayout);
             context.Scoped(_ => appFolder);
             context.Scoped<AppModel>();
+            context.Scoped<SentenceWriter>();
             context.Scoped<FindingComposer>();
             foreach(ServiceImplementation query in typesOf.Of(typeof(IQuery<>)))
             {

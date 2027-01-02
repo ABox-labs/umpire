@@ -5,8 +5,6 @@ namespace ABox.Umpire.Architectures.Connections;
 
 public sealed record GenericArgument: ConnectionKind
 {
-    internal override string Name => "generic argument";
-
     internal override IEnumerable<NamedType> Read(INamedTypeSymbol owner)
     {
         return owner.BaseTypes().Concat(owner.AllInterfaces)

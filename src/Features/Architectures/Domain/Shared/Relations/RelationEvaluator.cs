@@ -6,15 +6,13 @@ namespace ABox.Umpire.Architectures.Relations;
 
 public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result = null): Evaluator<TypeContext>
 {
-    private protected override string Target => Relation.Target.Describe("type", Result?.Determiner);
-
     private protected override IEnumerable<IFindingPart> Inner => base.Inner.Append(Relation.Target);
 
     internal override object Topic => Relation.Target.Concepts[0];
 
     internal bool IsDenial => Result is { AcceptsMatches: false };
 
-    protected override ResultTrait? Expected => Result;
+    protected internal override ResultTrait? Expected => Result;
 
     protected override IEnumerable<IRuleContext> Matches(TypeContext context)
     {

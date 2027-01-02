@@ -1,4 +1,4 @@
-namespace ABox.Umpire.Architectures.Symbols;
+namespace ABox.Umpire.Architectures.Sentences;
 
 internal sealed record Predicate(string Verb, string Rest, bool IsNegative = false)
 {

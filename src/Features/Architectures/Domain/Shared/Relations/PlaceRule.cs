@@ -16,8 +16,6 @@ public sealed class PlaceRule: ConceptRule<PlaceContext>
         get;
     }
 
-    private protected override string Described => Selector.Describe("place");
-
     private protected override IReadOnlyList<Type> Concepts => Selector.Concepts;
 
     internal bool Selects(Place place)
@@ -26,11 +24,6 @@ public sealed class PlaceRule: ConceptRule<PlaceContext>
     }
 
     private protected override IEnumerable<IFindingPart> Parts => [Selector];
-
-    private protected override string Title(IRuleContext subject)
-    {
-        return subject.Title + Selector.Clause("place");
-    }
 
     private protected override bool Selects(PlaceContext context)
     {

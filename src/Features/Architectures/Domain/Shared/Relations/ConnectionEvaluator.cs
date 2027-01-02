@@ -15,9 +15,7 @@ public abstract record ConnectionEvaluator(ConnectionKind ConnectionKind, Type T
 
     internal override object Topic => this with { Result = null, Same = null };
 
-    protected override ResultTrait? Expected => Result ?? base.Expected;
-
-    private protected override string Limits => Same is null ? string.Empty : $" in the same {Same.Name}";
+    protected internal override ResultTrait? Expected => Result ?? base.Expected;
 
     private protected override IEnumerable<Finding> CheckMatches(TypeContext context, IReadOnlyList<IRuleContext> matches)
     {

@@ -12,7 +12,7 @@ internal static class CSharp
         Type[] types = arguments.OfType<Type>().ToArray();
         bool isGeneric = types.Length > 0 && !types.Any(type => type.IsGenericTypeDefinition);
         string typeArguments = isGeneric ? $"<{string.Join(", ", types.Select(Name))}>" : string.Empty;
-        return $"{step}{typeArguments}({string.Join(", ", arguments.Where(argument => !isGeneric || argument is not Type).Select(Write))})";
+        return $"{char.ToUpperInvariant(step[0])}{step[1..]}{typeArguments}({string.Join(", ", arguments.Where(argument => !isGeneric || argument is not Type).Select(Write))})";
     }
 
     public static string Write(object value)

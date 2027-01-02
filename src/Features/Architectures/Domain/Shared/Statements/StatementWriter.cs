@@ -5,7 +5,6 @@ using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Relations.Evaluators;
 using ABox.Umpire.Architectures.Relations.Selectors;
 using ABox.Umpire.Architectures.Rules;
-using ABox.Umpire.Architectures.Symbols;
 
 namespace ABox.Umpire.Architectures.Statements;
 
@@ -55,7 +54,7 @@ internal sealed class StatementWriter
 
     private string Step<TPart>(string name, RulePart<TPart> part) where TPart : RulePart<TPart>
     {
-        string step = CSharp.Call(English.Capitalize(name), Arguments(part).ToArray());
+        string step = CSharp.Call(name, Arguments(part).ToArray());
         return part is HasEvaluator has
             ? step + string.Concat(has.Named.Select(named => $".{CSharp.Call($"With{named.ConnectionKind.GetType().Name}", [named.Type])}"))
             : step;

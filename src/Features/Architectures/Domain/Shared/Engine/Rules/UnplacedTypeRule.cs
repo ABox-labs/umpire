@@ -2,17 +2,18 @@ using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Relations.Evaluators;
+using ABox.Umpire.Architectures.Sentences;
 
 namespace ABox.Umpire.Architectures.Engine.Rules;
 
-internal sealed class UnplacedTypeRule: EngineRule
+internal sealed class UnplacedTypeRule(SentenceWriter sentenceWriter): EngineRule
 {
     public override IEnumerable<Finding> Check(EngineContext context)
     {
         (PlaceRule Rule, HasEvaluator Evaluator)[] stated = context.Rules.Stated<PlaceRule, HasEvaluator>().ToArray();
         return context.Places
             .Where(place => place.Placement.Concept is not IConceptResolver)
-            .SelectMany(place => Refused(place, stated).Select(type => Finding(type, type.Location, $"No statement names type '{type.Name}', and place '{place.Name}' is {place.Placement.Trait.Sentence}.", place.Placement.Trait)));
+            .SelectMany(place => Refused(place, stated).Select(type => Finding(type, type.Location, $"No statement names type '{type.Name}', and place '{place.Name}' is {sentenceWriter.Write(place.Placement.Trait)}.", place.Placement.Trait)));
     }
 
     private static IEnumerable<TypeContext> Refused(PlaceContext place, (PlaceRule Rule, HasEvaluator Evaluator)[] stated)

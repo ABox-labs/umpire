@@ -2,12 +2,14 @@ using ABox.Umpire.Architectures;
 using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Rules;
-using ABox.Umpire.Architectures.Symbols;
+using ABox.Umpire.Architectures.Sentences;
 
 namespace ABox.Umpire.Documentation.Describe;
 
 internal sealed class RulesDocument(string title, Definition definition, ArchitectureOptions architectureOptions)
 {
+    private readonly SentenceWriter sentenceWriter = new();
+
     public string Write()
     {
         string[] rules = Rules().ToArray();
@@ -20,7 +22,7 @@ internal sealed class RulesDocument(string title, Definition definition, Archite
         return definition.Written.Of<Rule>()
             .Where(rule => rule.Subjects.Count > 0)
             .GroupBy(rule => rule.Subjects[0].Noun())
-            .SelectMany(rules => Section(rules.Key, rules.Select(rule => $"- {rule.Sentence}")));
+            .SelectMany(rules => Section(rules.Key, rules.Select(rule => $"- {sentenceWriter.Write(rule)}")));
     }
 
     private static IEnumerable<string> Section(string heading, IEnumerable<string> lines)
@@ -67,11 +69,11 @@ internal sealed class RulesDocument(string title, Definition definition, Archite
         }
         if(placement.Result is not null)
         {
-            yield return $", {placement.Result.Sentence}";
+            yield return $", {sentenceWriter.Write(placement.Result)}";
         }
         if(placement.Trait != architectureOptions.PlacementTrait)
         {
-            yield return $", {placement.Trait.Sentence}";
+            yield return $", {sentenceWriter.Write(placement.Trait)}";
         }
         if(parents.Length > 0 && placement.Options!.ParentRules != Propagation.Apply)
         {

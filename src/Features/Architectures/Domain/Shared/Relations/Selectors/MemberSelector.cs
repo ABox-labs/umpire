@@ -1,4 +1,3 @@
-using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Relations.Filters;
 
 namespace ABox.Umpire.Architectures.Relations.Selectors;
@@ -6,13 +5,6 @@ namespace ABox.Umpire.Architectures.Relations.Selectors;
 internal record MemberSelector(Type Type, FilterTrait? Trait): TypeSelector(Type, Trait)
 {
     private Member Member => new(Type);
-
-    private protected override bool IsNoun => true;
-
-    private protected override string Name(string noun, string? determiner)
-    {
-        return Type.Noun(noun, determiner) + Trait?.Clause(noun);
-    }
 
     protected override bool Matches(TypeContext type, TypeContext subject)
     {

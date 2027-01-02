@@ -10,11 +10,6 @@ internal static class ConceptTypes
         return (concept.RealType() ?? concept).Title();
     }
 
-    public static string Noun(this Type concept, string noun, string? determiner = null)
-    {
-        return English.Count(determiner, $"{concept.Noun()} {noun}");
-    }
-
     public static Type? RealType(this Type concept)
     {
         return ClosedBase.OfSelfOrBase(concept, typeof(Concept<>))?.GenericTypeArguments[0];

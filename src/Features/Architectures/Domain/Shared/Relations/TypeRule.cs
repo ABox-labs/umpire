@@ -1,5 +1,4 @@
 using ABox.Umpire.Architectures.Findings;
-using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Rules;
 
 namespace ABox.Umpire.Architectures.Relations;
@@ -24,8 +23,6 @@ public sealed class TypeRule: ConceptRule<TypeContext>
         get; set;
     }
 
-    private protected override string Described => Selector.Describe("type");
-
     private protected override IReadOnlyList<Type> Concepts => Selector.Concepts;
 
     internal Rule<TContext> For<TContext>() where TContext : IRuleContext
@@ -34,11 +31,6 @@ public sealed class TypeRule: ConceptRule<TypeContext>
     }
 
     private protected override IEnumerable<IFindingPart> Parts => [Selector];
-
-    private protected override string Title(IRuleContext subject)
-    {
-        return Concepts.Count == 1 ? $"{Concepts[0].Noun()} type '{subject.Name}'" : subject.Title;
-    }
 
     private protected override bool Selects(TypeContext context)
     {

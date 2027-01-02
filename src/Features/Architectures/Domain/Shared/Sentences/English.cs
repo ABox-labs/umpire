@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace ABox.Umpire.Architectures.Symbols;
+namespace ABox.Umpire.Architectures.Sentences;
 
 internal static partial class English
 {
@@ -8,11 +8,6 @@ internal static partial class English
     {
         string words = WordStart().Replace(name, " ").ToLowerInvariant();
         return Same().Replace(Other().Replace(words, "another"), "the same");
-    }
-
-    public static string Title(string name)
-    {
-        return WordStart().Replace(name, " ");
     }
 
     public static string WithArticle(string noun)
@@ -39,7 +34,20 @@ internal static partial class English
         return char.ToUpperInvariant(text[0]) + text[1..];
     }
 
-    public static string Value(object value)
+    public static string Values(IEnumerable<KeyValuePair<string, object>> arguments)
+    {
+        KeyValuePair<string, object>[] all = arguments.ToArray();
+        KeyValuePair<string, object>[] values = all.Where(argument => argument.Value is IConvertible).ToArray();
+        if(values.Length == 0)
+        {
+            return string.Empty;
+        }
+        return values.Length == 1 && !all.Any(argument => argument.Value is Type)
+            ? $" {Value(values[0].Value)}"
+            : $" ({string.Join(", ", values.Select(value => $"{Split(value.Key)} {Value(value.Value)}"))})";
+    }
+
+    private static string Value(object value)
     {
         return value is string ? $"'{value}'" : $"{value}";
     }

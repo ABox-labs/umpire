@@ -42,10 +42,11 @@ src/
     Architectures/
       Domain/Shared/            what an architecture is, and how to write one
         Models/                 the base of the models and queries, and the types of the app
-        Symbols/                the names, files and tests for the symbols of Roslyn, and the text of the rules
+        Symbols/                the names, files and tests for the symbols of Roslyn
         Rules/                  what each rule shares: rule, rule book, evaluator
         Findings/               the finding, and one class in `Writers/` for each text that all findings have
         Statements/             the text of a statement, written from its rule
+        Sentences/              the sentence of a rule, written from its rule
         Connections/            the kinds of connection between two types, and their search
         Walk/                   the uses in the code of a type
         Engine/                 the base of the engine rules, and one class for each rule in `Rules/`
@@ -105,6 +106,7 @@ Rules ← Connections, Walk ← Placements ← Map ← Relations
 
 - Each folder uses only the folders on its left. `Map/` is not in `Placements/`, because only the rules for types and `Validation` use the map.
 - `Engine/` is on the right of all of them, because its rules read the other rules.
+- `Sentences/` and `Statements/` read the rules and write their text. `SentenceWriter` and `StatementWriter` are their entries, and no evaluator, selector or trait calls them. To change how the text is made, change only that folder.
 - `Models/` and `Symbols/` have no rules, and each folder can use them.
 - `Architecture`, `ArchitectureOptions` and `Direct` connect the folders.
 
