@@ -1,26 +1,19 @@
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Relations.Evaluators;
-using Microsoft.CodeAnalysis;
+using ABox.Umpire.Architectures.Sentences;
 
 namespace ABox.Umpire.Architectures.Engine.Rules;
 
-internal sealed class UnplacedTypeRule: EngineRule
+internal sealed class UnplacedTypeRule(SentenceWriter sentenceWriter): EngineRule
 {
-    private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
-        "UMP015",
-        "Unplaced type",
-        "No statement names type '{0}', and the place '{1}' is {2}. Fix: move '{0}' to a different place, or add a place or a Has rule for it.",
-        "Placement",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
-
-    public override IEnumerable<Diagnostic> Check(EngineContext context)
+    public override IEnumerable<Finding> Check(EngineContext context)
     {
         (PlaceRule Rule, HasEvaluator Evaluator)[] stated = context.Rules.Stated<PlaceRule, HasEvaluator>().ToArray();
         return context.Places
             .Where(place => place.Placement.Concept is not IConceptResolver)
-            .SelectMany(place => Refused(place, stated).Select(type => Diagnostic.Create(diagnosticDescriptor, type.Location, type.Name, place.Name, place.Placement.Trait)));
+            .SelectMany(place => Refused(place, stated).Select(type => Finding(type, type.Location, $"No statement names type '{type.Name}', and place '{place.Name}' is {sentenceWriter.Write(place.Placement.Trait)}.", place.Placement.Trait)));
     }
 
     private static IEnumerable<TypeContext> Refused(PlaceContext place, (PlaceRule Rule, HasEvaluator Evaluator)[] stated)

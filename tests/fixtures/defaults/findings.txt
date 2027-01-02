@@ -1,4 +1,8 @@
-Domain/Order.cs(3,14): UMP010 Domain type 'Order' must be Record, and Domain requires Record. Fix: change 'Order' to make it Record.
-Domain/Order.cs(3,14): UMP010 Domain type 'Order' must be Abstract, and Domain requires Abstract. Fix: change 'Order' to make it Abstract.
-Domain/Shared/Price.cs(3,14): UMP010 Shared type 'Price' must be Abstract, and Domain requires Abstract. Fix: change 'Price' to make it Abstract.
-Infra/Reader.cs(3,14): UMP010 Infra type 'Reader' must be Sealed, and Layer requires Sealed. Fix: change 'Reader' to make it Sealed.
+error Are - Domain/Order.cs(3,14): Domain type 'Order' must be a record.
+Broken Rule: For<Domain>().Are(Record & Abstract) in DefaultsArchitecture
+error Are - Domain/Order.cs(3,14): Domain type 'Order' must be abstract.
+Broken Rule: For<Domain>().Are(Record & Abstract) in DefaultsArchitecture
+error Are - Domain/Shared/Price.cs(3,14): Domain type 'Price' must be abstract.
+Broken Rule: For<Domain>().Are(Record & Abstract) in DefaultsArchitecture
+error Are - Infra/Reader.cs(3,14): Layer type 'Reader' must be sealed.
+Broken Rule: For<Layer>().Are(Sealed) in DefaultsArchitecture

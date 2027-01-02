@@ -1,5 +1,8 @@
-Job/CleanOrders.cs(3,14): UMP010 Job type 'CleanOrders' must be Sealed, and Job (with name prefix 'Clean' or with name prefix 'Send') requires Sealed. Fix: change 'CleanOrders' to make it Sealed.
-Job/ExportOrders.cs(5,14): UMP024 Job type 'ExportOrders' has a name that does not start with 'Clean'. Fix: rename 'ExportOrders' to start with 'Clean'.
-Job/ExportOrders.cs(5,14): UMP024 Job type 'ExportOrders' has a name that does not start with 'Send'. Fix: rename 'ExportOrders' to start with 'Send'.
-Job/ExportOrders.cs(7,12): UMP001 Job type 'ExportOrders' uses Store type 'OrderCache', and Job denies Store with name suffix 'Cache'. Fix: remove the use of 'OrderCache' from 'ExportOrders'.
-Store/OrderCache.cs(3,21): UMP010 Store type 'OrderCache' must be Record, and Store with name suffix 'Cache' requires Record. Fix: change 'OrderCache' to make it Record.
+error Are - Job/CleanOrders.cs(3,14): Job type 'CleanOrders' must be sealed.
+Broken Rule: For<Job>().WithNamePrefix("Clean").Or("Send").Are(Sealed) in NamesArchitecture
+error NameStartsWith - Job/ExportOrders.cs(5,14): Job type 'ExportOrders' must have a name that starts with 'Clean' or a name that starts with 'Send'.
+Broken Rule: For<Job>().NameStartsWith("Clean").Or("Send") in NamesArchitecture
+error Denies - Job/ExportOrders.cs(7,12): Job type 'ExportOrders' must not use a Store type with name suffix 'Cache'. Found: 'OrderCache'.
+Broken Rule: For<Job>().Denies<Store>().WithNameSuffix("Cache") in NamesArchitecture
+error Are - Store/OrderCache.cs(3,21): Store type 'OrderCache' must be a record.
+Broken Rule: For<Store>().WithNameSuffix("Cache").Are(Record) in NamesArchitecture

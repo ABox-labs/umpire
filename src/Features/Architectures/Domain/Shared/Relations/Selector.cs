@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Rules;
 
@@ -74,6 +75,10 @@ public abstract record Selector: RulePart<Selector>
     internal Selector Add(Operation operation, Selector selector)
     {
         return IsLimited ? this with { Right = Right!.Add(operation, selector) } : Join(operation, selector);
+    }
+
+    protected internal virtual void WriteFinding(Finding finding)
+    {
     }
 
     protected abstract bool Check(TypeContext type, TypeContext subject);

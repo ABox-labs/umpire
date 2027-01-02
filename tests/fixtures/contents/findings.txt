@@ -1,20 +1,38 @@
-.(1,1): UMP017 ICommand place '.' has 0 IHandler, and IHandler must be Required. Fix: change the number of IHandler in '.'.
-App/Features/Cart(1,1): UMP017 Feature place 'App/Features/Cart' has 2 Installer, and Installer must be AtMostOne. Fix: change the number of Installer in 'App/Features/Cart'.
-App/Features/Cart/CartInstaller.cs(5,21): UMP010 Feature type 'CartInstaller' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'CartInstaller' to make it Record.
-App/Features/Cart/Helpers/CartHelper.cs(3,21): UMP015 No statement names type 'CartHelper', and the place 'App/Features/Cart' is Closed. Fix: move 'CartHelper' to a different place, or add a place or a Has rule for it.
-App/Features/Cart/PriceInstaller.cs(5,21): UMP010 Feature type 'PriceInstaller' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'PriceInstaller' to make it Record.
-App/Features/Cart/Slices/Pay(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Pay' has 0 IHandler, and IHandler must be Required. Fix: change the number of IHandler in 'App/Features/Cart/Slices/Pay'.
-App/Features/Cart/Slices/Shared/CartLine.cs(3,15): UMP010 SharedSlice type 'CartLine' must be Sealed, and SharedSlice requires Sealed. Fix: change 'CartLine' to make it Sealed.
-App/Features/Cart/Slices/Show(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Show' has 2 ICommand, and ICommand must be AtMostOne. Fix: change the number of ICommand in 'App/Features/Cart/Slices/Show'.
-App/Features/Cart/Slices/Show(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Show' has 1 IHandler, and IHandler must be Forbidden. Fix: change the number of IHandler in 'App/Features/Cart/Slices/Show'.
-App/Features/Cart/Slices/Show(1,1): UMP017 Slice place 'App/Features/Cart/Slices/Show' has 1 IHandler, and IHandler must be Forbidden. Fix: change the number of IHandler in 'App/Features/Cart/Slices/Show'.
-App/Features/Orders/OrdersHelper.cs(3,21): UMP015 No statement names type 'OrdersHelper', and the place 'App/Features/Orders' is Closed. Fix: move 'OrdersHelper' to a different place, or add a place or a Has rule for it.
-App/Features/Orders/OrdersInstaller.cs(5,21): UMP010 Feature type 'OrdersInstaller' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'OrdersInstaller' to make it Record.
-App/Features/Orders/Slices/Show(1,1): UMP017 Slice place 'App/Features/Orders/Slices/Show' has 1 IHandler, and IHandler must be Forbidden. Fix: change the number of IHandler in 'App/Features/Orders/Slices/Show'.
-App/Features/Orders/Slices/Show(1,1): UMP017 Slice place 'App/Features/Orders/Slices/Show' has 1 IHandler, and IHandler must be Forbidden. Fix: change the number of IHandler in 'App/Features/Orders/Slices/Show'.
-App/MainInstaller.cs(5,21): UMP010 App type 'MainInstaller' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'MainInstaller' to make it Record.
-App/Plugins/Audit(1,1): UMP017 Plugin place 'App/Plugins/Audit' has 0 Installer, and Installer must be One. Fix: change the number of Installer in 'App/Plugins/Audit'.
-App/Plugins/Audit(1,1): UMP017 Plugin place 'App/Plugins/Audit' has 0 Installer, and Installer must be Required. Fix: change the number of Installer in 'App/Plugins/Audit'.
-App/Plugins/Mail/MailInstaller.cs(5,21): UMP010 Plugin type 'MailInstaller' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'MailInstaller' to make it Record.
-App/ShopInstaller.cs(5,21): UMP010 App type 'ShopInstaller' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'ShopInstaller' to make it Record.
-Kernel/Installer.cs(3,23): UMP010 Unplaced type 'Installer' must be Record, and Installer(Direct or Sealed) requires Record. Fix: change 'Installer' to make it Record.
+error Has - .(1,1): ICommand place '.' must have an IHandler type.
+Broken Rule: For<ICommand>().Has<IHandler>(Required) in ContentsArchitecture
+error Has - App/Features/Cart(1,1): Feature place 'App/Features/Cart' must have at most one Installer type. Found 2: 'CartInstaller', 'PriceInstaller'.
+Broken Rule: For<Feature>().Has<Installer>(AtMostOne) in ContentsArchitecture
+error Are - App/Features/Cart/CartInstaller.cs(5,21): Installer type 'CartInstaller' must be a record.
+Broken Rule: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture
+error UnplacedType - App/Features/Cart/Helpers/CartHelper.cs(3,21): No statement names type 'CartHelper', and place 'App/Features/Cart' is closed.
+error Are - App/Features/Cart/PriceInstaller.cs(5,21): Installer type 'PriceInstaller' must be a record.
+Broken Rule: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture
+error Has - App/Features/Cart/Slices/Pay(1,1): Slice place 'App/Features/Cart/Slices/Pay' must have an IHandler type.
+Broken Rule: For<Slice>().Has<IHandler>(Required).And<ICommand>(AtMostOne) in ContentsArchitecture
+error Are - App/Features/Cart/Slices/Shared/CartLine.cs(3,15): SharedSlice type 'CartLine' must be sealed.
+Broken Rule: For<SharedSlice>().Are(Sealed) in ContentsArchitecture
+error Has - App/Features/Cart/Slices/Show(1,1): Slice place 'App/Features/Cart/Slices/Show' must have at most one ICommand type. Found 2: 'ListCarts', 'ShowCart'.
+Broken Rule: For<Slice>().Has<IHandler>(Required).And<ICommand>(AtMostOne) in ContentsArchitecture
+error Has - App/Features/Cart/Slices/Show(1,1): Slice place 'App/Features/Cart/Slices/Show' must not have an IHandler type that is sealed. Found: 'ShowCartHandler'.
+Broken Rule: For<Slice>().Has<IHandler>(Forbidden, Sealed) in ContentsArchitecture
+error Has - App/Features/Cart/Slices/Show(1,1): Slice place 'App/Features/Cart/Slices/Show', for types that are sealed, must not have an IHandler type. Found: 'ShowCartHandler'.
+Broken Rule: For<Slice>(Sealed).Has<IHandler>(Forbidden) in ContentsArchitecture
+error UnplacedType - App/Features/Orders/OrdersHelper.cs(3,21): No statement names type 'OrdersHelper', and place 'App/Features/Orders' is closed.
+error Are - App/Features/Orders/OrdersInstaller.cs(5,21): Installer type 'OrdersInstaller' must be a record.
+Broken Rule: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture
+error Has - App/Features/Orders/Slices/Show(1,1): Slice place 'App/Features/Orders/Slices/Show' must not have an IHandler type that is sealed. Found: 'ShowOrderHandler'.
+Broken Rule: For<Slice>().Has<IHandler>(Forbidden, Sealed) in ContentsArchitecture
+error Has - App/Features/Orders/Slices/Show(1,1): Slice place 'App/Features/Orders/Slices/Show', for types that are sealed, must not have an IHandler type. Found: 'ShowOrderHandler'.
+Broken Rule: For<Slice>(Sealed).Has<IHandler>(Forbidden) in ContentsArchitecture
+error Are - App/MainInstaller.cs(5,21): Installer type 'MainInstaller' must be a record.
+Broken Rule: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture
+error Has - App/Plugins/Audit(1,1): Plugin place 'App/Plugins/Audit' must have one Installer type.
+Broken Rule: For<Plugin>().Has<Installer>(One) in ContentsArchitecture
+error Has - App/Plugins/Audit(1,1): Plugin place 'App/Plugins/Audit' must have an Installer type that is sealed.
+Broken Rule: For<Plugin>().Has<Installer>(Required, Sealed) in ContentsArchitecture
+error Are - App/Plugins/Mail/MailInstaller.cs(5,21): Installer type 'MailInstaller' must be a record.
+Broken Rule: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture
+error Are - App/ShopInstaller.cs(5,21): Installer type 'ShopInstaller' must be a record.
+Broken Rule: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture
+error Are - Kernel/Installer.cs(3,23): Installer type 'Installer' must be a record.
+Broken Rule: For<Installer>(Direct | Sealed).Are(Record) in ContentsArchitecture

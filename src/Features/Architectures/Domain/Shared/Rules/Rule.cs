@@ -1,4 +1,4 @@
-using Microsoft.CodeAnalysis;
+using ABox.Umpire.Architectures.Findings;
 
 namespace ABox.Umpire.Architectures.Rules;
 
@@ -8,6 +8,18 @@ public abstract class Rule
     {
         get;
     }
+
+    internal Type? Author
+    {
+        get; init;
+    }
+
+    internal Rule Origin
+    {
+        get => field ?? this; set;
+    }
+
+    internal virtual IReadOnlyList<Type> Subjects => [];
 
     internal abstract void Complete(ResultTrait defaultResult);
 }
@@ -19,21 +31,28 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
         get; internal set;
     }
 
-    internal virtual string? Subject => null;
+    internal Evaluator<TContext>? Written
+    {
+        get; private set;
+    }
 
     internal override IEnumerable<object> Stated => Evaluator?.Required() ?? [];
 
-    internal IEnumerable<Diagnostic> Check(IEnumerable<TContext> contexts)
+    internal IEnumerable<Finding> Check(IEnumerable<TContext> contexts)
     {
         if(Evaluator is null)
         {
             return [];
         }
-        return contexts.Where(Covers).Select(Narrow).SelectMany(Evaluator.Findings);
+        return contexts.Where(Covers).Select(Narrow).SelectMany(Evaluator.Findings)
+            .GroupBy(finding => (finding.Subject, finding.Location))
+            .Select(findings => Finding.Merge(findings.ToArray()))
+            .Select(finding => finding with { Id = Evaluator.Word, Rule = this });
     }
 
     internal override void Complete(ResultTrait defaultResult)
     {
+        Written = Evaluator;
         Evaluator = Evaluator?.Change(evaluator => evaluator.WithDefault(defaultResult));
     }
 

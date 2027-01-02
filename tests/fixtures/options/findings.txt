@@ -1,1 +1,2 @@
-Features/Cart.cs(3,21): UMP002 Feature type 'Cart' has a name that does not end with 'Feature'. Fix: rename 'Cart' to end with 'Feature'.
+error NameEndsWith - Features/Cart.cs(3,21): Feature type 'Cart' must have a name that ends with 'Feature'.
+Broken Rule: NameEndsWith = "Feature" in Feature

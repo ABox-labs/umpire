@@ -1,27 +1,46 @@
-Job/ModelJob.cs(5,15): UMP002 Job type 'ModelJob' has a name that does not end with 'Task'. Fix: rename 'ModelJob' to end with 'Task'.
-Job/ModelJob.cs(5,15): UMP002 Job type 'ModelJob' has a name that does not end with 'Work'. Fix: rename 'ModelJob' to end with 'Work'.
-Job/ModelJob.cs(5,24): UMP001 Job type 'ModelJob' uses Model type 'Order', and Job denies Model. Fix: remove the use of 'Order' from 'ModelJob'.
-Job/OpenJob.cs(3,14): UMP002 Job type 'OpenJob' has a name that does not end with 'Task'. Fix: rename 'OpenJob' to end with 'Task'.
-Job/OpenJob.cs(3,14): UMP002 Job type 'OpenJob' has a name that does not end with 'Work'. Fix: rename 'OpenJob' to end with 'Work'.
-Job/OpenJob.cs(3,14): UMP010 Job type 'OpenJob' must be (Record or Sealed), and Job requires (Record or Sealed). Fix: change 'OpenJob' to make it (Record or Sealed).
-Job/StoreJob.cs(5,21): UMP002 Job type 'StoreJob' has a name that does not end with 'Task'. Fix: rename 'StoreJob' to end with 'Task'.
-Job/StoreJob.cs(5,21): UMP002 Job type 'StoreJob' has a name that does not end with 'Work'. Fix: rename 'StoreJob' to end with 'Work'.
-Job/StoreJob.cs(5,53): UMP001 Job type 'StoreJob' uses Store type 'BaseStore', and Job denies Store(Abstract). Fix: remove the use of 'BaseStore' from 'StoreJob'.
-Job/StoreJob.cs(9,44): UMP001 Job type 'StoreJob' uses Store type 'BaseStore', and Job denies Store(Abstract). Fix: remove the use of 'BaseStore' from 'StoreJob'.
-Module/Cart/Panel/CartPanel.cs(5,32): UMP001 Panel type 'CartPanel' uses Panel type 'ShopPanel', and Panel denies Panel in other Module. Fix: remove the use of 'ShopPanel' from 'CartPanel'.
-Module/Cart/Panel/CartPanel.cs(5,32): UMP001 Panel type 'CartPanel' uses Panel type 'ShopPanel', and Panel denies Module in other Module. Fix: remove the use of 'ShopPanel' from 'CartPanel'.
-Module/Shop/Panel/ShopPanel.cs(5,31): UMP001 Panel type 'ShopPanel' uses Store type 'OrderStore', and Panel (under Module or under Screen) denies Store. Fix: remove the use of 'OrderStore' from 'ShopPanel'.
-Module/Shop/Panel/ShopPanel.cs(7,45): UMP001 Panel type 'ShopPanel' uses Store type 'OrderStore', and Panel (under Module or under Screen) denies Store. Fix: remove the use of 'OrderStore' from 'ShopPanel'.
-Report/BothReport.cs(6,32): UMP001 Report type 'BothReport' uses Store type 'OrderStore', and Report denies Store. Fix: remove the use of 'OrderStore' from 'BothReport'.
-Report/BothReport.cs(6,55): UMP001 Report type 'BothReport' uses Model type 'Order', and Report denies Model. Fix: remove the use of 'Order' from 'BothReport'.
-Report/BothReport.cs(8,45): UMP001 Report type 'BothReport' uses Store type 'OrderStore', and Report denies Store. Fix: remove the use of 'OrderStore' from 'BothReport'.
-Report/BothReport.cs(10,40): UMP001 Report type 'BothReport' uses Model type 'Order', and Report denies Model. Fix: remove the use of 'Order' from 'BothReport'.
-Screen/Home/Panel/HomePanel.cs(6,31): UMP001 Panel type 'HomePanel' uses Report type 'StoreReport', and (Model nor Store nor Job) denies Report. Fix: remove the use of 'StoreReport' from 'HomePanel'.
-Screen/Home/Panel/HomePanel.cs(6,56): UMP001 Panel type 'HomePanel' uses Store type 'OrderStore', and Panel (under Module or under Screen) denies Store. Fix: remove the use of 'OrderStore' from 'HomePanel'.
-Screen/Home/Panel/HomePanel.cs(8,46): UMP001 Panel type 'HomePanel' uses Report type 'StoreReport', and (Model nor Store nor Job) denies Report. Fix: remove the use of 'StoreReport' from 'HomePanel'.
-Screen/Home/Panel/HomePanel.cs(10,45): UMP001 Panel type 'HomePanel' uses Store type 'OrderStore', and Panel (under Module or under Screen) denies Store. Fix: remove the use of 'OrderStore' from 'HomePanel'.
-Store/BaseStore.cs(3,23): UMP010 Store type 'BaseStore' must be (Record or (Sealed and Abstract)), and Store requires (Record or (Sealed and Abstract)). Fix: change 'BaseStore' to make it (Record or (Sealed and Abstract)).
-Store/OrderStore.cs(3,21): UMP010 Store type 'OrderStore' must be (Record or (Sealed and Abstract)), and Store requires (Record or (Sealed and Abstract)). Fix: change 'OrderStore' to make it (Record or (Sealed and Abstract)).
-View/ModelView.cs(5,21): UMP016 View 'ModelView' must not match Uses Model, and the rule is '(Uses Model nor Uses Store)'. Fix: change 'ModelView' so that it does not match Uses Model.
-View/OpenView.cs(5,14): UMP010 View type 'OpenView' must be Record, and View requires Record. Fix: change 'OpenView' to make it Record.
-View/OpenView.cs(5,14): UMP010 View type 'OpenView' must be Sealed, and View requires Sealed. Fix: change 'OpenView' to make it Sealed.
+error NameEndsWith - Job/ModelJob.cs(5,15): Job type 'ModelJob' must have a name that ends with 'Task' or a name that ends with 'Work'.
+Broken Rule: For<Job>().NameEndsWith("Task").Or("Work") in ChainsArchitecture
+error Denies - Job/ModelJob.cs(5,24): Job type 'ModelJob' must not use a Model type. Found: 'Order'.
+Broken Rule: For<Job>().Denies<Model>().And<Store>(Abstract) in ChainsArchitecture
+error NameEndsWith - Job/OpenJob.cs(3,14): Job type 'OpenJob' must have a name that ends with 'Task' or a name that ends with 'Work'.
+Broken Rule: For<Job>().NameEndsWith("Task").Or("Work") in ChainsArchitecture
+error Are - Job/OpenJob.cs(3,14): Job type 'OpenJob' must be a record or sealed.
+Broken Rule: For<Job>().Or<Report>().Are(Record | Sealed) in ChainsArchitecture
+error NameEndsWith - Job/StoreJob.cs(5,21): Job type 'StoreJob' must have a name that ends with 'Task' or a name that ends with 'Work'.
+Broken Rule: For<Job>().NameEndsWith("Task").Or("Work") in ChainsArchitecture
+error Denies - Job/StoreJob.cs(5,53): Job type 'StoreJob' must not use a Store type that is abstract. Found: 'BaseStore'.
+Broken Rule: For<Job>().Denies<Model>().And<Store>(Abstract) in ChainsArchitecture
+error Denies - Job/StoreJob.cs(9,44): Job type 'StoreJob' must not use a Store type that is abstract. Found: 'BaseStore'.
+Broken Rule: For<Job>().Denies<Model>().And<Store>(Abstract) in ChainsArchitecture
+error Denies - Module/Cart/Panel/CartPanel.cs(5,32): Panel type 'CartPanel' must not use a Panel type in another Module. Found: 'ShopPanel'.
+Broken Rule: For<Panel>().Denies<Panel>().And<Module>().InOther<Module>() in ChainsArchitecture
+error Denies - Module/Cart/Panel/CartPanel.cs(5,32): Panel type 'CartPanel' must not use a Module type in another Module. Found: 'ShopPanel'.
+Broken Rule: For<Panel>().Denies<Panel>().And<Module>().InOther<Module>() in ChainsArchitecture
+error Denies - Module/Shop/Panel/ShopPanel.cs(5,31): Panel type 'ShopPanel' must not use a Store type. Found: 'OrderStore'.
+Broken Rule: For<Panel>().Under<Module>().Or<Screen>().Denies<Store>() in ChainsArchitecture
+error Denies - Module/Shop/Panel/ShopPanel.cs(7,45): Panel type 'ShopPanel' must not use a Store type. Found: 'OrderStore'.
+Broken Rule: For<Panel>().Under<Module>().Or<Screen>().Denies<Store>() in ChainsArchitecture
+error Denies - Report/BothReport.cs(6,32): Report type 'BothReport' must not use both a Model type and a Store type. Found: 'OrderStore'.
+Broken Rule: For<Report>().Denies<Model>().Or<Store>() in ChainsArchitecture
+error Denies - Report/BothReport.cs(6,55): Report type 'BothReport' must not use both a Model type and a Store type. Found: 'Order'.
+Broken Rule: For<Report>().Denies<Model>().Or<Store>() in ChainsArchitecture
+error Denies - Report/BothReport.cs(8,45): Report type 'BothReport' must not use both a Model type and a Store type. Found: 'OrderStore'.
+Broken Rule: For<Report>().Denies<Model>().Or<Store>() in ChainsArchitecture
+error Denies - Report/BothReport.cs(10,40): Report type 'BothReport' must not use both a Model type and a Store type. Found: 'Order'.
+Broken Rule: For<Report>().Denies<Model>().Or<Store>() in ChainsArchitecture
+error Denies - Screen/Home/Panel/HomePanel.cs(6,31): Panel type 'HomePanel' must not use a Report type. Found: 'StoreReport'.
+Broken Rule: For<Model>().Nor<Store>().Nor<Job>().Denies<Report>() in ChainsArchitecture
+error Denies - Screen/Home/Panel/HomePanel.cs(6,56): Panel type 'HomePanel' must not use a Store type. Found: 'OrderStore'.
+Broken Rule: For<Panel>().Under<Module>().Or<Screen>().Denies<Store>() in ChainsArchitecture
+error Denies - Screen/Home/Panel/HomePanel.cs(8,46): Panel type 'HomePanel' must not use a Report type. Found: 'StoreReport'.
+Broken Rule: For<Model>().Nor<Store>().Nor<Job>().Denies<Report>() in ChainsArchitecture
+error Denies - Screen/Home/Panel/HomePanel.cs(10,45): Panel type 'HomePanel' must not use a Store type. Found: 'OrderStore'.
+Broken Rule: For<Panel>().Under<Module>().Or<Screen>().Denies<Store>() in ChainsArchitecture
+error Are - Store/BaseStore.cs(3,23): Store type 'BaseStore' must be a record or both sealed and abstract.
+Broken Rule: For<Store>().Are(Record | (Sealed & Abstract)) in ChainsArchitecture
+error Are - Store/OrderStore.cs(3,21): Store type 'OrderStore' must be a record or both sealed and abstract.
+Broken Rule: For<Store>().Are(Record | (Sealed & Abstract)) in ChainsArchitecture
+error Uses - View/ModelView.cs(5,21): View type 'ModelView' must not use a Model type or a Store type.
+Broken Rule: For<View>(Sealed).Uses<Model>().Nor<Store>() in ChainsArchitecture
+error Are - View/OpenView.cs(5,14): View type 'OpenView' must be a record or sealed.
+Broken Rule: For<View>().Are(Record).Or(Sealed) in ChainsArchitecture

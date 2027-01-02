@@ -5,18 +5,21 @@ namespace ABox.Umpire.Architectures.Relations;
 
 public sealed class PlaceRule: ConceptRule<PlaceContext>
 {
-    private readonly Selector selector;
-
     internal PlaceRule(Selector selector)
     {
-        this.selector = selector;
+        Selector = selector;
     }
 
-    private protected override IReadOnlyList<Type> Concepts => selector.Concepts;
+    internal Selector Selector
+    {
+        get;
+    }
+
+    private protected override IReadOnlyList<Type> Concepts => Selector.Concepts;
 
     internal bool Selects(Place place)
     {
-        return !place.Placement.IsReplaced && selector.Reaches(place) != false;
+        return !place.Placement.IsReplaced && Selector.Reaches(place) != false;
     }
 
     private protected override bool Selects(PlaceContext context)
@@ -26,11 +29,11 @@ public sealed class PlaceRule: ConceptRule<PlaceContext>
 
     private protected override PlaceContext Narrow(PlaceContext context)
     {
-        return context with { Types = context.Types.Where(type => selector.Selects(context.TypeOf(type), context.TypeOf(type))).ToArray() };
+        return context with { Types = context.Types.Where(type => Selector.Selects(context.TypeOf(type), context.TypeOf(type))).ToArray() };
     }
 
-    private protected override IEnumerable<Rule<PlaceContext>> Parts(Evaluator<PlaceContext> evaluator)
+    private protected override IEnumerable<Rule<PlaceContext>> Divide(Evaluator<PlaceContext> evaluator)
     {
-        return selector.Split().Select(part => new PlaceRule(part) { Evaluator = evaluator });
+        return Selector.Split().Select(part => new PlaceRule(part) { Evaluator = evaluator });
     }
 }

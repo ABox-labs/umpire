@@ -1,2 +1,3 @@
-Domain/GetOrder.cs(3,14): UMP010 Domain type 'GetOrder' must be Sealed, and Query(Direct) requires Sealed. Fix: change 'GetOrder' to make it Sealed.
-Domain/Order.cs(18,12): UMP004 Domain type 'Order' uses Contracts type 'IRequest', and no rule and no default permits it. Fix: add a Uses or Exposes rule for Domain, or remove the use.
+error Are - Domain/GetOrder.cs(3,14): Query type 'GetOrder' must be sealed.
+Broken Rule: For<Query>(Direct).Are(Sealed) in ExactArchitecture
+error Use - Domain/Order.cs(18,12): Domain type 'Order' uses Contracts type 'IRequest'. No rule and no default permits this use.

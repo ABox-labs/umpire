@@ -1,11 +1,81 @@
-Features/Cart/Cart.cs(4,21): UMP010 Feature type 'Cart' must be not Public, and Feature (NameContains or NameContains) requires not Public. Fix: change 'Cart' to make it not Public.
-Features/Cart/Cart.cs(4,21): DATA003 Type 'Cart' is not in the namespace 'AppData.Kernel'. Fix: move 'Cart' to 'AppData.Kernel'.
-Features/Cart/Cart.cs(4,21): DATA002 Type 'Cart' has 1 members. Fix: give 'Cart' 3 to 4 members.
-Features/Cart/Cart.cs(4,21): DATA002 Type 'Cart' has 1 members. Fix: give 'Cart' 6 to 7 members.
-Features/Cart/Cart.cs(6,12): DATA001 Type 'Cart' uses the namespace 'System.Text'. Fix: remove the use of 'System.Text' from 'Cart'.
-Features/Orders/Order.cs(1,1): DATA001 Type 'Order' uses the namespace 'System.Text'. Fix: remove the use of 'System.Text' from 'Order'.
-Features/Orders/Order.cs(5,21): UMP010 Feature type 'Order' must be not Public, and Feature (NameContains or NameContains) requires not Public. Fix: change 'Order' to make it not Public.
-Features/Orders/Order.cs(5,21): DATA002 Type 'Order' has 1 members. Fix: give 'Order' 3 to 4 members.
-Features/Orders/Order.cs(5,21): DATA002 Type 'Order' has 1 members. Fix: give 'Order' 6 to 7 members.
-Features/Orders/Order.cs(5,21): UMP015 No statement names type 'Order', and the place 'Features/Orders' is (Flat and NamedAsFolder). Fix: move 'Order' to a different place, or add a place or a Has rule for it.
-Features/Orders/Order.cs(9,16): DATA001 Type 'Order' uses the namespace 'System.Text'. Fix: remove the use of 'System.Text' from 'Order'.
+error Are - Features/Cart/Cart.cs(4,21): Feature type 'Cart' must not be public.
+Broken Rule: For<Feature>().NameContains("Cart").Or("Order").Are(!Public) in AppDataArchitecture
+Public: a type that other projects can use.
+Docs: docs/rules.md#are
+The rule selects 'Cart' by its attribute.
+error IsInNamespace - Features/Cart/Cart.cs(4,21): Feature type 'Cart' must be in namespace 'AppData.Kernel'.
+Broken Rule: For<Feature>().WithAttribute<ObsoleteAttribute>().Or<SerializableAttribute>(Sealed).IsInNamespace("AppData.Kernel") in AppDataArchitecture
+Docs: docs/rules.md#isinnamespace
+error DeniesNamespace - Features/Cart/Cart.cs(4,21): Feature type 'Cart' must meet none of these: must not use namespace 'System.Net'; must not use namespace 'System.Text'.
+Fix: Move the code that uses 'System.Net' out of Features/Cart.
+Broken Rule: For<Feature>().NameContains("Cart").DeniesNamespace("System.Net").Nor("System.Text") in AppDataArchitecture
+Docs: docs/rules.md#deniesnamespace
+error HasMembers - Features/Cart/Cart.cs(4,21): Feature type 'Cart' must have 3 to 4 members or have 6 to 7 members. It has 1.
+Broken Rule: For<Feature>(Public).HasMembers(3, 4).Or(6, 7) in AppDataArchitecture
+Public: a type that other projects can use.
+Docs: docs/rules.md#hasmembers
+error DeniesNamespace - Features/Cart/Cart.cs(6,12): Feature type 'Cart' must not use namespace 'System.Text'.
+Fix: Move the code that uses 'System.Text' out of Features/Cart.
+Broken Rule: For<Feature>().DeniesNamespace("System.Text").And("System.Net") in SharedArchitecture
+Docs: docs/rules.md#deniesnamespace
+error DeniesNamespace - Features/Cart/CartLines.cs(1,1): Feature type 'CartLine' must not use namespace 'System.Text'.
+Fix: Move the code that uses 'System.Text' out of Features/Cart.
+Broken Rule: For<Feature>().DeniesNamespace("System.Text").And("System.Net") in SharedArchitecture
+Docs: docs/rules.md#deniesnamespace
+error DeniesNamespace - Features/Cart/CartLines.cs(1,1): Feature type 'CartTotal' must not use namespace 'System.Text'.
+Fix: Move the code that uses 'System.Text' out of Features/Cart.
+Broken Rule: For<Feature>().DeniesNamespace("System.Text").And("System.Net") in SharedArchitecture
+Docs: docs/rules.md#deniesnamespace
+error Are - Features/Cart/CartLines.cs(5,21): Feature type 'CartLine' must not be public.
+Broken Rule: For<Feature>().NameContains("Cart").Or("Order").Are(!Public) in AppDataArchitecture
+Public: a type that other projects can use.
+Docs: docs/rules.md#are
+error DeniesNamespace - Features/Cart/CartLines.cs(5,21): Feature type 'CartLine' must meet none of these: must not use namespace 'System.Net'; must not use namespace 'System.Text'.
+Fix: Move the code that uses 'System.Net' out of Features/Cart.
+Broken Rule: For<Feature>().NameContains("Cart").DeniesNamespace("System.Net").Nor("System.Text") in AppDataArchitecture
+Docs: docs/rules.md#deniesnamespace
+error HasMembers - Features/Cart/CartLines.cs(5,21): Feature type 'CartLine' must have 3 to 4 members or have 6 to 7 members. It has 1.
+Broken Rule: For<Feature>(Public).HasMembers(3, 4).Or(6, 7) in AppDataArchitecture
+Public: a type that other projects can use.
+Docs: docs/rules.md#hasmembers
+error UnplacedType - Features/Cart/CartLines.cs(5,21): No statement names type 'CartLine', and place 'Features/Cart' is flat and named as folder.
+Fix: Give the type the name of its folder.
+Docs: docs/rules.md#unplacedtype
+error DeniesNamespace - Features/Cart/CartLines.cs(7,35): Feature type 'CartLine' must not use namespace 'System.Text'.
+Fix: Move the code that uses 'System.Text' out of Features/Cart.
+Broken Rule: For<Feature>().DeniesNamespace("System.Text").And("System.Net") in SharedArchitecture
+Docs: docs/rules.md#deniesnamespace
+error Are - Features/Cart/CartLines.cs(10,21): Feature type 'CartTotal' must not be public.
+Broken Rule: For<Feature>().NameContains("Cart").Or("Order").Are(!Public) in AppDataArchitecture
+Public: a type that other projects can use.
+Docs: docs/rules.md#are
+error DeniesNamespace - Features/Cart/CartLines.cs(10,21): Feature type 'CartTotal' must meet none of these: must not use namespace 'System.Net'; must not use namespace 'System.Text'.
+Fix: Move the code that uses 'System.Net' out of Features/Cart.
+Broken Rule: For<Feature>().NameContains("Cart").DeniesNamespace("System.Net").Nor("System.Text") in AppDataArchitecture
+Docs: docs/rules.md#deniesnamespace
+error HasMembers - Features/Cart/CartLines.cs(10,21): Feature type 'CartTotal' must have 3 to 4 members or have 6 to 7 members. It has 0.
+Broken Rule: For<Feature>(Public).HasMembers(3, 4).Or(6, 7) in AppDataArchitecture
+Public: a type that other projects can use.
+Docs: docs/rules.md#hasmembers
+error UnplacedType - Features/Cart/CartLines.cs(10,21): No statement names type 'CartTotal', and place 'Features/Cart' is flat and named as folder.
+Fix: Give the type the name of its folder.
+Docs: docs/rules.md#unplacedtype
+error DeniesNamespace - Features/Orders/Order.cs(1,1): Feature type 'Order' must not use namespace 'System.Text'.
+Fix: Move the code that uses 'System.Text' out of Features/Orders.
+Broken Rule: For<Feature>().DeniesNamespace("System.Text").And("System.Net") in SharedArchitecture
+Docs: docs/rules.md#deniesnamespace
+error Are - Features/Orders/Order.cs(5,21): Feature type 'Order' must not be public.
+Broken Rule: For<Feature>().NameContains("Cart").Or("Order").Are(!Public) in AppDataArchitecture
+Public: a type that other projects can use.
+Docs: docs/rules.md#are
+error HasMembers - Features/Orders/Order.cs(5,21): Feature type 'Order' must have 3 to 4 members or have 6 to 7 members. It has 1.
+Broken Rule: For<Feature>(Public).HasMembers(3, 4).Or(6, 7) in AppDataArchitecture
+Public: a type that other projects can use.
+Docs: docs/rules.md#hasmembers
+error UnplacedType - Features/Orders/Order.cs(5,21): No statement names type 'Order', and place 'Features/Orders' is flat and named as folder.
+Fix: Give the type the name of its folder.
+Docs: docs/rules.md#unplacedtype
+error DeniesNamespace - Features/Orders/Order.cs(9,16): Feature type 'Order' must not use namespace 'System.Text'.
+Fix: Move the code that uses 'System.Text' out of Features/Orders.
+Broken Rule: For<Feature>().DeniesNamespace("System.Text").And("System.Net") in SharedArchitecture
+Docs: docs/rules.md#deniesnamespace

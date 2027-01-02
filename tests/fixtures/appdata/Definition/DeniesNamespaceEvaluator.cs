@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules;
 using ABox.Umpire.Architectures.Walk;
@@ -7,24 +8,21 @@ namespace AppData.Definition;
 
 public sealed record DeniesNamespaceEvaluator(string Name): Evaluator<TypeContext>
 {
-    private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
-        "DATA001",
-        "Denied namespace",
-        "Type '{0}' uses the namespace '{1}'. Fix: remove the use of '{1}' from '{0}'.",
-        "Rules",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
-
     protected override IEnumerable<IRuleContext> Matches(TypeContext context)
     {
         return Uses(context).Any() ? [] : [context];
     }
 
-    protected override IEnumerable<Diagnostic> Report(TypeContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected)
+    protected override IEnumerable<Finding> Report(TypeContext context, IReadOnlyList<IRuleContext> matches)
     {
         return Uses(context)
             .DistinctBy(location => location.GetLineSpan().StartLinePosition.Line)
-            .Select(location => Diagnostic.Create(diagnosticDescriptor, location, context.Name, Name));
+            .Select(location => new Finding(context, location, []));
+    }
+
+    protected override void WriteFinding(Finding finding, TypeContext context)
+    {
+        finding.Append($"Fix: Move the code that uses '{Name}' out of {context.Place.Name}.");
     }
 
     private IEnumerable<Location> Uses(TypeContext context)

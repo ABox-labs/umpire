@@ -16,34 +16,11 @@ public abstract partial class Architecture
         return architectureOptions;
     }
 
-    internal RuleBook Written()
+    internal Definition Define(ArchitectureOptions architectureOptions)
     {
-        RuleBook written = new();
-        DefineRules(written);
-        return written;
-    }
-
-    internal Placement Placement(RuleBook written, ArchitectureOptions architectureOptions)
-    {
-        Placement placement = new(architectureOptions);
-        DefinePlacement(placement);
-        IEnumerable<ConceptBase> namedTypes = written.Of<TypeRule>()
-            .SelectMany(typeRule => typeRule.Selector.Concepts)
-            .Where(type => !type.IsSubclassOf(typeof(ConceptBase)))
-            .Select(type => new NamedType(type, architectureOptions.DefaultParentRules == Propagation.Ignore));
-        placement.AddResolvers(new TypeConceptFinder(Assemblies()).Find().Concat(namedTypes));
-        return placement;
-    }
-
-    internal RuleBook RuleBook(RuleBook written, Placement placement, ArchitectureOptions architectureOptions)
-    {
-        written.Complete(architectureOptions.DefaultResultTrait);
-        AddNames(written, placement);
-        AddResults(written, placement);
-        RuleBook ruleBook = new();
-        ruleBook.AddParts<PlaceContext>(written);
-        ruleBook.AddParts<TypeContext>(written);
-        return ruleBook;
+        RuleBook written = Written();
+        Placement placement = Placement(written, architectureOptions);
+        return new Definition(placement, written, RuleBook(written, placement, architectureOptions));
     }
 
     internal IEnumerable<Assembly> Assemblies()
@@ -64,6 +41,36 @@ public abstract partial class Architecture
 
     protected virtual void DefineRules(RuleBook ruleBook)
     {
+    }
+
+    private RuleBook Written()
+    {
+        RuleBook written = new();
+        DefineRules(written);
+        return written;
+    }
+
+    private Placement Placement(RuleBook written, ArchitectureOptions architectureOptions)
+    {
+        Placement placement = new(architectureOptions);
+        DefinePlacement(placement);
+        IEnumerable<ConceptBase> namedTypes = written.Of<TypeRule>()
+            .SelectMany(typeRule => typeRule.Selector.Concepts)
+            .Where(type => !type.IsSubclassOf(typeof(ConceptBase)))
+            .Select(type => new NamedType(type, architectureOptions.DefaultParentRules == Propagation.Ignore));
+        placement.AddResolvers(new TypeConceptFinder(Assemblies()).Find().Concat(namedTypes));
+        return placement;
+    }
+
+    private RuleBook RuleBook(RuleBook written, Placement placement, ArchitectureOptions architectureOptions)
+    {
+        AddNames(written, placement);
+        AddResults(written, placement);
+        written.Complete(architectureOptions.DefaultResultTrait);
+        RuleBook ruleBook = new();
+        ruleBook.AddParts<PlaceContext>(written);
+        ruleBook.AddParts<TypeContext>(written);
+        return ruleBook;
     }
 
     private void AddResults(RuleBook written, Placement placement)

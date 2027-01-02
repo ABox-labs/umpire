@@ -1,10 +1,16 @@
-Domain(1,1): UMP022 MessageConcept place 'Domain' must be One. Fix: change the contents of 'Domain' to make it One.
-Domain/CloseJob.cs(10,12): UMP001 Domain type 'CloseJob' uses Domain type 'OpenJob', and Job denies Job in same Job. Fix: remove the use of 'OpenJob' from 'CloseJob'.
-Domain/OrderHelper.cs(3,21): UMP015 No statement names type 'OrderHelper', and the place 'Domain' is Closed. Fix: move 'OrderHelper' to a different place, or add a place or a Has rule for it.
-Infra/SendJob.cs(6,14): UMP010 Infra type 'SendJob' must be Sealed, and MessageConcept(not Abstract) requires Sealed. Fix: change 'SendJob' to make it Sealed.
-Infra/SendJob.cs(6,14): UMP010 Infra type 'SendJob' must be Record, and (Job and IMessage) requires Record. Fix: change 'SendJob' to make it Record.
-Infra/SendJob.cs(8,12): UMP001 Infra type 'SendJob' uses Domain type 'OpenJob', and Job denies Job in other Job. Fix: remove the use of 'OpenJob' from 'SendJob'.
-Shared/Clock.cs(3,14): UMP010 Unplaced type 'Clock' must be Immutable, and (Domain nor Infra) requires Immutable. Fix: change 'Clock' to make it Immutable.
-Shared/Clock.cs(3,14): UMP015 No statement names type 'Clock', and the place '.' is Closed. Fix: move 'Clock' to a different place, or add a place or a Has rule for it.
-Shared/Entity.cs(3,23): UMP015 No statement names type 'Entity', and the place '.' is Closed. Fix: move 'Entity' to a different place, or add a place or a Has rule for it.
-Shared/IMessage.cs(3,18): UMP015 No statement names type 'IMessage', and the place '.' is Closed. Fix: move 'IMessage' to a different place, or add a place or a Has rule for it.
+error Members - Domain(1,1): MessageConcept place 'Domain' must have one type. Found 2: 'Paid', 'Placed'.
+Broken Rule: Add<MessageConcept>(One) in LeavesArchitecture
+error Denies - Domain/CloseJob.cs(10,12): Job type 'CloseJob' must not use a Job type in the same Job. Found: 'OpenJob'.
+Broken Rule: For<Job>().Denies<Job>().InSame<Job>() in LeavesArchitecture
+error UnplacedType - Domain/OrderHelper.cs(3,21): No statement names type 'OrderHelper', and place 'Domain' is closed.
+error Are - Infra/SendJob.cs(6,14): IMessage type 'SendJob' must be sealed.
+Broken Rule: For<MessageConcept>(!Abstract).Are(Sealed) in LeavesArchitecture
+error Are - Infra/SendJob.cs(6,14): Infra type 'SendJob' must be a record.
+Broken Rule: For<Job>().And<IMessage>().Are(Record) in LeavesArchitecture
+error Denies - Infra/SendJob.cs(8,12): Job type 'SendJob' must not use a Job type in another Job. Found: 'OpenJob'.
+Broken Rule: For<Job>().Denies<Job>().InOther<Job>() in LeavesArchitecture
+error Are - Shared/Clock.cs(3,14): Unplaced type 'Clock' must be immutable.
+Broken Rule: For<Domain>().Nor<Infra>().Are(Immutable) in LeavesArchitecture
+error UnplacedType - Shared/Clock.cs(3,14): No statement names type 'Clock', and place '.' is closed.
+error UnplacedType - Shared/Entity.cs(3,23): No statement names type 'Entity', and place '.' is closed.
+error UnplacedType - Shared/IMessage.cs(3,18): No statement names type 'IMessage', and place '.' is closed.

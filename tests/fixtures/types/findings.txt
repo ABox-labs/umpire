@@ -1,3 +1,6 @@
-Handlers/BaseHandler.cs(3,23): UMP010 Handler type 'BaseHandler' must be not Abstract, and Handler requires not Abstract. Fix: change 'BaseHandler' to make it not Abstract.
-Requests/RefundRequest.cs(3,14): UMP010 Request type 'RefundRequest' must be Record, and Request requires Record. Fix: change 'RefundRequest' to make it Record.
-Requests/RefundRequest.cs(3,14): UMP010 Request type 'RefundRequest' must be Sealed, and Request requires Sealed. Fix: change 'RefundRequest' to make it Sealed.
+error Are - Handlers/BaseHandler.cs(3,23): Handler type 'BaseHandler' must not be abstract.
+Broken Rule: For<Handler>().Are(!Abstract) in TypesArchitecture
+error Are - Requests/RefundRequest.cs(3,14): Request type 'RefundRequest' must be a record.
+Broken Rule: For<Request>().Are(Record & Sealed) in TypesArchitecture
+error Are - Requests/RefundRequest.cs(3,14): Request type 'RefundRequest' must be sealed.
+Broken Rule: For<Request>().Are(Record & Sealed) in TypesArchitecture

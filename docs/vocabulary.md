@@ -37,7 +37,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Real type | A type of the app or of a package, used in a rule in place of a concept |
 | Generic argument | A type in the type arguments of a base type or interface of another type. `ICommand<Receipt>` gives `Receipt` |
 | Connection | One type names another type in a fixed position, for example as a generic argument. `ConnectionKind` is its kind |
-| Evaluator | The logic of a rule, with its finding code and message, for example `AreEvaluator` or `HasEvaluator` |
+| Evaluator | The logic of a rule, for example `AreEvaluator` or `HasEvaluator` |
 | Engine rule | A rule that the engine always has, for example `UnplacedTypeRule`. It selects its places or types itself, and it can read the options and all other rules |
 | Rule part | A selector, an evaluator or a trait. It can hold two other parts of its kind, joined with an operation |
 | Operation | The logic that joins two rule parts: `And`, `Or` or `Nor` |
@@ -61,7 +61,10 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Unplaced type | A type in the root that is outside all places, in a subfolder of a place that is not a place, or directly in a place, if no `Has` rule or nested concept names it. `umpire.architecture.default_unplaced_type` is the default for it |
 | Match | A context that an evaluator found, for example an installer of the place |
 | Result trait | A trait that checks the matches of a statement, for example `One` or `Forbidden` |
-| Finding | One broken rule: the rule, the type, the file and the line |
+| Sentence | A rule in plain English, made from the names and values of its statement, for example "A Handler type must be sealed." |
+| Rules document | A Markdown document of one architecture: its concepts, and one sentence for each rule. `umpire describe` writes it |
+| Finding | One broken rule: the type, the file, the line, the message and the finding lines |
+| Finding writer | A class that writes text to all findings, for example `StatementWriter` |
 | Validation | One run of all rules of an architecture on an app |
 | Tool | The `umpire` command-line tool: the one entry for each command |
 | Project | One `.csproj`, which makes one DLL and one package |

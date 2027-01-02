@@ -1,23 +1,15 @@
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Rules.Traits;
-using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Rules;
 
 public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where TContext : IRuleContext
 {
-    private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
-        "UMP016",
-        "Nor does not hold",
-        "{0} '{1}' must not match {2}, and the rule is '{3}'. Fix: change '{1}' so that it does not match {2}.",
-        "Rules",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
-
-    protected virtual ResultTrait? Expected => new Required();
+    protected internal virtual ResultTrait? Expected => new Required();
 
     internal virtual object Topic => GetType();
 
-    public IEnumerable<Diagnostic> Findings(TContext context)
+    internal IEnumerable<Finding> Findings(TContext context)
     {
         if(!IsJoined)
         {
@@ -25,13 +17,12 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         }
         if(Operation == Operation.Nor)
         {
-            return Parts(Operation).Where(evaluator => evaluator.IsMet(context)).Select(evaluator => Finding(context, evaluator));
+            return Parts(Operation)
+                .Where(evaluator => evaluator.IsMet(context))
+                .Select(evaluator => new Finding(context) { Sources = [new FindingSource(evaluator, context)] });
         }
-        if(Operation == Operation.Or && Parts(Operation).Any(evaluator => !evaluator.Findings(context).Any()))
-        {
-            return [];
-        }
-        return Parts(Operation).SelectMany(evaluator => evaluator.Findings(context));
+        Finding[][] findings = Parts(Operation).Select(evaluator => evaluator.Findings(context).ToArray()).ToArray();
+        return Operation == Operation.Or && findings.Any(part => part.Length == 0) ? [] : findings.SelectMany(part => part);
     }
 
     internal virtual Evaluator<TContext> For(Rule<TContext> rule)
@@ -64,9 +55,16 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
 
     protected abstract IEnumerable<IRuleContext> Matches(TContext context);
 
-    protected abstract IEnumerable<Diagnostic> Report(TContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected);
+    protected virtual IEnumerable<Finding> Report(TContext context, IReadOnlyList<IRuleContext> matches)
+    {
+        return [new Finding(context, context.Location, matches.Where(match => !match.Equals(context)).ToArray())];
+    }
 
-    private protected virtual IEnumerable<Diagnostic> CheckMatches(TContext context, IReadOnlyList<IRuleContext> matches)
+    protected internal virtual void WriteFinding(Finding finding, TContext context)
+    {
+    }
+
+    private protected virtual IEnumerable<Finding> CheckMatches(TContext context, IReadOnlyList<IRuleContext> matches)
     {
         return [];
     }
@@ -76,15 +74,16 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         return !Check(context).Any();
     }
 
-    private IEnumerable<Diagnostic> Check(TContext context)
+    private IEnumerable<Finding> Check(TContext context)
     {
         if(Expected is not ResultTrait expected)
         {
             return [];
         }
         IRuleContext[] matches = Matches(context).ToArray();
-        IEnumerable<Diagnostic> findings = CheckMatches(context, matches);
-        return expected.Check(matches) ? findings : findings.Concat(Report(context, matches, expected));
+        IEnumerable<Finding> findings = CheckMatches(context, matches);
+        return (expected.Check(matches) ? findings : findings.Concat(Report(context, matches)))
+            .Select(finding => finding with { Sources = [new FindingSource(this, context)] });
     }
 
     private bool IsMet(TContext context)
@@ -94,10 +93,5 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
             return Meets(context);
         }
         return Operation.Holds(Parts(Operation).Select(evaluator => evaluator.IsMet(context)));
-    }
-
-    private Diagnostic Finding(TContext context, Evaluator<TContext> evaluator)
-    {
-        return Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, evaluator.Text, Text);
     }
 }

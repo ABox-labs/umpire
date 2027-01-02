@@ -31,13 +31,4 @@ public abstract record TypeSelector(Type Type, FilterTrait? Trait): Selector
     {
         return Filter is null ? [] : [Filter];
     }
-
-    private protected override string Describe()
-    {
-        if(Trait is null)
-        {
-            return Phrase;
-        }
-        return Trait.IsJoined && Trait.Operation != Operation.Not ? $"{Phrase}{Trait}" : $"{Phrase}({Trait})";
-    }
 }

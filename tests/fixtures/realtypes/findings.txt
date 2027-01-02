@@ -1,7 +1,11 @@
-Clock.cs(3,14): UMP010 Unplaced type 'Clock' must be Sealed, and ClockConcept requires Sealed. Fix: change 'Clock' to make it Sealed.
-Domain/Order.cs(5,12): UMP001 Domain type 'Order' uses Unplaced type 'Clock', and Domain denies Clock. Fix: remove the use of 'Clock' from 'Order'.
-Hosting/Importer.cs(5,14): UMP010 Unplaced type 'Importer' must be Sealed, and Importer requires Sealed. Fix: change 'Importer' to make it Sealed.
-Hosting/Importer.cs(7,12): UMP004 Unplaced type 'Importer' uses Domain type 'Order', and no rule and no default permits it. Fix: add a Uses or Exposes rule for Importer, or remove the use.
-Hosting/Importer.cs(12,12): UMP013 Unplaced type 'Importer' exposes Domain type 'Price', and Unplaced can only use it. Fix: make the member private, or add an Exposes rule for Importer.
-Hosting/Worker.cs(7,12): UMP001 Unplaced type 'Worker' uses Domain type 'Order', and Worker denies Domain. Fix: remove the use of 'Order' from 'Worker'.
-Startup.cs(7,12): UMP004 Unplaced type 'Startup' uses Domain type 'Order', and no rule and no default permits it. Fix: add a Uses or Exposes rule for Startup, or remove the use.
+error Are - Clock.cs(3,14): Clock type 'Clock' must be sealed.
+Broken Rule: For<ClockConcept>().Are(Sealed) in RealTypesArchitecture
+error Denies - Domain/Order.cs(5,12): Domain type 'Order' must not use a Clock type. Found: 'Clock'.
+Broken Rule: For<Domain>().Denies<Clock>() in RealTypesArchitecture
+error Are - Hosting/Importer.cs(5,14): Importer type 'Importer' must be sealed.
+Broken Rule: For<Importer>().Are(Sealed) in RealTypesArchitecture
+error Use - Hosting/Importer.cs(7,12): Unplaced type 'Importer' uses Domain type 'Order'. No rule and no default permits this use.
+error Use - Hosting/Importer.cs(12,12): Unplaced type 'Importer' exposes Domain type 'Price'. The rules permit only a use that is not exposed.
+error Denies - Hosting/Worker.cs(7,12): Worker type 'Worker' must not use a Domain type. Found: 'Order'.
+Broken Rule: For<Worker>().Denies<Domain>() in RealTypesArchitecture
+error Use - Startup.cs(7,12): Unplaced type 'Startup' uses Domain type 'Order'. No rule and no default permits this use.

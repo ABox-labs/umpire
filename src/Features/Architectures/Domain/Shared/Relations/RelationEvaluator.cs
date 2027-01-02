@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 
@@ -5,29 +6,11 @@ namespace ABox.Umpire.Architectures.Relations;
 
 public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result = null): Evaluator<TypeContext>
 {
-    private static readonly DiagnosticDescriptor denied = new(
-        "UMP001",
-        "Denied use",
-        "{0} type '{1}' uses {2} type '{3}', and {4} denies {5}. Fix: remove the use of '{3}' from '{1}'.",
-        "Rules",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
-
-    private static readonly DiagnosticDescriptor wrongNumber = new(
-        "UMP023",
-        "Wrong number of used types",
-        "{0} type '{1}' {2} {3} {4}, and {4} must be {5}. Fix: change the number of {4} that '{1}' {2}.",
-        "Rules",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
-
-    protected override string Phrase => $"{Word} {Relation.Target.Text}";
-
     internal override object Topic => Relation.Target.Concepts[0];
 
     internal bool IsDenial => Result is { AcceptsMatches: false };
 
-    protected override ResultTrait? Expected => Result;
+    protected internal override ResultTrait? Expected => Result;
 
     protected override IEnumerable<IRuleContext> Matches(TypeContext context)
     {
@@ -36,13 +19,11 @@ public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result 
             .DistinctBy(used => used.NamedTypeSymbol, SymbolEqualityComparer.Default);
     }
 
-    protected override IEnumerable<Diagnostic> Report(TypeContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected)
+    protected override IEnumerable<Finding> Report(TypeContext context, IReadOnlyList<IRuleContext> matches)
     {
-        if(IsDenial)
-        {
-            return Concerned(context).OnePerLine().Select(Denied);
-        }
-        return [Diagnostic.Create(wrongNumber, context.Location, context.ConceptName, context.Name, Word.ToLowerInvariant(), matches.Count, Relation.Target.Text, expected)];
+        return IsDenial
+            ? Concerned(context).OnePerLine().Select(line => new Finding(context, line.Location, [line.Relation.Used]))
+            : base.Report(context, matches);
     }
 
     internal override Evaluator<TypeContext> For(Rule<TypeContext> rule)
@@ -75,11 +56,5 @@ public abstract record RelationEvaluator(Relation Relation, ResultTrait? Result 
     private IEnumerable<TypeRelation> Concerned(TypeContext context)
     {
         return context.Relations().Where(IsDenial ? Denies : typeRelation => Match(typeRelation) && Relation.Covers(typeRelation.Subject, typeRelation.Used));
-    }
-
-    private Diagnostic Denied(RelationLine line)
-    {
-        (TypeContext subject, TypeContext used) = (line.Relation.Subject, line.Relation.Used);
-        return Diagnostic.Create(denied, line.Location, subject.ConceptName, subject.Name, used.ConceptName, used.Name, Relation.Subject.Text, Relation.Target.Text);
     }
 }

@@ -44,19 +44,24 @@ src/
         Models/                 the base of the models and queries, and the types of the app
         Symbols/                the names, files and tests for the symbols of Roslyn
         Rules/                  what each rule shares: rule, rule book, evaluator
+        Findings/               the finding, and one class in `Writers/` for each text that all findings have. `PartFindings` calls `WriteFinding` of each part
+        Statements/             the text of a statement, written from its rule
+        Sentences/              the sentence of a rule, written from its rule
         Connections/            the kinds of connection between two types, and their search
         Walk/                   the uses in the code of a type
         Engine/                 the base of the engine rules, and one class for each rule in `Rules/`
         Placements/             the places and their traits
         Map/                    the map from type to place
         Relations/              the rules for types and their uses
-      Slices/LoadArchitecture/  finds and loads the architecture of an app
+      Slices/LoadArchitecture/  loads an app and its architecture
     Compilations/
       Domain/Shared/            the build options and the build error
       Slices/ReadSolution/      reads the solution
     Validation/
       Domain/                   runs the rules and makes the report
       Slices/Validate/          the `validate` command
+    Documentation/
+      Slices/Describe/          the `describe` command, which writes the rules document
   Plugins/
     Dotnet/Domain/Shared/       the dotnet command
     Settings/Domain/Shared/     the settings of `.umpireconfig`
@@ -101,6 +106,7 @@ Rules ← Connections, Walk ← Placements ← Map ← Relations
 
 - Each folder uses only the folders on its left. `Map/` is not in `Placements/`, because only the rules for types and `Validation` use the map.
 - `Engine/` is on the right of all of them, because its rules read the other rules.
+- `Sentences/` and `Statements/` read the rules and write their text. `SentenceWriter` and `StatementWriter` are their entries, and no evaluator, selector or trait calls them. To change how the text is made, change only that folder.
 - `Models/` and `Symbols/` have no rules, and each folder can use them.
 - `Architecture`, `ArchitectureOptions` and `Direct` connect the folders.
 
@@ -120,6 +126,8 @@ A project is one DLL and one package. Use the first row that fits the new code:
 | A rule for types or uses | An evaluator of `TypeContext` in `src/Features/Architectures/Domain/Shared/Relations/Evaluators/` | One class for each rule |
 | A filter on one type | A `TypeTrait` in `Relations/Traits/` | The generator adds it to `Architecture` |
 | A fact about one use in the code | A `RelationTrait` in `Walk/Traits/` | Umpire finds the class |
+| A text in all findings | A `FindingWriter` in `Findings/Writers/` | Umpire finds the class |
+| A text in the findings of one rule | `WriteFinding` of its evaluator, selector or trait | No other class changes |
 | A check of the matches of a statement | A `ResultTrait` in `Rules/Traits/` | The generator adds it to `Architecture` |
 | A limit on the types of a place | A `PlacementTrait` in `Placements/Traits/` | No other class changes |
 | An internal filter on one type, which no rule names | An `ITypeFilter` in `Relations/Filters/` | `Permissions` groups the types by the answers of all filters |

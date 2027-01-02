@@ -1,1 +1,2 @@
-Features/Checkout/CheckoutFlow.cs(7,12): UMP001 Feature type 'CheckoutFlow' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'CheckoutFlow'.
+error Denies - Features/Checkout/CheckoutFlow.cs(7,12): Feature type 'CheckoutFlow' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in FrameworksArchitecture

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using ABox.Umpire.Architectures.Rules;
+using ABox.Umpire.Architectures.Statements;
 using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
 
@@ -32,6 +33,7 @@ public sealed partial class Placement
         Concept = concept;
         Group = group;
         Options = concept.Options(architectureOptions);
+        StatedTrait = trait;
         Trait = trait ?? Options.PlacementTrait ?? architectureOptions.PlacementTrait;
         Result = result ?? Options.ResultTrait;
         Concepts = concept is NamedType namedType ? [namedType.Type] : Bases(concept.GetType()).ToArray();
@@ -59,6 +61,16 @@ public sealed partial class Placement
     }
 
     public IReadOnlyList<Placement> Children => children;
+
+    internal PlacementTrait? StatedTrait
+    {
+        get;
+    }
+
+    internal Type? Author
+    {
+        get; private init;
+    }
 
     internal ConceptOptions? Options
     {
@@ -140,6 +152,14 @@ public sealed partial class Placement
         return Descendants().Where(placement => placement.Concept is not IConceptResolver).Concat(resolvers);
     }
 
+    internal IEnumerable<Placement> Outer()
+    {
+        for(Placement? outer = parent; outer?.Concept is not null; outer = outer.parent)
+        {
+            yield return outer;
+        }
+    }
+
     internal IEnumerable<Placement> WithResult()
     {
         return Descendants().Where(placement => placement.Result is not null);
@@ -201,7 +221,7 @@ public sealed partial class Placement
     private Placement Child(ConceptBase concept, bool group, PlacementTrait? trait, ResultTrait? result)
     {
         Concept?.RequireFolder();
-        Placement child = new(this, concept, group, trait, result);
+        Placement child = new(this, concept, group, trait, result) { Author = StatementAuthor.Find() };
         children.Add(child);
         return child;
     }

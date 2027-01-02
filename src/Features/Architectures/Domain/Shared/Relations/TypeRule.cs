@@ -22,13 +22,11 @@ public sealed class TypeRule: ConceptRule<TypeContext>
         get; set;
     }
 
-    internal override string Subject => Selector.Text;
-
     private protected override IReadOnlyList<Type> Concepts => Selector.Concepts;
 
     internal Rule<TContext> For<TContext>() where TContext : IRuleContext
     {
-        return (Rule)this as Rule<TContext> ?? (Rule<TContext>)(Rule)ruleBook.Add(new PlaceRule(Selector));
+        return (Rule)this as Rule<TContext> ?? (Rule<TContext>)(Rule)ruleBook.Add(new PlaceRule(Selector) { Author = Author });
     }
 
     private protected override bool Selects(TypeContext context)
@@ -36,7 +34,7 @@ public sealed class TypeRule: ConceptRule<TypeContext>
         return Selector.Selects(context, context);
     }
 
-    private protected override IEnumerable<Rule<TypeContext>> Parts(Evaluator<TypeContext> evaluator)
+    private protected override IEnumerable<Rule<TypeContext>> Divide(Evaluator<TypeContext> evaluator)
     {
         return Selector.Split().Select(selector => Part(selector, evaluator));
     }

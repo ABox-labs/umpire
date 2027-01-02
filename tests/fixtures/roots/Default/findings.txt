@@ -1,3 +1,5 @@
-App/Clock.cs(3,21): UMP015 No statement names type 'Clock', and the place '.' is Flat. Fix: move 'Clock' to a different place, or add a place or a Has rule for it.
-App/Feature/Checkout.cs(5,31): UMP001 Feature type 'Checkout' uses Storage type 'OrderStore', and Feature denies Storage. Fix: remove the use of 'OrderStore' from 'Checkout'.
-App/Storage(1,1): UMP022 Storage place 'Storage' must be Forbidden. Fix: change the contents of 'Storage' to make it Forbidden.
+error UnplacedType - App/Clock.cs(3,21): No statement names type 'Clock', and place '.' is flat.
+error Denies - App/Feature/Checkout.cs(5,31): Feature type 'Checkout' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in RootsArchitecture
+error Members - App/Storage(1,1): Storage place 'Storage' must not have a type. Found: 'OrderStore'.
+Broken Rule: Add<Storage>(Forbidden) in RootsArchitecture

@@ -1,6 +1,8 @@
-App/Domain/Drafts/DraftOrder.cs(3,14): UMP015 No statement names type 'DraftOrder', and the place 'Domain/Drafts' is Closed. Fix: move 'DraftOrder' to a different place, or add a place or a Has rule for it.
-App/Domain/Order.cs(3,14): UMP015 No statement names type 'Order', and the place 'Domain' is Closed. Fix: move 'Order' to a different place, or add a place or a Has rule for it.
-App/Domain/Plugin/Tool.cs(3,14): UMP015 No statement names type 'Tool', and the place 'Domain/Plugin' is Closed. Fix: move 'Tool' to a different place, or add a place or a Has rule for it.
-App/Domain/Shared(1,1): UMP017 Shared place 'Domain/Shared' has 0 IInstaller, and IInstaller must be Required. Fix: change the number of IInstaller in 'Domain/Shared'.
-App/Infra(1,1): UMP017 Infra place 'Infra' has 0 IInstaller, and IInstaller must be Required. Fix: change the number of IInstaller in 'Infra'.
-App/Infra/Adapter/SecureSocket.cs(3,14): UMP015 No statement names type 'SecureSocket', and the place 'Infra/Adapter' is Closed. Fix: move 'SecureSocket' to a different place, or add a place or a Has rule for it.
+error UnplacedType - App/Domain/Drafts/DraftOrder.cs(3,14): No statement names type 'DraftOrder', and place 'Domain/Drafts' is closed.
+error UnplacedType - App/Domain/Order.cs(3,14): No statement names type 'Order', and place 'Domain' is closed.
+error UnplacedType - App/Domain/Plugin/Tool.cs(3,14): No statement names type 'Tool', and place 'Domain/Plugin' is closed.
+error Has - App/Domain/Shared(1,1): Shared place 'Domain/Shared' must have an IInstaller type.
+Broken Rule: For<Domain>().Has<IInstaller>(Required) in CountsArchitecture
+error Has - App/Infra(1,1): Infra place 'Infra', for types that are directly in the concept, must have an IInstaller type.
+Broken Rule: For<Infra>(Direct).Has<IInstaller>(Required) in CountsArchitecture
+error UnplacedType - App/Infra/Adapter/SecureSocket.cs(3,14): No statement names type 'SecureSocket', and place 'Infra/Adapter' is closed.

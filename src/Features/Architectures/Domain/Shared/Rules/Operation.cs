@@ -1,4 +1,3 @@
-
 namespace ABox.Umpire.Architectures.Rules;
 
 public sealed record Operation(string Name, Func<IEnumerable<bool>, bool> Holds)
@@ -17,14 +16,5 @@ public sealed record Operation(string Name, Func<IEnumerable<bool>, bool> Holds)
     {
         bool holds = Holds(answers.Select(answer => answer ?? true));
         return holds == Holds(answers.Select(answer => answer ?? false)) ? holds : null;
-    }
-
-    internal string Describe(IEnumerable<string> texts)
-    {
-        if(this == Not)
-        {
-            return $"{Name} {texts.First()}";
-        }
-        return this == Limit ? string.Join(" ", texts) : $"({string.Join($" {Name} ", texts)})";
     }
 }

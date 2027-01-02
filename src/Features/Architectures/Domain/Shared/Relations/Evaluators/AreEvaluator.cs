@@ -5,27 +5,7 @@ namespace ABox.Umpire.Architectures.Relations.Evaluators;
 
 public sealed record AreEvaluator(TypeTrait Trait): Evaluator<TypeContext>
 {
-    private static readonly DiagnosticDescriptor diagnosticDescriptor = new(
-        "UMP010",
-        "Trait does not match",
-        "{0} type '{1}' must be {2}{3}. Fix: change '{1}' to make it {2}.",
-        "Rules",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
-
-    private string? Subject
-    {
-        get; init;
-    }
-
-    protected override string Phrase => $"Are {Trait}";
-
     internal override object Topic => Trait.Topic;
-
-    internal override Evaluator<TypeContext> For(Rule<TypeContext> rule)
-    {
-        return this with { Subject = rule.Subject };
-    }
 
     internal override IEnumerable<Evaluator<TypeContext>> Split()
     {
@@ -39,12 +19,5 @@ public sealed record AreEvaluator(TypeTrait Trait): Evaluator<TypeContext>
     protected override IEnumerable<IRuleContext> Matches(TypeContext context)
     {
         return Trait.Matches(context) ? [context] : [];
-    }
-
-    protected override IEnumerable<Diagnostic> Report(TypeContext context, IReadOnlyList<IRuleContext> matches, ResultTrait expected)
-    {
-        return Trait.Parts(Operation.And)
-            .Where(trait => !trait.Matches(context))
-            .Select(trait => Diagnostic.Create(diagnosticDescriptor, context.Location, context.ConceptName, context.Name, trait, Subject is null ? string.Empty : $", and {Subject} requires {trait}"));
     }
 }

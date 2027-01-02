@@ -2,11 +2,11 @@ using ABox.Composition.Microsoft;
 using ABox.Composition.Scopes;
 using ABox.Umpire.Architectures;
 using ABox.Umpire.Architectures.Engine;
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Models;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations;
-using ABox.Umpire.Architectures.Rules;
 using Microsoft.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,11 +17,9 @@ internal sealed class ArchitectureValidator(Architecture architecture, Architect
     public ValidationResult Validate(Solution solution)
     {
         string placesFolder = Path.Combine(folder, architectureOptions.Root ?? string.Empty);
-        RuleBook written = architecture.Written();
-        Placement placement = architecture.Placement(written, architectureOptions);
-        RuleBook ruleBook = architecture.RuleBook(written, placement, architectureOptions);
-        AppLayout appLayout = new(placement, architectureOptions.PlacementStrategy, placesFolder);
-        using OwnedScope root = new ModelRoot(solution, appLayout, architecture.Assemblies()).Build(new MicrosoftBridge(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }));
+        Definition definition = architecture.Define(architectureOptions);
+        AppLayout appLayout = new(definition.Placement, architectureOptions.PlacementStrategy, placesFolder);
+        using OwnedScope root = new ModelRoot(solution, appLayout, new AppFolder(folder), architecture.Assemblies()).Build(new MicrosoftBridge(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }));
         using OwnedScope scope = root.CreateChild();
         AppModel appModel = scope.Services.GetRequiredService<AppModel>();
         ConceptMap conceptMap = appModel.Get<ConceptMap>();
@@ -29,9 +27,10 @@ internal sealed class ArchitectureValidator(Architecture architecture, Architect
         TypeContext[] typeContexts = conceptMap.TypesInRoot
             .Select(namedTypeSymbol => new TypeContext(namedTypeSymbol, conceptMap.PlaceOf(namedTypeSymbol), conceptMap, appModel))
             .ToArray();
-        EngineContext engineContext = new(appModel, ruleBook, architectureOptions, placeContexts, typeContexts);
-        IEnumerable<Diagnostic> engineFindings = scope.Services.GetServices<EngineRule>().SelectMany(rule => rule.Check(engineContext));
-        return new ValidationResult(Sort(ruleBook.Check(placeContexts).Concat(ruleBook.Check(typeContexts)).Concat(engineFindings)), typeContexts.Length, conceptMap.PlacedTypes.Count + conceptMap.UnplacedTypes.Count - typeContexts.Length);
+        EngineContext engineContext = new(appModel, definition.RuleBook, architectureOptions, placeContexts, typeContexts);
+        IEnumerable<Finding> engineFindings = scope.Services.GetServices<EngineRule>().SelectMany(rule => rule.Check(engineContext));
+        IEnumerable<Finding> findings = definition.RuleBook.Check(placeContexts).Concat(definition.RuleBook.Check(typeContexts)).Concat(engineFindings);
+        return new ValidationResult(Sort(findings.Select(scope.Services.GetRequiredService<FindingComposer>().Compose)), typeContexts.Length, conceptMap.PlacedTypes.Count + conceptMap.UnplacedTypes.Count - typeContexts.Length);
     }
 
     private Diagnostic[] Sort(IEnumerable<Diagnostic> diagnostics)

@@ -1,8 +1,15 @@
-Views(1,1): UMP017 Views place 'Views' has 6 ComponentBase, and ComponentBase must be AtMostOne. Fix: change the number of ComponentBase in 'Views'.
-Views/CardView.razor(1,12): UMP001 Views type 'CardView' uses Domain type 'Order', and Views denies Domain. Fix: remove the use of 'Order' from 'CardView'.
-Views/CodeView.razor.cs(7,32): UMP001 Views type 'CodeView' uses Domain type 'Order', and Views denies Domain. Fix: remove the use of 'Order' from 'CodeView'.
-Views/InjectView.razor(1,22): UMP001 Views type 'InjectView' uses Domain type 'Order', and Views denies Domain. Fix: remove the use of 'Order' from 'InjectView'.
-Views/OrderCard.razor(6,12): UMP001 Views type 'OrderCard' uses Domain type 'Order', and Views denies Domain. Fix: remove the use of 'Order' from 'OrderCard'.
-Views/OrderView.razor(3,5): UMP001 Views type 'OrderView' uses Domain type 'Order', and Views denies Domain. Fix: remove the use of 'Order' from 'OrderView'.
-Views/OrderView.razor(6,22): UMP001 Views type 'OrderView' uses Domain type 'Order', and Views denies Domain. Fix: remove the use of 'Order' from 'OrderView'.
-Views/Parts/Row.razor(1,1): UMP015 No statement names type 'Row', and the place 'Views' is Closed. Fix: move 'Row' to a different place, or add a place or a Has rule for it.
+error Has - Views(1,1): Views place 'Views' must have at most one ComponentBase type. Found 6: 'CardView', 'CodeView', 'InjectView', 'OrderCard', 'OrderView', 'PlainView'.
+Broken Rule: For<Views>().Has<ComponentBase>(AtMostOne) in RazorArchitecture
+error Denies - Views/CardView.razor(1,12): Views type 'CardView' must not use a Domain type. Found: 'Order'.
+Broken Rule: For<Views>().Denies<Domain>() in RazorArchitecture
+error Denies - Views/CodeView.razor.cs(7,32): Views type 'CodeView' must not use a Domain type. Found: 'Order'.
+Broken Rule: For<Views>().Denies<Domain>() in RazorArchitecture
+error Denies - Views/InjectView.razor(1,22): Views type 'InjectView' must not use a Domain type. Found: 'Order'.
+Broken Rule: For<Views>().Denies<Domain>() in RazorArchitecture
+error Denies - Views/OrderCard.razor(6,12): Views type 'OrderCard' must not use a Domain type. Found: 'Order'.
+Broken Rule: For<Views>().Denies<Domain>() in RazorArchitecture
+error Denies - Views/OrderView.razor(3,5): Views type 'OrderView' must not use a Domain type. Found: 'Order'.
+Broken Rule: For<Views>().Denies<Domain>() in RazorArchitecture
+error Denies - Views/OrderView.razor(6,22): Views type 'OrderView' must not use a Domain type. Found: 'Order'.
+Broken Rule: For<Views>().Denies<Domain>() in RazorArchitecture
+error UnplacedType - Views/Parts/Row.razor(1,1): No statement names type 'Row', and place 'Views' is closed.
