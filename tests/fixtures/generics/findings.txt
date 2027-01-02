@@ -1,23 +1,46 @@
-Features/Cart/Slices/Send/ShipOrderHandler.cs(6,21): error Has: For<Slice>().Has(typeof(IHandler<,>), AtMostOne).WithGenericArgument(typeof(ICommand<>)) in GenericsArchitecture: Slice place 'Features/Cart/Slices/Send' must have at most one IHandler<,> type, with an ICommand<> type as a generic argument. Found: 'ShipOrderHandler'.
-Features/Cart/Slices/Show/CartView.cs(15,12): error Denies: For<Feature>().Denies<Slice>().InOther<Feature>().Except(typeof(ICommand<>)).ExceptGenericArgumentOf(typeof(ICommand<>), Sealed) in GenericsArchitecture: Feature type 'CartView' must not use a Slice type in another Feature, except an ICommand<> type, except a generic argument of an ICommand<> type that is sealed. Found: 'Draft'.
-Features/Cart/Slices/Show/CartView.cs(17,12): error Denies: For<Feature>().Denies<Slice>().InOther<Feature>().Except(typeof(ICommand<>)).ExceptGenericArgumentOf(typeof(ICommand<>), Sealed) in GenericsArchitecture: Feature type 'CartView' must not use a Slice type in another Feature, except an ICommand<> type, except a generic argument of an ICommand<> type that is sealed. Found: 'Label'.
-Features/Orders/Domain/Item.cs(5,21): error IsGenericArgumentOf: For<IEntity>().IsGenericArgumentOf<Repository>(One).And(typeof(Mapper<,>), AtMostOne).InSame<Feature>() in GenericsArchitecture: IEntity type 'Item' must be a generic argument of one Repository type in the same Feature.
-Features/Orders/Domain/Item.cs(5,21): error IsGenericArgumentOf: For<IEntity>().IsGenericArgumentOf(typeof(Mapper<,>), One, at: 0) in GenericsArchitecture: IEntity type 'Item' must be a generic argument of one Mapper<,> type (at 0).
-Features/Orders/Domain/Item.cs(5,21): error IsGenericArgumentOf: For<IEntity>().IsGenericArgumentOf<MapperConcept>(One, at: 0) in GenericsArchitecture: IEntity type 'Item' must be a generic argument of one Mapper<,> type (at 0).
-Features/Orders/Domain/Order.cs(5,21): error IsGenericArgumentOf: For<IEntity>().IsGenericArgumentOf<Repository>(One).And(typeof(Mapper<,>), AtMostOne).InSame<Feature>() in GenericsArchitecture: IEntity type 'Order' must be a generic argument of at most one Mapper<,> type in the same Feature. Found 2: 'OrderReader', 'OrderWriter'.
-Features/Orders/Domain/OrderCheck.cs(7,12): error Denies: For<Domain>().Denies(typeof(ICommand<>)).And(typeof(IHandler<,>)) in GenericsArchitecture: Domain type 'OrderCheck' must not use an ICommand<> type. Found: 'ICommand'.
-Features/Orders/Domain/OrderLost.cs(5,22): error IsGenericArgumentOf: For<IEvent>().IsGenericArgumentOf(typeof(IEventHandler<>)).Or<IValidator>() in GenericsArchitecture: IEvent type 'OrderLost' must be a generic argument of an IEventHandler<> type or a generic argument of an IValidator type.
-Features/Orders/Domain/OrderLost.cs(5,22): error IsGenericArgumentOf: For<IEvent>().IsGenericArgumentOf<Domain>() in GenericsArchitecture: IEvent type 'OrderLost' must be a generic argument of a Domain type.
-Features/Orders/Slices/Cancel/CancelOrder.cs(5,22): error IsGenericArgumentOf: For(typeof(ICommand<>), !Abstract).IsGenericArgumentOf(typeof(IHandler<,>), One).InSame<Slice>() in GenericsArchitecture: ICommand<> type 'CancelOrder' must be a generic argument of one IHandler<,> type in the same Slice.
-Features/Orders/Slices/Cancel/CancelOrder.cs(5,22): error HasGenericArgument: For(typeof(ICommand<>), !Abstract).HasGenericArgument<IResponse>() in GenericsArchitecture: ICommand<> type 'CancelOrder' must have an IResponse type as a generic argument.
-Features/Orders/Slices/List(1,1): error Has: For<Slice>().Has(typeof(IHandler<,>), AtMostOne).WithGenericArgument(typeof(ICommand<>)) in GenericsArchitecture: Slice place 'Features/Orders/Slices/List' must have at most one IHandler<,> type, with an ICommand<> type as a generic argument. Found 2: 'ListHandler', 'ListOrdersHandler'.
-Features/Orders/Slices/Merge/MergeHandler.cs(5,21): error HasGenericArgument: For(typeof(IHandler<,>), !Abstract).HasGenericArgument(typeof(ICommand<>), One) in GenericsArchitecture: IHandler<,> type 'MergeHandler' must have one ICommand<> type as a generic argument. Found 2: 'MergeOrder', 'SplitOrder'.
-Features/Orders/Slices/Pay(1,1): error Has: For<Slice>().Has(typeof(IHandler<,>), AtMostOne).WithGenericArgument(typeof(ICommand<>)) in GenericsArchitecture: Slice place 'Features/Orders/Slices/Pay' must have at most one IHandler<,> type, with an ICommand<> type as a generic argument. Found 2: 'PayOrderAgainHandler', 'PayOrderHandler'.
-Features/Orders/Slices/Pay/PayOrder.cs(5,22): error IsGenericArgumentOf: For(typeof(ICommand<>), !Abstract).IsGenericArgumentOf(typeof(IHandler<,>), One).InSame<Slice>() in GenericsArchitecture: ICommand<> type 'PayOrder' must be a generic argument of one IHandler<,> type in the same Slice. Found 2: 'PayOrderAgainHandler', 'PayOrderHandler'.
-Features/Orders/Slices/Refund/RefundOrderHandler.cs(5,21): error SameResponse: For<Slice>().SameResponse() in GenericsArchitecture: Slice type 'RefundOrderHandler' must have the same response.
-Features/Orders/Slices/Ship/ShipOrder.cs(5,22): error IsGenericArgumentOf: For(typeof(ICommand<>), !Abstract).IsGenericArgumentOf(typeof(IHandler<,>), One).InSame<Slice>() in GenericsArchitecture: ICommand<> type 'ShipOrder' must be a generic argument of one IHandler<,> type in the same Slice. Found: 'ShipOrderHandler'.
-Kernel/IEntity.cs(3,18): error IsGenericArgumentOf: For<IEntity>().IsGenericArgumentOf<Repository>(One).And(typeof(Mapper<,>), AtMostOne).InSame<Feature>() in GenericsArchitecture: IEntity type 'IEntity' must be a generic argument of one Repository type in the same Feature.
-Kernel/IEntity.cs(3,18): error IsGenericArgumentOf: For<IEntity>().IsGenericArgumentOf(typeof(Mapper<,>), One, at: 0) in GenericsArchitecture: IEntity type 'IEntity' must be a generic argument of one Mapper<,> type (at 0).
-Kernel/IEntity.cs(3,18): error IsGenericArgumentOf: For<IEntity>().IsGenericArgumentOf<MapperConcept>(One, at: 0) in GenericsArchitecture: IEntity type 'IEntity' must be a generic argument of one Mapper<,> type (at 0).
-Kernel/IEvent.cs(3,18): error IsGenericArgumentOf: For<IEvent>().IsGenericArgumentOf(typeof(IEventHandler<>)).Or<IValidator>() in GenericsArchitecture: IEvent type 'IEvent' must be a generic argument of an IEventHandler<> type or a generic argument of an IValidator type.
-Kernel/IEvent.cs(3,18): error IsGenericArgumentOf: For<IEvent>().IsGenericArgumentOf<Domain>() in GenericsArchitecture: IEvent type 'IEvent' must be a generic argument of a Domain type.
+error Has - Features/Cart/Slices/Send/ShipOrderHandler.cs(6,21): Slice place 'Features/Cart/Slices/Send' must have at most one IHandler<,> type, with an ICommand<> type as a generic argument. Found: 'ShipOrderHandler'.
+Broken Rule: For<Slice>().Has(typeof(IHandler<,>), AtMostOne).WithGenericArgument(typeof(ICommand<>)) in GenericsArchitecture
+error Denies - Features/Cart/Slices/Show/CartView.cs(15,12): Feature type 'CartView' must not use a Slice type in another Feature, except an ICommand<> type, except a generic argument of an ICommand<> type that is sealed. Found: 'Draft'.
+Broken Rule: For<Feature>().Denies<Slice>().InOther<Feature>().Except(typeof(ICommand<>)).ExceptGenericArgumentOf(typeof(ICommand<>), Sealed) in GenericsArchitecture
+error Denies - Features/Cart/Slices/Show/CartView.cs(17,12): Feature type 'CartView' must not use a Slice type in another Feature, except an ICommand<> type, except a generic argument of an ICommand<> type that is sealed. Found: 'Label'.
+Broken Rule: For<Feature>().Denies<Slice>().InOther<Feature>().Except(typeof(ICommand<>)).ExceptGenericArgumentOf(typeof(ICommand<>), Sealed) in GenericsArchitecture
+error IsGenericArgumentOf - Features/Orders/Domain/Item.cs(5,21): IEntity type 'Item' must be a generic argument of one Repository type in the same Feature.
+Broken Rule: For<IEntity>().IsGenericArgumentOf<Repository>(One).And(typeof(Mapper<,>), AtMostOne).InSame<Feature>() in GenericsArchitecture
+error IsGenericArgumentOf - Features/Orders/Domain/Item.cs(5,21): IEntity type 'Item' must be a generic argument of one Mapper<,> type (at 0).
+Broken Rule: For<IEntity>().IsGenericArgumentOf(typeof(Mapper<,>), One, at: 0) in GenericsArchitecture
+error IsGenericArgumentOf - Features/Orders/Domain/Item.cs(5,21): IEntity type 'Item' must be a generic argument of one Mapper<,> type (at 0).
+Broken Rule: For<IEntity>().IsGenericArgumentOf<MapperConcept>(One, at: 0) in GenericsArchitecture
+error IsGenericArgumentOf - Features/Orders/Domain/Order.cs(5,21): IEntity type 'Order' must be a generic argument of at most one Mapper<,> type in the same Feature. Found 2: 'OrderReader', 'OrderWriter'.
+Broken Rule: For<IEntity>().IsGenericArgumentOf<Repository>(One).And(typeof(Mapper<,>), AtMostOne).InSame<Feature>() in GenericsArchitecture
+error Denies - Features/Orders/Domain/OrderCheck.cs(7,12): Domain type 'OrderCheck' must not use an ICommand<> type. Found: 'ICommand'.
+Broken Rule: For<Domain>().Denies(typeof(ICommand<>)).And(typeof(IHandler<,>)) in GenericsArchitecture
+error IsGenericArgumentOf - Features/Orders/Domain/OrderLost.cs(5,22): IEvent type 'OrderLost' must be a generic argument of an IEventHandler<> type or a generic argument of an IValidator type.
+Broken Rule: For<IEvent>().IsGenericArgumentOf(typeof(IEventHandler<>)).Or<IValidator>() in GenericsArchitecture
+error IsGenericArgumentOf - Features/Orders/Domain/OrderLost.cs(5,22): IEvent type 'OrderLost' must be a generic argument of a Domain type.
+Broken Rule: For<IEvent>().IsGenericArgumentOf<Domain>() in GenericsArchitecture
+error IsGenericArgumentOf - Features/Orders/Slices/Cancel/CancelOrder.cs(5,22): ICommand<> type 'CancelOrder' must be a generic argument of one IHandler<,> type in the same Slice.
+Broken Rule: For(typeof(ICommand<>), !Abstract).IsGenericArgumentOf(typeof(IHandler<,>), One).InSame<Slice>() in GenericsArchitecture
+error HasGenericArgument - Features/Orders/Slices/Cancel/CancelOrder.cs(5,22): ICommand<> type 'CancelOrder' must have an IResponse type as a generic argument.
+Broken Rule: For(typeof(ICommand<>), !Abstract).HasGenericArgument<IResponse>() in GenericsArchitecture
+error Has - Features/Orders/Slices/List(1,1): Slice place 'Features/Orders/Slices/List' must have at most one IHandler<,> type, with an ICommand<> type as a generic argument. Found 2: 'ListHandler', 'ListOrdersHandler'.
+Broken Rule: For<Slice>().Has(typeof(IHandler<,>), AtMostOne).WithGenericArgument(typeof(ICommand<>)) in GenericsArchitecture
+error HasGenericArgument - Features/Orders/Slices/Merge/MergeHandler.cs(5,21): IHandler<,> type 'MergeHandler' must have one ICommand<> type as a generic argument. Found 2: 'MergeOrder', 'SplitOrder'.
+Broken Rule: For(typeof(IHandler<,>), !Abstract).HasGenericArgument(typeof(ICommand<>), One) in GenericsArchitecture
+error Has - Features/Orders/Slices/Pay(1,1): Slice place 'Features/Orders/Slices/Pay' must have at most one IHandler<,> type, with an ICommand<> type as a generic argument. Found 2: 'PayOrderAgainHandler', 'PayOrderHandler'.
+Broken Rule: For<Slice>().Has(typeof(IHandler<,>), AtMostOne).WithGenericArgument(typeof(ICommand<>)) in GenericsArchitecture
+error IsGenericArgumentOf - Features/Orders/Slices/Pay/PayOrder.cs(5,22): ICommand<> type 'PayOrder' must be a generic argument of one IHandler<,> type in the same Slice. Found 2: 'PayOrderAgainHandler', 'PayOrderHandler'.
+Broken Rule: For(typeof(ICommand<>), !Abstract).IsGenericArgumentOf(typeof(IHandler<,>), One).InSame<Slice>() in GenericsArchitecture
+error SameResponse - Features/Orders/Slices/Refund/RefundOrderHandler.cs(5,21): Slice type 'RefundOrderHandler' must have the same response.
+Broken Rule: For<Slice>().SameResponse() in GenericsArchitecture
+error IsGenericArgumentOf - Features/Orders/Slices/Ship/ShipOrder.cs(5,22): ICommand<> type 'ShipOrder' must be a generic argument of one IHandler<,> type in the same Slice. Found: 'ShipOrderHandler'.
+Broken Rule: For(typeof(ICommand<>), !Abstract).IsGenericArgumentOf(typeof(IHandler<,>), One).InSame<Slice>() in GenericsArchitecture
+error IsGenericArgumentOf - Kernel/IEntity.cs(3,18): IEntity type 'IEntity' must be a generic argument of one Repository type in the same Feature.
+Broken Rule: For<IEntity>().IsGenericArgumentOf<Repository>(One).And(typeof(Mapper<,>), AtMostOne).InSame<Feature>() in GenericsArchitecture
+error IsGenericArgumentOf - Kernel/IEntity.cs(3,18): IEntity type 'IEntity' must be a generic argument of one Mapper<,> type (at 0).
+Broken Rule: For<IEntity>().IsGenericArgumentOf(typeof(Mapper<,>), One, at: 0) in GenericsArchitecture
+error IsGenericArgumentOf - Kernel/IEntity.cs(3,18): IEntity type 'IEntity' must be a generic argument of one Mapper<,> type (at 0).
+Broken Rule: For<IEntity>().IsGenericArgumentOf<MapperConcept>(One, at: 0) in GenericsArchitecture
+error IsGenericArgumentOf - Kernel/IEvent.cs(3,18): IEvent type 'IEvent' must be a generic argument of an IEventHandler<> type or a generic argument of an IValidator type.
+Broken Rule: For<IEvent>().IsGenericArgumentOf(typeof(IEventHandler<>)).Or<IValidator>() in GenericsArchitecture
+error IsGenericArgumentOf - Kernel/IEvent.cs(3,18): IEvent type 'IEvent' must be a generic argument of a Domain type.
+Broken Rule: For<IEvent>().IsGenericArgumentOf<Domain>() in GenericsArchitecture

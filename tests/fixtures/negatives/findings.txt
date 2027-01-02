@@ -1,12 +1,22 @@
-Contract/OrderContract.cs(7,22): error Exposes: For<Contract>().Exposes<Model>(Forbidden) in NegativesArchitecture: Contract type 'OrderContract' must not use a Model type. Found: 'Order'.
-Contract/OrderContract.cs(9,12): error Exposes: For<Contract>().Exposes<Model>(Forbidden) in NegativesArchitecture: Contract type 'OrderContract' must not use a Model type. Found: 'Order'.
-Contract/OrderContract.cs(11,16): error Exposes: For<Contract>().Exposes<Model>(Forbidden) in NegativesArchitecture: Contract type 'OrderContract' must not use a Model type. Found: 'Order'.
-Free(1,1): error Has: For<Free>().Has<IReport>().Nor<IJob>() in NegativesArchitecture: Free place 'Free' must not have an IReport type or an IJob type.
-Handler/OrderHandler.cs(9,12): error Use: Handler type 'OrderHandler' exposes Model type 'Order'. The rules permit only a use that is not exposed.
-Handler/SpecialOrder.cs(5,35): error Inherits: For<Handler>().Inherits<Model>(Forbidden) in NegativesArchitecture: Handler type 'SpecialOrder' must not inherit a Model type. Found: 'Order'.
-Reader/OrderReader.cs(7,22): error Uses: For<Reader>().Uses<Model>(Forbidden) in NegativesArchitecture: Reader type 'OrderReader' must not use a Model type. Found: 'Order'.
-Reader/OrderReader.cs(9,12): error Use: Reader type 'OrderReader' uses Model type 'Order'. No rule and no default permits this use.
-Reader/OrderReader.cs(11,16): error Uses: For<Reader>().Uses<Model>(Forbidden) in NegativesArchitecture: Reader type 'OrderReader' must not use a Model type. Found: 'Order'.
-Worker/OrderWorker.cs(7,22): error Denies: For<Worker>().Denies<Model>() in NegativesArchitecture: Worker type 'OrderWorker' must not use a Model type. Found: 'Order'.
-Worker/OrderWorker.cs(9,12): error Denies: For<Worker>().Denies<Model>() in NegativesArchitecture: Worker type 'OrderWorker' must not use a Model type. Found: 'Order'.
-Worker/OrderWorker.cs(11,16): error Denies: For<Worker>().Denies<Model>() in NegativesArchitecture: Worker type 'OrderWorker' must not use a Model type. Found: 'Order'.
+error Exposes - Contract/OrderContract.cs(7,22): Contract type 'OrderContract' must not use a Model type. Found: 'Order'.
+Broken Rule: For<Contract>().Exposes<Model>(Forbidden) in NegativesArchitecture
+error Exposes - Contract/OrderContract.cs(9,12): Contract type 'OrderContract' must not use a Model type. Found: 'Order'.
+Broken Rule: For<Contract>().Exposes<Model>(Forbidden) in NegativesArchitecture
+error Exposes - Contract/OrderContract.cs(11,16): Contract type 'OrderContract' must not use a Model type. Found: 'Order'.
+Broken Rule: For<Contract>().Exposes<Model>(Forbidden) in NegativesArchitecture
+error Has - Free(1,1): Free place 'Free' must not have an IReport type or an IJob type.
+Broken Rule: For<Free>().Has<IReport>().Nor<IJob>() in NegativesArchitecture
+error Use - Handler/OrderHandler.cs(9,12): Handler type 'OrderHandler' exposes Model type 'Order'. The rules permit only a use that is not exposed.
+error Inherits - Handler/SpecialOrder.cs(5,35): Handler type 'SpecialOrder' must not inherit a Model type. Found: 'Order'.
+Broken Rule: For<Handler>().Inherits<Model>(Forbidden) in NegativesArchitecture
+error Uses - Reader/OrderReader.cs(7,22): Reader type 'OrderReader' must not use a Model type. Found: 'Order'.
+Broken Rule: For<Reader>().Uses<Model>(Forbidden) in NegativesArchitecture
+error Use - Reader/OrderReader.cs(9,12): Reader type 'OrderReader' uses Model type 'Order'. No rule and no default permits this use.
+error Uses - Reader/OrderReader.cs(11,16): Reader type 'OrderReader' must not use a Model type. Found: 'Order'.
+Broken Rule: For<Reader>().Uses<Model>(Forbidden) in NegativesArchitecture
+error Denies - Worker/OrderWorker.cs(7,22): Worker type 'OrderWorker' must not use a Model type. Found: 'Order'.
+Broken Rule: For<Worker>().Denies<Model>() in NegativesArchitecture
+error Denies - Worker/OrderWorker.cs(9,12): Worker type 'OrderWorker' must not use a Model type. Found: 'Order'.
+Broken Rule: For<Worker>().Denies<Model>() in NegativesArchitecture
+error Denies - Worker/OrderWorker.cs(11,16): Worker type 'OrderWorker' must not use a Model type. Found: 'Order'.
+Broken Rule: For<Worker>().Denies<Model>() in NegativesArchitecture

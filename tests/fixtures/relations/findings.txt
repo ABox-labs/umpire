@@ -1,10 +1,18 @@
-Features/Billing/Slices/Refund/RefundSlice.cs(5,34): error Denies: For<Feature>().Denies<Contract>() in RelationsArchitecture: Feature type 'RefundSlice' must not use a Contract type. Found: 'OrderContract'.
-Features/Billing/Slices/Refund/RefundSlice.cs(5,48): error Denies: For<Feature>().Denies<Contract>() in RelationsArchitecture: Feature type 'RefundSlice' must not use a Contract type. Found: 'Line'.
-Features/Billing/Storage/BillingStore.cs(5,35): error Denies: For<Storage>().Under<Feature>().Denies<Contract>() in RelationsArchitecture: Storage type 'BillingStore' must not use a Contract type. Found: 'OrderContract'.
-Features/Billing/Storage/BillingStore.cs(5,35): error Denies: For<Feature>().Denies<Contract>() in RelationsArchitecture: Feature type 'BillingStore' must not use a Contract type. Found: 'OrderContract'.
-Features/Checkout/Slices/Pay/PaySlice.cs(7,31): error Denies: For<Slice>().Denies<Slice>().InOther<Feature>() in RelationsArchitecture: Slice type 'PaySlice' must not use a Slice type in another Feature. Found: 'InvoiceSlice'.
-Features/Checkout/Slices/Pay/PaySlice.cs(7,58): error Denies: For<Feature>().Denies<Contract>() in RelationsArchitecture: Feature type 'PaySlice' must not use a Contract type. Found: 'OrderContract'.
-Features/Checkout/Slices/Pay/PaySlice.cs(7,87): error Use: Slice type 'PaySlice' uses Storage type 'OrderStore'. No rule and no default permits this use.
-Storage/OrderStore.cs(6,33): error Use: Storage type 'OrderStore' uses Contract type 'OrderContract'. No rule and no default permits this use.
-Storage/OrderStore.cs(6,62): error Denies: For<Storage>().Denies<Feature>().And<Slice>() in RelationsArchitecture: Storage type 'OrderStore' must not use a Feature type. Found: 'RefundSlice'.
-Storage/OrderStore.cs(6,62): error Denies: For<Storage>().Denies<Feature>().And<Slice>() in RelationsArchitecture: Storage type 'OrderStore' must not use a Slice type. Found: 'RefundSlice'.
+error Denies - Features/Billing/Slices/Refund/RefundSlice.cs(5,34): Feature type 'RefundSlice' must not use a Contract type. Found: 'OrderContract'.
+Broken Rule: For<Feature>().Denies<Contract>() in RelationsArchitecture
+error Denies - Features/Billing/Slices/Refund/RefundSlice.cs(5,48): Feature type 'RefundSlice' must not use a Contract type. Found: 'Line'.
+Broken Rule: For<Feature>().Denies<Contract>() in RelationsArchitecture
+error Denies - Features/Billing/Storage/BillingStore.cs(5,35): Storage type 'BillingStore' must not use a Contract type. Found: 'OrderContract'.
+Broken Rule: For<Storage>().Under<Feature>().Denies<Contract>() in RelationsArchitecture
+error Denies - Features/Billing/Storage/BillingStore.cs(5,35): Feature type 'BillingStore' must not use a Contract type. Found: 'OrderContract'.
+Broken Rule: For<Feature>().Denies<Contract>() in RelationsArchitecture
+error Denies - Features/Checkout/Slices/Pay/PaySlice.cs(7,31): Slice type 'PaySlice' must not use a Slice type in another Feature. Found: 'InvoiceSlice'.
+Broken Rule: For<Slice>().Denies<Slice>().InOther<Feature>() in RelationsArchitecture
+error Denies - Features/Checkout/Slices/Pay/PaySlice.cs(7,58): Feature type 'PaySlice' must not use a Contract type. Found: 'OrderContract'.
+Broken Rule: For<Feature>().Denies<Contract>() in RelationsArchitecture
+error Use - Features/Checkout/Slices/Pay/PaySlice.cs(7,87): Slice type 'PaySlice' uses Storage type 'OrderStore'. No rule and no default permits this use.
+error Use - Storage/OrderStore.cs(6,33): Storage type 'OrderStore' uses Contract type 'OrderContract'. No rule and no default permits this use.
+error Denies - Storage/OrderStore.cs(6,62): Storage type 'OrderStore' must not use a Feature type. Found: 'RefundSlice'.
+Broken Rule: For<Storage>().Denies<Feature>().And<Slice>() in RelationsArchitecture
+error Denies - Storage/OrderStore.cs(6,62): Storage type 'OrderStore' must not use a Slice type. Found: 'RefundSlice'.
+Broken Rule: For<Storage>().Denies<Feature>().And<Slice>() in RelationsArchitecture

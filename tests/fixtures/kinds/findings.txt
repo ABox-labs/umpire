@@ -1,11 +1,22 @@
-Features/Cart/Slices/Show/CartPresenter.cs(12,12): error Denies: For<Feature>().Denies<Slice>().InOther<Feature>().Except<PublicMessage>() in KindsArchitecture: Feature type 'CartPresenter' must not use a Slice type in another Feature, except a PublicMessage type. Found: 'PayOrder'.
-Features/Cart/Slices/Show/CartPresenter.cs(14,12): error Denies: For<Feature>().Denies<IBehaviour>().Except<IHandler>().And<Presenter>() in KindsArchitecture: Feature type 'CartPresenter' must not use an IBehaviour type except an IHandler type and except a Presenter type. Found: 'IBehaviour'.
-Features/Cart/Slices/Show/CartPresenter.cs(18,31): error Denies: For<Feature>().Denies<StringBuilder>() in KindsArchitecture: Feature type 'CartPresenter' must not use a StringBuilder type. Found: 'StringBuilder'.
-Features/Orders/Domain/Clock.cs(3,21): error Are: For<Domain>().Are(Immutable) in KindsArchitecture: Domain type 'Clock' must be immutable.
-Features/Orders/Domain/Counter.cs(3,21): error Are: For<Domain>().Are(Immutable) in KindsArchitecture: Domain type 'Counter' must be immutable.
-Features/Orders/Domain/Price.cs(9,12): error Denies: For<Domain>().Denies<PublicMessage>() in KindsArchitecture: Domain type 'Price' must not use a PublicMessage type. Found: 'ShowOrder'.
-Features/Orders/Domain/Stock.cs(3,22): error Are: For<Domain>().Are(Immutable) in KindsArchitecture: Domain type 'Stock' must be immutable.
-Features/Orders/Slices/Pay/PayOrder.cs(5,22): error AreHandledOnce: For<IRequest>(!Abstract).Or<ICommand>(!Abstract).AreHandledOnce() in KindsArchitecture: ICommand type 'PayOrder' must be handled once. Found 2: 'BillOrderHandler', 'PayOrderHandler'.
-Features/Orders/Slices/Show(1,1): error Members: Add<PublicMessage>(AtMostOne) in KindsArchitecture: PublicMessage place 'Features/Orders/Slices/Show' must have at most one type. Found 2: 'ShowOrder', 'ShowOrders'.
-Features/Orders/Slices/Show/ShowOrders.cs(5,21): error Are: For<PublicMessage>(!Abstract).Are(Record) in KindsArchitecture: PublicMessage type 'ShowOrders' must be a record.
-Features/Orders/Slices/Show/ShowOrders.cs(5,21): error AreHandledOnce: For<IRequest>(!Abstract).Or<ICommand>(!Abstract).AreHandledOnce() in KindsArchitecture: IRequest type 'ShowOrders' must be handled once.
+error Denies - Features/Cart/Slices/Show/CartPresenter.cs(12,12): Feature type 'CartPresenter' must not use a Slice type in another Feature, except a PublicMessage type. Found: 'PayOrder'.
+Broken Rule: For<Feature>().Denies<Slice>().InOther<Feature>().Except<PublicMessage>() in KindsArchitecture
+error Denies - Features/Cart/Slices/Show/CartPresenter.cs(14,12): Feature type 'CartPresenter' must not use an IBehaviour type except an IHandler type and except a Presenter type. Found: 'IBehaviour'.
+Broken Rule: For<Feature>().Denies<IBehaviour>().Except<IHandler>().And<Presenter>() in KindsArchitecture
+error Denies - Features/Cart/Slices/Show/CartPresenter.cs(18,31): Feature type 'CartPresenter' must not use a StringBuilder type. Found: 'StringBuilder'.
+Broken Rule: For<Feature>().Denies<StringBuilder>() in KindsArchitecture
+error Are - Features/Orders/Domain/Clock.cs(3,21): Domain type 'Clock' must be immutable.
+Broken Rule: For<Domain>().Are(Immutable) in KindsArchitecture
+error Are - Features/Orders/Domain/Counter.cs(3,21): Domain type 'Counter' must be immutable.
+Broken Rule: For<Domain>().Are(Immutable) in KindsArchitecture
+error Denies - Features/Orders/Domain/Price.cs(9,12): Domain type 'Price' must not use a PublicMessage type. Found: 'ShowOrder'.
+Broken Rule: For<Domain>().Denies<PublicMessage>() in KindsArchitecture
+error Are - Features/Orders/Domain/Stock.cs(3,22): Domain type 'Stock' must be immutable.
+Broken Rule: For<Domain>().Are(Immutable) in KindsArchitecture
+error AreHandledOnce - Features/Orders/Slices/Pay/PayOrder.cs(5,22): ICommand type 'PayOrder' must be handled once. Found 2: 'BillOrderHandler', 'PayOrderHandler'.
+Broken Rule: For<IRequest>(!Abstract).Or<ICommand>(!Abstract).AreHandledOnce() in KindsArchitecture
+error Members - Features/Orders/Slices/Show(1,1): PublicMessage place 'Features/Orders/Slices/Show' must have at most one type. Found 2: 'ShowOrder', 'ShowOrders'.
+Broken Rule: Add<PublicMessage>(AtMostOne) in KindsArchitecture
+error Are - Features/Orders/Slices/Show/ShowOrders.cs(5,21): PublicMessage type 'ShowOrders' must be a record.
+Broken Rule: For<PublicMessage>(!Abstract).Are(Record) in KindsArchitecture
+error AreHandledOnce - Features/Orders/Slices/Show/ShowOrders.cs(5,21): IRequest type 'ShowOrders' must be handled once.
+Broken Rule: For<IRequest>(!Abstract).Or<ICommand>(!Abstract).AreHandledOnce() in KindsArchitecture

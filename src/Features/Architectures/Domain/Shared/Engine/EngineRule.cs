@@ -1,14 +1,14 @@
-using ABox.Umpire.Architectures.Symbols;
+using ABox.Umpire.Architectures.Findings;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Engine;
 
 internal abstract class EngineRule
 {
-    public abstract IEnumerable<Diagnostic> Check(EngineContext context);
+    public abstract IEnumerable<FindingContext> Check(EngineContext context);
 
-    protected Diagnostic Finding(Location location, string message)
+    protected FindingContext Finding(Location location, string message)
     {
-        return Findings.Create(GetType(), location, message);
+        return new FindingContext(GetType(), location, message);
     }
 }

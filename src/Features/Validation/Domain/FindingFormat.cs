@@ -1,14 +1,15 @@
-using ABox.Umpire.Architectures.Symbols;
 using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Validation;
 
 internal sealed class FindingFormat(string folder)
 {
-    public string Write(Diagnostic diagnostic)
+    public IReadOnlyList<string> Write(Diagnostic diagnostic)
     {
-        string statement = diagnostic.Properties.GetValueOrDefault(Findings.Statement) is string text ? $"{text}: " : string.Empty;
-        return $"{Place(diagnostic.Location)}{diagnostic.Severity.ToString().ToLowerInvariant()} {diagnostic.Id}: {statement}{diagnostic.GetMessage()}";
+        IEnumerable<string> lines = diagnostic.Properties
+            .OrderBy(line => line.Key, StringComparer.Ordinal)
+            .Select(line => $"{line.Key}: {line.Value}");
+        return [$"{diagnostic.Severity.ToString().ToLowerInvariant()} {diagnostic.Id} - {Place(diagnostic.Location)}{diagnostic.GetMessage()}", .. lines];
     }
 
     private string Place(Location location)

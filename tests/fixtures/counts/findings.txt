@@ -1,6 +1,8 @@
-App/Domain/Drafts/DraftOrder.cs(3,14): error UnplacedType: No statement names type 'DraftOrder', and place 'Domain/Drafts' is closed.
-App/Domain/Order.cs(3,14): error UnplacedType: No statement names type 'Order', and place 'Domain' is closed.
-App/Domain/Plugin/Tool.cs(3,14): error UnplacedType: No statement names type 'Tool', and place 'Domain/Plugin' is closed.
-App/Domain/Shared(1,1): error Has: For<Domain>().Has<IInstaller>(Required) in CountsArchitecture: Shared place 'Domain/Shared' must have an IInstaller type.
-App/Infra(1,1): error Has: For<Infra>(Direct).Has<IInstaller>(Required) in CountsArchitecture: Infra place 'Infra', for types that are directly in the concept, must have an IInstaller type.
-App/Infra/Adapter/SecureSocket.cs(3,14): error UnplacedType: No statement names type 'SecureSocket', and place 'Infra/Adapter' is closed.
+error UnplacedType - App/Domain/Drafts/DraftOrder.cs(3,14): No statement names type 'DraftOrder', and place 'Domain/Drafts' is closed.
+error UnplacedType - App/Domain/Order.cs(3,14): No statement names type 'Order', and place 'Domain' is closed.
+error UnplacedType - App/Domain/Plugin/Tool.cs(3,14): No statement names type 'Tool', and place 'Domain/Plugin' is closed.
+error Has - App/Domain/Shared(1,1): Shared place 'Domain/Shared' must have an IInstaller type.
+Broken Rule: For<Domain>().Has<IInstaller>(Required) in CountsArchitecture
+error Has - App/Infra(1,1): Infra place 'Infra', for types that are directly in the concept, must have an IInstaller type.
+Broken Rule: For<Infra>(Direct).Has<IInstaller>(Required) in CountsArchitecture
+error UnplacedType - App/Infra/Adapter/SecureSocket.cs(3,14): No statement names type 'SecureSocket', and place 'Infra/Adapter' is closed.

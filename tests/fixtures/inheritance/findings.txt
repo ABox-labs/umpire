@@ -1,11 +1,22 @@
-Domain/DomainManifest.cs(6,37): error Denies: For<Layer>().Denies<Layer>().InOther<Layer>() in InheritanceArchitecture: Layer type 'DomainManifest' must not use a Layer type in another Layer. Found: 'Reader'.
-Domain/DomainManifest.cs(6,52): error Denies: For<Layer>().Denies<Layer>().InOther<Layer>() in InheritanceArchitecture: Layer type 'DomainManifest' must not use a Layer type in another Layer. Found: 'Startup'.
-Domain/Order.cs(6,14): error Are: For<Layer>().Are(Sealed & Record) in InheritanceArchitecture: Layer type 'Order' must be sealed.
-Domain/Order.cs(6,14): error Are: For<Layer>().Are(Sealed & Record) in InheritanceArchitecture: Layer type 'Order' must be a record.
-Domain/Order.cs(8,12): error Denies: For<Layer>().Denies<Layer>().InOther<Layer>() in InheritanceArchitecture: Layer type 'Order' must not use a Layer type in another Layer. Found: 'Price'.
-Domain/Order.cs(13,12): error Denies: For<Layer>().Except<Infra>().Denies<Storage>() in InheritanceArchitecture: Layer type 'Order' must not use a Storage type. Found: 'Table'.
-Domain/Shared/Price.cs(3,14): error Are: For<Layer>().Are(Sealed & Record) in InheritanceArchitecture: Layer type 'Price' must be sealed.
-Domain/Shared/Price.cs(3,14): error Are: For<Layer>().Are(Sealed & Record) in InheritanceArchitecture: Layer type 'Price' must be a record.
-Host/Startup.cs(5,14): error Are: For<IMessage>().Are(Abstract) in InheritanceArchitecture: IMessage type 'Startup' must be abstract.
-Infra(1,1): error Has: For<Layer>().Has<IManifest>() in InheritanceArchitecture: Infra place 'Infra' must have an IManifest type.
-Infra/Reader.cs(5,14): error Are: For<Layer>().Are(Sealed & Record) in InheritanceArchitecture: Layer type 'Reader' must be a record.
+error Denies - Domain/DomainManifest.cs(6,37): Layer type 'DomainManifest' must not use a Layer type in another Layer. Found: 'Reader'.
+Broken Rule: For<Layer>().Denies<Layer>().InOther<Layer>() in InheritanceArchitecture
+error Denies - Domain/DomainManifest.cs(6,52): Layer type 'DomainManifest' must not use a Layer type in another Layer. Found: 'Startup'.
+Broken Rule: For<Layer>().Denies<Layer>().InOther<Layer>() in InheritanceArchitecture
+error Are - Domain/Order.cs(6,14): Layer type 'Order' must be sealed.
+Broken Rule: For<Layer>().Are(Sealed & Record) in InheritanceArchitecture
+error Are - Domain/Order.cs(6,14): Layer type 'Order' must be a record.
+Broken Rule: For<Layer>().Are(Sealed & Record) in InheritanceArchitecture
+error Denies - Domain/Order.cs(8,12): Layer type 'Order' must not use a Layer type in another Layer. Found: 'Price'.
+Broken Rule: For<Layer>().Denies<Layer>().InOther<Layer>() in InheritanceArchitecture
+error Denies - Domain/Order.cs(13,12): Layer type 'Order' must not use a Storage type. Found: 'Table'.
+Broken Rule: For<Layer>().Except<Infra>().Denies<Storage>() in InheritanceArchitecture
+error Are - Domain/Shared/Price.cs(3,14): Layer type 'Price' must be sealed.
+Broken Rule: For<Layer>().Are(Sealed & Record) in InheritanceArchitecture
+error Are - Domain/Shared/Price.cs(3,14): Layer type 'Price' must be a record.
+Broken Rule: For<Layer>().Are(Sealed & Record) in InheritanceArchitecture
+error Are - Host/Startup.cs(5,14): IMessage type 'Startup' must be abstract.
+Broken Rule: For<IMessage>().Are(Abstract) in InheritanceArchitecture
+error Has - Infra(1,1): Infra place 'Infra' must have an IManifest type.
+Broken Rule: For<Layer>().Has<IManifest>() in InheritanceArchitecture
+error Are - Infra/Reader.cs(5,14): Layer type 'Reader' must be a record.
+Broken Rule: For<Layer>().Are(Sealed & Record) in InheritanceArchitecture

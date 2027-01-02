@@ -1,2 +1,4 @@
-Source/Feature/Checkout.cs(5,31): error Denies: For<Feature>().Denies<Storage>() in RootsArchitecture: Feature type 'Checkout' must not use a Storage type. Found: 'OrderStore'.
-Source/Storage(1,1): error Members: Add<Storage>(Forbidden) in RootsArchitecture: Storage place 'Storage' must not have a type. Found: 'OrderStore'.
+error Denies - Source/Feature/Checkout.cs(5,31): Feature type 'Checkout' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in RootsArchitecture
+error Members - Source/Storage(1,1): Storage place 'Storage' must not have a type. Found: 'OrderStore'.
+Broken Rule: Add<Storage>(Forbidden) in RootsArchitecture

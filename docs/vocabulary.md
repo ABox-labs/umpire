@@ -63,7 +63,8 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Result trait | A trait that checks the matches of a statement, for example `One` or `Forbidden` |
 | Sentence | A rule in plain English, made from the names and values of its statement, for example "A Handler type must be sealed." |
 | Rules document | A Markdown document of one architecture: its concepts, and one sentence for each rule. `umpire describe` writes it |
-| Finding | One broken rule: the type, the file, the line, the statement and the class that has the statement |
+| Finding | One broken rule: the type, the file, the line, the message and the finding lines |
+| Finding line | A class that adds one line to each finding, for example `BrokenRuleLine` |
 | Validation | One run of all rules of an architecture on an app |
 | Tool | The `umpire` command-line tool: the one entry for each command |
 | Project | One `.csproj`, which makes one DLL and one package |

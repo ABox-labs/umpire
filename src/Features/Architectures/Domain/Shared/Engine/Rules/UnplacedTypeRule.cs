@@ -1,13 +1,13 @@
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Relations.Evaluators;
-using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Engine.Rules;
 
 internal sealed class UnplacedTypeRule: EngineRule
 {
-    public override IEnumerable<Diagnostic> Check(EngineContext context)
+    public override IEnumerable<FindingContext> Check(EngineContext context)
     {
         (PlaceRule Rule, HasEvaluator Evaluator)[] stated = context.Rules.Stated<PlaceRule, HasEvaluator>().ToArray();
         return context.Places

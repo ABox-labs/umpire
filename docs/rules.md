@@ -54,21 +54,39 @@ Each rule gives one sentence, and Umpire makes it from the statement. An evaluat
 - So give a part a name that reads as a sentence after "must". If the sentence is not clear, change the name.
 - The result trait gives "can", "must" or "must not", and the number: `AtMostOne` gives "at most one".
 
-A finding has three parts: the place in the code, the statement that failed with its class, and the message. Its id is the name of the step:
+The first line of a finding has the name of the step, the place in the code and the message. The message is the sentence for one type or place:
 
 ```text
-Features/Orders/Slices/Pay/PayOrder.cs(5,22): error AreHandledOnce: For<IRequest>(!Abstract).Or<ICommand>(!Abstract).AreHandledOnce() in ShopArchitecture: ICommand type 'PayOrder' must be handled once. Found 2: 'BillOrderHandler', 'PayOrderHandler'.
+error AreHandledOnce - Features/Orders/Slices/Pay/PayOrder.cs(5,22): ICommand type 'PayOrder' must be handled once. Found 2: 'BillOrderHandler', 'PayOrderHandler'.
+Broken Rule: For<IRequest>(!Abstract).Or<ICommand>(!Abstract).AreHandledOnce() in ShopArchitecture
 ```
 
-| Part | Written by |
-|---|---|
-| The place, and the order of the parts | `FindingFormat` in `Validation/Domain/`. The path starts at the folder of `.umpireconfig` |
-| The statement | `StatementWriter` in `Statements/`, from the parts of the rule. It does not read the source, so it also works for an architecture from a package |
-| The message | The sentence of the rule, for one type or place |
+The path starts at the folder of `.umpireconfig`. `FindingFormat` in `Validation/Domain/` writes the lines.
 
-- Rules, evaluators and selectors do not know how their statement is written. To change the text, change only `Statements/`. To remove it, remove the call in `Architecture`: a finding then shows the other two parts.
-- The statement has the same steps, types and values as the source. It writes a closed type as `<T>`, and a variable as its value.
-- If a concept sets the rule in its options, the finding shows that option and the concept: `NameEndsWith = "View" in Screen`.
+### Lines of a finding
+
+Each line after the first is one class that derives from `FindingLine`. Umpire finds the class in its own assembly, and in the assemblies of the architecture and its base architectures. To add a line, write the class:
+
+```csharp
+public sealed class FixLine: FindingLine
+{
+    public override string? Write(FindingContext context)
+    {
+        return context.Id == "DeniesNamespace" ? "Move this code to a place that can use the namespace." : null;
+    }
+}
+```
+
+- The name of the class gives the label: `FixLine` gives `Fix: `.
+- `null` gives no line for that finding.
+- `FindingContext` has the id, the location and the message. It also has the rule and its `Finding`, but not for an engine rule.
+- The lines are in the order of their labels.
+- To remove a line, delete its class.
+
+`BrokenRuleLine` writes the statement. `StatementWriter` in `Statements/` makes the text from the parts of the rule, not from the source, so it also works for an architecture from a package:
+
+- The text has the same steps, types and values as the source. It writes a closed type as `<T>`, and a variable as its value.
+- If a concept sets the rule in its options, the line shows that option and the concept: `NameEndsWith = "View" in Screen`.
 
 `umpire describe` writes all sentences as a Markdown document, so the document always agrees with the code: `umpire describe > docs/rules-of-the-app.md`. It gives the rules as written. It shows `Propagation` next to the concept that sets it, and does not repeat a rule for each concept that gets it.
 

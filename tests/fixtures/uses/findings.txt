@@ -1,16 +1,32 @@
-Feature/AttributeUse.cs(8,6): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'AttributeUse' must not use a Storage type. Found: 'StoredAttribute'.
-Feature/Chain.cs(9,20): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'Chain' must not use a Storage type. Found: 'OrderStore'.
-Feature/CustomOperator.cs(9,23): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'CustomOperator' must not use a Storage type. Found: 'OrderStore'.
-Feature/ExtensionBlock.cs(9,23): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'ExtensionBlock' must not use a Storage type. Found: 'StoreExtensions'.
-Feature/ExtensionMethod.cs(9,18): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'ExtensionMethod' must not use a Storage type. Found: 'StoreReads'.
-Feature/GenericArgument.cs(9,20): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'GenericArgument' must not use a Storage type. Found: 'OrderStore'.
-Feature/ImplicitConversion.cs(9,20): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'ImplicitConversion' must not use a Storage type. Found: 'OrderStore'.
-Feature/Indexer.cs(9,19): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'Indexer' must not use a Storage type. Found: 'OrderStore'.
-Feature/MultiLineChain.cs(10,14): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'MultiLineChain' must not use a Storage type. Found: 'OrderStore'.
-Feature/MultiLineChain.cs(11,14): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'MultiLineChain' must not use a Storage type. Found: 'OrderStore'.
-Feature/NameOf.cs(9,23): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'NameOf' must not use a Storage type. Found: 'OrderStore'.
-Feature/PassOn.cs(9,23): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'PassOn' must not use a Storage type. Found: 'OrderStore'.
-Feature/PropertyPattern.cs(9,25): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'PropertyPattern' must not use a Storage type. Found: 'OrderStore'.
-Feature/ShortNew.cs(9,13): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'ShortNew' must not use a Storage type. Found: 'OrderStore'.
-Feature/StaticImport.cs(9,16): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'StaticImport' must not use a Storage type. Found: 'StoreReads'.
-Feature/WrittenName.cs(7,12): error Denies: For<Feature>().Denies<Storage>() in UsesArchitecture: Feature type 'WrittenName' must not use a Storage type. Found: 'OrderStore'.
+error Denies - Feature/AttributeUse.cs(8,6): Feature type 'AttributeUse' must not use a Storage type. Found: 'StoredAttribute'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture
+error Denies - Feature/Chain.cs(9,20): Feature type 'Chain' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture
+error Denies - Feature/CustomOperator.cs(9,23): Feature type 'CustomOperator' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture
+error Denies - Feature/ExtensionBlock.cs(9,23): Feature type 'ExtensionBlock' must not use a Storage type. Found: 'StoreExtensions'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture
+error Denies - Feature/ExtensionMethod.cs(9,18): Feature type 'ExtensionMethod' must not use a Storage type. Found: 'StoreReads'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture
+error Denies - Feature/GenericArgument.cs(9,20): Feature type 'GenericArgument' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture
+error Denies - Feature/ImplicitConversion.cs(9,20): Feature type 'ImplicitConversion' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture
+error Denies - Feature/Indexer.cs(9,19): Feature type 'Indexer' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture
+error Denies - Feature/MultiLineChain.cs(10,14): Feature type 'MultiLineChain' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture
+error Denies - Feature/MultiLineChain.cs(11,14): Feature type 'MultiLineChain' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture
+error Denies - Feature/NameOf.cs(9,23): Feature type 'NameOf' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture
+error Denies - Feature/PassOn.cs(9,23): Feature type 'PassOn' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture
+error Denies - Feature/PropertyPattern.cs(9,25): Feature type 'PropertyPattern' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture
+error Denies - Feature/ShortNew.cs(9,13): Feature type 'ShortNew' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture
+error Denies - Feature/StaticImport.cs(9,16): Feature type 'StaticImport' must not use a Storage type. Found: 'StoreReads'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture
+error Denies - Feature/WrittenName.cs(7,12): Feature type 'WrittenName' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in UsesArchitecture

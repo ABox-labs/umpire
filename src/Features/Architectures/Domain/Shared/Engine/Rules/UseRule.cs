@@ -1,19 +1,19 @@
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules;
 using ABox.Umpire.Architectures.Walk.Traits;
-using Microsoft.CodeAnalysis;
 
 namespace ABox.Umpire.Architectures.Engine.Rules;
 
 internal sealed class UseRule: EngineRule
 {
-    public override IEnumerable<Diagnostic> Check(EngineContext context)
+    public override IEnumerable<FindingContext> Check(EngineContext context)
     {
         Permissions permissions = new(context.Rules.Of<TypeRule>().ToArray(), context.Options);
         return context.Types.SelectMany(type => Check(type, permissions));
     }
 
-    private IEnumerable<Diagnostic> Check(TypeContext type, Permissions permissions)
+    private IEnumerable<FindingContext> Check(TypeContext type, Permissions permissions)
     {
         return type.Relations()
             .Where(use => !permissions.Permits(use) && !permissions.IsDenied(use))

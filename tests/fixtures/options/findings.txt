@@ -1,1 +1,2 @@
-Features/Cart.cs(3,21): error NameEndsWith: NameEndsWith = "Feature" in Feature: Feature type 'Cart' must have a name that ends with 'Feature'.
+error NameEndsWith - Features/Cart.cs(3,21): Feature type 'Cart' must have a name that ends with 'Feature'.
+Broken Rule: NameEndsWith = "Feature" in Feature

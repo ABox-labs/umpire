@@ -1,4 +1,6 @@
-Features/Billing/Billing.cs(3,21): error UnplacedType: No statement names type 'Billing', and place 'Features/Billing' is closed.
-Features/Billing/Handlers(1,1): error Members: Add<Handler>(One) in PlacesArchitecture: Handler place 'Features/Billing/Handlers' must have one type.
-Features/Billing/Misc/Helper.cs(3,21): error UnplacedType: No statement names type 'Helper', and place 'Features/Billing' is closed.
-Features/Checkout/Requests(1,1): error Members: Add<Request>(AtMostOne) in PlacesArchitecture: Request place 'Features/Checkout/Requests' must have at most one type. Found 2: 'CancelRequest', 'CheckoutRequest'.
+error UnplacedType - Features/Billing/Billing.cs(3,21): No statement names type 'Billing', and place 'Features/Billing' is closed.
+error Members - Features/Billing/Handlers(1,1): Handler place 'Features/Billing/Handlers' must have one type.
+Broken Rule: Add<Handler>(One) in PlacesArchitecture
+error UnplacedType - Features/Billing/Misc/Helper.cs(3,21): No statement names type 'Helper', and place 'Features/Billing' is closed.
+error Members - Features/Checkout/Requests(1,1): Request place 'Features/Checkout/Requests' must have at most one type. Found 2: 'CancelRequest', 'CheckoutRequest'.
+Broken Rule: Add<Request>(AtMostOne) in PlacesArchitecture

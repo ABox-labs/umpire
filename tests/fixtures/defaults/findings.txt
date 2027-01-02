@@ -1,4 +1,8 @@
-Domain/Order.cs(3,14): error Are: For<Domain>().Are(Record & Abstract) in DefaultsArchitecture: Domain type 'Order' must be a record.
-Domain/Order.cs(3,14): error Are: For<Domain>().Are(Record & Abstract) in DefaultsArchitecture: Domain type 'Order' must be abstract.
-Domain/Shared/Price.cs(3,14): error Are: For<Domain>().Are(Record & Abstract) in DefaultsArchitecture: Domain type 'Price' must be abstract.
-Infra/Reader.cs(3,14): error Are: For<Layer>().Are(Sealed) in DefaultsArchitecture: Layer type 'Reader' must be sealed.
+error Are - Domain/Order.cs(3,14): Domain type 'Order' must be a record.
+Broken Rule: For<Domain>().Are(Record & Abstract) in DefaultsArchitecture
+error Are - Domain/Order.cs(3,14): Domain type 'Order' must be abstract.
+Broken Rule: For<Domain>().Are(Record & Abstract) in DefaultsArchitecture
+error Are - Domain/Shared/Price.cs(3,14): Domain type 'Price' must be abstract.
+Broken Rule: For<Domain>().Are(Record & Abstract) in DefaultsArchitecture
+error Are - Infra/Reader.cs(3,14): Layer type 'Reader' must be sealed.
+Broken Rule: For<Layer>().Are(Sealed) in DefaultsArchitecture

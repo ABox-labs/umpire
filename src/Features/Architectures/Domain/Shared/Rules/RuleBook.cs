@@ -1,5 +1,4 @@
-using ABox.Umpire.Architectures.Statements;
-using Microsoft.CodeAnalysis;
+using ABox.Umpire.Architectures.Findings;
 
 namespace ABox.Umpire.Architectures.Rules;
 
@@ -20,11 +19,6 @@ public sealed class RuleBook
     internal void Complete(ResultTrait defaultResult)
     {
         rules.ForEach(rule => rule.Complete(defaultResult));
-    }
-
-    internal void State(StatementWriter statementWriter)
-    {
-        rules.ForEach(rule => rule.Statement = statementWriter.Write(rule));
     }
 
     internal void AddParts<TContext>(RuleBook written) where TContext : IRuleContext
@@ -48,7 +42,7 @@ public sealed class RuleBook
         return Of<TRule>().SelectMany(rule => rule.Stated.OfType<TEvaluator>().Select(evaluator => (rule, evaluator)));
     }
 
-    internal IEnumerable<Diagnostic> Check<TContext>(IReadOnlyList<TContext> contexts) where TContext : IRuleContext
+    internal IEnumerable<FindingContext> Check<TContext>(IReadOnlyList<TContext> contexts) where TContext : IRuleContext
     {
         return Of<Rule<TContext>>().SelectMany(rule => rule.Check(contexts));
     }
@@ -57,7 +51,7 @@ public sealed class RuleBook
     {
         foreach(Rule<TContext> part in rule.Split())
         {
-            part.Statement = rule.Statement;
+            part.Origin = rule;
             yield return part;
         }
     }

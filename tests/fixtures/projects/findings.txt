@@ -1,1 +1,2 @@
-Features/Checkout/CheckoutFlow.cs(5,35): error Denies: For<Feature>().Denies<Storage>() in ProjectsArchitecture: Feature type 'CheckoutFlow' must not use a Storage type. Found: 'OrderStore'.
+error Denies - Features/Checkout/CheckoutFlow.cs(5,35): Feature type 'CheckoutFlow' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in ProjectsArchitecture

@@ -63,7 +63,7 @@ public sealed class ValidatorTests
 
         using(Assert.EnterMultipleScope())
         {
-            Assert.That(report.Findings, Is.EqualTo(File.ReadAllLines(Path.Combine(folder, "findings.txt"))));
+            Assert.That(report.Findings.SelectMany(lines => lines), Is.EqualTo(File.ReadAllLines(Path.Combine(folder, "findings.txt"))));
             Assert.That(report.ExitCode, Is.EqualTo(report.Diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error) ? 1 : 0));
         }
     }

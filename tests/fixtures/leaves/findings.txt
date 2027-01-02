@@ -1,10 +1,16 @@
-Domain(1,1): error Members: Add<MessageConcept>(One) in LeavesArchitecture: MessageConcept place 'Domain' must have one type. Found 2: 'Paid', 'Placed'.
-Domain/CloseJob.cs(10,12): error Denies: For<Job>().Denies<Job>().InSame<Job>() in LeavesArchitecture: Job type 'CloseJob' must not use a Job type in the same Job. Found: 'OpenJob'.
-Domain/OrderHelper.cs(3,21): error UnplacedType: No statement names type 'OrderHelper', and place 'Domain' is closed.
-Infra/SendJob.cs(6,14): error Are: For<MessageConcept>(!Abstract).Are(Sealed) in LeavesArchitecture: IMessage type 'SendJob' must be sealed.
-Infra/SendJob.cs(6,14): error Are: For<Job>().And<IMessage>().Are(Record) in LeavesArchitecture: Infra type 'SendJob' must be a record.
-Infra/SendJob.cs(8,12): error Denies: For<Job>().Denies<Job>().InOther<Job>() in LeavesArchitecture: Job type 'SendJob' must not use a Job type in another Job. Found: 'OpenJob'.
-Shared/Clock.cs(3,14): error Are: For<Domain>().Nor<Infra>().Are(Immutable) in LeavesArchitecture: Unplaced type 'Clock' must be immutable.
-Shared/Clock.cs(3,14): error UnplacedType: No statement names type 'Clock', and place '.' is closed.
-Shared/Entity.cs(3,23): error UnplacedType: No statement names type 'Entity', and place '.' is closed.
-Shared/IMessage.cs(3,18): error UnplacedType: No statement names type 'IMessage', and place '.' is closed.
+error Members - Domain(1,1): MessageConcept place 'Domain' must have one type. Found 2: 'Paid', 'Placed'.
+Broken Rule: Add<MessageConcept>(One) in LeavesArchitecture
+error Denies - Domain/CloseJob.cs(10,12): Job type 'CloseJob' must not use a Job type in the same Job. Found: 'OpenJob'.
+Broken Rule: For<Job>().Denies<Job>().InSame<Job>() in LeavesArchitecture
+error UnplacedType - Domain/OrderHelper.cs(3,21): No statement names type 'OrderHelper', and place 'Domain' is closed.
+error Are - Infra/SendJob.cs(6,14): IMessage type 'SendJob' must be sealed.
+Broken Rule: For<MessageConcept>(!Abstract).Are(Sealed) in LeavesArchitecture
+error Are - Infra/SendJob.cs(6,14): Infra type 'SendJob' must be a record.
+Broken Rule: For<Job>().And<IMessage>().Are(Record) in LeavesArchitecture
+error Denies - Infra/SendJob.cs(8,12): Job type 'SendJob' must not use a Job type in another Job. Found: 'OpenJob'.
+Broken Rule: For<Job>().Denies<Job>().InOther<Job>() in LeavesArchitecture
+error Are - Shared/Clock.cs(3,14): Unplaced type 'Clock' must be immutable.
+Broken Rule: For<Domain>().Nor<Infra>().Are(Immutable) in LeavesArchitecture
+error UnplacedType - Shared/Clock.cs(3,14): No statement names type 'Clock', and place '.' is closed.
+error UnplacedType - Shared/Entity.cs(3,23): No statement names type 'Entity', and place '.' is closed.
+error UnplacedType - Shared/IMessage.cs(3,18): No statement names type 'IMessage', and place '.' is closed.

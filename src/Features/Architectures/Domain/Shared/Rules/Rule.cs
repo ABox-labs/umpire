@@ -1,6 +1,4 @@
-using ABox.Umpire.Architectures.Statements;
-using ABox.Umpire.Architectures.Symbols;
-using Microsoft.CodeAnalysis;
+using ABox.Umpire.Architectures.Findings;
 
 namespace ABox.Umpire.Architectures.Rules;
 
@@ -21,9 +19,9 @@ public abstract class Rule
         get; init;
     }
 
-    internal Statement? Statement
+    internal Rule Origin
     {
-        get; set;
+        get => field ?? this; set;
     }
 
     internal virtual IReadOnlyList<Type> Subjects => [];
@@ -33,14 +31,18 @@ public abstract class Rule
 
 public abstract class Rule<TContext>: Rule where TContext : IRuleContext
 {
+    private Evaluator<TContext>? written;
+
     public Evaluator<TContext>? Evaluator
     {
         get; internal set;
     }
 
+    internal Evaluator<TContext>? Written => written ?? Evaluator;
+
     internal override IEnumerable<object> Stated => Evaluator?.Required() ?? [];
 
-    internal IEnumerable<Diagnostic> Check(IEnumerable<TContext> contexts)
+    internal IEnumerable<FindingContext> Check(IEnumerable<TContext> contexts)
     {
         if(Evaluator is null)
         {
@@ -49,11 +51,12 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
         return contexts.Where(Covers).Select(Narrow).SelectMany(Evaluator.Findings)
             .GroupBy(finding => finding.Location)
             .Select(findings => findings.First() with { Found = findings.SelectMany(finding => finding.Found).Distinct().ToArray() })
-            .Select(finding => Findings.Create(Evaluator.GetType(), finding.Location, $"{Describe(finding.Subject)}.{finding.Matches}", Statement));
+            .Select(finding => new FindingContext(Evaluator.GetType(), finding.Location, $"{Describe(finding.Subject)}.{finding.Matches}") { Rule = this, Finding = finding });
     }
 
     internal override void Complete(ResultTrait defaultResult)
     {
+        written = Evaluator;
         Evaluator = Evaluator?.Change(evaluator => evaluator.WithDefault(defaultResult));
     }
 

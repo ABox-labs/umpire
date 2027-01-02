@@ -2,6 +2,7 @@ using ABox.Composition.Microsoft;
 using ABox.Composition.Scopes;
 using ABox.Umpire.Architectures;
 using ABox.Umpire.Architectures.Engine;
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Models;
 using ABox.Umpire.Architectures.Placements;
@@ -27,8 +28,9 @@ internal sealed class ArchitectureValidator(Architecture architecture, Architect
             .Select(namedTypeSymbol => new TypeContext(namedTypeSymbol, conceptMap.PlaceOf(namedTypeSymbol), conceptMap, appModel))
             .ToArray();
         EngineContext engineContext = new(appModel, definition.RuleBook, architectureOptions, placeContexts, typeContexts);
-        IEnumerable<Diagnostic> engineFindings = scope.Services.GetServices<EngineRule>().SelectMany(rule => rule.Check(engineContext));
-        return new ValidationResult(Sort(definition.RuleBook.Check(placeContexts).Concat(definition.RuleBook.Check(typeContexts)).Concat(engineFindings)), typeContexts.Length, conceptMap.PlacedTypes.Count + conceptMap.UnplacedTypes.Count - typeContexts.Length);
+        IEnumerable<FindingContext> engineFindings = scope.Services.GetServices<EngineRule>().SelectMany(rule => rule.Check(engineContext));
+        IEnumerable<FindingContext> findings = definition.RuleBook.Check(placeContexts).Concat(definition.RuleBook.Check(typeContexts)).Concat(engineFindings);
+        return new ValidationResult(Sort(findings.Select(scope.Services.GetRequiredService<FindingWriter>().Write)), typeContexts.Length, conceptMap.PlacedTypes.Count + conceptMap.UnplacedTypes.Count - typeContexts.Length);
     }
 
     private Diagnostic[] Sort(IEnumerable<Diagnostic> diagnostics)

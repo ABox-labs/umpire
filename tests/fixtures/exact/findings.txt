@@ -1,2 +1,3 @@
-Domain/GetOrder.cs(3,14): error Are: For<Query>(Direct).Are(Sealed) in ExactArchitecture: Query type 'GetOrder' must be sealed.
-Domain/Order.cs(18,12): error Use: Domain type 'Order' uses Contracts type 'IRequest'. No rule and no default permits this use.
+error Are - Domain/GetOrder.cs(3,14): Query type 'GetOrder' must be sealed.
+Broken Rule: For<Query>(Direct).Are(Sealed) in ExactArchitecture
+error Use - Domain/Order.cs(18,12): Domain type 'Order' uses Contracts type 'IRequest'. No rule and no default permits this use.

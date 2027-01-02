@@ -1,1 +1,2 @@
-../../../../artifacts/obj/App/debug/Generator/Generator.CheckoutGenerator/Checkout.g.cs(5,24): error Denies: For<Feature>().Denies<Storage>() in GenerationArchitecture: Feature type 'Checkout' must not use a Storage type. Found: 'OrderStore'.
+error Denies - ../../../../artifacts/obj/App/debug/Generator/Generator.CheckoutGenerator/Checkout.g.cs(5,24): Feature type 'Checkout' must not use a Storage type. Found: 'OrderStore'.
+Broken Rule: For<Feature>().Denies<Storage>() in GenerationArchitecture

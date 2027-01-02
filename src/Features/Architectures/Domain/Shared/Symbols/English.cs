@@ -10,6 +10,11 @@ internal static partial class English
         return Same().Replace(Other().Replace(words, "another"), "the same");
     }
 
+    public static string Title(string name)
+    {
+        return WordStart().Replace(name, " ");
+    }
+
     public static string WithArticle(string noun)
     {
         return $"{(VowelSound().IsMatch(noun) ? "an" : "a")} {noun}";

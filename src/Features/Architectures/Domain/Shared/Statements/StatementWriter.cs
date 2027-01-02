@@ -16,9 +16,9 @@ internal sealed class StatementWriter
         return rule switch
         {
             PlacementRule placementRule => Write(placementRule.Placement),
-            TypeRule { Selector: PlacementSelector selector, Evaluator: NameEndsWithEvaluator evaluator } => Option(nameof(ConceptOptions.NameEndsWith), evaluator.Suffix, selector.Placement),
-            TypeRule { Evaluator: Evaluator<TypeContext> evaluator } typeRule => new Statement(Write(typeRule.Selector, evaluator) + (typeRule.Limit is null ? string.Empty : $".{Write(typeRule.Limit)}"), rule.Author),
-            PlaceRule { Evaluator: Evaluator<PlaceContext> evaluator } placeRule => new Statement(Write(placeRule.Selector, evaluator), rule.Author),
+            TypeRule { Selector: PlacementSelector selector, Written: NameEndsWithEvaluator evaluator } => Option(nameof(ConceptOptions.NameEndsWith), evaluator.Suffix, selector.Placement),
+            TypeRule { Written: Evaluator<TypeContext> evaluator } typeRule => new Statement(Write(typeRule.Selector, evaluator) + (typeRule.Limit is null ? string.Empty : $".{Write(typeRule.Limit)}"), rule.Author),
+            PlaceRule { Written: Evaluator<PlaceContext> evaluator } placeRule => new Statement(Write(placeRule.Selector, evaluator), rule.Author),
             _ => null
         };
     }

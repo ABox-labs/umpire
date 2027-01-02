@@ -25,7 +25,7 @@ public sealed class Report
     [JsonIgnore]
     public IReadOnlyList<Diagnostic> Diagnostics { get; }
 
-    public IReadOnlyList<string> Findings { get; }
+    public IReadOnlyList<IReadOnlyList<string>> Findings { get; }
 
     public int ExitCode { get; }
 
