@@ -1,8 +1,6 @@
-using ABox.Umpire.Architectures.Relations;
+namespace ABox.Umpire.Architectures.Relations.Selectors;
 
-namespace AppData.Definition;
-
-public sealed record NameStartsWithSelector(string Prefix): Selector
+public sealed record WithNamePrefixSelector(string Prefix): Selector
 {
     protected override bool Check(TypeContext type, TypeContext subject)
     {

@@ -1,0 +1,8 @@
+error Are - Job/CleanOrders.cs(3,14): Job type 'CleanOrders' must be sealed.
+Broken Rule: For<Job>().WithNamePrefix("Clean").Or("Send").Are(Sealed) in NamesArchitecture
+error NameStartsWith - Job/ExportOrders.cs(5,14): Job type 'ExportOrders' must have a name that starts with 'Clean' or a name that starts with 'Send'.
+Broken Rule: For<Job>().NameStartsWith("Clean").Or("Send") in NamesArchitecture
+error Denies - Job/ExportOrders.cs(7,12): Job type 'ExportOrders' must not use a Store type with name suffix 'Cache'. Found: 'OrderCache'.
+Broken Rule: For<Job>().Denies<Store>().WithNameSuffix("Cache") in NamesArchitecture
+error Are - Store/OrderCache.cs(3,21): Store type 'OrderCache' must be a record.
+Broken Rule: For<Store>().WithNameSuffix("Cache").Are(Record) in NamesArchitecture
