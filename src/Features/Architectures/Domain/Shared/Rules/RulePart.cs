@@ -1,9 +1,10 @@
 using System.Diagnostics.CodeAnalysis;
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Symbols;
 
 namespace ABox.Umpire.Architectures.Rules;
 
-public abstract record RulePart<TPart> where TPart : RulePart<TPart>
+public abstract record RulePart<TPart>: IFindingPart where TPart : RulePart<TPart>
 {
     private protected RulePart()
     {
@@ -18,6 +19,16 @@ public abstract record RulePart<TPart> where TPart : RulePart<TPart>
     }
 
     internal string Word => GetType().Word();
+
+    protected internal virtual string? SentenceText => null;
+
+    protected internal virtual string? StatementArguments => null;
+
+    IEnumerable<IFindingPart> IFindingPart.Parts => IsJoined
+        ? ((IFindingPart)Left).Parts.Concat(((IFindingPart)Right).Parts)
+        : Inner.SelectMany(part => part.Parts).Prepend(this);
+
+    private protected virtual IEnumerable<IFindingPart> Inner => Arguments.Select(argument => argument.Value).OfType<IFindingPart>();
 
     private protected virtual string Words => English.Split(Word);
 
@@ -46,6 +57,13 @@ public abstract record RulePart<TPart> where TPart : RulePart<TPart>
     {
         get; private protected init;
     }
+
+    void IFindingPart.Write(Finding finding, IRuleContext context)
+    {
+        Write(finding, context);
+    }
+
+    private protected abstract void Write(Finding finding, IRuleContext context);
 
     internal TPart Join(Operation operation, TPart part)
     {

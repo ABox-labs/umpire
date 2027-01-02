@@ -30,7 +30,7 @@ This document says how the rules of an architecture work: statements, selectors,
 
 ## Sentences
 
-Each rule gives one sentence, and Umpire makes it from the statement. An evaluator has no text and no code.
+Each rule gives one sentence, and Umpire makes it from the statement. An evaluator needs no text and no code.
 
 | Statement | Sentence |
 |---|---|
@@ -49,7 +49,7 @@ Each rule gives one sentence, and Umpire makes it from the statement. An evaluat
 | Ends with `Of` | `IsGenericArgumentOf<Handler>(One)` | must be a generic argument of one Handler type |
 | `Has` and a noun, with a type | `HasGenericArgument<IResponse>()` | must have an IResponse type as a generic argument |
 | A noun | `MaxSubclasses(1)` | must have max subclasses 1 |
-| Two or more values | `HasMembers(3, 4)` | must have members (min 3, max 4) |
+| Two or more values | `HasMembers(3, 4)` | must have members (min 3, max 4). [`SentenceText`](#text-of-one-part) can give better words |
 
 - So give a part a name that reads as a sentence after "must". If the sentence is not clear, change the name.
 - The result trait gives "can", "must" or "must not", and the number: `AtMostOne` gives "at most one".
@@ -61,60 +61,66 @@ error AreHandledOnce - Features/Orders/Slices/Pay/PayOrder.cs(5,22): ICommand ty
 Broken Rule: For<IRequest>(!Abstract).Or<ICommand>(!Abstract).AreHandledOnce() in ShopArchitecture
 ```
 
-The path starts at the folder of `.umpireconfig`. `ErrorLine` writes this line.
+The path starts at the folder of `.umpireconfig`. `ErrorWriter` writes this line.
 
 ### Lines of a finding
 
-There are two ways to add a line:
+All text goes into one object, `Finding`:
 
-| The line is for | Write |
+| Call | Result |
 |---|---|
-| All findings | A class that derives from `FindingLine` |
-| The findings of one rule | `Extend` in its evaluator. It is optional |
+| `finding.Append(text)` | A new line at the position of the writer |
+| `finding.Append(text, 50)` | A new line at position 50 |
+| `finding.Join(text)` | The text continues the last line of the same position. `Join(text, 50)` selects another position |
 
-`Extend` gets the finding, and appends text to it. It can read the values of the rule and the context:
+A lower position is higher in the finding, and the error line has position 0. A finding writes the same text at the same position only once. `Finding` also has the subject, the location, the id, the message, the matches and the rule. The rule is `null` for an engine rule.
+
+A `FindingWriter` writes to all findings. Umpire finds the class in its own assembly, and in the assemblies of the architecture and its base architectures:
 
 ```csharp
-public sealed record DeniesNamespaceEvaluator(string Name): Evaluator<TypeContext>
+public sealed class DocsWriter: FindingWriter
 {
-    protected override void Extend(Finding finding, TypeContext context)
+    public override int Order => 100;
+
+    public override void Write(Finding finding)
     {
-        finding.Append($"Fix: Move the code that uses '{Name}' out of {context.Place.Name}.");
+        finding.Append($"Docs: docs/rules.md#{finding.Id.ToLowerInvariant()}");
     }
 }
 ```
 
-An engine rule calls `Append` on the finding that it makes.
+| Writer | `Order` | Writes |
+|---|---|---|
+| `ErrorWriter` | 0 | The error line. Then it calls `WriteFinding` of each part of the rule |
+| `BrokenRuleWriter` | 10 | The statement and its class. To remove it, delete this class |
+| A writer with no `Order` | 100 | |
 
-Umpire finds each `FindingLine` in its own assembly, and in the assemblies of the architecture and its base architectures:
+### Text of one part
+
+Each evaluator, selector and trait can change its own text. All the overrides are optional:
+
+| Override | Changes |
+|---|---|
+| `WriteFinding` | The lines of the finding. An evaluator also gets its context |
+| `SentenceText` | The words of the part in the sentence, so also the error line and `umpire describe`. For an evaluator, the words after "must" |
+| `StatementArguments` | The text between `(` and `)` in "Broken Rule" |
 
 ```csharp
-public sealed class DocsLine: FindingLine
+public sealed record HasMembersEvaluator(int Min, int Max): Evaluator<TypeContext>
 {
-    public override string? Write(FindingContext context)
+    protected override string SentenceText => $"have {Min} to {Max} members";
+
+    protected override void WriteFinding(Finding finding, TypeContext context)
     {
-        return $"docs/rules.md#{context.Id.ToLowerInvariant()}";
+        finding.Join($"It has {Count(context)}.");
     }
 }
 ```
 
-- The name of the class gives the label: `DocsLine` gives `Docs: `. To change it, override `Label`. `null` from `Write` gives no line for that finding.
-- `FindingContext` has the id, the location and the message. It also has the rule and its `Finding`, but not for an engine rule.
-- To remove a line, delete its class.
-
-One `Order` sorts all lines. A negative order is before the error line:
-
-| Line | Order |
-|---|---|
-| `ErrorLine` | 0 |
-| `finding.Append(text)` | 0, so directly after the error line. `Append(text, 50)` moves it |
-| `BrokenRuleLine` | 10 |
-| A `FindingLine` with no `Order` | 100 |
-
-`BrokenRuleLine` writes the statement. `StatementWriter` in `Statements/` makes the text from the parts of the rule, not from the source, so it also works for an architecture from a package:
-
-- The text has the same steps, types and values as the source. It writes a closed type as `<T>`, and a variable as its value.
-- If a concept sets the rule in its options, the line shows that option and the concept: `NameEndsWith = "View" in Screen`.
+- In an `Or`, each side that fails writes to the finding.
+- An engine rule has `WriteFinding` too. `UnplacedTypeRule` also calls the placement trait.
+- `StatementWriter` in `Statements/` writes the statement from the parts of the rule, not from the source, so it also works for an architecture from a package. It writes a closed type as `<T>`, and a variable as its value.
+- If a concept sets the rule in its options, "Broken Rule" shows that option and the concept: `NameEndsWith = "View" in Screen`.
 
 `umpire describe` writes all sentences as a Markdown document, so the document always agrees with the code: `umpire describe > docs/rules-of-the-app.md`. It gives the rules as written. It shows `Propagation` next to the concept that sets it, and does not repeat a rule for each concept that gets it.
 

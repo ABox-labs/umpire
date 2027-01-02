@@ -64,7 +64,7 @@ This document gives the one term for each concept of Umpire. Read it before you 
 | Sentence | A rule in plain English, made from the names and values of its statement, for example "A Handler type must be sealed." |
 | Rules document | A Markdown document of one architecture: its concepts, and one sentence for each rule. `umpire describe` writes it |
 | Finding | One broken rule: the type, the file, the line, the message and the finding lines |
-| Finding line | One line of a finding, for example `Broken Rule: ...`. A `FindingLine` class writes it for all findings, or a rule appends it to its own |
+| Finding writer | A class that writes text to all findings, for example `BrokenRuleWriter` |
 | Validation | One run of all rules of an architecture on an app |
 | Tool | The `umpire` command-line tool: the one entry for each command |
 | Project | One `.csproj`, which makes one DLL and one package |

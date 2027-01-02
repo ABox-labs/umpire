@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules.Traits;
@@ -26,7 +27,7 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
             if(Operation == Operation.Nor)
             {
                 return isShared && !isNegative
-                    ? $"must not {Verb} {English.List(objects, "or")}"
+                    ? $"{WithVerb("must not")} {English.List(objects, "or")}"
                     : $"must meet none of these: {string.Join("; ", parts.Select(part => part.Nested))}";
             }
             if(!isShared)
@@ -49,7 +50,7 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
 
     private protected virtual string Limits => string.Empty;
 
-    private string Object => Predicate.With(Target, Values) + Limits;
+    private string Object => SentenceText ?? Predicate.With(Target, Values) + Limits;
 
     private Type? Type => Arguments.Select(argument => argument.Value).OfType<Type>().FirstOrDefault();
 
@@ -59,7 +60,7 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
 
     private Predicate Predicate => Predicate.Of(Word);
 
-    private string Start => $"{Modal} {Verb}";
+    private string Start => WithVerb(Modal);
 
     private string Nested => IsJoined ? $"({Sentence})" : Sentence;
 
@@ -71,7 +72,7 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         }
         if(Operation == Operation.Nor)
         {
-            return Parts(Operation).Any(evaluator => evaluator.IsMet(context)) ? [new Finding(context)] : [];
+            return Parts(Operation).Any(evaluator => evaluator.IsMet(context)) ? [new Finding(context) { Sources = Parts(Operation).Select(evaluator => new FindingSource(evaluator, context)).ToArray() }] : [];
         }
         Finding[][] findings = Parts(Operation).Select(evaluator => evaluator.Findings(context).ToArray()).ToArray();
         return Operation == Operation.Or && findings.Any(part => part.Length == 0) ? [] : findings.SelectMany(part => part);
@@ -112,8 +113,13 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         return [new Finding(context, context.Location, matches.Where(match => !match.Equals(context)).ToArray())];
     }
 
-    protected virtual void Extend(Finding finding, TContext context)
+    protected virtual void WriteFinding(Finding finding, TContext context)
     {
+    }
+
+    private protected override void Write(Finding finding, IRuleContext context)
+    {
+        WriteFinding(finding, (TContext)context);
     }
 
     private protected virtual IEnumerable<Finding> CheckMatches(TContext context, IReadOnlyList<IRuleContext> matches)
@@ -134,12 +140,13 @@ public abstract record Evaluator<TContext>: RulePart<Evaluator<TContext>> where 
         }
         IRuleContext[] matches = Matches(context).ToArray();
         IEnumerable<Finding> findings = CheckMatches(context, matches);
-        Finding[] all = (expected.Check(matches) ? findings : findings.Concat(Report(context, matches))).ToArray();
-        foreach(Finding finding in all)
-        {
-            Extend(finding, context);
-        }
-        return all;
+        return (expected.Check(matches) ? findings : findings.Concat(Report(context, matches)))
+            .Select(finding => finding with { Sources = [new FindingSource(this, context)] });
+    }
+
+    private string WithVerb(string modal)
+    {
+        return SentenceText is null ? $"{modal} {Verb}" : modal;
     }
 
     private bool IsMet(TContext context)

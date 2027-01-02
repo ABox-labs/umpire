@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Rules;
 
@@ -32,6 +33,8 @@ public sealed class TypeRule: ConceptRule<TypeContext>
         return (Rule)this as Rule<TContext> ?? (Rule<TContext>)(Rule)ruleBook.Add(new PlaceRule(Selector) { Author = Author });
     }
 
+    private protected override IEnumerable<IFindingPart> Parts => [Selector];
+
     private protected override string Title(IRuleContext subject)
     {
         return Concepts.Count == 1 ? $"{Concepts[0].Noun()} type '{subject.Name}'" : subject.Title;
@@ -42,7 +45,7 @@ public sealed class TypeRule: ConceptRule<TypeContext>
         return Selector.Selects(context, context);
     }
 
-    private protected override IEnumerable<Rule<TypeContext>> Parts(Evaluator<TypeContext> evaluator)
+    private protected override IEnumerable<Rule<TypeContext>> Divide(Evaluator<TypeContext> evaluator)
     {
         return Selector.Split().Select(selector => Part(selector, evaluator));
     }

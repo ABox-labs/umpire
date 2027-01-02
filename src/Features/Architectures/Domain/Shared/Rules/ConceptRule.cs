@@ -44,7 +44,7 @@ public abstract class ConceptRule<TContext>: Rule<TContext> where TContext : IRu
     internal override IEnumerable<Rule<TContext>> Split()
     {
         IEnumerable<Evaluator<TContext>> evaluators = Bound?.Parts(Operation.And) ?? [];
-        return evaluators.SelectMany(evaluator => evaluator.Split()).SelectMany(Parts);
+        return evaluators.SelectMany(evaluator => evaluator.Split()).SelectMany(Divide);
     }
 
     internal override bool Covers(TContext context)
@@ -61,5 +61,5 @@ public abstract class ConceptRule<TContext>: Rule<TContext> where TContext : IRu
 
     private protected abstract bool Selects(TContext context);
 
-    private protected abstract IEnumerable<Rule<TContext>> Parts(Evaluator<TContext> evaluator);
+    private protected abstract IEnumerable<Rule<TContext>> Divide(Evaluator<TContext> evaluator);
 }

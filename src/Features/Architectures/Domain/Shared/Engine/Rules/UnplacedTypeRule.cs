@@ -7,12 +7,12 @@ namespace ABox.Umpire.Architectures.Engine.Rules;
 
 internal sealed class UnplacedTypeRule: EngineRule
 {
-    public override IEnumerable<FindingContext> Check(EngineContext context)
+    public override IEnumerable<Finding> Check(EngineContext context)
     {
         (PlaceRule Rule, HasEvaluator Evaluator)[] stated = context.Rules.Stated<PlaceRule, HasEvaluator>().ToArray();
         return context.Places
             .Where(place => place.Placement.Concept is not IConceptResolver)
-            .SelectMany(place => Refused(place, stated).Select(type => Finding(type.Location, $"No statement names type '{type.Name}', and place '{place.Name}' is {place.Placement.Trait.Sentence}.")));
+            .SelectMany(place => Refused(place, stated).Select(type => Finding(type, type.Location, $"No statement names type '{type.Name}', and place '{place.Name}' is {place.Placement.Trait.Sentence}.", place.Placement.Trait)));
     }
 
     private static IEnumerable<TypeContext> Refused(PlaceContext place, (PlaceRule Rule, HasEvaluator Evaluator)[] stated)

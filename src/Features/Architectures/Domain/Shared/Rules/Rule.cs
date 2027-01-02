@@ -42,7 +42,7 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
 
     internal override IEnumerable<object> Stated => Evaluator?.Required() ?? [];
 
-    internal IEnumerable<FindingContext> Check(IEnumerable<TContext> contexts)
+    internal IEnumerable<Finding> Check(IEnumerable<TContext> contexts)
     {
         if(Evaluator is null)
         {
@@ -51,7 +51,7 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
         return contexts.Where(Covers).Select(Narrow).SelectMany(Evaluator.Findings)
             .GroupBy(finding => finding.Location)
             .Select(findings => Finding.Merge(findings.ToArray()))
-            .Select(finding => new FindingContext(Evaluator.GetType(), finding.Location, $"{Describe(finding.Subject)}.{finding.Matches}") { Rule = this, Finding = finding });
+            .Select(finding => finding with { Id = Evaluator.Word, Message = $"{Describe(finding.Subject)}.{finding.Matches}", Rule = this, Sources = [.. finding.Sources, .. Parts.Select(part => new FindingSource(part, finding.Subject))] });
     }
 
     internal override void Complete(ResultTrait defaultResult)
@@ -66,6 +66,8 @@ public abstract class Rule<TContext>: Rule where TContext : IRuleContext
     }
 
     internal abstract bool Covers(TContext context);
+
+    private protected virtual IEnumerable<IFindingPart> Parts => [];
 
     private protected abstract string Describe(IRuleContext subject);
 

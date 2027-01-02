@@ -23,7 +23,7 @@ internal sealed class ModelRoot: CompositionRoot
             context.Scoped(_ => appLayout);
             context.Scoped(_ => appFolder);
             context.Scoped<AppModel>();
-            context.Scoped<FindingWriter>();
+            context.Scoped<FindingComposer>();
             foreach(ServiceImplementation query in typesOf.Of(typeof(IQuery<>)))
             {
                 Type model = typeof(Model<>).MakeGenericType(query.Service.GetGenericArguments());
@@ -31,7 +31,7 @@ internal sealed class ModelRoot: CompositionRoot
                 context.Services.AddScoped(model);
                 context.Services.AddScoped(services => (IModelSource)services.GetRequiredService(model));
             }
-            foreach(ServiceImplementation service in new[] { typeof(ConnectionKind), typeof(RelationTrait), typeof(EngineRule), typeof(FindingLine) }.SelectMany(typesOf.Of))
+            foreach(ServiceImplementation service in new[] { typeof(ConnectionKind), typeof(RelationTrait), typeof(EngineRule), typeof(FindingWriter) }.SelectMany(typesOf.Of))
             {
                 context.Services.AddScoped(service.Service, service.Implementation);
             }

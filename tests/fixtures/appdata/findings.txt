@@ -1,11 +1,14 @@
 error Are - Features/Cart/Cart.cs(4,21): Feature type 'Cart' must not be public.
 Broken Rule: For<Feature>().NameStartsWith("Cart").Or("Order").Are(!Public) in AppDataArchitecture
+Public: a type that other projects can use.
 Docs: docs/rules.md#are
+The rule selects 'Cart' by its attribute.
 error IsInNamespace - Features/Cart/Cart.cs(4,21): Feature type 'Cart' must be in namespace 'AppData.Kernel'.
 Broken Rule: For<Feature>().WithAttribute<ObsoleteAttribute>().Or<SerializableAttribute>(Sealed).IsInNamespace("AppData.Kernel") in AppDataArchitecture
 Docs: docs/rules.md#isinnamespace
-error HasMembers - Features/Cart/Cart.cs(4,21): Feature type 'Cart' must have members (min 3, max 4) or members (min 6, max 7).
-Broken Rule: For<Feature>(Public).HasMembers(3, 4).Or(6, 7) in AppDataArchitecture
+error HasMembers - Features/Cart/Cart.cs(4,21): Feature type 'Cart' must have 3 to 4 members or have 6 to 7 members. It has 1.
+Broken Rule: For<Feature>(Public).HasMembers(3 to 4).Or(6 to 7) in AppDataArchitecture
+Public: a type that other projects can use.
 Docs: docs/rules.md#hasmembers
 error DeniesNamespace - Features/Cart/Cart.cs(6,12): Feature type 'Cart' must not use namespace 'System.Text'.
 Fix: Move the code that uses 'System.Text' out of Features/Cart.
@@ -17,11 +20,15 @@ Broken Rule: For<Feature>().DeniesNamespace("System.Text").And("System.Net") in 
 Docs: docs/rules.md#deniesnamespace
 error Are - Features/Orders/Order.cs(5,21): Feature type 'Order' must not be public.
 Broken Rule: For<Feature>().NameStartsWith("Cart").Or("Order").Are(!Public) in AppDataArchitecture
+Public: a type that other projects can use.
 Docs: docs/rules.md#are
-error HasMembers - Features/Orders/Order.cs(5,21): Feature type 'Order' must have members (min 3, max 4) or members (min 6, max 7).
-Broken Rule: For<Feature>(Public).HasMembers(3, 4).Or(6, 7) in AppDataArchitecture
+error HasMembers - Features/Orders/Order.cs(5,21): Feature type 'Order' must have 3 to 4 members or have 6 to 7 members. It has 1.
+Broken Rule: For<Feature>(Public).HasMembers(3 to 4).Or(6 to 7) in AppDataArchitecture
+Public: a type that other projects can use.
 Docs: docs/rules.md#hasmembers
 error UnplacedType - Features/Orders/Order.cs(5,21): No statement names type 'Order', and place 'Features/Orders' is flat and named as folder.
+Fix: Give the type the name of its folder.
+Docs: docs/rules.md#unplacedtype
 error DeniesNamespace - Features/Orders/Order.cs(9,16): Feature type 'Order' must not use namespace 'System.Text'.
 Fix: Move the code that uses 'System.Text' out of Features/Orders.
 Broken Rule: For<Feature>().DeniesNamespace("System.Text").And("System.Net") in AppDataArchitecture

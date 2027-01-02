@@ -55,7 +55,7 @@ internal sealed class StatementWriter
 
     private string Step<TPart>(string name, RulePart<TPart> part) where TPart : RulePart<TPart>
     {
-        string step = CSharp.Call(English.Capitalize(name), Arguments(part).ToArray());
+        string step = part.StatementArguments is string text ? $"{English.Capitalize(name)}({text})" : CSharp.Call(English.Capitalize(name), Arguments(part).ToArray());
         return part is HasEvaluator has
             ? step + string.Concat(has.Named.Select(named => $".{CSharp.Call($"With{named.ConnectionKind.GetType().Name}", [named.Type])}"))
             : step;

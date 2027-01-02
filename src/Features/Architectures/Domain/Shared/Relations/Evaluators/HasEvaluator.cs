@@ -1,4 +1,5 @@
 using ABox.Umpire.Architectures.Connections;
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Map;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Relations.Selectors;

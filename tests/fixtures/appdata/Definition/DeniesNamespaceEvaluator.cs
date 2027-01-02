@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Relations;
 using ABox.Umpire.Architectures.Rules;
 using ABox.Umpire.Architectures.Walk;
@@ -19,7 +20,7 @@ public sealed record DeniesNamespaceEvaluator(string Name): Evaluator<TypeContex
             .Select(location => new Finding(context, location, []));
     }
 
-    protected override void Extend(Finding finding, TypeContext context)
+    protected override void WriteFinding(Finding finding, TypeContext context)
     {
         finding.Append($"Fix: Move the code that uses '{Name}' out of {context.Place.Name}.");
     }

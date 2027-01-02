@@ -34,7 +34,7 @@ public sealed class Report
 
     private static IReadOnlyList<string> Lines(Diagnostic diagnostic)
     {
-        return diagnostic.Properties.GetValueOrDefault(FindingWriter.Lines)?.Split('\n') ?? [diagnostic.ToString()];
+        return diagnostic.Properties.GetValueOrDefault(FindingComposer.Lines)?.Split('\n') ?? [diagnostic.ToString()];
     }
 
     private Diagnostic Error(Diagnostic diagnostic)

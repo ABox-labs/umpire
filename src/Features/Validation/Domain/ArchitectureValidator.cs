@@ -28,9 +28,9 @@ internal sealed class ArchitectureValidator(Architecture architecture, Architect
             .Select(namedTypeSymbol => new TypeContext(namedTypeSymbol, conceptMap.PlaceOf(namedTypeSymbol), conceptMap, appModel))
             .ToArray();
         EngineContext engineContext = new(appModel, definition.RuleBook, architectureOptions, placeContexts, typeContexts);
-        IEnumerable<FindingContext> engineFindings = scope.Services.GetServices<EngineRule>().SelectMany(rule => rule.Check(engineContext));
-        IEnumerable<FindingContext> findings = definition.RuleBook.Check(placeContexts).Concat(definition.RuleBook.Check(typeContexts)).Concat(engineFindings);
-        return new ValidationResult(Sort(findings.Select(scope.Services.GetRequiredService<FindingWriter>().Write)), typeContexts.Length, conceptMap.PlacedTypes.Count + conceptMap.UnplacedTypes.Count - typeContexts.Length);
+        IEnumerable<Finding> engineFindings = scope.Services.GetServices<EngineRule>().SelectMany(rule => rule.Check(engineContext));
+        IEnumerable<Finding> findings = definition.RuleBook.Check(placeContexts).Concat(definition.RuleBook.Check(typeContexts)).Concat(engineFindings);
+        return new ValidationResult(Sort(findings.Select(scope.Services.GetRequiredService<FindingComposer>().Compose)), typeContexts.Length, conceptMap.PlacedTypes.Count + conceptMap.UnplacedTypes.Count - typeContexts.Length);
     }
 
     private Diagnostic[] Sort(IEnumerable<Diagnostic> diagnostics)

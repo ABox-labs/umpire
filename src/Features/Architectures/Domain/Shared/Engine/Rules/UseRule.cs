@@ -7,18 +7,18 @@ namespace ABox.Umpire.Architectures.Engine.Rules;
 
 internal sealed class UseRule: EngineRule
 {
-    public override IEnumerable<FindingContext> Check(EngineContext context)
+    public override IEnumerable<Finding> Check(EngineContext context)
     {
         Permissions permissions = new(context.Rules.Of<TypeRule>().ToArray(), context.Options);
         return context.Types.SelectMany(type => Check(type, permissions));
     }
 
-    private IEnumerable<FindingContext> Check(TypeContext type, Permissions permissions)
+    private IEnumerable<Finding> Check(TypeContext type, Permissions permissions)
     {
         return type.Relations()
             .Where(use => !permissions.Permits(use) && !permissions.IsDenied(use))
             .OnePerLine()
-            .Select(line => Finding(line.Location, Message(line.Relation, permissions)));
+            .Select(line => Finding(type, line.Location, Message(line.Relation, permissions)));
     }
 
     private static string Message(TypeRelation use, Permissions permissions)

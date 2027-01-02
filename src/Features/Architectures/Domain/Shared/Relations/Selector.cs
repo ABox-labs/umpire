@@ -1,3 +1,4 @@
+using ABox.Umpire.Architectures.Findings;
 using ABox.Umpire.Architectures.Placements;
 using ABox.Umpire.Architectures.Rules;
 using ABox.Umpire.Architectures.Symbols;
@@ -66,7 +67,7 @@ public abstract record Selector: RulePart<Selector>
     {
         if(!IsJoined)
         {
-            return Name(noun, determiner);
+            return SentenceText ?? Name(noun, determiner);
         }
         if(IsLimited)
         {
@@ -113,6 +114,15 @@ public abstract record Selector: RulePart<Selector>
     private protected virtual string Name(string noun, string? determiner)
     {
         return Words + Values;
+    }
+
+    protected virtual void WriteFinding(Finding finding)
+    {
+    }
+
+    private protected override void Write(Finding finding, IRuleContext context)
+    {
+        WriteFinding(finding);
     }
 
     protected abstract bool Check(TypeContext type, TypeContext subject);
